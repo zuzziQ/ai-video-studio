@@ -186,30 +186,7 @@ Chỉ trả về DUY NHẤT một object JSON:
 
   // 2. timing ------------------------------------------------------------------------------
   say(.75, 'Canh thời điểm từng cảnh theo câu nói');
-  const starts = sents.map(s => s.t0);
-  let prevEnd = 0;
-  const moving = info.filter(x => !x.fixed);
-  moving.forEach(({ i, s }, n) => {
-    const p = byI.get(i), len = s.t1 - s.t0, last = n === moving.length - 1;
-    const atStart = s.t0 < .5, atEnd = s.t1 >= dur - .3;
-    let t0 = p ? wordT(p.c, p.w) : null;
-    if (t0 == null) {
-      if (atStart) t0 = s.t0;
-      else {
-        const cand = starts.filter(t => t >= prevEnd - .01 && t <= dur - .8);
-        t0 = cand.length ? cand.reduce((a, b) => (Math.abs(b - s.t0) < Math.abs(a - s.t0) ? b : a)) : s.t0;
-        if (Math.abs(t0 - s.t0) > 3) t0 = s.t0;
-      }
-    } else t0 = Math.max(0, t0 - .05);
-    t0 = r2(Math.max(prevEnd, Math.min(dur - .8, t0)));
-    let d = p && +p.dur > 0 ? Math.min(8, Math.max(1.2, +p.dur)) : len;
-    let t1 = atEnd || (last && p && t0 + d > dur - 1) ? dur : t0 + d;
-    const next = moving[n + 1];
-    if (next && !byI.get(next.i)) t1 = Math.min(t1, Math.max(t0 + 1.2, next.s.t0));
-    t1 = r2(Math.min(dur, Math.max(t0 + .8, t1)));
-    shift(s, t0, t1);
-    prevEnd = s.t1;
-  });
+  fitTimes(scenes, info, { starts: sents.map(s => s.t0), dur, byI, wordT });
 
   // 2b. dấu kịch bản → cảnh của mẫu (S17 M123): [HOOK] vào cảnh mở đầu, [CTA] vào cảnh cuối, CHỮ / B-ROLL vào cảnh trùng giờ nhiều nhất.
   //     Chữ theo kịch bản, kiểu theo mẫu: chữ dấu thay ô chữ đầu tiên (các ô sau theo thứ tự), vẫn cắt theo độ dài ô.
@@ -330,10 +307,51 @@ Chỉ trả về DUY NHẤT một object JSON:
   return sum;
 }
 
+// Bước 2 (canh giờ): cảnh không cố định nối nhau theo câu nói, không chồng lên nhau. S31 M216: các phần của một nhóm element
+// (trường grp, ≥ 2 phần) canh như MỘT đơn vị theo hộp thời gian của cả nhóm và dời chung một ánh xạ, nếu không các phần vốn hiện
+// cùng lúc bị xếp nối tiếp (bấm số hạng trên preview không ra nhóm vì phần còn lại chưa hiện). Kế hoạch của Claude (byI) cho
+// bất kỳ phần nào của nhóm dùng làm điểm vào của cả nhóm.
+export function fitTimes(scenes, info, { starts, dur, byI = new Map(), wordT = () => null }) {
+  const cnt = {}; for (const s of scenes) if (s.grp) cnt[s.grp] = (cnt[s.grp] || 0) + 1;
+  const units = [], seen = new Set();
+  for (const x of info) {
+    if (x.fixed) continue;
+    const g = cnt[x.s.grp] > 1 ? x.s.grp : null;
+    if (!g) { units.push({ s: x.s, mem: null, p: byI.get(x.i) }); continue; }
+    if (seen.has(g)) continue;
+    seen.add(g);
+    const idx = scenes.map((s, i) => (s.grp === g ? i : -1)).filter(i => i >= 0), mem = idx.map(i => scenes[i]);
+    units.push({ s: { t0: Math.min(...mem.map(m => m.t0)), t1: Math.max(...mem.map(m => m.t1)) }, mem, p: idx.map(i => byI.get(i)).find(Boolean) });
+  }
+  let prevEnd = 0;
+  units.forEach(({ s, mem, p }, n) => {
+    const len = s.t1 - s.t0, last = n === units.length - 1;
+    const atStart = s.t0 < .5, atEnd = s.t1 >= dur - .3;
+    let t0 = p ? wordT(p.c, p.w) : null;
+    if (t0 == null) {
+      if (atStart) t0 = s.t0;
+      else {
+        const cand = starts.filter(t => t >= prevEnd - .01 && t <= dur - .8);
+        t0 = cand.length ? cand.reduce((a, b) => (Math.abs(b - s.t0) < Math.abs(a - s.t0) ? b : a)) : s.t0;
+        if (Math.abs(t0 - s.t0) > 3) t0 = s.t0;
+      }
+    } else t0 = Math.max(0, t0 - .05);
+    t0 = r2(Math.max(prevEnd, Math.min(dur - .8, t0)));
+    const d = p && +p.dur > 0 && !mem ? Math.min(8, Math.max(1.2, +p.dur)) : len;
+    let t1 = atEnd || (last && p && t0 + d > dur - 1) ? dur : t0 + d;
+    const next = units[n + 1];
+    if (next && !next.p) t1 = Math.min(t1, Math.max(t0 + 1.2, next.s.t0));
+    t1 = r2(Math.min(dur, Math.max(t0 + .8, t1)));
+    if (mem) for (const m of mem) shift(m, t0, t1, s.t0, s.t1); else shift(s, t0, t1);
+    prevEnd = t1;
+  });
+}
+
 // Move a scene to [t0,t1]: every absolute time inside (t, reveal_t, items[].t …) moves with it, scaled to the new length.
 const TKEY = /^(t|out|strike_at|[a-z0-9_]*_t)$/;
-function shift(s, t0, t1) {
-  const a0 = s.t0, a1 = s.t1, k = (t1 - t0) / Math.max(.01, a1 - a0);
+// a0 / a1 (S31 M216): khung gốc của cả nhóm khi s là một phần của nhóm, để mọi phần dời cùng một ánh xạ.
+function shift(s, t0, t1, a0 = s.t0, a1 = s.t1) {
+  const k = (t1 - t0) / Math.max(.01, a1 - a0);
   const walk = o => {
     if (Array.isArray(o)) return o.forEach(walk);
     if (!o || typeof o !== 'object') return;
@@ -342,8 +360,9 @@ function shift(s, t0, t1) {
       else if (v && typeof v === 'object' && kk !== 'vars' && kk !== 'texts') walk(v);
     }
   };
+  const m0 = r2(t0 + (s.t0 - a0) * k), m1 = r2(t0 + (s.t1 - a0) * k);
   walk(s);
-  s.t0 = t0; s.t1 = t1;
+  s.t0 = m0; s.t1 = m1;
 }
 
 // ---------- CLI ----------

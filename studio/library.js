@@ -256,6 +256,17 @@ function tplSceneMap(s, dur, base) {
 // "Dùng mẫu": the engine's shared win.applyTemplate (engine/packs/core.js) so Studio and the preview builder agree;
 // the local version below is only a fallback for engines without it.
 async function applyTemplate(tpl) {
+  // S31 M216: việc nền khoá timeline (Bám lời thoại của mẫu trước, AI dựng…) → nói rõ vì sao chưa áp, mở khay việc, không chỉ toast ngắn
+  const J = window.Studio?.jobs;
+  if (J?.locked()) {
+    const run = J.running() || 'một việc nền';
+    J.show();
+    modal(`<h3><i class="ti ti-lock"></i> Chưa áp được mẫu “${esc(tpl.name || tpl.id)}”</h3>
+      <p>Đang chạy <b>${esc(run)}</b>. Việc này ghi lại timeline lúc xong (Bám lời thoại thường mất 1–3 phút) nên Studio tạm khoá sửa timeline, áp mẫu mới bây giờ sẽ bị ghi đè.</p>
+      <p class="muted">Theo dõi hoặc bấm Dừng ở khay việc (đã mở). Xong thì bấm “Dùng mẫu” lại.</p>
+      <div class="actions"><button class="primary" onclick="closeModal()">OK</button></div>`);
+    return;
+  }
   pushUndo();
   // Sample media the template points at (skill examples/media) is copied into this project's media/ first.
   try { const r = await api('/api/templates/media', { id: tpl.id }); if (r.copied) MEDIA_LOAD?.(); } catch (e) { console.warn(e); }

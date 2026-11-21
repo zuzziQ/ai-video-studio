@@ -91,18 +91,19 @@
       const shake = lt > .1 && lt < .45 ? ((rnd(Math.floor(lt * 60)) - .5) * 18 * (1 - prog(lt, .1, .35))).toFixed(1) : 0;
       const kRing = prog(lt, .12, .5), kName = E.outCubic(prog(lt, .3, .3)) * (1 - prog(lt, hold - .1, .2));
       const label = `#${rank}`, txtCol = dark(col) ? p.ink : '#fff';
-      const name = s.name ? `<div class="abs" style="left:${cx}px;top:${cy + sz * .52 + 10}px;transform:translate(-50%,${((1 - kName) * 20).toFixed(1)}px);opacity:${kName.toFixed(3)};max-width:${g.W - 80}px;
+      const name = s.name ? `<div class="abs" style="pointer-events:auto;left:${cx}px;top:${cy + sz * .52 + 10}px;transform:translate(-50%,${((1 - kName) * 20).toFixed(1)}px);opacity:${kName.toFixed(3)};max-width:${g.W - 80}px;
           background:#fff;color:${p.ink};font:900 ${fit(s.name, g.v ? 46 : 42, g.W - 140, .6)}px/1.15 ${p.font};padding:10px 28px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 4px ${col}">${esc(s.name)}</div>` : '';
-      const badgeName = s.name && s.badge_name !== false ? `<div class="abs" style="left:${corner === 'tr' ? 'auto' : `${bx + 66}px`};${corner === 'tr' ? `right:${g.W - bx + 66}px;` : ''}top:${by}px;transform:translateY(-50%) translateX(${((1 - clamp(kBadge)) * (corner === 'tr' ? 16 : -16)).toFixed(1)}px);opacity:${clamp(kBadge).toFixed(3)};
+      const badgeName = s.name && s.badge_name !== false ? `<div class="abs" style="pointer-events:auto;left:${corner === 'tr' ? 'auto' : `${bx + 66}px`};${corner === 'tr' ? `right:${g.W - bx + 66}px;` : ''}top:${by}px;transform:translateY(-50%) translateX(${((1 - clamp(kBadge)) * (corner === 'tr' ? 16 : -16)).toFixed(1)}px);opacity:${clamp(kBadge).toFixed(3)};
           background:rgba(12,14,22,.82);border:1.5px solid ${rgba(col, .7)};color:#fff;font:800 ${g.v ? 24 : 22}px/1.2 ${p.font};padding:9px 18px;border-radius:12px;white-space:nowrap;max-width:${g.v ? 420 : 520}px;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</div>` : '';
-      const box = `<div class="abs" style="left:${bx - 58}px;top:${by - 58}px;width:116px;height:116px;border-radius:26px;background:linear-gradient(160deg,${col},${rgba(col, .78)});box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45);
+      const box = `<div class="abs" style="pointer-events:auto;left:${bx - 58}px;top:${by - 58}px;width:116px;height:116px;border-radius:26px;background:linear-gradient(160deg,${col},${rgba(col, .78)});box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.45);
           transform:scale(${clamp(kBadge, 0, 1.2).toFixed(3)});opacity:${clamp(kBadge * 2).toFixed(3)}"></div>`;
       const numCol = k2 > .85 ? txtCol : col;
-      const num = `<div class="abs" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;transform:translate(calc(-50% + ${shake}px),-52%) scale(${sc.toFixed(3)});opacity:${clamp(kIn * 3).toFixed(3)};font-family:${NUM};font-size:${sz}px;line-height:1;white-space:nowrap;color:${numCol};
+      const num = `<div class="abs" style="pointer-events:auto;left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;transform:translate(calc(-50% + ${shake}px),-52%) scale(${sc.toFixed(3)});opacity:${clamp(kIn * 3).toFixed(3)};font-family:${NUM};font-size:${sz}px;line-height:1;white-space:nowrap;color:${numCol};
           text-shadow:${k2 > .85 ? 'none' : `0 ${Math.round(sz * .03)}px 0 rgba(0,0,0,.6),0 0 ${Math.round(sz * .15)}px ${rgba(col, .6)}`}">${label}</div>`;
       const dim = (1 - k2) * clamp(prog(lt, 0, .15));
       const ring = kRing > 0 && kRing < 1 ? `<div class="abs" style="left:${cx - 260}px;top:${cy - 260}px;width:520px;height:520px;border-radius:50%;border:${(14 * (1 - kRing)).toFixed(1)}px solid ${col};transform:scale(${lerp(.3, 1.5, E.outCubic(kRing)).toFixed(3)});opacity:${(1 - kRing).toFixed(3)}"></div>` : '';
       const flash = lt > .1 && lt < .35 ? `<div class="full" style="background:${rgba(col, .5)};mix-blend-mode:screen;opacity:${(1 - prog(lt, .1, .25)).toFixed(3)}"></div>` : '';
+      // gốc phủ cả khung giữ pointer-events:none (lớp tối, tia sáng không chặn bấm); số, ô góc, nhãn tên bật lại auto để Studio bấm chọn được (S31 M216)
       return { front: `<div class="full"${cidOf(s)} style="opacity:${o.toFixed(3)};pointer-events:none">
         <div class="full" style="background:radial-gradient(ellipse 70% 50% at 50% ${(cy / g.H * 100).toFixed(0)}%,rgba(0,0,0,.25),rgba(0,0,0,.72));opacity:${dim.toFixed(3)}"></div>
         ${dim > .01 ? rays(cx, cy, col, dim * .8, lt * 20, 14) : ''}${ring}${box}${num}${name}${badgeName}${flash}</div>`, hideCaptions: s.hideCaptions ?? lt < hold + .3 };
