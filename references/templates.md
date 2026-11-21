@@ -30,6 +30,7 @@ templates/
 | `theme` | | khoá top-level thêm vào timeline, ví dụ `{"podcast_theme":"cinematic"}`, `{"person":{…}}` cho Hype Cam |
 | `recipe_opts` | | truyền vào `recipe(ctx).opts` của gói (ví dụ `screen`/`focus` cho `screencast`, `cams`/`cuts`/`episode` cho `multicam`, `images`/`bpm` cho `beatslide`) |
 | `use_recipe` | | mặc định `true`. `false` = chỉ dùng `scenes` của template (bản dựng viết tay hoàn toàn) |
+| `v` | | `2` = mẫu bản 2 (nhóm element sửa được từng phần, xem "Mẫu bản 2" dưới). Bỏ trống = bản 1 (khối module liền); thư viện Mẫu hiện nhãn "Chưa tách element" (`C45`), `index.json` có `v` |
 | `base_dur` | ✔ | độ dài (giây) mà các `scenes` được viết cho. Tất cả template hiện tại viết cho 20,2 s |
 | `scenes` | | scene thêm (ngoài recipe), thời gian **tuyệt đối** theo `base_dur`. Mọi type phải có trong `MODULES` (có thể trộn module của gói khác). Áp vào video khác hướng (`aspect` 16:9 trên video dọc hoặc ngược lại): `x` bị bỏ (thẻ về giữa), `y`/`px`/`py` đổi theo tỉ lệ khung; scene có `on_vertical: {…}` / `on_landscape: {…}` thì dùng các trường đó thay cho phép đổi tự động (ví dụ `"on_vertical": {"size": 175}` cho khối HF ngang) |
 | `fx` | | hiệu ứng toàn khung `[{t, type, amp}]` (punch, shake, whip, flash, glitch, blur_in, zoom_in) |
@@ -55,6 +56,29 @@ Hàm `window.applyTemplate(tl, tpl, captions, title)` ở cuối `engine/packs/c
 3. Nếu `use_recipe !== false`: chạy `pack.recipe({dur, captions, brand, vertical, title, opts: recipe_opts})` — đặt graphic theo từ khoá trong phụ đề của video thật. Scene recipe được gắn `_recipe`.
 4. Scene của template được **đặt lại theo độ dài video**. Điểm **bắt đầu**: `t0 < 3 s` giữ nguyên (intro), `t0 > base_dur − 4 s` neo vào cuối (CTA/outro), còn lại nhân `dur / base_dur`. **Độ dài**: chỉ scene phủ cả video (khung, ticker, thanh tiến trình: dài ≥ 40 % `base_dur` — trừ khối `hf` — hoặc chạy từ đầu tới cuối, hoặc `keep`) mới giãn theo video; mọi scene khác **giữ độ dài của nó** (video ngắn hơn thì co theo tỉ lệ, dài hơn chỉ giãn tối đa 25 %), nên thẻ 4 s không bao giờ thành 30 s trên clip 2 phút. Mọi khoá thời gian bên trong scene (`t, t0, t1, out, strike_at, *_t`, kể cả `items[].t`) đi theo scene. Gắn `_tpl`.
 5. `fx` của recipe + template (đặt lại như điểm bắt đầu ở trên); nhạc = `tpl.music` hoặc nhạc recipe, phủ cả video, gain `music_gain` (−20).
+6. **Nhóm** (`grp`, mẫu bản 2): cả nhóm đặt lại như **một** scene có `t0` / `t1` là khung của cả nhóm (luật ở bước 4: intro giữ, CTA neo cuối,
+   giữa nhân `dur / base_dur`, giữ độ dài trừ nhóm phủ cả video), ra một độ lệch và một hệ số `f` (độ dài mới / cũ). Điểm vào của từng phần
+   (`t0, t, *_t, strike_at`) dời cùng độ lệch, khoảng cách giữa các phần giữ nguyên (co theo `f` khi `f < 1`); điểm ra (`t1, out`) theo `f`;
+   `anim_delay` không đổi. Đổi hướng 16:9 ↔ 9:16 theo **hộp bao của nhóm** (`card`, dòng chữ `lines[]`, `x / y + size`): cả nhóm về giữa ngang,
+   tâm dọc theo tỉ lệ khung, co cùng một tỉ lệ (`card` w / h / r, `size`, `w` của dòng chữ) khi hộp bao không vừa khung trừ lề 4 %; không đổi
+   riêng từng phần. Mỗi lần áp, id nhóm đổi mới (`g<n>`, không trùng nhóm người dùng, như `GroupCore.remapGroups`); nhóm chỉ còn một phần thì
+   bỏ nhóm. Mẫu không có `grp` (mọi mẫu bản 1) cho ra timeline như trước, `scripts/tests/s31_tplv2.test.mjs` so từng byte với ảnh chụp
+   `scripts/tests/fixtures/s31_tplv1.json`.
+
+### Mẫu bản 2 (`"v": 2`, S31 `M219`)
+
+Scene của mẫu là element của kho (`text` một dòng, `shape`, `photo`, `celem`, `icon`, `sticker`) gom theo nhóm `grp` + `grp_name` (một thẻ = một
+nhóm), mỗi phần đã rã mang `xpl: "<module gốc>"`. Scene module chưa có bộ chuyển giữ nguyên, nên một mẫu có thể trộn module với nhóm element;
+phần động theo `C44` (vd. số slam của `top_number`) là một scene module trong nhóm. Chuyển mẫu bằng bộ chuyển `engine/explode.js`:
+
+```bash
+node scripts/tpl_v2.mjs <id…|--all> [--write] [--report]   # mặc định chạy thử, không ghi
+```
+
+Báo theo từng mẫu: số scene đã rã, scene module còn lại theo loại, mẫu nào đã rã hết; `--report` thêm phần lệch so với module và phần động
+giữ khối. `--write` ghi `v: 2`. Sau khi ghi: `node scripts/build_templates.mjs <footage> <id…>` (preview, ảnh bìa, `index.json`; kiểm mỗi nhóm
+≥ 2 phần có `t0 / t1`) và `node scripts/fx_audit.mjs <dự án> --durs 15,30,60,120 --only <id>` (nhóm kiểm như một cảnh, báo `grp_skew` khi các
+phần của nhóm lệch thời gian nhau sau khi đặt lại).
 
 Lưu ý khi viết template: các khoá thời gian tuyệt đối có tên khác (`word_t`… đã theo `*_t`; còn `flash`, `kw_at` dạng mảng…) không được
 dời theo scene; ưu tiên các trường tương đối (`*_at`, `stagger`) khi module hỗ trợ.

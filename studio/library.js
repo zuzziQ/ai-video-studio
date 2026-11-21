@@ -117,7 +117,11 @@ const tplRank = t => (brandById(ctxBrand())?.tpl === t.id ? 0 : ownTpl(t) ? 1 : 
 const tplFilter = (cat, q) => (TEMPLATES || []).filter(t => inCat(t, cat))
   .filter(t => !q || [t.name, t.desc, t.pack, pk(t.pack)?.name, catName(t), brandTitle(brandById(t.brand_id)), ...(t.tags || [])].join(' ').toLowerCase().includes(q.toLowerCase()))
   .sort((a, b) => tplRank(a) - tplRank(b));
-const tplBadge = t => brandById(ctxBrand())?.tpl === t.id ? '<span class="badge l"><i class="ti ti-star-filled"></i> Mặc định</span>'
+// C45 (S31 M219): mẫu có sẵn chưa chuyển sang bản 2 (khối module liền) có nhãn "Chưa tách element"; mẫu của tôi không gắn
+const tplV1 = t => !t.user && t.v !== 2;
+const V1_TIP = 'Mẫu này còn là khối liền: sau khi áp, bấm Rã thành element ở Thuộc tính của từng khối để sửa từng phần';
+const tplBadge = t => (tplV1(t) ? `<span class="badge b" title="${V1_TIP}">Chưa tách element</span>` : '') + tplBadge0(t);
+const tplBadge0 = t => brandById(ctxBrand())?.tpl === t.id ? '<span class="badge l"><i class="ti ti-star-filled"></i> Mặc định</span>'
   : ownTpl(t) ? `<span class="badge l" title="${esc(brandTitle(brandById(t.brand_id)))}">Thương hiệu</span>` : t.user ? '<span class="badge l">Của tôi</span>' : '';
 const TP = { cat: 'Tất cả', q: '', aspect: '', list: [], cur: null };
 function tplPop(html, wide) {
@@ -165,7 +169,7 @@ function openTplDetail(id, list) {
         ${n > 1 ? `<button class="icon" data-tpnav="-1" title="Mẫu trước (←)"><i class="ti ti-chevron-left"></i></button><span class="muted">${i + 1}/${n}</span><button class="icon" data-tpnav="1" title="Mẫu sau (→)"><i class="ti ti-chevron-right"></i></button>` : ''}
         <button class="icon" data-tpclose title="Đóng (Esc)"><i class="ti ti-x"></i></button></div>
       <h2>${esc(t.name || t.id)}</h2>
-      <div class="tdtags"><span class="pill">${esc(catName(t))}</span><span class="pill">${esc(p?.icon || '')} ${esc(p?.name || t.pack || '')}</span><span class="pill">${esc(t.aspect || '9:16')}</span>${t.base_dur ? `<span class="pill">~${Math.round(t.base_dur)} giây</span>` : ''}${t.user ? '<span class="pill acc">Của tôi</span>' : ''}</div>
+      <div class="tdtags"><span class="pill">${esc(catName(t))}</span><span class="pill">${esc(p?.icon || '')} ${esc(p?.name || t.pack || '')}</span><span class="pill">${esc(t.aspect || '9:16')}</span>${t.base_dur ? `<span class="pill">~${Math.round(t.base_dur)} giây</span>` : ''}${t.user ? '<span class="pill acc">Của tôi</span>' : ''}${tplV1(t) ? `<span class="pill" title="${V1_TIP}">Chưa tách element</span>` : ''}</div>
       ${t.desc ? `<p class="tddesc">${esc(t.desc)}</p>` : ''}
       ${t.needs?.length ? `<div class="tdneeds"><b><i class="ti ti-checklist"></i> Bạn cần chuẩn bị</b><ul>${t.needs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
       ${t.tags?.length ? `<div class="tdkw">${t.tags.map(x => `<span>#${esc(x)}</span>`).join('')}</div>` : ''}

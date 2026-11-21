@@ -148,6 +148,11 @@ const shiftT = (o, T) => JSON.parse(JSON.stringify(o), (k, v) => (['t', 't0', 't
 // a START at t < 3 s stays, t > base_dur − 4 s is anchored to the end, anything else is scaled by duration / base_dur.
 // Only whole-video scenes (frames, tickers, progress bars: ≥ 40 % of base_dur, HyperFrames blocks excepted, or start-to-end) stretch with the video; every
 // other scene keeps its own length (shrinks on shorter clips, grows ≤ 25 % on longer ones) so a 4 s card never becomes 30 s.
+// S31 M219, mẫu bản 2 (nhóm element, trường grp): cả nhóm đặt lại như MỘT scene từ t0 / t1 của nhóm (một độ lệch, một hệ số f):
+// điểm vào (t0, t, *_t, strike_at) dời theo nhóm, khoảng cách giữa các phần giữ nguyên (co theo f khi f < 1); điểm ra (t1, out) theo f;
+// anim_delay không đổi. Đổi hướng 16:9 ↔ 9:16 theo hộp bao của nhóm: dời cả nhóm về giữa ngang, y theo tỉ lệ khung, co cùng một tỉ lệ
+// khi hộp bao không vừa. Mỗi lần áp, id nhóm đổi mới (g<n>, như GroupCore.remapGroups) không trùng nhóm người dùng; nhóm một phần thì bỏ.
+// Mẫu không có grp (mọi mẫu bản 1) chạy y như trước (scripts/tests/s31_tplv2.test.mjs so từng byte).
 function applyTemplate(tl, tpl, captions, title) {
   const dur = tl.duration, base = tpl.base_dur || dur, d = dur - base, k = dur / base;
   const at = t => (t == null ? t : Math.round((t < 3 ? t : t > base - 4 ? t + d : t * k) * 100) / 100);
@@ -160,6 +165,23 @@ function applyTemplate(tl, tpl, captions, title) {
     let n0 = at(s.t0); const n1 = Math.min(dur, n0 + nl);
     if (n1 - n0 < Math.min(nl, .8)) n0 = Math.max(0, n1 - nl);
     return remap(s, v => n0 + (v - s.t0) * (n1 - n0) / Math.max(.01, len));
+  };
+  // M219: khung thời gian mới của cả nhóm (span = {t0, t1, keep, type}) theo đúng luật retime ở trên
+  const spanOf = g => {
+    if (whole(g)) return [at(g.t0), at(g.t1)];
+    const len = g.t1 - g.t0, nl = len * Math.min(k, 1.25);
+    let n0 = at(g.t0); const n1 = Math.min(dur, n0 + nl);
+    if (n1 - n0 < Math.min(nl, .8)) n0 = Math.max(0, n1 - nl);
+    return [n0, n1];
+  };
+  const START = /^(t|t0|strike_at)$|_t$/;
+  const retimeGroup = list => {
+    const ts = list.filter(s => s.t0 != null && s.t1 != null);
+    if (!ts.length) return list.map(retime);
+    const G = { t0: Math.min(...ts.map(s => s.t0)), t1: Math.max(...ts.map(s => s.t1)), keep: ts.some(s => s.keep), type: ts.every(s => s.type === 'hf') ? 'hf' : 'grp' };
+    const [n0, n1] = spanOf(G), f = (n1 - n0) / Math.max(.01, G.t1 - G.t0), g = Math.min(1, f);
+    return list.map(s => (s.t0 == null || s.t1 == null ? retime(s)
+      : JSON.parse(JSON.stringify(s), (key, v) => (TK.test(key) && typeof v === 'number' ? Math.max(0, Math.min(dur, r2(n0 + (v - G.t0) * (START.test(key) ? g : f)))) : v))));
   };
   // M94: a 16:9 template on a vertical video (or 9:16 on a landscape one): its x/y were laid out for the other design space
   // (1280×720 / 720×1280), so a card at x=900 sat outside a 720-wide frame. Centre such cards horizontally (modules' default)
@@ -179,6 +201,56 @@ function applyTemplate(tl, tpl, captions, title) {
     if (typeof o.py === 'number') o.py = Math.round(o.py * DH / TH);
     return o;
   };
+  // M219: hộp (px thiết kế) của một element: card (góc trên trái), dòng chữ (x / y tâm, align left = x mép trái), x / y + size (icon…)
+  const ELEM = /^(text|shape|photo|sticker|celem|icon|emoji_pop)$/;
+  const rectsOf = s => {
+    if (!ELEM.test(s.type)) return [];
+    if (s.card && typeof s.card.x === 'number') return [{ x: s.card.x, y: s.card.y, w: s.card.w || 0, h: s.card.h || 0 }];
+    if (Array.isArray(s.lines)) return s.lines.filter(L => typeof L.x === 'number' && typeof L.y === 'number').map(L => {
+      const sz = L.size || 56, w = L.w || sz * .55 * [...String(L.text || '')].length, h = sz * (L.lh || 1.3);
+      return { x: L.align === 'left' ? L.x : L.align === 'right' ? L.x - w : L.x - w / 2, y: L.y - h / 2, w, h };
+    });
+    if (typeof s.x === 'number' && typeof s.y === 'number') { const z = s.size || 96; return [{ x: s.x - z / 2, y: s.y - z / 2, w: z, h: z }]; }
+    return [];
+  };
+  const reaspectGroup = list0 => {
+    const list = list0.map(s0 => { const { on_vertical, on_landscape, ...s } = s0, ov = tv ? on_vertical : on_landscape; if (ov) Object.assign(s, ov); return { s, ov }; });
+    if (!flip) return list.map(x => x.s);
+    const rs = list.filter(x => !x.ov).flatMap(x => rectsOf(x.s));
+    if (!rs.length) return list.map(x => (x.ov ? x.s : reaspect(x.s)));
+    const bx = Math.min(...rs.map(r => r.x)), by = Math.min(...rs.map(r => r.y)), bw = Math.max(...rs.map(r => r.x + r.w)) - bx, bh = Math.max(...rs.map(r => r.y + r.h)) - by;
+    const m = DW * .04, sc = Math.min(1, (DW - 2 * m) / Math.max(1, bw), (DH - 2 * m) / Math.max(1, bh));
+    const cl = (v, half, D) => Math.min(D - m - half, Math.max(m + half, v));
+    const cx = bx + bw / 2, cy = by + bh / 2, nx = cl(DW / 2, bw * sc / 2, DW), ny = cl(cy * DH / TH, bh * sc / 2, DH);
+    const X = v => r2(nx + (v - cx) * sc), Y = v => r2(ny + (v - cy) * sc), S = v => (typeof v === 'number' ? r2(v * sc) : v);
+    return list.map(({ s, ov }) => {
+      if (ov) return s;
+      const o = { ...s };
+      if (o.card && typeof o.card.x === 'number') o.card = { ...o.card, x: X(o.card.x), y: Y(o.card.y), w: S(o.card.w), h: S(o.card.h), r: S(o.card.r) };
+      if (Array.isArray(o.lines)) o.lines = o.lines.map(L => ({ ...L, ...(typeof L.x === 'number' ? { x: X(L.x) } : {}), ...(typeof L.y === 'number' ? { y: Y(L.y) } : {}), size: S(L.size), w: S(L.w) }));
+      if (typeof o.x === 'number') o.x = X(o.x);
+      if (typeof o.y === 'number') o.y = Y(o.y);
+      if (typeof o.px === 'number') o.px = X(o.px);
+      if (typeof o.py === 'number') o.py = Y(o.py);
+      if (ELEM.test(o.type) && typeof o.size === 'number') o.size = S(o.size);
+      for (const kk of Object.keys(o)) if (o[kk] === undefined) delete o[kk];
+      if (o.card) for (const kk of Object.keys(o.card)) if (o.card[kk] === undefined) delete o.card[kk];
+      if (o.lines) o.lines = o.lines.map(L => { for (const kk of Object.keys(L)) if (L[kk] === undefined) delete L[kk]; return L; });
+      return o;
+    });
+  };
+  // scene của mẫu → scene đã đặt lại; nhóm (grp) xử lý chung, scene lẻ như bản 1. Thứ tự scene giữ nguyên.
+  const placeOwn = (scenes, used) => {
+    const out = scenes.map(() => null), byG = {};
+    scenes.forEach((s, i) => { if (s && s.grp) (byG[s.grp] = byG[s.grp] || []).push(i); });
+    let n = 0; for (const id of used) { const mm = /^g(\d+)$/.exec(id || ''); if (mm) n = Math.max(n, +mm[1]); }
+    for (const [, idx] of Object.entries(byG)) {
+      if (idx.length < 2) continue;
+      const id = 'g' + (++n), done = reaspectGroup(retimeGroup(idx.map(i => scenes[i])));
+      idx.forEach((i, j) => { out[i] = { ...done[j], grp: id, _tpl: true }; });
+    }
+    return scenes.map((s, i) => out[i] || (() => { const o = { ...reaspect(retime(s)), _tpl: true }; if (o.grp) { delete o.grp; delete o.grp_name; } return o; })());
+  };
   tl.pack = tpl.pack || tl.pack;
   if (tpl.caption_style != null) tl.caption_style = tpl.caption_style || undefined;
   if (tpl.brand) tl.brand = { ...tpl.brand, ...(tl.brand || {}) };
@@ -187,8 +259,9 @@ function applyTemplate(tl, tpl, captions, title) {
   const keep = (tl.scenes || []).filter(s => !s._recipe && !s._tpl);
   const r = tpl.use_recipe !== false && pack?.recipe ? pack.recipe({ dur, captions: captions || [], brand: { ...BR(), ...(tl.brand || {}) }, vertical: (tl.height || 1920) > (tl.width || 1080), title: title || tpl.title, opts: tpl.recipe_opts || {} }) : {};
   if (r.caption_style != null && tpl.caption_style == null) tl.caption_style = r.caption_style || undefined;
-  const own = (tpl.scenes || []).map(s => ({ ...reaspect(retime(s)), _tpl: true }));
-  tl.scenes = [...keep, ...(r.scenes || []).map(s => ({ ...s, _recipe: true })), ...own];
+  const rs = (r.scenes || []).map(s => ({ ...s, _recipe: true })), tsc = tpl.scenes || [];
+  const own = tsc.some(s => s && s.grp) ? placeOwn(tsc, [...keep, ...rs].map(s => s.grp).filter(Boolean)) : tsc.map(s => ({ ...reaspect(retime(s)), _tpl: true }));
+  tl.scenes = [...keep, ...rs, ...own];
   const fx = [...(r.fx || []), ...(tpl.fx || []).map(retime)];
   if (fx.length) tl.fx = [...(tl.fx || []).filter(f => !f._recipe), ...fx.map(f => ({ ...f, _recipe: true }))];
   const music = tpl.music || r.music;

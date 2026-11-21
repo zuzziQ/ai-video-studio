@@ -1,5 +1,6 @@
 {
  "id": "bds-can-ho-sang-trong",
+ "v": 2,
  "name": "Căn hộ sang trọng",
  "category": "bds",
  "aspect": "9:16",
@@ -33,51 +34,791 @@
  },
  "scenes": [
   {
-   "type": "re_specs",
    "t0": 2.9,
-   "t1": 5.0,
-   "x": 360,
-   "y": 800,
-   "size": 52,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 82.7,
+    "y": 605.2,
+    "w": 554.7,
+    "h": 389.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ thông số",
+    "w": 554.7,
+    "h": 389.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 554.7,
+      "h": 389.6,
+      "r": 20.8,
+      "fill": {
+       "from": "rgba(39,63,80,0.9)",
+       "to": "rgba(15,42,61,0.93)",
+       "angle": 160
+      },
+      "stroke": "rgba(201,163,91,0.45)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 26,
+       "blur": 60,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 25.1,
+      "y": 39.7,
+      "w": 29.5,
+      "h": 1.7,
+      "fill": "#C9A35B"
+     }
+    ]
+   },
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
    "hideCaptions": true,
-   "title": "Thông tin căn hộ",
-   "items": [
+   "lines": [
     {
-     "icon": "area",
-     "value": "75 m²",
-     "label": "Diện tích"
-    },
-    {
-     "icon": "bed",
-     "value": "2",
-     "label": "Phòng ngủ"
-    },
-    {
-     "icon": "bath",
-     "value": "2",
-     "label": "WC"
-    },
-    {
-     "icon": "compass",
-     "value": "Đông Nam",
-     "label": "Hướng"
-    },
-    {
-     "icon": "doc",
-     "value": "Sổ hồng",
-     "label": "Pháp lý"
-    },
-    {
-     "icon": "building",
-     "value": "Tầng 18",
-     "label": "Vị trí"
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Thông tin căn hộ",
+     "x": 149.4,
+     "y": 646.6,
+     "align": "left",
+     "size": 26,
+     "lh": 1.25,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.1
     }
-   ]
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 107.8,
+    "y": 681.9,
+    "w": 161.2,
+    "h": 138.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Diện tích",
+    "w": 161.2,
+    "h": 138.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 161.2,
+      "h": 138.7,
+      "r": 15.6,
+      "fill": "rgba(246,241,231,0.05)",
+      "stroke": "rgba(201,163,91,0.22)",
+      "sw": 1
+     },
+     {
+      "k": "round",
+      "x": 55.5,
+      "y": 16.5,
+      "w": 50.3,
+      "h": 50.3,
+      "r": 25.1,
+      "fill": "rgba(201,163,91,0.1)",
+      "stroke": "rgba(201,163,91,0.75)",
+      "sw": 1.5
+     }
+    ]
+   },
+   "anim_delay": 0.3,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "icon",
+   "icon": "re:area",
+   "x": 188.4,
+   "y": 723.5,
+   "size": 26,
+   "color": "#C9A35B",
+   "sw": 1.6,
+   "anim": "pop",
+   "hideCaptions": true,
+   "anim_delay": 0.3,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "75 m²",
+     "x": 188.4,
+     "y": 772,
+     "size": 22.5,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F6F1E7",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "DIỆN TÍCH",
+     "x": 188.4,
+     "y": 798,
+     "size": 12.1,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(246,241,231,0.6)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 279.4,
+    "y": 681.9,
+    "w": 161.2,
+    "h": 138.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Phòng ngủ",
+    "w": 161.2,
+    "h": 138.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 161.2,
+      "h": 138.7,
+      "r": 15.6,
+      "fill": "rgba(246,241,231,0.05)",
+      "stroke": "rgba(201,163,91,0.22)",
+      "sw": 1
+     },
+     {
+      "k": "round",
+      "x": 55.5,
+      "y": 16.5,
+      "w": 50.3,
+      "h": 50.3,
+      "r": 25.1,
+      "fill": "rgba(201,163,91,0.1)",
+      "stroke": "rgba(201,163,91,0.75)",
+      "sw": 1.5
+     }
+    ]
+   },
+   "anim_delay": 0.42,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "icon",
+   "icon": "re:bed",
+   "x": 360,
+   "y": 723.5,
+   "size": 26,
+   "color": "#C9A35B",
+   "sw": 1.6,
+   "anim": "pop",
+   "hideCaptions": true,
+   "anim_delay": 0.42,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "2",
+     "x": 360,
+     "y": 772,
+     "size": 22.5,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F6F1E7",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.42
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "PHÒNG NGỦ",
+     "x": 360,
+     "y": 798,
+     "size": 12.1,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(246,241,231,0.6)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.42
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 451,
+    "y": 681.9,
+    "w": 161.2,
+    "h": 138.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "WC",
+    "w": 161.2,
+    "h": 138.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 161.2,
+      "h": 138.7,
+      "r": 15.6,
+      "fill": "rgba(246,241,231,0.05)",
+      "stroke": "rgba(201,163,91,0.22)",
+      "sw": 1
+     },
+     {
+      "k": "round",
+      "x": 55.5,
+      "y": 16.5,
+      "w": 50.3,
+      "h": 50.3,
+      "r": 25.1,
+      "fill": "rgba(201,163,91,0.1)",
+      "stroke": "rgba(201,163,91,0.75)",
+      "sw": 1.5
+     }
+    ]
+   },
+   "anim_delay": 0.54,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "icon",
+   "icon": "re:bath",
+   "x": 531.6,
+   "y": 723.5,
+   "size": 26,
+   "color": "#C9A35B",
+   "sw": 1.6,
+   "anim": "pop",
+   "hideCaptions": true,
+   "anim_delay": 0.54,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "2",
+     "x": 531.6,
+     "y": 772,
+     "size": 22.5,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F6F1E7",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.54
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "WC",
+     "x": 531.6,
+     "y": 798,
+     "size": 12.1,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(246,241,231,0.6)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.54
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 107.8,
+    "y": 831,
+    "w": 161.2,
+    "h": 138.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Hướng",
+    "w": 161.2,
+    "h": 138.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 161.2,
+      "h": 138.7,
+      "r": 15.6,
+      "fill": "rgba(246,241,231,0.05)",
+      "stroke": "rgba(201,163,91,0.22)",
+      "sw": 1
+     },
+     {
+      "k": "round",
+      "x": 55.5,
+      "y": 16.5,
+      "w": 50.3,
+      "h": 50.3,
+      "r": 25.1,
+      "fill": "rgba(201,163,91,0.1)",
+      "stroke": "rgba(201,163,91,0.75)",
+      "sw": 1.5
+     }
+    ]
+   },
+   "anim_delay": 0.66,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "icon",
+   "icon": "re:compass",
+   "x": 188.4,
+   "y": 872.6,
+   "size": 26,
+   "color": "#C9A35B",
+   "sw": 1.6,
+   "anim": "pop",
+   "hideCaptions": true,
+   "anim_delay": 0.66,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Đông Nam",
+     "x": 188.4,
+     "y": 921,
+     "size": 22.5,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F6F1E7",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.66
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "HƯỚNG",
+     "x": 188.4,
+     "y": 947,
+     "size": 12.1,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(246,241,231,0.6)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.66
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 279.4,
+    "y": 831,
+    "w": 161.2,
+    "h": 138.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Pháp lý",
+    "w": 161.2,
+    "h": 138.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 161.2,
+      "h": 138.7,
+      "r": 15.6,
+      "fill": "rgba(246,241,231,0.05)",
+      "stroke": "rgba(201,163,91,0.22)",
+      "sw": 1
+     },
+     {
+      "k": "round",
+      "x": 55.5,
+      "y": 16.5,
+      "w": 50.3,
+      "h": 50.3,
+      "r": 25.1,
+      "fill": "rgba(201,163,91,0.1)",
+      "stroke": "rgba(201,163,91,0.75)",
+      "sw": 1.5
+     }
+    ]
+   },
+   "anim_delay": 0.78,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "icon",
+   "icon": "re:doc",
+   "x": 360,
+   "y": 872.6,
+   "size": 26,
+   "color": "#C9A35B",
+   "sw": 1.6,
+   "anim": "pop",
+   "hideCaptions": true,
+   "anim_delay": 0.78,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Sổ hồng",
+     "x": 360,
+     "y": 921,
+     "size": 22.5,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F6F1E7",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.78
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "PHÁP LÝ",
+     "x": 360,
+     "y": 947,
+     "size": 12.1,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(246,241,231,0.6)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.78
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "celem",
+   "card": {
+    "x": 451,
+    "y": 831,
+    "w": 161.2,
+    "h": 138.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vị trí",
+    "w": 161.2,
+    "h": 138.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 161.2,
+      "h": 138.7,
+      "r": 15.6,
+      "fill": "rgba(246,241,231,0.05)",
+      "stroke": "rgba(201,163,91,0.22)",
+      "sw": 1
+     },
+     {
+      "k": "round",
+      "x": 55.5,
+      "y": 16.5,
+      "w": 50.3,
+      "h": 50.3,
+      "r": 25.1,
+      "fill": "rgba(201,163,91,0.1)",
+      "stroke": "rgba(201,163,91,0.75)",
+      "sw": 1.5
+     }
+    ]
+   },
+   "anim_delay": 0.9,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "icon",
+   "icon": "re:building",
+   "x": 531.6,
+   "y": 872.6,
+   "size": 26,
+   "color": "#C9A35B",
+   "sw": 1.6,
+   "anim": "pop",
+   "hideCaptions": true,
+   "anim_delay": 0.9,
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Tầng 18",
+     "x": 531.6,
+     "y": 921,
+     "size": 22.5,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F6F1E7",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.9
+    }
+   ],
+   "xpl": "re_specs"
+  },
+  {
+   "t0": 2.9,
+   "t1": 5,
+   "grp": "re_specs_1",
+   "grp_name": "Thông tin căn hộ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "VỊ TRÍ",
+     "x": 531.6,
+     "y": 947,
+     "size": 12.1,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(246,241,231,0.6)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.9
+    }
+   ],
+   "xpl": "re_specs"
   },
   {
    "type": "re_gallery",
-   "t0": 5.0,
-   "t1": 8.0,
+   "t0": 5,
+   "t1": 8,
    "mode": "full",
    "per": 0.75,
    "images": [
@@ -94,18 +835,245 @@
    ]
   },
   {
-   "type": "re_price",
-   "t0": 8.0,
+   "t0": 8,
    "t1": 10.6,
-   "x": 360,
-   "y": 700,
-   "size": 60,
-   "value": "3,2",
-   "unit": "tỷ",
-   "old": "3,5 tỷ",
-   "per_m2": "~ 43 triệu/m² (ví dụ)",
-   "ribbon": "GIÁ TỐT",
-   "count_dur": 1.0
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "celem",
+   "card": {
+    "x": 80,
+    "y": 535.7,
+    "w": 560,
+    "h": 328.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ giá",
+    "w": 560,
+    "h": 328.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 328.6,
+      "r": 24,
+      "fill": {
+       "from": "rgba(39,63,80,0.9)",
+       "to": "rgba(15,42,61,0.93)",
+       "angle": 160
+      },
+      "stroke": "rgba(201,163,91,0.45)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 26,
+       "blur": 60,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 418,
+      "y": 32,
+      "w": 170,
+      "h": 38,
+      "fill": "#B3322A",
+      "rot": 45
+     },
+     {
+      "k": "text",
+      "x": 418,
+      "y": 32,
+      "w": 170,
+      "h": 38,
+      "text": "GIÁ TỐT",
+      "font": "Be Vietnam Pro",
+      "size": 17,
+      "weight": 800,
+      "color": "#FFFFFF",
+      "rot": 45,
+      "lh": 1
+     }
+    ]
+   },
+   "xpl": "re_price"
+  },
+  {
+   "t0": 8,
+   "t1": 10.6,
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "GIÁ BÁN",
+     "x": 360,
+     "y": 577.1,
+     "size": 16,
+     "weight": 700,
+     "color": "#C9A35B",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif"
+    }
+   ],
+   "xpl": "re_price"
+  },
+  {
+   "t0": 8,
+   "t1": 10.6,
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "3,5 tỷ",
+     "x": 360,
+     "y": 616.4,
+     "size": 26,
+     "lh": 1.3,
+     "weight": 500,
+     "color": "rgba(246,241,231,0.55)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "re_price"
+  },
+  {
+   "t0": 8,
+   "t1": 10.6,
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "shape",
+   "shape": "line",
+   "card": {
+    "x": 315.4,
+    "y": 614.8,
+    "w": 89.1,
+    "h": 6
+   },
+   "stroke": "#D9534A",
+   "stroke_w": 2.5,
+   "anim": "wipe",
+   "rot": -4,
+   "anim_delay": 0.45,
+   "xpl": "re_price"
+  },
+  {
+   "t0": 8,
+   "t1": 10.6,
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "3,2",
+     "x": 250.4,
+     "y": 707.2,
+     "align": "left",
+     "size": 118,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#C9A35B",
+     "font": "'Playfair Display',Georgia,serif",
+     "count": 1,
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "re_price"
+  },
+  {
+   "t0": 8,
+   "t1": 10.6,
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "tỷ",
+     "x": 424.8,
+     "y": 735.5,
+     "align": "left",
+     "size": 44.8,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "re_price"
+  },
+  {
+   "t0": 8,
+   "t1": 10.6,
+   "grp": "re_price_1",
+   "grp_name": "Giá bán",
+   "type": "celem",
+   "card": {
+    "x": 218.7,
+    "y": 785,
+    "w": 282.6,
+    "h": 46.3
+   },
+   "spec": {
+    "v": 1,
+    "name": "Giá / m²",
+    "w": 282.6,
+    "h": 46.3,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 282.6,
+      "h": 46.3,
+      "stroke": "rgba(201,163,91,0.6)",
+      "sw": 1
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 282.6,
+      "h": 46.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 21,
+      "weight": 600,
+      "color": "#F6F1E7"
+     }
+    ]
+   },
+   "text": "~ 43 triệu/m² (ví dụ)",
+   "anim_delay": 1.3,
+   "xpl": "re_price"
   },
   {
    "type": "re_stamp",

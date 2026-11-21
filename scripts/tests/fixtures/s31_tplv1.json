@@ -1,0 +1,354 @@
+{
+ "ai-bubble-prompt.json": {
+  "tpl": "83e308a5a25299aa",
+  "out": "1574c72fd33a842b"
+ },
+ "ai-clean-os.json": {
+  "tpl": "0b202ba5a7741e6b",
+  "out": "5b00806751a0e349"
+ },
+ "ai-hype-cam-ngang.json": {
+  "tpl": "52cdcca1b70ea2de",
+  "out": "fdf168af301282c1"
+ },
+ "ai-neon-cong-cu.json": {
+  "tpl": "5f7e3fde14358fc0",
+  "out": "0d3c48bf9cf7bfb1"
+ },
+ "ai-quet-hologram.json": {
+  "tpl": "dc512b49b8cbeaa1",
+  "out": "32702f1f262d5572"
+ },
+ "ai-tin-ai-slate.json": {
+  "tpl": "47a36b7f24953b07",
+  "out": "1a2f09042fd88093"
+ },
+ "bds-ban-tin-bds.json": {
+  "tpl": "7a128e748682a41c",
+  "out": "4703ccfa179e78e3"
+ },
+ "bds-biet-thu-toi-gian.json": {
+  "tpl": "d7ffd72db9819371",
+  "out": "73a483de3965c822"
+ },
+ "bds-can-ho-ngang.json": {
+  "tpl": "e59dfa82ae87241c",
+  "out": "7be766e2bcf43e6b"
+ },
+ "bds-can-ho-sang-trong.json": {
+  "tpl": "0605a00e8422e6ba",
+  "out": "a63fbca1a9b580be"
+ },
+ "bds-du-an-greenscreen.json": {
+  "tpl": "4ab6c6ec61f8bcf8",
+  "out": "4dfb27701728a489"
+ },
+ "bds-nha-pho-xanh.json": {
+  "tpl": "2516547fa174e9c3",
+  "out": "35007ba043da7392"
+ },
+ "bds-noi-that-truoc-sau.json": {
+  "tpl": "6cde1fe8b08530a1",
+  "out": "01351c1cd3d80bd1"
+ },
+ "bds-photo-tour-nhip.json": {
+  "tpl": "c927490e2a3aa752",
+  "out": "c4ff0f977067bc8d"
+ },
+ "bh-bubble-chot-don.json": {
+  "tpl": "4a6bd1f2c840b84b",
+  "out": "1cfacdec5f8243e1"
+ },
+ "bh-don-hang-do-ve.json": {
+  "tpl": "201d82e53792da62",
+  "out": "b04f7afb172bd743"
+ },
+ "bh-don-hang-ngang.json": {
+  "tpl": "631569fd6230a51c",
+  "out": "04e3f16494f79998"
+ },
+ "bh-flash-sale-coupon.json": {
+  "tpl": "7ed38d817b945efc",
+  "out": "20263f69ce373af6"
+ },
+ "bh-khach-hang-noi-gi.json": {
+  "tpl": "4089d0697fb50e70",
+  "out": "675aa1b97407a21b"
+ },
+ "bh-kinetic-cta.json": {
+  "tpl": "09859e439fae6c82",
+  "out": "b69fd1749b4f99d5"
+ },
+ "bh-livestream-ngang.json": {
+  "tpl": "6c80bc2f6945cc39",
+  "out": "e1dac9b9ff09262d"
+ },
+ "bh-san-pham-theo-nhip.json": {
+  "tpl": "1c662c78883a5f05",
+  "out": "24b49a856d8f75b6"
+ },
+ "bh-tap-chi-pop.json": {
+  "tpl": "c0820bced58ae9be",
+  "out": "a8ef17e0f88c7221"
+ },
+ "bh-truoc-sau-so-sanh.json": {
+  "tpl": "2d639b3edb10205f",
+  "out": "141234bc4a1ceeba"
+ },
+ "bh-uu-dai-co-han.json": {
+  "tpl": "d2b56122581a72f9",
+  "out": "d14e9e0729c61c55"
+ },
+ "cs-chu-dong-vang.json": {
+  "tpl": "bb6c4cd8c4c02220",
+  "out": "01135d7a1adfed5c"
+ },
+ "cs-danh-sach-seoul.json": {
+  "tpl": "eb073fa05cb63deb",
+  "out": "8c7924f7dc4b07fe"
+ },
+ "cs-dien-anh-film.json": {
+  "tpl": "ae67c2bef42e45a4",
+  "out": "59c53513c52dcddf"
+ },
+ "cs-dien-anh.json": {
+  "tpl": "1b0d305b495d172f",
+  "out": "35a1f8bab98651e9"
+ },
+ "cs-giay-thu-cong.json": {
+  "tpl": "5830086ab28af86f",
+  "out": "14dadc279666be34"
+ },
+ "cs-goc-nhin-slate.json": {
+  "tpl": "3598b4f2f5fbedf1",
+  "out": "4653b9820dac58cd"
+ },
+ "cs-hanh-trinh-ngang.json": {
+  "tpl": "11f0dfacc2989556",
+  "out": "8e168e878561dc20"
+ },
+ "cs-hoi-dap-doi-song.json": {
+  "tpl": "7a8dc8ce23f95482",
+  "out": "e86ce3f2a2050b5c"
+ },
+ "cs-ke-chuyen-am-ap.json": {
+  "tpl": "edece5045e6a712a",
+  "out": "efaaccbef0d407c7"
+ },
+ "cs-luoi-thuy-si.json": {
+  "tpl": "b3935ae82012c53b",
+  "out": "412185f446b57248"
+ },
+ "cs-neon-dem-khuya.json": {
+  "tpl": "ab87a18e98cea35e",
+  "out": "004d2cee42a1a0a6"
+ },
+ "cs-phim-tai-lieu.json": {
+  "tpl": "b759b42917a2581e",
+  "out": "960a4f40389362e8"
+ },
+ "cs-pov-hanh-trinh.json": {
+  "tpl": "babd7a41e2a055ef",
+  "out": "a33a0bfc82d8aab0"
+ },
+ "cs-tap-chi-editorial.json": {
+  "tpl": "2e409010c551230e",
+  "out": "279fa364f4b1571f"
+ },
+ "cs-toi-gian-sang-trong.json": {
+  "tpl": "19c5122704a9f0dd",
+  "out": "7fccccadfc1beb2e"
+ },
+ "dn-ban-tin-doanh-nghiep.json": {
+  "tpl": "faa8df1206def19b",
+  "out": "dd3cd5bf230cedeb"
+ },
+ "dn-bao-cao-ngang.json": {
+  "tpl": "18635c25ac809177",
+  "out": "37acdd8a580dd42c"
+ },
+ "dn-bao-cao-so-lieu.json": {
+  "tpl": "b91ed6e716de70ee",
+  "out": "e18e5bc5d2e4f38d"
+ },
+ "dn-cau-chuyen-so-lieu.json": {
+  "tpl": "c5a4c96435f14533",
+  "out": "e1c61f43b193166d"
+ },
+ "dn-demo-phan-mem.json": {
+  "tpl": "8d4daa3a9b1bf6a2",
+  "out": "b88623b95a801b87"
+ },
+ "dn-gioi-thieu-cong-ty.json": {
+  "tpl": "43c0495b2d690414",
+  "out": "a6207bfc76e72077"
+ },
+ "dn-gon-sach-doanh-nhan.json": {
+  "tpl": "d88b25cb732b469e",
+  "out": "ffa4553d8a8d727d"
+ },
+ "dn-keynote-ngang.json": {
+  "tpl": "7dc3bea30a892b64",
+  "out": "9b2990f4f3606f78"
+ },
+ "dn-quy-trinh-dich-vu.json": {
+  "tpl": "fffac93e061bf409",
+  "out": "b6bd3a2c36d29914"
+ },
+ "dn-ra-mat-ngang.json": {
+  "tpl": "a8366cda16410061",
+  "out": "3178232850aa9bd1"
+ },
+ "dn-ra-mat-san-pham.json": {
+  "tpl": "33d7846cfb5fe1a6",
+  "out": "5d8c5e4488f837f0"
+ },
+ "dn-ra-mat-tim.json": {
+  "tpl": "1fac18d65006c953",
+  "out": "3a215c91bb695b36"
+ },
+ "dn-saas-ngang.json": {
+  "tpl": "08c7bf165a3402bd",
+  "out": "5c3bb7e50fd23cf6"
+ },
+ "dn-su-kien-hoi-thao.json": {
+  "tpl": "184e4e5bf54f87b9",
+  "out": "3f4a33a375b98425"
+ },
+ "dn-tuyen-dung.json": {
+  "tpl": "3a5ffe5421bb1d98",
+  "out": "34a120612201eff2"
+ },
+ "kh-bai-giang-xanh.json": {
+  "tpl": "231c09334eb7b826",
+  "out": "898b624f9283e636"
+ },
+ "kh-bang-trang-code.json": {
+  "tpl": "3635e2d0b048ba66",
+  "out": "ec62c3da8e345b28"
+ },
+ "kh-bang-ve-tay.json": {
+  "tpl": "f02e7439a3b0cbe2",
+  "out": "08f1689e9a3123e4"
+ },
+ "kh-bo-the-buoc.json": {
+  "tpl": "3759c0b9382f795a",
+  "out": "9a3b263bf1817ddd"
+ },
+ "kh-chia-man-hinh.json": {
+  "tpl": "cf702b405e39f8a2",
+  "out": "90dcce85441e4465"
+ },
+ "kh-hoat-hinh-giai-thich.json": {
+  "tpl": "c4e48220ec332544",
+  "out": "3268009191d9354e"
+ },
+ "kh-hoi-dap-hoc-vien.json": {
+  "tpl": "81406d013fcede5b",
+  "out": "34366c5d1e77d257"
+ },
+ "kh-keynote-thuyet-trinh.json": {
+  "tpl": "433929b268d86fa1",
+  "out": "8bf43ee63b65e94a"
+ },
+ "kh-man-hinh-sau-lung.json": {
+  "tpl": "3ea95953c3d13437",
+  "out": "a75fcca2bdd2fcb0"
+ },
+ "kh-screencast-ngang.json": {
+  "tpl": "e20bb8de22a3f67d",
+  "out": "2eac7dc1d6a788b6"
+ },
+ "kh-top-5-meo-hoc.json": {
+  "tpl": "a32e8fabf13a978f",
+  "out": "ee4ba1d8d660f945"
+ },
+ "kh-tutorial-phat-sang.json": {
+  "tpl": "29d085082f839ec0",
+  "out": "b59137cffb393744"
+ },
+ "khac-meme-vui-nhon.json": {
+  "tpl": "f86522413c0d0f3b",
+  "out": "e47bebcb0078877d"
+ },
+ "khac-podcast-2-nguoi-doc.json": {
+  "tpl": "3fc7d7e05b04455d",
+  "out": "b038bbcc72cce4ad"
+ },
+ "khac-podcast-2-nguoi-ngang.json": {
+  "tpl": "81285227e292d882",
+  "out": "34ac15ec3efa051f"
+ },
+ "khac-podcast-quanh-mat.json": {
+  "tpl": "49ad6f62b925299b",
+  "out": "f722372fb794c031"
+ },
+ "khac-podcast-result.json": {
+  "tpl": "7b3eaefd274b9f14",
+  "out": "b303d1f24d11db87"
+ },
+ "khac-podcast-studio-vang.json": {
+  "tpl": "91a7c0667ce6e312",
+  "out": "4ebcfb204911e72c"
+ },
+ "rv-danh-gia-chi-tiet.json": {
+  "tpl": "2a280b50f0b124aa",
+  "out": "e59b65836bc7269a"
+ },
+ "rv-dap-hop.json": {
+  "tpl": "9af6f02c15750408",
+  "out": "9fb5184ce8414042"
+ },
+ "rv-my-pham-truoc-sau.json": {
+  "tpl": "0375741593dba2f2",
+  "out": "cb4702e72204fa74"
+ },
+ "rv-review-nhanh-kinetic.json": {
+  "tpl": "7b15f8585bd622aa",
+  "out": "fb3847bf3d4c73c9"
+ },
+ "rv-so-sanh-a-b.json": {
+  "tpl": "7d6dd8d66ca17a14",
+  "out": "604b6a7305ba21fb"
+ },
+ "rv-top-5-san-pham.json": {
+  "tpl": "53f067db6ff26356",
+  "out": "121b4f1dfef9ee34"
+ },
+ "rv-trang-san-pham.json": {
+  "tpl": "3485c98ae2cd32f1",
+  "out": "68b9d364fe023eb3"
+ },
+ "rv-ve-phan-tich.json": {
+  "tpl": "400b4990ec4c6a95",
+  "out": "00696284bdb2304b"
+ },
+ "tt-ban-tin-truyen-hinh.json": {
+  "tpl": "0bbfba2feb92c87c",
+  "out": "3fb35c725b24a6a4"
+ },
+ "tt-ho-so-mat.json": {
+  "tpl": "4b42635c65b8bdae",
+  "out": "d027f7f7676bba90"
+ },
+ "tt-phan-ung-bai-bao.json": {
+  "tpl": "5f7aa0ea8461314b",
+  "out": "38b706f0f38ffc70"
+ },
+ "tt-phong-su-truyen-hinh.json": {
+  "tpl": "871647076a9213ab",
+  "out": "2df3a33cfeb92c3b"
+ },
+ "tt-phu-de-ban-tin.json": {
+  "tpl": "571466bbe8d52443",
+  "out": "0a84abb989a4d565"
+ },
+ "tt-tin-nhanh-slate.json": {
+  "tpl": "76fa35222eefabf9",
+  "out": "5190ff666af2643e"
+ },
+ "tt-tin-nong-kinetic.json": {
+  "tpl": "7819a5bd03b07d49",
+  "out": "81de3d2e613ddbf0"
+ }
+}
