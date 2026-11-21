@@ -43,6 +43,7 @@
   const icon = (name, size, color, sw = 2) => (ICONS[name]
     ? `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="display:block;fill:none;stroke:${color};stroke-width:${sw};stroke-linecap:round;stroke-linejoin:round;overflow:visible"><path d="${ICONS[name]}"/></svg>`
     : `<span style="display:inline-block;font-size:${Math.round(size * .8)}px;line-height:1">${esc(name || '•')}</span>`);
+  if (typeof ICONSET !== 'undefined') ICONSET.add('bc', 'Truyền hình', Object.keys(ICONS), (n, sz, c, sw) => icon(n, sz, c, sw ?? 2)); // S31 M217: Icon đơn
   const ICON_WORDS = [['thong bao', 'bell'], ['tin nhan', 'chat'], ['email', 'mail'], ['thu ', 'mail'], ['dien thoai', 'phone'], ['thoi gian', 'clock'],
     ['phut', 'clock'], ['gio', 'clock'], ['sach', 'book'], ['ngu', 'moon'], ['suc khoe', 'heart'], ['video', 'video'], ['clip', 'video'], ['cong cu', 'bolt'],
     ['edit', 'cut'], ['cat', 'cut'], ['phong chu', 'text'], ['chu', 'text'], ['keo tha', 'cursor'], ['keo', 'cursor'], ['hieu ung', 'spark'], ['ai ', 'spark'],

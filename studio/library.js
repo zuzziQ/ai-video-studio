@@ -433,7 +433,7 @@ function insertMedia(m, o = {}) {
 }
 // Chọn element vừa thêm; thả lên khung thì dời tâm về điểm thả (cùng bước hoàn tác với lần chèn). Thả lên timeline xa playhead thì
 // tua tới element để thấy khung chọn.
-const NO_POS = s => LAYOUT.has(s.type) || (BROLL.has(s.type) && window.StageCore?.geoOf(s.type) !== 'card') || s.fit === 'contain';
+const NO_POS = s => LAYOUT.has(s.type) || (BROLL.has(s.type) && window.StageCore?.geoOf(s) !== 'card') || s.fit === 'contain';
 function libSelect(obj, o = {}) {
   const c = compOf(obj); if (!c) return;
   if (o.x != null && !(c.kind === 'scene' && NO_POS(c.obj))) {

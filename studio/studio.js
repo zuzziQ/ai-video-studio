@@ -57,6 +57,7 @@ const TYPE_VI = {
   icon_tap: 'Logo + tay bấm', sticker: 'Sticker', follow_cta: 'Nút Follow', broll: 'B-roll', emoji_pop: 'Emoji', photo: 'Ảnh / clip phủ',
   shape: 'Hình khối', // S20 M144 (engine/shape.js), track Graphic qua trackOf
   celem: 'Element riêng', // S27 M199 (engine/celem.js, features/72_celem.js)
+  icon: 'Icon', // S31 M217 (engine/icon.js, features/89_elem.js)
 };
 const FONTS = [['', 'Mặc định'], ['var(--sans)', 'Be Vietnam Pro'], ['var(--disp)', 'Montserrat'], ["'Inter'", 'Inter'], ["'Playfair Display',serif", 'Playfair Display'],
   ["'DM Serif Display',serif", 'DM Serif Display'], ["'Lexend'", 'Lexend'], ["'Oswald'", 'Oswald'], ["'Nunito'", 'Nunito'], ["'Bungee'", 'Bungee'], ["'Pacifico'", 'Pacifico']];
@@ -219,7 +220,7 @@ function drawOverlay() {
     h += `<div class="selbox crop ${sel.obj.crop_manual ? 'on' : ''}" ${box(0, 0, DW * K, DH * K)}>${corners}<span>${sel.obj.crop_manual ? 'Khung cắt chỉnh tay' : 'Kéo để dời khung cắt · góc để zoom'}</span></div>`;
   } else if (sel && inEdit?.c !== sel) {
     const r = frameOf(sel.obj), lk = !!sel.obj.locked; // S20 M141: element khoá không có tay nắm
-    const edges = !lk && !multi.length && window.StageCore?.canResize(sel.kind, sel.obj.type) ? '<i class="n" data-h="n"></i><i class="s" data-h="s"></i><i class="e" data-h="e"></i><i class="w" data-h="w"></i>' : '';
+    const edges = !lk && !multi.length && window.StageCore?.canResize(sel.kind, sel.obj) ? '<i class="n" data-h="n"></i><i class="s" data-h="s"></i><i class="e" data-h="e"></i><i class="w" data-h="w"></i>' : '';
     const rot = !lk && !multi.length && window.StageCore?.canRotate(sel.kind) ? '<b class="rotstem"></b><i class="rot" data-h="rot" title="Kéo để xoay · Shift: bắt 15°"></i>' : ''; // S20 M139
     const tip = drag?.rot && drag.moved ? `<span class="rottip">${sel.obj.rot || 0}°</span>` : '';
     if (r) h += `<div class="selbox${lk ? ' locked' : ''}" ${fbox(r, 3)}>${multi.length || lk ? '' : corners + edges + rot}${lk ? lockMark : ''}${tip}</div>`;
@@ -269,7 +270,7 @@ function activeKey(n) {
   for (const x of n.keys) if (x.t <= T + 1e-3) k = x;
   return k;
 }
-const SCENE_DEF = { led_text: [360, 400, 74], neon_text: [360, 400, 80], logo_row: [360, 310, 60], title_card: [360, 560, 50], icon_tap: [360, 985, 200], sticker: [360, 960, 320], follow_cta: [360, 858, 0], emoji_pop: [360, 640, 160],
+const SCENE_DEF = { led_text: [360, 400, 74], neon_text: [360, 400, 80], logo_row: [360, 310, 60], title_card: [360, 560, 50], icon_tap: [360, 985, 200], icon: [360, 640, 96], sticker: [360, 960, 320], follow_cta: [360, 858, 0], emoji_pop: [360, 640, 160],
   hf: [360, 640, 100] }; // S23 M160 (PR 175): khối HF hiểu size là % cỡ vừa khung (engine/hf.js, mặc định 100)
 function getPos(c) {
   const o = c.obj;
@@ -278,7 +279,7 @@ function getPos(c) {
   if (c.kind === 'node') { const k = activeKey(o); return { x: k ? k.x : o.x ?? 360, y: k ? k.y : o.y ?? 600, size: o.size || NODE_SIZE[o.kind] || 24 }; }
   if (c.kind === 'badge') return { x: o.x ?? 360, y: o.y ?? (c.scene.card?.y ?? 140), size: o.size || 118 };
   if (c.kind === 'scene') {
-    const cd = window.StageCore?.geoOf(o.type) === 'card' ? StageCore.cardOf(o, DW > DH) : null; // S17 M124: mọi cảnh có s.card
+    const cd = window.StageCore?.geoOf(o) === 'card' ? StageCore.cardOf(o, DW > DH) : null; // S17 M124: mọi cảnh có s.card
     if (cd) return { x: cd.x, y: cd.y, size: cd.w, card: cd };
     const d = SCENE_DEF[o.type] || [360, 640, 60];
     return { x: o.x ?? d[0], y: o.y ?? d[1], size: o.size || d[2] };
@@ -288,7 +289,7 @@ function getPos(c) {
 function setPos(c, p) {
   const o = c.obj;
   if (c.kind === 'node') { const k = activeKey(o); if (k) { k.x = Math.round(p.x); k.y = Math.round(p.y); } else { o.x = Math.round(p.x); o.y = Math.round(p.y); } if (p.size) o.size = Math.round(p.size); return; }
-  if (c.kind === 'scene' && window.StageCore?.geoOf(o.type) === 'card') {
+  if (c.kind === 'scene' && window.StageCore?.geoOf(o) === 'card') {
     const cur = getPos(c).card, f = p.size / cur.w;
     o.card = { ...cur, x: Math.round(p.x), y: Math.round(p.y), w: Math.round(cur.w * f), h: Math.round(cur.h * f) };
     return;
@@ -360,7 +361,7 @@ function qcHtml(c) {
 function refreshQc() { const el = $('#insp .stqc'); if (el && sel) el.innerHTML = qcHtml(sel); }
 // Rộng / cao: hộp engine đọc được (StageCore.boxOf) hoặc hộp đo trên preview (đổi thì phóng đều).
 function sizeOf(c) {
-  const b = window.StageCore?.canResize(c.kind, c.obj.type) ? StageCore.boxOf(c.obj, DW > DH) : rectOf(c.obj);
+  const b = window.StageCore?.canResize(c.kind, c.obj) ? StageCore.boxOf(c.obj, DW > DH) : rectOf(c.obj);
   return b ? { w: Math.round(b.w), h: Math.round(b.h) } : null;
 }
 function alignBlock() {
@@ -672,7 +673,7 @@ function applyField(f, v, el) {
   if (f === 'w' || f === 'h') {
     if (!(+v > 0)) return;
     touch(o, 'pos');
-    if (StageCore.canResize(c.kind, o.type)) { const b = StageCore.boxOf(o, DW > DH); b[f] = +v; StageCore.setBox(o, b, DW > DH); }
+    if (StageCore.canResize(c.kind, o)) { const b = StageCore.boxOf(o, DW > DH); b[f] = +v; StageCore.setBox(o, b, DW > DH); }
     else { const r = rectOf(o), p = getPos(c); if (!r || !p?.size) return; p.size *= +v / (f === 'w' ? r.w : r.h); setPos(c, p); }
     changed(); syncPosInputs(f); refreshQc(); return;
   }
@@ -1150,7 +1151,7 @@ window.addEventListener('mousemove', e => {
   guides = null;
   if (drag.edge) {
     const u = sel.obj.rot ? StageCore.unrotate(dx, dy, sel.obj.rot) : { dx, dy }; // S23 M160 (PR 174): cạnh theo trục của element đã xoay
-    let b = StageCore.resizeEdge(drag.b0, drag.edge, u.dx, u.dy, { sym: StageCore.geoOf(sel.obj.type) === 'wh' });
+    let b = StageCore.resizeEdge(drag.b0, drag.edge, u.dx, u.dy, { sym: StageCore.geoOf(sel.obj) === 'wh' });
     if (snap) { const s = StageCore.snapEdge(b, drag.edge, drag.lines, thr); b = s.r; guides = s; }
     StageCore.setBox(sel.obj, b, DW > DH);
   } else if (drag.handle) {

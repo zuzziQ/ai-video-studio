@@ -371,6 +371,49 @@
   // Style thêm cho hình khối / element / sticker (không có từng ký tự): transform, filter, hệ số mờ, clip lộ từ trái
   const clipCss = r => (r.clip < 1 ? `clip-path:inset(-50% ${((1 - r.clip) * 100).toFixed(1)}% -50% -50%);` : '');
 
+  // ---- S31 M217: trễ vào, đếm số, màu / font thương hiệu cho mọi element (chữ, hình khối, ảnh, icon, sticker, element riêng) ----
+  // anim_delay (giây, 0–10): element ẩn tới t0 + trễ rồi mới chạy Vào; thời gian lớp (t0 / t1) không đổi. Dùng để các phần của một
+  // nhóm (grp) vào lần lượt. Không nằm trong animOf để dữ liệu cũ giữ đúng chuỗi cũ.
+  const delayOf = o => Math.min(10, Math.max(0, numOr(o?.anim_delay, 0)));
+  // count: true (1 s) | giây (0.2–5): chữ có số đếm từ 0 tới giá trị, giữ chữ quanh số ("75 m²", "2,5 tỷ", "1.200 khách").
+  const countDur = o => (o?.count === true ? 1 : o?.count > 0 ? Math.min(5, Math.max(.2, numOr(o.count, 0))) : 0);
+  // Số đầu tiên trong chữ: dấu cuối khác loại với dấu trước ("1.200,5") hoặc không theo sau bởi đúng 3 chữ số ("2,5") là dấu
+  // thập phân; dấu còn lại là phân cách nghìn ("1.200", "12,000"). Trả { at, raw, v, dec, th, nd } hoặc null.
+  function countParse(text) {
+    const s = String(text ?? ''), m = /\d(?:[\d.,]*\d)?/.exec(s); if (!m) return null;
+    const raw = m[0], seps = raw.match(/[.,]/g) || [];
+    let dec = '', th = '';
+    if (seps.length) {
+      const last = seps[seps.length - 1], tail = raw.length - raw.lastIndexOf(last) - 1;
+      const mixed = seps.some(c => c !== last), many = seps.filter(c => c === last).length > 1;
+      if (mixed) { dec = last; th = seps[0]; } else if (many || tail === 3) th = last; else dec = last;
+    }
+    const [ip, fp = ''] = dec ? [raw.slice(0, raw.lastIndexOf(dec)), raw.slice(raw.lastIndexOf(dec) + 1)] : [raw, ''];
+    const v = +(ip.replace(/[.,]/g, '') + (fp ? '.' + fp : ''));
+    return Number.isFinite(v) ? { at: m.index, raw, v, dec, th, nd: fp.length } : null;
+  }
+  function countFmt(p, v) {
+    const [i, f] = v.toFixed(p.nd).split('.');
+    return (p.th ? i.replace(/\B(?=(\d{3})+(?!\d))/g, p.th) : i) + (f ? p.dec + f : '');
+  }
+  // Chữ ở giây lt của hoạt ảnh đếm dài dur (nhịp chậm dần); lt ≥ dur trả đúng chữ gốc.
+  function countText(text, lt, dur) {
+    const p = countParse(text); if (!p || !(dur > 0) || lt >= dur) return text;
+    const k = 1 - Math.pow(1 - Math.min(1, Math.max(0, lt / dur)), 3), s = String(text);
+    return s.slice(0, p.at) + countFmt(p, p.v * k) + s.slice(p.at + p.raw.length);
+  }
+  // '@primary|@accent|@dark|@light|@muted' (màu) và '@font|@disp' (font) của bộ thương hiệu (engine/registry.js BR(), Node: mặc
+  // định của BR). Giá trị khác trả nguyên. Mọi giá trị đi qua cssVal: không ngoặc kép (đóng style="…", dev-memory 053), không thẻ.
+  const BRAND_DEF = { primary: '#FF5A36', accent: '#FFD84A', dark: '#111214', light: '#FFFFFF', muted: '#A7A9B0', font: 'var(--sans)', disp: 'var(--disp)' };
+  const BRAND_TOK = { color: ['primary', 'accent', 'dark', 'light', 'muted'], font: ['font', 'disp'] };
+  const cssVal = v => String(v ?? '').replace(/"/g, "'").replace(/[<>;{}\\]/g, '').trim();
+  function brandTok(v, kind = 'color') {
+    if (typeof v !== 'string' || v[0] !== '@') return v;
+    const k = v.slice(1); if (!(BRAND_TOK[kind] || []).includes(k)) return kind === 'font' ? BRAND_DEF.font : '';
+    const B = typeof BR === 'function' ? BR() : (typeof TL !== 'undefined' && TL?.brand) || {};
+    return cssVal(B[k] || BRAND_DEF[k]);
+  }
+
   // S29 M208: fn(k) = cường độ 0–1 (k ≥ 1 → đúng chuỗi cũ), xem lutAt
   const lut = (id, label, group, icon, css, ai) => ({ id, label, group, icon, params: {}, css, fn: (k = 1) => lutAt(id, k), ai });
   const LUT = [
@@ -616,6 +659,8 @@
     accentDur: () => Object.fromEntries(FXS.filter(x => x.legacy).map(x => [x.id, x.dur])),
     // S28 M205: bộ anim chung (engine/vertical.js, shape.js, celem.js; studio/features/83_anim.js)
     ANIM_OUT, ANIM_LOOP, animOf, animAt, hasOut, clipCss,
+    // S31 M217: trễ vào, đếm số, token thương hiệu (vertical.js textLine / stickerHTML, shape.js, celem.js, icon.js, packs/core.js photo)
+    delayOf, countDur, countParse, countText, brandTok, cssVal,
     animOutList: () => ANIM_OUT.map(x => [x.id, x.label]),
     animLoopList: () => ANIM_LOOP.map(x => [x.id, x.label]),
   };

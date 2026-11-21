@@ -30,30 +30,44 @@ const TEXT_STYLE = {
 // One line: { text, t, out?, style:white|yellow|ink|fire|glow|neon, size, x=360, y, anim, from_y, from_x, upper, weight, italic }
 // anim (vào): pop | slide_l | slide_r | tumble | blur_zoom | fly | type | fade | drop · anim_dur · anim_out {type, dur} · anim_loop
 // {type, speed}. Hình vẽ ở engine/fx_registry.js (FX.animAt, S28 M205). Không có anim_out → mờ 0.12 s trước lúc tắt như cũ.
-function textLine(L, t, sceneOut) {
-  if (t < L.t || L.hidden) return '';
-  const lt = t - L.t, size = L.size || 48, x = L.x ?? VW / 2, y = L.y;
+// S31 M217: w (hộp rộng cố định, px: chữ xuống dòng trong hộp, Enter = xuống dòng) · align left|center|right (x là mép trái / tâm /
+// mép phải; y vẫn là tâm dọc) · lh (giãn dòng) · color / font nhận '@primary…' / '@font' | '@disp' (FX.brandTok) · anim_delay
+// (giây sau L.t, cộng trễ của cảnh) · count (đếm số: true | giây). Không có trường mới → đúng chuỗi cũ.
+const ALIGN_TX = { left: '0', center: '-50%', right: '-100%' };
+function textLine(L, t, sceneOut, d0 = 0) {
+  const dl = d0 + FX.delayOf(L);
+  if (t < L.t + dl || L.hidden) return '';
+  const lt = t - L.t - dl, size = L.size || 48, x = L.x ?? VW / 2, y = L.y;
   const tout = L.out ?? sceneOut;
   const an = FX.animOf(L, 'pop');
   let o = 1;
   if (tout != null && !an.out) o *= 1 - E.inCubic(prog(t, tout - .12, .12));
   const style = (TEXT_STYLE[L.style || 'white'] || TEXT_STYLE.white)();
-  const txt = L.upper === false ? L.text : (L.upper ? L.text.toUpperCase() : L.text);
-  const base = `position:absolute;left:${x}px;top:${y}px;font-family:${L.font || 'var(--disp)'};font-weight:${L.weight || 900};font-style:${L.italic === false ? 'normal' : 'italic'};
-    font-size:${size}px;line-height:1.05;white-space:nowrap;letter-spacing:-.01em;${style};${L.color ? `color:${L.color};` : ''}`;
+  const txt0 = L.upper === false ? L.text : (L.upper ? L.text.toUpperCase() : L.text);
+  const cd = FX.countDur(L), txt = cd ? FX.countText(txt0, lt, cd) : txt0;
+  const box = +L.w > 0, al = ALIGN_TX[L.align] ? L.align : 'center', lh = +L.lh >= .7 && +L.lh <= 2.5 ? +L.lh : 1.05;
+  const ws = box ? `width:${Math.round(+L.w)}px;white-space:pre-line;overflow-wrap:break-word;text-align:${al};` : `white-space:nowrap;${L.align && al !== 'center' ? `text-align:${al};` : ''}`;
+  const font = L.font ? FX.cssVal(FX.brandTok(L.font, 'font')) : 'var(--disp)', col = L.color ? FX.cssVal(FX.brandTok(L.color, 'color')) : '';
+  const base = `position:absolute;left:${x}px;top:${y}px;font-family:${font || 'var(--disp)'};font-weight:${L.weight || 900};font-style:${L.italic === false ? 'normal' : 'italic'};
+    font-size:${size}px;line-height:${lh};${ws}letter-spacing:-.01em;${style};${col ? `color:${col};` : ''}${cd ? 'font-variant-numeric:tabular-nums;' : ''}`;
   const chars = [...txt];
   const r = FX.animAt(an, lt, tout != null ? tout - t : Infinity,
     { x, y, from_x: L.from_x, from_y: L.from_y, from_scale: L.from_scale, hold: L.hold, stagger: L.stagger, n: chars.length, text: true });
   o *= r.o;
-  const inner = r.chars ? chars.map((c, i) => {
+  const one = (c, i) => {
     const k = r.chars[i] || {};
     if (k.hide) return `<span style="opacity:0">${esc(c)}</span>`;
     if (k.o == null && !k.tr) return esc(c);
     return `<span style="display:inline-block;white-space:pre;opacity:${(k.o ?? 1).toFixed(2)};transform:${k.tr || 'none'}">${esc(c)}</span>`;
-  }).join('') : esc(txt);
-  return `<div${L.cid ? ` data-cid="${L.cid}"` : ''} style="${base}transform:translate(-50%,-50%) ${r.tr};filter:${r.fl || 'none'};opacity:${o.toFixed(3)}">${inner}</div>`;
+  };
+  // trong hộp: ký tự gói theo từ (không ngắt giữa từ), khoảng trắng / Enter để trần cho trình duyệt ngắt dòng
+  const inner = !r.chars ? esc(txt) : !box ? chars.map(one).join('')
+    : chars.map((c, i) => [c, i]).reduce((acc, [c, i]) => { if (/\s/.test(c)) acc.push(c); else if (typeof acc[acc.length - 1] === 'object') acc[acc.length - 1].push(one(c, i)); else acc.push([one(c, i)]); return acc; }, [])
+      .map(w => (typeof w === 'string' ? w : `<span style="white-space:nowrap">${w.join('')}</span>`)).join('');
+  const tx = ALIGN_TX[al];
+  return `<div${L.cid ? ` data-cid="${L.cid}"` : ''} style="${base}transform:translate(${tx},-50%) ${r.tr};filter:${r.fl || 'none'};opacity:${o.toFixed(3)}">${inner}</div>`;
 }
-const lines = (s, t) => (s.lines || []).map(L => textLine(L, t, s.keep ? null : s.t1)).join('');
+const lines = (s, t) => (s.lines || []).map(L => textLine(L, t, s.keep ? null : s.t1, FX.delayOf(s))).join('');
 
 // ---------- backgrounds ----------
 // Red→orange→yellow radial with an irregular orange grid (segments with gaps), drifting slowly.
@@ -207,8 +221,9 @@ const entering = (s, t) => s.enter && s.enter !== 'cut' && t < s.t0 + .32;
 // Image with a thick white die-cut outline + soft shadow. src = png (ideally transparent) | emoji char.
 // S28 M205: st.anim (id vào của bộ chung) thay cho from; anim_out tắt ở tout (cảnh t1); anim_loop thay cho bob lắc nhẹ.
 function stickerHTML(st, t, tout) {
-  if (!st || t < st.t) return '';
-  const lt = t - st.t, sz = st.size || 320, x = st.x ?? 360, y = st.y ?? 960;
+  const dl = st ? FX.delayOf(st) : 0; // S31 M217: trễ vào
+  if (!st || t < st.t + dl) return '';
+  const lt = t - st.t - dl, sz = st.size || 320, x = st.x ?? 360, y = st.y ?? 960;
   const an = FX.animOf(st), regIn = !!(an.in && FX.get('anim_in', an.in.type));
   let tr = '', fl = '', op = clamp(lt / .08), clip = '';
   if (!regIn) {

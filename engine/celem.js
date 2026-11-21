@@ -248,7 +248,8 @@
     const inner = spec.layers.map(L => layerHTML(L, spec, B, sx, sy, lt, text)).join('');
     return { front: `<div class="abs"${cid} style="${box}opacity:${a.o.toFixed(3)};${css}">${inner}</div>` };
   }
-  const celem = (s, t, lt) => render(s, t, lt);
+  // S31 M217: s.anim_delay (giây, FX.delayOf) dời cả element: ẩn tới t0 + trễ, rồi spec.in / s.anim chạy như cảnh bắt đầu lúc đó
+  const celem = (s, t, lt) => { const dl = FXR ? FXR.delayOf(s) : 0; return lt < dl ? { front: '' } : render(s, t, lt - dl); };
 
   const api = { KINDS, ANIMS, OUTS, MAX_LAYERS, MAX_VARS, check, hasText, settle, render, boxOf, animAt, colorOk, fontOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

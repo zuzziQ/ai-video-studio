@@ -18,7 +18,10 @@
     bubble_screen: [{ x: 8, y: 545, w: 704, h: 455 }],
     shape: [{ x: 210, y: 490, w: 300, h: 300 }, { x: 490, y: 210, w: 300, h: 300 }], // engine/shape.js DEF (S20 M144)
     celem: [{ x: 150, y: 560, w: 420, h: 160 }, { x: 430, y: 280, w: 420, h: 160 }], // S27 M199: 72_celem.js luôn ghi card khi chèn
+    photo: [{ x: 72, y: 281.6, w: 576, h: 357.1, r: 22 }, { x: 128, y: 158.4, w: 1024, h: 634.9, r: 22 }], // engine/packs/core.js photo (mode card)
   };
+  // S31 M217: loại chỉ có hộp khi ở một chế độ: ảnh / clip phủ chỉ dạng thẻ (mode card) mới có s.card; toàn màn thì không.
+  const GEO_IF = { photo: s => (s.mode === 'card' ? 'card' : null) };
   const WH_DEF = { follow_cta: { cx: 360, y: 858, w: 306, h: 98 } };
   // Cảnh tự đọc s.rot theo nghĩa riêng (engine/modules.js stamp, ui_showcase; engine/broll.js) — engine không xoay chồng.
   const NATIVE_ROT = new Set(['stamp', 'ui_showcase', 'broll']);
@@ -26,23 +29,24 @@
   const r1 = v => Math.round(v * 10) / 10;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  const geoOf = type => GEO[type] || null;
-  const canResize = (kind, type) => kind === 'scene' && !!GEO[type];
+  // x = loại cảnh (chuỗi) hoặc chính cảnh; loại trong GEO_IF chỉ biết khi có cảnh (chuỗi 'photo' → null)
+  const geoOf = x => (typeof x === 'string' ? GEO[x] || null : x ? GEO[x.type] || GEO_IF[x.type]?.(x) || null : null);
+  const canResize = (kind, x) => kind === 'scene' && !!geoOf(x);
   function cardOf(s, landscape = false) {
     const d = CARD_DEF[s.type]; if (!d) return null;
     return { ...(landscape && d[1] ? d[1] : d[0]), ...(s.card || {}) };
   }
   // Hộp của cảnh rộng / cao (px thiết kế) — dùng cho ô số và tay nắm.
   function boxOf(s, landscape = false) {
-    if (GEO[s.type] === 'card') { const c = cardOf(s, landscape); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
-    if (GEO[s.type] === 'wh') { const d = WH_DEF[s.type], w = s.w ?? d.w, h = s.h ?? d.h, y = s.y ?? d.y; return { x: d.cx - w / 2, y: y - h / 2, w, h }; }
+    if (geoOf(s) === 'card') { const c = cardOf(s, landscape); return { x: c.x, y: c.y, w: c.w, h: c.h }; }
+    if (geoOf(s) === 'wh') { const d = WH_DEF[s.type], w = s.w ?? d.w, h = s.h ?? d.h, y = s.y ?? d.y; return { x: d.cx - w / 2, y: y - h / 2, w, h }; }
     return null;
   }
   // Ghi hộp mới vào cảnh, đúng trường engine đọc. Trả cảnh (đã sửa tại chỗ).
   function setBox(s, b, landscape = false) {
     const R = Math.round;
-    if (GEO[s.type] === 'card') { const c = cardOf(s, landscape); s.card = { ...c, x: R(b.x), y: R(b.y), w: R(Math.max(MIN, b.w)), h: R(Math.max(MIN, b.h)) }; }
-    else if (GEO[s.type] === 'wh') { s.w = R(Math.max(MIN, b.w)); s.h = R(Math.max(MIN, b.h)); s.y = R(b.y + b.h / 2); }
+    if (geoOf(s) === 'card') { const c = cardOf(s, landscape); s.card = { ...c, x: R(b.x), y: R(b.y), w: R(Math.max(MIN, b.w)), h: R(Math.max(MIN, b.h)) }; }
+    else if (geoOf(s) === 'wh') { s.w = R(Math.max(MIN, b.w)); s.h = R(Math.max(MIN, b.h)); s.y = R(b.y + b.h / 2); }
     return s;
   }
 

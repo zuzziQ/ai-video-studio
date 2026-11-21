@@ -14,7 +14,8 @@
   const num = (v, d) => (v != null && v !== '' && Number.isFinite(+v) ? +v : d);
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
   // Màu đi thẳng vào thuộc tính SVG: chỉ nhận dạng màu CSS (#hex, rgb()/hsl(), tên, var(--x)), còn lại dùng mặc định.
-  const color = (v, d) => (typeof v === 'string' && /^(#[0-9a-f]{3,8}|(rgba?|hsla?)\([\d\s.,%/]+\)|[a-z]{3,20}|var\(--[\w-]+\))$/i.test(v.trim()) ? v.trim() : d);
+  // S31 M217: '@primary|@accent|@dark|@light|@muted' = màu của bộ thương hiệu (FX.brandTok), đổi lúc vẽ nên theo brand đang dùng.
+  const color = (v, d) => (v = typeof v === 'string' && v[0] === '@' && FXR ? FXR.brandTok(v, 'color') : v, typeof v === 'string' && /^(#[0-9a-f]{3,8}|(rgba?|hsla?)\([\d\s.,%/]+\)|[a-z]{3,20}|var\(--[\w-]+\))$/i.test(v.trim()) ? v.trim() : d);
   const f1 = v => Math.round(v * 10) / 10;
   // S28 M205: bộ anim chung (engine/fx_registry.js). Trong trình duyệt là window.FX, trong Node require.
   const FXR = typeof FX !== 'undefined' ? FX : typeof require === 'function' ? require('./fx_registry.js') : null;
@@ -62,6 +63,9 @@
     return { o: e, s: 1, reveal: 1 };
   }
   function shape(s, t, lt) {
+    const dl = FXR ? FXR.delayOf(s) : 0; // S31 M217: trễ vào (ẩn tới t0 + anim_delay, rồi mới Vào)
+    if (lt < dl) return { front: '' };
+    lt -= dl;
     const W = typeof STAGE_WH !== 'undefined' && STAGE_WH ? STAGE_WH : null;
     const b = shapeBox(s, W ? W[0] > W[1] : false), p = shapeProps(s), legacy = !!DUR[p.anim];
     const a = legacy ? shapeAnim(p.anim, lt) : { o: 1, s: 1, reveal: 1 };

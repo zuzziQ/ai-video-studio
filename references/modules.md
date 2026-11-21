@@ -59,6 +59,26 @@ scene `keep` chỉ có phần hiện vào. Chữ dùng `anim()` khi ra: 0.22 s m
 | `black` | fade đen | `fade_in` |
 | `shape` | hình khối tự do (S20 M144, `engine/shape.js`) | `shape` rect\|rounded\|circle\|line\|arrow, `card {x,y,w,h}` (px thiết kế, góc trên trái; mặc định 300×300 giữa khung), `fill` (`none` = không nền), `stroke`, `stroke_w` (nét nằm trong hộp; đường / mũi tên mặc định 8), `radius` (rounded, tối đa nửa cạnh ngắn), `opacity` 0–1, `anim` fade\|pop\|wipe (vào; ra theo phong bì chung), `rot`. Đường / mũi tên nằm ngang giữa hộp, chiều dài = `w`; xoay bằng `rot`. Màu chỉ nhận #hex, rgb()/hsl(), tên màu, `var(--x)` |
 | `broll` | b-roll procedural (55 template) | `template`, `pal`, `text`, `sub`, `icon`, `num`, `unit`, `items`, `seed`, `layout` full\|card\|right\|left\|pip (+`x,y,w,h`,`rot`), `person` — xem `references/broll-library.md` |
+| `icon` | icon đơn (S31 M217, `engine/icon.js`) | `icon` (tên trong bộ icon của gói: `area`, `bed`, `bath`, `compass`, `doc`, `building`… của BĐS; `pod:mic`, `bc:bell` chọn đúng bộ; `si:slug` / emoji / ảnh qua `slIcon`), `x`, `y` (tâm), `size` (px, mặc định 96), `color` (màu CSS hoặc `@…`, mặc định trắng), `sw` (độ dày nét 0.5–4), `anim` (mặc định pop) / `anim_out` / `anim_loop` / `anim_delay`. Bộ icon do gói đăng ký: `ICONSET.add(id, nhãn, tên[], vẽ)` (`realestate.js` `re`, `podcast.js` `pod`, `broadcast.js` `bc`) |
+
+### Trường chung của element (S31 M217)
+
+Dùng để dựng thẻ mẫu từ element của kho (`docs/plans/S31-mau-bang-element.md`). Thiếu trường = đúng hình cũ.
+
+| Trường | Element | Ý nghĩa |
+|---|---|---|
+| `anim_delay` | dòng chữ (`lines[]`, và cảnh `text` cộng cho mọi dòng), `shape`, `celem`, `sticker`, `photo`, `icon` | giây (0–10): ẩn tới đầu lớp + trễ rồi mới chạy Vào, thời gian lớp không đổi (`FX.delayOf`). Các phần của một nhóm `grp` vào lần lượt |
+| `color`, `fill`, `stroke`, `border_color` = `@primary` \| `@accent` \| `@dark` \| `@light` \| `@muted` | dòng chữ, `shape`, `photo` (viền), `icon` (`celem` đã có) | màu của bộ thương hiệu đang dùng, đổi lúc vẽ (`FX.brandTok`). Khoá lạ = màu mặc định |
+| `font` = `@font` \| `@disp` | dòng chữ (`celem` đã có) | font nội dung / tiêu đề của bộ thương hiệu |
+| `w` | dòng chữ | hộp rộng cố định (px): chữ xuống dòng trong hộp, Enter (ký tự xuống dòng) là xuống dòng (`white-space: pre-line`). Không có `w` thì một dòng như cũ |
+| `align` left \| center \| right | dòng chữ | căn chữ; `x` là mép trái / tâm / mép phải, `y` vẫn là tâm dọc |
+| `lh` | dòng chữ | giãn dòng 0.7–2.5 (mặc định 1.05) |
+| `count` | dòng chữ | `true` (1 s) hoặc giây 0.2–5: số đầu tiên trong chữ đếm từ 0 lên, giữ chữ quanh số (`75 m²`, `2,5 tỷ`, `1.200 khách`; dấu theo sau bởi đúng 3 chữ số là phân cách nghìn) — `FX.countText` |
+| `card {x,y,w,h,r}` | `photo` dạng `mode: "card"` | hộp thẻ ảnh (góc trên trái) + bo góc `r`; Studio có tay nắm Rộng / Cao (`StageCore.GEO_IF.photo`) |
+| `border_w`, `border_color`, `shadow` | `photo` thẻ | viền (px, 0 = không viền) thay chuỗi `border` cũ; `shadow: false` = không bóng |
+| `fit` cover \| contain, `ox`, `oy` | `photo` | khung cắt: lấp đầy / vừa khung, tâm cắt (% , mặc định 50 / 45) |
+
+Mọi giá trị đi vào `style="…"` qua `FX.cssVal` (bỏ ngoặc kép, `<>;{}\`, dev-memory `ai-video-studio-053`); `celem` vẫn qua cổng `CELEM.check` của spec (trường cảnh `anim_delay` là số, kẹp ở `FX.delayOf`).
 
 Mặc định ẩn phụ đề trong: slam_bg, mega, orbit, mosaic, mosaic_wall, end_card, flash_ring, iris, black. Ghi đè bằng `"hideCaptions": false|true` trên từng scene.
 

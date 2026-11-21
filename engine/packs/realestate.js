@@ -67,6 +67,8 @@
   const ico = (name, size, color, sw = 1.6) => ICONS[name]
     ? `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" style="display:block">${ICONS[name]}</svg>`
     : slIcon(name, size);
+  // S31 M217: bộ icon này dùng lại cho element Icon đơn (engine/icon.js)
+  if (typeof ICONSET !== 'undefined') ICONSET.add('re', 'Bất động sản', Object.keys(ICONS), (n, sz, c, sw) => ico(n, sz, c, sw ?? 1.6));
 
   // ---------- photos ----------
   // Tasteful placeholder (gradient + house icon) underneath; a missing/broken image simply hides itself.

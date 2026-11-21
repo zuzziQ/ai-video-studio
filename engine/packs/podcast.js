@@ -42,6 +42,7 @@
     if (k && (k.startsWith('si:') || !ICONS[k] && k.length <= 4 || /\.(png|jpe?g|webp|svg|gif)$/i.test(k))) return slIcon(k, sz, 'white');
     return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" style="display:block;fill:none;stroke:${col};stroke-width:${sw};stroke-linecap:round;stroke-linejoin:round"><path d="${ICONS[k] || ICONS.doc}"/></svg>`;
   };
+  if (typeof ICONSET !== 'undefined') ICONSET.add('pod', 'Podcast', Object.keys(ICONS), (n, sz, c, sw) => ico(n, sz, c, sw ?? 1.9)); // S31 M217: Icon đơn
 
   // Motion (design-system.md): block in .30 s outCubic rising 16px; out .22 s rising 8px (finishes at t1);
   // child items .26 s, 12px, scale .94→1, `stagger` s apart.
