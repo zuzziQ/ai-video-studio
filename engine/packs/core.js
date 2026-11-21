@@ -99,20 +99,29 @@ const shiftT = (o, T) => JSON.parse(JSON.stringify(o), (k, v) => (['t', 't0', 't
   Object.assign(MODULES, {
     // Photo or clip (media/… image, or {seq,fps,count,t0} frames from an uploaded video).
     // mode "full": covers the frame (Ken Burns); "card": rounded card at card:{x,y,w,h,r} with optional label.
+    // S31 M217 (thẻ): fit cover|contain + ox / oy (tâm khung cắt, %) · card.r bo góc · border_w (px) + border_color (màu, '@…' thương hiệu)
+    // thay chuỗi border cũ · shadow false = không bóng · anim_delay (FX.delayOf). Tay nắm Rộng / Cao: StageCore.GEO.photo (chỉ mode card).
     photo(s, t, lt) {
       const [W, H] = DIMS();
+      const dl = FX.delayOf(s);
+      if (lt < dl) return { front: '' };
+      lt -= dl;
       const src = media(s.media || s.src, t);
-      const kb = s.kb ?? .08, dir = s.kb_dir ?? 1, k = prog(lt, 0, Math.max(.5, s.t1 - s.t0));
+      const kb = s.kb ?? .08, dir = s.kb_dir ?? 1, k = prog(lt, 0, Math.max(.5, s.t1 - s.t0 - dl));
       const sc = 1 + kb * (dir > 0 ? k : 1 - k);
-      const img = src ? `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${s.fit || 'cover'};transform:scale(${sc.toFixed(4)});transform-origin:${s.ox ?? 50}% ${s.oy ?? 45}%">`
+      const fit = s.fit === 'contain' ? 'contain' : 'cover', pc = v => Math.min(100, Math.max(0, +v));
+      const img = src ? `<img src="${src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};transform:scale(${sc.toFixed(4)});transform-origin:${s.ox != null ? pc(s.ox) : 50}% ${s.oy != null ? pc(s.oy) : 45}%">`
         : `<div class="full" style="background:linear-gradient(135deg,#2b2f3a,#555b6e);display:flex;align-items:center;justify-content:center;font-size:90px">🖼️</div>`;
-      const o = fadeIO(t, s.t0, s.keep ? null : s.t1, s.fade ?? .25, .25);
+      const o = fadeIO(t, s.t0 + dl, s.keep ? null : s.t1, s.fade ?? .25, .25);
       if ((s.mode || 'full') === 'full') return { back: `<div class="full"${cidOf(s)} style="overflow:hidden;opacity:${o.toFixed(3)}">${img}</div>`, cover: o >= .999, front: lines(s, t) };
       const c = { x: W * .1, y: H * .22, w: W * .8, h: W * .8 * .62, r: 22, ...(s.card || {}) };
       const pk = E.outBack(prog(lt, 0, .4), 1.4);
       const label = s.label ? `<div style="position:absolute;left:14px;bottom:14px;background:rgba(0,0,0,.6);color:#fff;font:700 22px var(--sans);padding:6px 14px;border-radius:10px">${esc(s.label)}</div>` : '';
-      return { front: `<div class="abs"${cidOf(s)} style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${c.r}px;overflow:hidden;opacity:${o.toFixed(3)};
-        transform:scale(${lerp(.85, 1, pk).toFixed(3)});box-shadow:0 18px 44px rgba(0,0,0,.45);border:${s.border ?? '3px solid #fff'}">${img}${label}</div>` + lines(s, t) };
+      const bw = s.border_w != null || s.border_color ? Math.min(40, Math.max(0, +(s.border_w ?? 3) || 0)) : null;
+      const border = bw != null ? (bw ? `${bw}px solid ${FX.cssVal(FX.brandTok(s.border_color || '#fff', 'color')) || '#fff'}` : 'none') : FX.cssVal(s.border ?? '3px solid #fff');
+      const shadow = s.shadow === false ? 'none' : '0 18px 44px rgba(0,0,0,.45)';
+      return { front: `<div class="abs"${cidOf(s)} style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;border-radius:${+c.r || 0}px;overflow:hidden;opacity:${o.toFixed(3)};
+        transform:scale(${lerp(.85, 1, pk).toFixed(3)});box-shadow:${shadow};border:${border}">${img}${label}</div>` + lines(s, t) };
     },
     // Emoji / icon burst at x,y.
     emoji_pop(s, t, lt) {

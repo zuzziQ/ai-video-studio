@@ -46,6 +46,24 @@ Ví dụ cần làm được: kéo to riêng cái box, đổi cỡ ảnh, sửa 
     { "type": "text", "grp": "specs", "t0": 3.0, "t1": 5.0, "text": "75 m²", "anim_delay": 0.1 } ] }
 ```
 
+Đọc mã ở `M217` (2026-11-22): chữ là cảnh `text` có `lines[]` (mỗi dòng một element chọn được, `x` / `y` là tâm), nên trong mẫu
+bản 2 mỗi dòng chữ là một cảnh `text` một dòng: `{ "type": "text", "grp": …, "t0", "t1", "lines": [{ "text", "t", "x", "y", "size", "w",
+"align", "color": "@light", "font": "@disp", "anim", "anim_delay", "count" }] }`. Bảng có / thiếu khi dựng thẻ (✓ có trước, + thêm ở `M217`):
+
+| Cần cho thẻ | `text` (dòng) | `shape` | `photo` | `celem` | `sticker` | `icon` (mới) |
+|---|---|---|---|---|---|---|
+| Hộp Rộng / Cao, tay nắm cạnh | + `w` (rộng hộp, ô số) | ✓ `card` | + `card` khi `mode: "card"` (`StageCore.GEO_IF`) | ✓ `card` | — (cỡ) | — (cỡ) |
+| Căn trái / giữa / phải, xuống dòng | + `align`, `lh`, xuống dòng trong hộp | — | — | ✓ lớp chữ | — | — |
+| Màu / font thương hiệu `@…` | + `color`, `font` | + `fill`, `stroke` | + `border_color` | ✓ | — (ảnh) | + `color` |
+| Bo góc, viền, bóng, khung cắt | — | ✓ `radius`, `stroke` | + `card.r`, `border_w`, `shadow`, `fit` + `ox` / `oy` | ✓ | ✓ viền cắt | — |
+| Vào / Ra / Lặp (`FX.animOf`) | ✓ | ✓ | (hoạt ảnh clip `M204`) | ✓ | ✓ | + |
+| Trễ vào `anim_delay` (`FX.delayOf`) | + (dòng và cảnh) | + | + | + | + | + |
+| Đếm số (`FX.countText`) | + `count` | — | — | — | — | — |
+| Icon đơn | — | — | — | — | (emoji / ảnh) | + bộ icon của gói `re`, `pod`, `bc` (`ICONSET`) |
+
+Còn thiếu, để `M218` quyết khi viết bộ chuyển: tay nắm cạnh cho hộp chữ (hiện sửa `w` bằng ô số), đếm số trong lớp chữ của `celem`,
+nền mờ kính (`backdrop-filter`) của `shape` cho thẻ kiểu `re_*`.
+
 `applyTemplate` (`engine/packs/core.js`) bản 2: đặt lại thời gian **theo nhóm** (cả nhóm dời cùng một độ lệch, không giãn
 từng phần lệch nhau); đổi hướng khung (16:9 ↔ 9:16) theo hộp bao của nhóm, không theo từng element. Trường chính xác
 (`anim_delay`, toạ độ chữ, màu `@…` cho `text` / `photo`) chốt ở `M217` sau khi đọc mã từng element.

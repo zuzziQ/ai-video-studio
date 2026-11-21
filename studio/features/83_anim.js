@@ -2,6 +2,7 @@
 // riêng (72_celem.js), sticker (inspector cảnh). Danh sách đọc từ engine/fx_registry.js (FX.ANIM_*), ghi qua CanvasCmds.animSet
 // (lõi thuần, test s28_anim): anim (vào) · anim_dur · anim_out {type, dur} · anim_loop {type, speed}. Thời lượng hoạt ảnh độc lập
 // với thời lượng lớp; Ra để trống = mờ dần chung của engine như cũ. Studio.animPick(o, { def, extra, inNone }) trả HTML.
+// S31 M217: tab Vào có thêm Trễ vào (anim_delay, FX.delayOf): ẩn tới đầu lớp + trễ rồi mới vào.
 'use strict';
 (() => {
   const S = window.Studio, C = window.CanvasCmds, FX = window.FX;
@@ -16,13 +17,15 @@
   const none = (which, label, on) => cell(which, '', label, on, '<i class="ti ti-ban"></i>');
   const rng = (which, v, a, b, st, lab, show) => `<div class="slrow"><span>${lab}</span><input type="range" data-anr="${which}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${lab}"><b data-anv="${which}">${show(v)}</b></div>`;
   const secs = v => (v > 0 ? `${v}s` : 'Mặc định');
+  const delays = v => (v > 0 ? `${v}s` : 'Không');
 
   function animPick(o, opt = {}) {
     const def = opt.def ?? 'pop', cin = typeof o.anim === 'string' && o.anim ? o.anim : def;
     const cout = typeOf(o.anim_out), cloop = typeOf(o.anim_loop);
     const ins = [...(opt.extra || []), ...FX.list('anim_in').filter(x => !(opt.extra || []).some(e => e[0] === x.id)).map(x => [x.id, x.label])];
     const paneIn = `<div class="angrid">${opt.inNone ? none('in', opt.inNone, !cin) : ''}${ins.map(([k, l]) => cell('in', k, l, cin === k, `<b class="an-${k}">Aa</b>`)).join('')}</div>
-      ${rng('in_dur', +o.anim_dur > 0 ? +o.anim_dur : 0, 0, 3, .05, 'Thời lượng vào', secs)}`;
+      ${rng('in_dur', +o.anim_dur > 0 ? +o.anim_dur : 0, 0, 3, .05, 'Thời lượng vào', secs)}
+      ${rng('delay', +o.anim_delay > 0 ? +o.anim_delay : 0, 0, 5, .05, 'Trễ vào', delays)}`; // S31 M217: các phần của nhóm vào lần lượt
     const paneOut = `<div class="angrid">${none('out', 'Mờ dần', !cout)}${FX.ANIM_OUT.map(x => cell('out', x.id, x.label, cout === x.id, `<i class="ti ${x.icon}"></i>`)).join('')}</div>
       ${cout ? rng('out_dur', numOf(o.anim_out, 'dur'), 0, 3, .05, 'Thời lượng ra', secs) : '<div class="help">Mờ dần = như cũ: engine mờ cả cảnh quanh lúc tắt.</div>'}`;
     const paneLoop = `<div class="angrid">${none('loop', 'Không', !cloop)}${FX.ANIM_LOOP.map(x => cell('loop', x.id, x.label, cloop === x.id, `<i class="ti ${x.icon}"></i>`)).join('')}</div>
@@ -51,7 +54,7 @@
     const t = e.target; if (!t.dataset?.anr || !t.closest('#insp')) return;
     const o = cur(); if (!o) return;
     const v = +t.value, lab = t.parentElement.querySelector(`[data-anv="${t.dataset.anr}"]`);
-    if (lab) lab.textContent = t.dataset.anr === 'speed' ? `${v}×` : secs(v);
+    if (lab) lab.textContent = t.dataset.anr === 'speed' ? `${v}×` : t.dataset.anr === 'delay' ? delays(v) : secs(v);
     S.touch(o, 'anim_' + t.dataset.anr); C.animSet(o, t.dataset.anr, v); S.changed(false);
   });
 
