@@ -110,7 +110,12 @@ test('phủ được ≥ 40 / 505 scene của 88 mẫu', () => {
   let n = 0, ok = 0;
   for (const f of fs.readdirSync(path.join(ROOT, 'templates')).filter(f => f.endsWith('.json'))) {
     const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', f), 'utf8'));
-    for (const s of j.scenes || []) { n++; if (X.explode(s, V).ok) ok++; }
+    // mẫu bản 2 (M219): các phần đã rã (xpl) của một nhóm tính là một scene module gốc đã phủ
+    const done = new Set();
+    for (const s of j.scenes || []) {
+      if (s.xpl) { if (!done.has(s.grp)) { done.add(s.grp); n++; ok++; } continue; }
+      n++; if (X.explode(s, V).ok) ok++;
+    }
   }
   console.log(`explode phủ ${ok}/${n} scene mẫu`);
   assert.ok(n >= 500 && ok >= 40, `${ok}/${n}`);

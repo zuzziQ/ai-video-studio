@@ -2,6 +2,8 @@
 // rồi (1) kiểm tra timeline: cảnh dài quá, cảnh 0 giây / nằm ngoài video, cảnh chồng nhau, fx ngoài video;
 // (2) --frames: render khung nhỏ quanh mỗi điểm vào/ra cảnh, đo độ chênh giữa 2 khung liên tiếp → "giật" khi một bước
 // nhảy lớn bất thường (vào/ra cảnh không có chuyển động).
+// Mẫu bản 2 (S31 M219): nhóm element (grp) kiểm như MỘT cảnh (khung t0–t1 của cả nhóm, tên grp_name), và báo nhóm bị lệch
+// thời gian giữa các phần sau khi đặt lại (groupAudit của scripts/tpl_v2.mjs, k = 'grp_skew').
 //   node scripts/fx_audit.mjs <project_dir> [--durs 15,30,60,120] [--only id1,id2] [--frames] [--json out.json]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +12,7 @@ import puppeteer from 'puppeteer-core';
 import { findChrome } from './platform.mjs';
 import { interceptCdn } from './net_cache.mjs';
 import { launchChrome } from './render_hw.mjs';
+import { groupAudit } from './tpl_v2.mjs';
 
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : d; };
 const here = path.dirname(fileURLToPath(import.meta.url)), SKILL = path.join(here, '..');
@@ -37,9 +40,15 @@ function capsFor(D) {
 const LONG_OK = /frame|layout|bg|backdrop|split|bubble_layout|screen|cinema_bars|letterbox|multicam|greenscreen|ticker|podcast|chrome|grid|watermark|progress|badge|bars|live|reaction|scrim|grade|facecam|strap/;
 function checkTl(tl, D) {
   const issues = [];
-  const sc = (tl.scenes || []).filter(s => !s.hidden);
+  const sc = [], grp = {};
+  for (const s of (tl.scenes || []).filter(s => !s.hidden)) {
+    if (!s.grp) { sc.push(s); continue; }
+    const g = grp[s.grp];
+    if (!g) { grp[s.grp] = { type: 'nhóm', grp_name: s.grp_name || s.grp, t0: s.t0, t1: s.t1, parts: 1 }; sc.push(grp[s.grp]); continue; }
+    g.t0 = Math.min(g.t0, s.t0); g.t1 = Math.max(g.t1, s.t1); g.parts++; if (s.grp_name) g.grp_name = s.grp_name;
+  }
   for (const s of sc) {
-    const d = s.t1 - s.t0, nm = s.type + (s.hf ? ':' + s.hf : '');
+    const d = s.t1 - s.t0, nm = s.parts ? `nhóm "${s.grp_name}" (${s.parts} phần)` : s.type + (s.hf ? ':' + s.hf : '');
     if (d < .12) issues.push({ k: 'zero', msg: `${nm} ${s.t0}–${s.t1} dài ${d.toFixed(2)}s (không hiện)` });
     else if (s.t0 >= D - .05) issues.push({ k: 'outside', msg: `${nm} bắt đầu ở ${s.t0}s ≥ hết video` });
     else if (d > Math.max(9, D * .3) && !LONG_OK.test(s.type) && d < D - .5) issues.push({ k: 'long', msg: `${nm} ${s.t0}–${s.t1} dài ${d.toFixed(1)}s` });
@@ -75,7 +84,7 @@ for (const tpl of TPLS) {
     // stretch the single a-roll clip so the main track covers D (frames loop is irrelevant for the audit)
     if (tl.clips?.length) tl.clips = [{ ...tl.clips[0], in: 0, out: Math.min(D, clipLen), speed: Math.min(D, clipLen) / D }];
     const applied = await page.evaluate((tl, tpl) => { window.applyTemplate(tl, tpl, tl.captions, tl.title || ''); return tl; }, tl, tpl);
-    const issues = checkTl(applied, D);
+    const issues = [...checkTl(applied, D), ...groupAudit(tpl, applied, D)];
     let pops = [];
     if (FRAMES && D === DURS[Math.min(1, DURS.length - 1)]) pops = await framePops(applied, D);
     report.push({ id: tpl.id, pack: tpl.pack, D, scenes: applied.scenes.length, issues, pops });

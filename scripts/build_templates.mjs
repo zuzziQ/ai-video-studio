@@ -46,10 +46,19 @@ for (const { f, tpl } of all.filter(x => !x.user || only.includes(x.tpl.id))) {
   if (tpl.name && [...tpl.name].length > 28) problems.push(`${f}: name dài ${[...tpl.name].length} > 28`);
   if (!['bds', 'khoahoc', 'review', 'chiase', 'tintuc', 'banhang', 'doanhnghiep', 'ai', 'khac'].includes(tpl.category)) problems.push(`${f}: category sai`);
   if (!['9:16', '16:9'].includes(tpl.aspect)) problems.push(`${f}: aspect sai`);
+  // S31 M219, mẫu bản 2: v là 1 / 2; mỗi nhóm (grp) có ≥ 2 phần, có t0 / t1
+  if (tpl.v != null && ![1, 2].includes(tpl.v)) problems.push(`${f}: v sai (1 hoặc 2)`);
+  const gs = {}; for (const s of tpl.scenes || []) if (s && s.grp) (gs[s.grp] = gs[s.grp] || []).push(s);
+  for (const [g, l] of Object.entries(gs)) {
+    if (l.length < 2) problems.push(`${f}: nhóm "${g}" chỉ có một phần`);
+    if (l.some(s => s.t0 == null || s.t1 == null)) problems.push(`${f}: nhóm "${g}" có phần thiếu t0 / t1`);
+  }
 }
 fs.writeFileSync(path.join(TPL, 'index.json'), JSON.stringify(all.filter(x => !x.user).map(({ tpl: t }) => ({
   id: t.id, name: t.name, category: t.category, aspect: t.aspect, pack: t.pack, desc: t.desc, tags: t.tags || [],
   needs: t.needs || [], preview: `previews/${t.id}.mp4`, thumb: `previews/${t.id}.jpg`,
+  // C45: v = 1 (khối module liền, thư viện Mẫu hiện nhãn "Chưa tách element") / 2 (nhóm element sửa được từng phần, M219)
+  v: t.v === 2 ? 2 : 1,
 })), null, 1));
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 const todo = only.length ? all.filter(x => only.includes(x.tpl.id)) : all.filter(x => !x.user);
@@ -101,9 +110,10 @@ for (const { tpl } of todo) {
     window.applyTemplate(TL, tp, TL.captions, tp.title);
     await window.init(TL);
     const missing = (TL.scenes || []).filter(s => !MODULES[s.type]).map(s => s.type);
+    const groups = new Set((TL.scenes || []).filter(s => s._tpl && s.grp).map(s => s.grp)).size;
     const cap = TL.caption_style;
     const capBad = cap && !CAPTION_STYLES[cap] ? cap : null;
-    return { scenes: TL.scenes.length, missing, capBad, pack: TL.pack, music: TL.audio?.music?.[0]?.mood };
+    return { scenes: TL.scenes.length, groups, missing, capBad, pack: TL.pack, music: TL.audio?.music?.[0]?.mood };
   }, tpl);
   if (applied.missing.length) errs.push('module không có: ' + applied.missing.join(','));
   if (applied.capBad) errs.push('caption_style không có: ' + applied.capBad);
@@ -134,9 +144,9 @@ for (const { tpl } of todo) {
     crf += 2;
   }
   rmSync(fdir, { recursive: true, force: true });
-  const r = { id: tpl.id, scenes: applied.scenes, mp4: Math.round(fs.statSync(out).size / 1024) + 'KB', crf, jpg: Math.round(jpg.length / 1024) + 'KB', sec: ((Date.now() - t0) / 1000).toFixed(0), errs: [...new Set(errs)] };
+  const r = { id: tpl.id, v: tpl.v === 2 ? 2 : 1, scenes: applied.scenes, groups: applied.groups, mp4: Math.round(fs.statSync(out).size / 1024) + 'KB', crf, jpg: Math.round(jpg.length / 1024) + 'KB', sec: ((Date.now() - t0) / 1000).toFixed(0), errs: [...new Set(errs)] };
   report.push(r);
-  console.log(`${r.id.padEnd(28)} scenes=${r.scenes} mp4=${r.mp4} (crf ${crf}) jpg=${r.jpg} ${r.sec}s${r.errs.length ? '  ERR ' + r.errs.join(' | ') : ''}`);
+  console.log(`${r.id.padEnd(28)} v${r.v} scenes=${r.scenes}${r.groups ? ` nhóm=${r.groups}` : ''} mp4=${r.mp4} (crf ${crf}) jpg=${r.jpg} ${r.sec}s${r.errs.length ? '  ERR ' + r.errs.join(' | ') : ''}`);
 }
 await browser.close();
 if (!flag('--keep')) rmSync(tmp, { recursive: true, force: true }); else console.log('temp project kept:', tmp);
