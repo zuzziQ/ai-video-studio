@@ -89,9 +89,10 @@
       ['⌥⇧L', 'Khoá / mở khoá element'],
       ['mod A', 'Chọn mọi element đang hiện'],
       ['⇧ + bấm', 'Chọn thêm / bỏ khỏi nhóm'],
-      ['Bấm đúp', 'Sửa chữ ngay trên khung (Enter xong, Esc huỷ)'],
+      ['mod G / ⇧ mod G', 'Nhóm / bỏ nhóm các element đang chọn'],
+      ['Bấm đúp', 'Sửa chữ ngay trên khung (Enter xong, Esc huỷ); trên nhóm: vào trong nhóm, chọn từng phần'],
       ['Delete', 'Xoá element đang chọn'],
-      ['Esc', 'Bỏ chọn / thu preview'],
+      ['Esc', 'Ra ngoài nhóm / bỏ chọn / thu preview'],
     ]],
     ['Clip và dự án', [
       ['mod B', 'Tách clip tại playhead'],

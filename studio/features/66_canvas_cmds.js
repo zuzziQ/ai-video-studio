@@ -91,6 +91,9 @@
       case 'pcopy': return copyProps();
       case 'ppaste': return pasteDlg();
       case 'lock': return S.toggleLock();
+      case 'group': return S.grp.make(); // S31 M216
+      case 'ungroup': return S.grp.unmake();
+      case 'gin': return S.grp.enter(c);
       case 'del': return S.removeSel();
       case 'split': return S.splitAtPlayhead();
       case 'edit': return S.startInlineEdit(c);
@@ -184,7 +187,8 @@
   // ---- menu chuột phải ----
   function openMenu(x, y) {
     const c = sel(); if (!c) return;
-    const items = C.menuItems(c, { scenes: scenes(), hasOrig: !!c.obj._orig, hidden: !!c.obj.hidden, canEditText: !!window.StageCore?.canEditText(c.kind, c.obj), canSplit: c.kind === 'clip', locked: !!c.obj.locked, canPaste: S.canPaste,
+    const items = C.menuItems(c, { scenes: scenes(), hasOrig: !!c.obj._orig, hidden: !!c.obj.hidden, canEditText: !!window.StageCore?.canEditText(c.kind, c.obj), canSplit: c.kind === 'clip', locked: !!c.obj.locked, canPaste: S.canPaste, canGroup: !!S.grp?.canMake(), grouped: S.grp?.sel() ? 'whole' : S.grp?.in ? 'in' : null, // S31 M216
+     
       props: !!kindOf(c), canPasteProps: [c, ...S.multi].some(x => window.KeysCore?.pasteGroups(PCLIP, kindOf(x)).length > 0) });
     if (!items.length) return;
     closePop();
@@ -218,7 +222,7 @@
   ov.addEventListener('contextmenu', e => {
     e.preventDefault();
     const box = $('#stagebox').getBoundingClientRect(), c = S.pick((e.clientX - box.left) / S.K, (e.clientY - box.top) / S.K);
-    if (c && c !== sel()) S.select(c);
+    if (c && c !== sel() && !S.multi.includes(c)) S.select(c); // S31 M216: chuột phải trong vùng đang chọn nhiều / cả nhóm giữ nguyên chọn (để Nhóm)
     if (sel()) openMenu(e.clientX, e.clientY);
   });
   tl.addEventListener('contextmenu', e => {
@@ -226,7 +230,7 @@
     e.preventDefault();
     const c = b.dataset.ci != null ? S.compOf(S.TL.clips[+b.dataset.ci]) : S.compByCid(b.dataset.cid);
     if (!c) return;
-    if (c !== sel()) S.select(c, true);
+    if (c !== sel() && !S.multi.includes(c)) S.select(c, true);
     openMenu(e.clientX, e.clientY);
   });
 })();
