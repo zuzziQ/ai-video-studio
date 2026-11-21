@@ -85,10 +85,10 @@ có `_orig` (người dùng đã chỉnh). Nhóm (`grp`) chưa được hiểu: 
 
 ## 5. Quyết định cần chốt
 
-- **`C44`**: module động (đếm số, slideshow, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp) rã hết bằng hoạt ảnh mới, hay giữ
+- **`C44`** (chốt 2026-11-22: theo đề xuất): module động (đếm số, slideshow, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp) rã hết bằng hoạt ảnh mới, hay giữ
   khối + ô sửa tự sinh. Đề xuất: rã phần tĩnh quanh nó (nền, tiêu đề, nhãn) thành element, phần động giữ khối nhưng có ô sửa
   tự sinh và tay nắm Rộng/Cao.
-- **`C45`**: thư viện Mẫu hiện bản 1 trong lúc chuyển. Đề xuất: mẫu nào đã chuyển chỉ hiện bản 2; chưa chuyển vẫn hiện bản 1,
+- **`C45`** (chốt 2026-11-22: theo đề xuất): thư viện Mẫu hiện bản 1 trong lúc chuyển. Đề xuất: mẫu nào đã chuyển chỉ hiện bản 2; chưa chuyển vẫn hiện bản 1,
   có nhãn "Chưa tách element".
 
 ## 6. Thứ tự và tệp nóng

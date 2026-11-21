@@ -442,8 +442,8 @@ Lập 2026-11-22 theo yêu cầu chủ repo: mẫu đang là module vẽ một k
 - [x] **`C41`** (`area/infra`): **hiệu ứng gắn clip hay track riêng (`S28`).** Chốt 2026-11-21: track Hiệu ứng riêng là chính (hiện `TL.fx` / `TL.grade`); gắn clip chỉ cho màu và hoạt ảnh clip.
 - [x] **`C42`** (`area/infra`): **nhiều track video chồng thật (`S28`).** Chốt 2026-11-21: không làm trong `S28` / `S29`.
 - [x] **`C43`** (`area/infra`): **số preset (`S28`).** Chốt 2026-11-21: mỗi nhóm 6–12 loại có tên Việt và mô tả cho Claude trong registry, không chạy theo số lượng.
-- [ ] **`C44`** (`area/infra`): **module động khi rã thành element (`S31`).** Đếm số, slideshow ảnh, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp. Đề xuất: phần tĩnh quanh nó (nền, tiêu đề, nhãn) rã thành element; phần động giữ khối nhưng có ô sửa tự sinh từ tham số và tay nắm Rộng/Cao.
-- [ ] **`C45`** (`area/infra`): **thư viện Mẫu trong lúc chuyển (`S31`).** Đề xuất: mẫu đã chuyển chỉ hiện bản 2; mẫu chưa chuyển vẫn hiện bản 1, có nhãn "Chưa tách element".
+- [x] **`C44`** (`area/infra`): **module động khi rã thành element (`S31`).** Đếm số, slideshow ảnh, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp. Đề xuất: phần tĩnh quanh nó (nền, tiêu đề, nhãn) rã thành element; phần động giữ khối nhưng có ô sửa tự sinh từ tham số và tay nắm Rộng/Cao. Chốt 2026-11-22: theo đề xuất.
+- [x] **`C45`** (`area/infra`): **thư viện Mẫu trong lúc chuyển (`S31`).** Đề xuất: mẫu đã chuyển chỉ hiện bản 2; mẫu chưa chuyển vẫn hiện bản 1, có nhãn "Chưa tách element". Chốt 2026-11-22: theo đề xuất.
 
 ## 5. Ưu tiên tiếp theo
 
