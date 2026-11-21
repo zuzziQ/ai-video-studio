@@ -44,7 +44,7 @@
   }
 
   // Bảng lệnh của menu chuột phải (cũng là nút ⋯ của thanh nổi). ctx: {scenes, hasOrig, hidden, canEditText, canSplit, locked, canPaste,
-  //   props, canPasteProps} — S29 M211: props = mục có thuộc tính chép được (KeysCore.propKind), canPasteProps = clipboard thuộc tính hợp.
+  //   props, canPasteProps, canGroup, grouped} — S29 M211: props = mục có thuộc tính chép được (KeysCore.propKind), canPasteProps = clipboard thuộc tính hợp.
   // Mỗi mục {id, label, icon, key?, off?}; '-' là gạch ngăn. S20 M141: Cắt / Chép / Dán, Khoá (element khoá: không cắt, xoá, đổi lớp).
   function menuItems(c, ctx = {}) {
     if (!c) return [];
@@ -66,6 +66,11 @@
     out.push({ id: 'dup', label: 'Nhân bản', icon: 'ti-copy', key: '⌘D' }, { id: 'hide', label: ctx.hidden ? 'Hiện' : 'Ẩn', icon: ctx.hidden ? 'ti-eye' : 'ti-eye-off' }, '-', ...clip());
     if (L) out.push('-', { id: 'up', label: 'Đưa lên một lớp', icon: 'ti-arrow-bar-up', key: '⌘]', off: !can('up') }, { id: 'top', label: 'Đưa lên trên cùng', icon: 'ti-arrow-bar-to-up', key: '⌘⌥]', off: !can('top') },
       { id: 'down', label: 'Đưa xuống một lớp', icon: 'ti-arrow-bar-down', key: '⌘[', off: !can('down') }, { id: 'bottom', label: 'Đưa xuống dưới cùng', icon: 'ti-arrow-bar-to-down', key: '⌘⌥[', off: !can('bottom') });
+    // S31 M216: ctx.canGroup (≥ 2 element khác nhóm đang chọn), ctx.grouped ('whole' = cả nhóm đang chọn, 'in' = đang sửa trong nhóm)
+    if (ctx.canGroup || ctx.grouped) out.push('-');
+    if (ctx.grouped === 'whole') out.push({ id: 'gin', label: 'Sửa từng phần', icon: 'ti-pointer', key: 'Bấm đúp' });
+    if (ctx.canGroup) out.push({ id: 'group', label: 'Nhóm', icon: 'ti-box-multiple', key: '⌘G', off: !!ctx.locked });
+    if (ctx.grouped) out.push({ id: 'ungroup', label: 'Bỏ nhóm', icon: 'ti-box-off', key: '⇧⌘G' });
     out.push('-', { id: 'lock', label: ctx.locked ? 'Mở khoá' : 'Khoá', icon: ctx.locked ? 'ti-lock-open' : 'ti-lock', key: '⌥⇧L' });
     if (ctx.hasOrig) out.push({ id: 'reset', label: 'Về thiết kế', icon: 'ti-restore' });
     out.push({ id: 'note', label: 'Ghi chú cho Claude', icon: 'ti-message-2' }, { id: 'seek', label: 'Tua tới đầu', icon: 'ti-clock-play' }, '-',

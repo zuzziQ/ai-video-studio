@@ -91,6 +91,13 @@ function build() {
 }
 const compOf = obj => comps.find(c => c.obj === obj);
 const compByCid = cid => comps.find(c => c.obj.cid === cid);
+// S31 M216: nhóm element = trường grp / grp_name trên scene (lõi features/88_group.core.js, engine không đổi). Bấm một phần = cả nhóm
+// (sel + multi = mọi phần); ingrp = nhóm đang "vào trong" (bấm đúp), khi đó chọn từng phần như element lẻ. Esc ra ngoài nhóm.
+let ingrp = null;
+const GC = () => window.GroupCore;
+const gidOf = c => GC()?.gidOf(c) || null;
+const grpSel = () => { const g = gidOf(sel); return g && g !== ingrp ? g : null; };
+const grpList = () => [sel, ...multi].filter(Boolean);
 
 // ---------- undo / dirty ----------
 const strip = (k, v) => (k === 'cid' ? undefined : v);
@@ -202,8 +209,12 @@ function drawOverlay() {
   // S20 M139: viền mảnh quanh element dưới chuột (chưa chọn)
   if (hoverC && hoverC !== sel && !multi.includes(hoverC) && !drag && !inEdit) { const r = frameOf(hoverC.obj); if (r) h += `<div class="hoverbox" ${fbox(r, 2)}></div>`; }
   const lockMark = '<span class="lockmark ti ti-lock" title="Đã khoá · ⌥⇧L để mở"></span>'; // S20 M141
-  for (const m of multi) { const r = frameOf(m.obj); if (r) h += `<div class="selbox multi${m.obj.locked ? ' locked' : ''}" ${fbox(r, 3)}>${m.obj.locked ? lockMark : ''}</div>`; }
-  if (sel && sel.kind === 'clip' && !TRK.video.lock) {
+  const G = grpSel(); // S31 M216: cả nhóm đang chọn → viền mờ quanh từng phần + một khung quanh hộp bao, tay nắm góc phóng cả nhóm
+  for (const m of G ? grpList() : multi) { const r = frameOf(m.obj); if (r) h += `<div class="selbox multi${G ? ' grpm' : ''}${m.obj.locked ? ' locked' : ''}" ${fbox(r, 3)}>${m.obj.locked ? lockMark : ''}</div>`; }
+  if (G && !inEdit) {
+    const r = GC().bbox(grpList().map(c => rectOf(c.obj))), lk = grpList().some(c => c.obj.locked);
+    if (r) h += `<div class="selbox grp${lk ? ' locked' : ''}" ${fbox({ ...r, rot: 0 }, 4)}>${lk ? lockMark : corners}<span class="gname"><i class="ti ti-box-multiple"></i> ${esc(GC().nameOf(TL.scenes, G))}</span></div>`;
+  } else if (sel && sel.kind === 'clip' && !TRK.video.lock) {
     // S17 M124: khung cắt video chính — kéo để dời, tay nắm góc để zoom (đè bám mặt ở clip này)
     h += `<div class="selbox crop ${sel.obj.crop_manual ? 'on' : ''}" ${box(0, 0, DW * K, DH * K)}>${corners}<span>${sel.obj.crop_manual ? 'Khung cắt chỉnh tay' : 'Kéo để dời khung cắt · góc để zoom'}</span></div>`;
   } else if (sel && inEdit?.c !== sel) {
@@ -324,7 +335,8 @@ function setTimes(c, t0, t1, moved) {
 }
 
 function select(c, seek) {
-  sel = c; multi = [];
+  if (!c || gidOf(c) !== ingrp) ingrp = null; // S31 M216: chọn ra ngoài nhóm đang vào trong
+  sel = c; multi = c && GC() ? GC().selectionOf(c, comps, ingrp).multi : [];
   if (seek && c && (T < c.t0 || T >= c.t1)) setTime(c.t0 + Math.min(.4, (c.t1 - c.t0) / 2));
   renderList(); renderTimeline(); renderInspector(); drawOverlay();
   if (panel === 'trans' || panel === 'filter') renderPanel();
@@ -554,6 +566,7 @@ function renderInspector() {
     if (RT.detail) { el.innerHTML = RT.detail.html; RT.detail.mount?.(el); return; } // M147: chi tiết mục thư viện
     RT.tab = window.RightCore?.IDLE || 'claude'; RT.auto = true; return renderInspector(); // M156 / M174: không còn ô "Chưa chọn element", về tab Claude
   }
+  if (grpSel() && Studio.grp?.insp) return Studio.grp.insp(el); // S31 M216: cả nhóm đang chọn → Thuộc tính của nhóm (features/88_group.js)
   const c = sel, o = c.obj;
   const tag = { clip: 'Video', line: c.scene?.type === 'text' ? 'Chữ thêm' : 'Chữ graphic', cap: 'Phụ đề', node: 'Sơ đồ', badge: 'Huy hiệu', sfx: 'Âm thanh', music: 'Nhạc nền', scene: sceneName(o) }[c.kind] || c.tag || c.kind;
   const tabs = inspTabs(c);
@@ -852,8 +865,40 @@ function removeSel() {
   for (const x of list) dropComp(x);
   sel = null; multi = []; changed(true);
 }
+// ---------- S31 M216: nhóm element (Ctrl G / Ctrl Shift G, nhân bản nhóm, sửa cả nhóm từ Thuộc tính) ----------
+const grpMovable = () => grpList().filter(c => !c.obj.locked && getPos(c));
+function canGroup() { const ss = GC() && sel && sel.kind !== 'clip' ? GC().scenesOf(grpList()) : []; return ss.length > 1 && !(grpSel() && ss.every(s => s.grp === ss[0].grp)); }
+function groupSel() {
+  if (!canGroup()) return toast(grpSel() ? 'Đã là một nhóm · Ctrl Shift G để bỏ nhóm' : 'Chọn từ 2 element trên khung (Shift + bấm hoặc quét chọn) rồi Ctrl G');
+  if (grpList().some(c => c.obj.locked)) return toast(LOCK_MSG);
+  pushUndo(); const r = GC().make(GC().scenesOf(grpList()), GC().newId(TL.scenes), TL.scenes);
+  ingrp = null; changed(); select(sel); toast(`Đã nhóm ${r.count} element · bấm đúp để sửa từng phần, Ctrl Shift G bỏ nhóm`);
+}
+function ungroupSel() {
+  const g = gidOf(sel); if (!g) return toast('Element đang chọn không thuộc nhóm nào');
+  pushUndo(); const n = GC().unmake(TL.scenes, g); ingrp = null; changed(true); toast(`Đã bỏ nhóm ${n} element`);
+}
+function dupGroup() {
+  const ss = GC().scenesOf(grpList()); pushUndo();
+  const cps = GC().cloneGroup(ss, GC().newId(TL.scenes)); TL.scenes.push(...cps); build();
+  const cs = comps.filter(c => cps.includes(c.scene));
+  for (const c of cs) { const p = getPos(c); if (p) setPos(c, { ...p, x: Math.min(DW, p.x + 24), y: Math.min(DH, p.y + 24) }); }
+  changed(); select(cs[0] || null); toast('Đã nhân bản nhóm');
+}
+function grpScale(f) {
+  const list = grpMovable(), r = GC().bbox(list.map(c => rectOf(c.obj))); if (!r || !(f > 0) || f === 1) return;
+  touchAll(list); const ctr = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+  for (const c of list) setPos(c, GC().scaleAbout(getPos(c), ctr, f));
+  changed(true);
+}
+// dt: dời cả nhóm; dur: đặt độ dài của cả nhóm (kéo mép phải); trim 'l' | 'r' + d: như kéo mép trên timeline
+function grpRetime({ dt = 0, edge = null, d = 0 }) {
+  const list = grpList().filter(c => !c.obj.locked); if (!list.length) return;
+  const base = list.map(c => ({ c, t0: c.t0, t1: c.t1 })), nt = edge ? GC().trimTimes(base, edge, d) : GC().shiftTimes(base, dt);
+  pushUndo(); base.forEach((b, i) => setTimes(compOf(b.c.obj) || b.c, nt[i].t0, nt[i].t1, !edge)); changed(true);
+}
 function duplicateSel() {
-  if (!sel) return; pushUndo();
+  if (!sel) return; if (grpSel()) return dupGroup(); pushUndo();
   const c = sel;
   if (c.kind === 'clip') { const cp = duplicateClip(c.idx); changed(); return select(compOf(cp)); }
   const cp = JSON.parse(JSON.stringify(c.obj, (k, v) => (k === 'cid' || k === '_orig' ? undefined : v)));
@@ -889,9 +934,10 @@ function clipItems(list) {
 }
 // Thêm bản sao vào timeline, dời thời gian dt (giây) và lệch off (px thiết kế). Trả các obj mới (đã build).
 function insertItems(items, dt, off) {
-  const added = [];
-  for (const it of items) {
-    const cp = JSON.parse(JSON.stringify(it.obj)); let obj = cp;
+  const added = [], cps = items.map(it => JSON.parse(JSON.stringify(it.obj)));
+  GC()?.remapGroups(cps.filter((_, i) => items[i].solo || items[i].kind === 'scene'), TL.scenes || []); // S31 M216: bản sao không trỏ vào nhóm gốc
+  for (const [i, it] of items.entries()) {
+    const cp = cps[i]; let obj = cp;
     if (it.solo || it.kind === 'scene') { TL.scenes.push(cp); if (it.solo) obj = cp.lines[0]; }
     else if (it.kind === 'line' || it.kind === 'node') {
       const par = TL.scenes.includes(it.parent) ? it.parent : TL.scenes.find(x => x.cid === it.pcid && x.type === it.ptype);
@@ -1018,7 +1064,8 @@ function otherRects(skip) {
 function stageLines(skip) { return StageCore.guideLines({ DW, DH, safe: $('#safe').checked ? SAFE : null, rects: otherRects(skip) }); }
 function toggleMulti(c) {
   if (c === sel) return;
-  const i = multi.indexOf(c); if (i >= 0) multi.splice(i, 1); else multi.push(c);
+  const g = gidOf(c), set = g && g !== ingrp ? GC().members(comps, g).filter(x => x !== sel) : [c]; // S31 M216: Shift + bấm một phần = thêm / bỏ cả nhóm
+  if (multi.includes(c)) multi = multi.filter(x => !set.includes(x)); else for (const x of set) if (!multi.includes(x)) multi.push(x);
   renderInspector(); drawOverlay();
 }
 function alignSel(how) {
@@ -1065,8 +1112,8 @@ $('#overlay').addEventListener('mousedown', e => {
   if (e.altKey && !handle) { dup = dupInPlace([sel, ...multi].filter(c => !c.obj.locked)); if (dup) revealOnTimeline(sel); } // S20 M141: ⌥ + kéo = nhân bản
   const group = [sel, ...multi].filter(c => !c.obj.locked).map(c => ({ c, p0: getPos(c) })).filter(g => g.p0);
   if (!group.length) return;
-  const r = rectOf(sel.obj), edge = handle && /^[nsew]$/.test(handle) ? handle : null;
-  drag = { sx: e.clientX, sy: e.clientY, group, handle: edge ? null : handle, edge, b0: edge ? StageCore.boxOf(sel.obj, DW > DH) : null,
+  const gr = !dup && grpSel(), r = gr ? GC().bbox(group.map(g => rectOf(g.c.obj))) : rectOf(sel.obj), edge = !gr && handle && /^[nsew]$/.test(handle) ? handle : null; // S31 M216: góc của khung nhóm phóng quanh tâm hộp bao
+  drag = { sx: e.clientX, sy: e.clientY, group, grp: !!gr, handle: edge ? null : handle, edge, b0: edge ? StageCore.boxOf(sel.obj, DW > DH) : null,
     r0: StageCore.union(group.map(g => rectOf(g.c.obj))), lines: stageLines(group.map(g => g.c)),
     cx: r ? r.x + r.w / 2 : group[0].p0.x, cy: r ? r.y + r.h / 2 : group[0].p0.y, moved: false, cyc: cyc && !handle && !dup ? { px, py } : null, dup };
   e.preventDefault();
@@ -1110,7 +1157,8 @@ window.addEventListener('mousemove', e => {
     const box = $('#stagebox').getBoundingClientRect(), g = drag.group[0];
     const mx = (e.clientX - box.left) / K, my = (e.clientY - box.top) / K, ox = (drag.sx - box.left) / K, oy = (drag.sy - box.top) / K;
     const f = Math.max(.15, Math.hypot(mx - drag.cx, my - drag.cy) / Math.max(4, Math.hypot(ox - drag.cx, oy - drag.cy)));
-    setPos(g.c, { ...g.p0, size: g.p0.size * f });
+    if (drag.grp) for (const q of drag.group) setPos(q.c, GC().scaleAbout(q.p0, { x: drag.cx, y: drag.cy }, f));
+    else setPos(g.c, { ...g.p0, size: g.p0.size * f });
   } else {
     let mx = dx, my = dy;
     if (snap && drag.r0) { const s = StageCore.snapMove({ ...drag.r0, x: drag.r0.x + dx, y: drag.r0.y + dy }, drag.lines, thr); mx += s.dx; my += s.dy; guides = s; }
@@ -1170,6 +1218,7 @@ function revealOnTimeline(c) {
 // Esc = huỷ; một bước hoàn tác. Phụ đề và element khác: đưa con trỏ vào ô chữ của inspector như trước.
 $('#overlay').addEventListener('dblclick', e => {
   const box = $('#stagebox').getBoundingClientRect(), c = pick((e.clientX - box.left) / K, (e.clientY - box.top) / K) || sel;
+  const G = grpSel(); if (G && c && gidOf(c) === G) { ingrp = G; select(c); return toast('Đang sửa trong nhóm · Esc để ra ngoài nhóm'); } // S31 M216: bấm đúp = vào trong nhóm
   if (c && StageCore.canEditText(c.kind, c.obj) && !TRK[c.track]?.lock && !c.obj.locked) { if (c !== sel) select(c); return startInlineEdit(c); }
   const i = $('#insp [data-f="text"], #insp [data-f="captext"]'); if (i) { i.focus(); i.select?.(); }
 });
@@ -1344,7 +1393,8 @@ $('#tlinner').addEventListener('mousedown', e => {
   if (sel?.obj !== c.obj) select(c);
   if (c.obj.locked) { e.preventDefault(); return; } // S20 M141: khối khoá chỉ chọn (để mở khoá), không dời / kéo mép
   const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'move';
-  tdrag = { c, mode, sx: e.clientX, t0: c.t0, t1: c.t1, moved: false };
+  const grp = grpSel() ? grpList().filter(x => x.obj !== c.obj && !x.obj.locked).map(x => ({ obj: x.obj, t0: x.t0, t1: x.t1 })) : null; // S31 M216: phần còn lại của nhóm
+  tdrag = { c, mode, sx: e.clientX, t0: c.t0, t1: c.t1, moved: false, grp };
   e.preventDefault();
 });
 $('#ruler').addEventListener('mousedown', e => { seekFromX(e.clientX); tdrag = { scrub: true }; e.stopPropagation(); });
@@ -1384,6 +1434,12 @@ window.addEventListener('mousemove', e => {
   if (mode === 'move') { let n0 = snap(t0 + d, c.obj); if (n0 === t0 + d) n0 = snap(t1 + d, c.obj) - (t1 - t0); setTimes(cur, n0, n0 + (t1 - t0), true); }
   if (mode === 'l') setTimes(cur, Math.min(snap(t0 + d, c.obj), t1 - .05), t1, false);
   if (mode === 'r') setTimes(cur, t0, Math.max(snap(t1 + d, c.obj), t0 + .05), false);
+  if (tdrag.grp?.length) { // S31 M216: cả nhóm theo phần đang kéo (dời cùng dt, kéo mép cùng độ lệch), từ trạng thái lúc bấm
+    build(); const now = compOf(c.obj) || cur, d0 = mode === 'r' ? now.t1 - t1 : now.t0 - t0;
+    const all = [{ t0, t1 }, ...tdrag.grp], mt = mode === 'move' ? GC().shiftTimes(all, d0) : GC().trimTimes(all, mode, d0);
+    if (mode === 'move' && Math.abs(mt[0].t0 - now.t0) > 1e-3) setTimes(now, mt[0].t0, mt[0].t1, true); // phần khác chạm 0 s: phần đang kéo dừng theo
+    tdrag.grp.forEach((m, i) => { const mc = compOf(m.obj); if (mc) setTimes(mc, mt[i + 1].t0, mt[i + 1].t1, mode === 'move'); });
+  }
   build(); sel = compOf(c.obj); tdrag.c = sel; renderTimeline(); needInit = true; draw();
 });
 window.addEventListener('mouseup', () => {
@@ -1541,7 +1597,8 @@ window.addEventListener('keydown', e => {
   const act = window.KeysCore?.actionOf(e); // S20 M141: chép / dán, thứ tự lớp, khoá, chọn tất cả, bảng phím tắt
   if (act && runKey(act, e)) return;
   if (e.key === ' ') { e.preventDefault(); return play(); }
-  if (e.key === 'Escape') { if (Studio.layout?.get().focus) return toggleExpand(); return select(null); }
+  if (mod && e.key.toLowerCase() === 'g') { e.preventDefault(); return e.shiftKey ? ungroupSel() : groupSel(); } // S31 M216
+  if (e.key === 'Escape') { if (Studio.layout?.get().focus) return toggleExpand(); if (ingrp && sel) { const c = sel; ingrp = null; return select(c); } return select(null); } // S31 M216: Esc ra ngoài nhóm trước
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return removeSel(); }
   if (e.key.startsWith('Arrow') && !mod && window.KeysCore) { // S20 M141 (C19): dời khi vừa chọn trên khung, tua khi vừa bấm timeline; ⌥ luôn dời
     e.preventDefault();
@@ -1872,6 +1929,10 @@ const Studio = window.Studio = {
   get K() { return K; }, get playing() { return playing; }, get dragging() { return !!drag; }, get editing() { return !!inEdit; }, get multi() { return multi; },
   FONTS, SWATCH, ANIM_LIST, fontOpt, setTimes: (c, t0, t1) => setTimes(c, t0, t1, false), rectOf: obj => rectOf(obj), pick: (x, y) => pick(x, y), getPos: c => getPos(c), setPos: (c, p) => setPos(c, p), touch,
   removeSel, duplicateSel, splitAtPlayhead,
+  // S31 M216: nhóm element. sel() = id nhóm khi cả nhóm đang chọn; enter(c) = vào trong nhóm của c và chọn riêng c; insp(el) do 88_group.js gán
+  grp: { insp: null, sel: () => grpSel(), get in() { return ingrp; }, list: () => grpList(), canMake: () => canGroup(), make: () => groupSel(), unmake: () => ungroupSel(), dup: () => dupGroup(),
+    enter(c) { ingrp = gidOf(c); select(c); }, exit() { const c = sel; ingrp = null; select(c || null); }, rect: () => GC()?.bbox(grpMovable().map(c => rectOf(c.obj))),
+    move: (dx, dy) => { const l = grpMovable(); if (l.length) nudge(l, dx, dy); }, scale: f => grpScale(f), retime: o => grpRetime(o) },
   // S21 M145: cột phải. addTab(key, render(el)): vẽ thân tab (layers: 67_layers.js). setDetail({html, mount?} | null): chi tiết mục thư viện (M147).
   project: { html: () => projectPanel(), mount: mountProject }, // S24 M174: Cài đặt dự án ở bước Chuẩn bị (01_workflow.js)
   right: { get tab() { return RT.tab; }, show: showRightTab, addTab(key, render) { RT.ext[key] = render; if (RT.tab === key) renderInspector(); }, refresh: () => renderInspector(),

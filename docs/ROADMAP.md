@@ -384,6 +384,19 @@ Lập 2026-11-21 theo yêu cầu chủ repo (thử với thương hiệu 82x Bea
 - [x] **`M214`** (`area/infra`): bộ chọn media dùng chung `studio/features/07_mediapick.js` (lõi `07_mediapick.core.js`): ô có ảnh nhỏ + tên (bỏ tiền tố `kho_`, `stock_`… ra nhãn nguồn), bấm mở hộp lưới có ô tìm, tab Dự án này / Kho (chọn từ Kho thì liên kết vào `media/kho_*`), nút Tải lên, thả file vào hộp. Thay `<select>` ở Thuộc tính: Ảnh / clip (`photo`), Ảnh sản phẩm (`87_prodimg`), Ảnh nền khi tách nền (`61_mask`). Ảnh nhỏ video Kho: một khung ffmpeg có cache ở `$AVS_HOME/cache/kho_thumbs` (`scripts/kho_thumb.mjs`, `/api/media/kho/thumb`, `/api/pick/thumb`), nạp lười tối đa 2 ảnh cùng lúc; dùng cho tab Kho của Media và bộ chọn video bước Nguồn. Chưa làm (lát sau): dropdown sản phẩm (chờ trường ảnh hồ sơ `M18`), thương hiệu (logo), video đã xuất ở Lên lịch / Đăng.
 - [ ] **`M215`** (`area/infra`): quy ước thư mục chung cho ảnh tải lên (Media, chat Claude, chụp element, logo, ảnh sản phẩm, ảnh cho Điền bằng AI, b-roll / stock), theo cấu trúc Kho; bảng hiện trạng → đề xuất chờ chủ repo duyệt trước khi đổi chỗ lưu.
 
+### **`S31`** Mẫu dựng bằng element của kho, sửa được từng phần
+
+Lập 2026-11-22 theo yêu cầu chủ repo: mẫu đang là module vẽ một khối liền, không kéo to riêng box, không đổi cỡ ảnh, không sửa chữ từng dòng. Kế hoạch `docs/plans/S31-mau-bang-element.md`. Dự án cũ vẫn render như trước (module giữ trong engine).
+
+- [x] **`M216`** (`area/infra`): nhóm element `grp` / `grp_name` trên scene (engine không đổi). Bấm một phần = chọn cả nhóm (khung quanh hộp bao + nhãn tên, tay nắm góc phóng cả nhóm quanh tâm), kéo / ⌥ kéo / xoá / ⌘D (id nhóm mới) / ⌘C ⌘V (dán ra nhóm mới) cả nhóm; dời và kéo mép một khối trên timeline áp cho cả nhóm; bấm đúp = vào trong nhóm chọn từng phần, Esc ra ngoài; Ctrl G / Ctrl Shift G và menu chuột phải (Nhóm, Bỏ nhóm, Sửa từng phần); bảng Lớp có dòng nhóm thu gọn được; Thuộc tính của nhóm (`studio/features/88_group.js`): tên, X/Y tâm, Cỡ %, bắt đầu / độ dài, Sửa từng phần / Nhân bản / Bỏ nhóm / Xoá. Lõi `studio/features/88_group.core.js` + `scripts/tests/s31_group.test.mjs`. QC né mặt (`ai_qc.mjs` `applyDeterministic` / `place_auto`) còn dời từng scene: ghi cho `M223` trong kế hoạch.
+- [ ] **`M217`** (`area/infra`): element đủ để thay module: chữ có hộp rộng + căn + xuống dòng, ảnh có `card` (Rộng/Cao, bo góc, viền), icon đơn, màu / font thương hiệu `@…` cho mọi element, `anim_delay`, hoạt ảnh đếm số. Sau `M216`.
+- [ ] **`M218`** (`area/infra`): bộ chuyển `engine/explode.js` (module → nhóm element, viết tay từng loại, test so khung) + nút "Rã thành element" ở Thuộc tính của scene module. Lượt đầu là các module mẫu dùng nhiều. Sau `M217`.
+- [ ] **`M219`** (`area/infra`): mẫu bản 2 (`v: 2`): `applyTemplate` đặt lại thời gian và đổi hướng theo nhóm, `build_templates.mjs` / `fx_audit.mjs` đọc bản 2, lệnh chuyển `scripts/tpl_v2.mjs`. Sau `M218`.
+- [ ] **`M220`** (`area/infra`): chuyển mẫu BĐS, review, bán hàng, khoá học, chia sẻ sang bản 2 (preview, ảnh bìa, `fx_audit`). Sau `M219`.
+- [ ] **`M221`** (`area/infra`): chuyển mẫu kinetic, montage, `hf_tin`, tin tức, truyền hình sang bản 2. Sau `M219`.
+- [ ] **`M222`** (`area/infra`): chuyển các mẫu còn lại + bộ chuyển cho module còn thiếu. Sau `M219`.
+- [ ] **`M223`** (`area/llm`): recipe (12 mẫu `use_recipe`) và AI dựng giúp đặt nhóm element qua `explode`; QC né mặt dời cả nhóm. Sau `M219`.
+
 ## 4. Bị chặn: cần quyết định
 
 - [x] **`C01`** (`area/docs`): **giấy phép của AI Video Factory.** Repo không có LICENSE nên mặc định giữ mọi quyền. Một dòng trong `looks.py` gợi ý cùng tác giả với Studio nhưng không nói Factory là MIT. Cần: xác nhận bạn là tác giả hoặc đã được phép, hoặc xin phép tác giả. Ảnh hưởng tới `C02` và mọi mã chuyển từ Factory (hiện là `scripts/ad_gates.py`). Chốt 2026-11-13: chủ repo cho dùng mã Factory, không hạn chế.
@@ -429,6 +442,8 @@ Lập 2026-11-21 theo yêu cầu chủ repo (thử với thương hiệu 82x Bea
 - [x] **`C41`** (`area/infra`): **hiệu ứng gắn clip hay track riêng (`S28`).** Chốt 2026-11-21: track Hiệu ứng riêng là chính (hiện `TL.fx` / `TL.grade`); gắn clip chỉ cho màu và hoạt ảnh clip.
 - [x] **`C42`** (`area/infra`): **nhiều track video chồng thật (`S28`).** Chốt 2026-11-21: không làm trong `S28` / `S29`.
 - [x] **`C43`** (`area/infra`): **số preset (`S28`).** Chốt 2026-11-21: mỗi nhóm 6–12 loại có tên Việt và mô tả cho Claude trong registry, không chạy theo số lượng.
+- [ ] **`C44`** (`area/infra`): **module động khi rã thành element (`S31`).** Đếm số, slideshow ảnh, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp. Đề xuất: phần tĩnh quanh nó (nền, tiêu đề, nhãn) rã thành element; phần động giữ khối nhưng có ô sửa tự sinh từ tham số và tay nắm Rộng/Cao.
+- [ ] **`C45`** (`area/infra`): **thư viện Mẫu trong lúc chuyển (`S31`).** Đề xuất: mẫu đã chuyển chỉ hiện bản 2; mẫu chưa chuyển vẫn hiện bản 1, có nhãn "Chưa tách element".
 
 ## 5. Ưu tiên tiếp theo
 
