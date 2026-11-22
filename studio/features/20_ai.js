@@ -287,14 +287,20 @@
     if (!only.graphic) plan = { ...plan, pack: TL.pack, caption_style: TL.caption_style, hook: null, scenes: null };
     if (!only.caption) plan = { ...plan, captions: [], dict: [] };
     if (!only.music) plan = { ...plan, music: undefined, sfx: null };
-    const merged = !!plan.script, key = x => `${x._sheet}|${x.type || x.name}`;
-    const mine = s => (s._ai || s._recipe) && !s._orig && (merged || s._sheet == null);
-    const mineS = new Set(merged ? (TL.scenes || []).filter(s => s._sheet != null && s._orig).map(key) : []);
+    const merged = !!plan.script, key = x => `${x._sheet}|${x.xpl || x.type || x.name}`;
+    // S31 M224: nhóm theo kịch bản có một phần sửa tay = cả nhóm sửa tay (như applyPlan của ai_edit.mjs)
+    const ed = s => s._orig || (Array.isArray(s.lines) && s.lines.some(l => l && l._orig)); // chữ sửa / kéo tại chỗ ghi _orig lên dòng
+    const og = new Set(merged ? (TL.scenes || []).filter(s => s._sheet != null && s.grp && ed(s)).map(s => s.grp) : []);
+    const orig = s => s._orig || (s._sheet != null && s.grp && og.has(s.grp));
+    const mine = s => (s._ai || s._recipe) && !orig(s) && (merged || s._sheet == null);
+    const mineS = new Set(merged ? (TL.scenes || []).filter(s => s._sheet != null && orig(s)).map(key) : []);
     const mineX = new Set(merged ? (TL.audio?.sfx || []).filter(x => x._sheet != null && x._orig).map(key) : []);
     if (plan.pack !== TL.pack && TL.fx) TL.fx = TL.fx.filter(f => !f._recipe || f._orig);
     TL.pack = plan.pack; TL.caption_style = plan.caption_style || undefined;
     if (plan.hook) TL.title = plan.hook;
-    if (plan.scenes) TL.scenes = [...(TL.scenes || []).filter(s => !mine(s)), ...JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s)))];
+    // S31 M224: bản sao kế hoạch không trỏ vào nhóm đang có (GroupCore.remapGroups, như ai_edit.mjs)
+    const withNew = (kept, add) => { if (typeof GroupCore === 'object') GroupCore.remapGroups(add, kept); return [...kept, ...add]; };
+    if (plan.scenes) TL.scenes = withNew((TL.scenes || []).filter(s => !mine(s)), JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s))));
     TL.audio = TL.audio || {};
     // M62: also drop the per-section beds of "Tự động" (_auto), else they play under the new AI bed.
     // S19 M134: plan.music null = thói quen "không nhạc": bỏ nhạc _ai/_auto, không thêm (nhạc file / tay giữ nguyên, bài học ai-video-studio-020)

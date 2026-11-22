@@ -161,7 +161,7 @@ test('LLM: tham số lạ của AI dựng giúp không làm vỡ bước rã (gi
   }
 });
 
-test('AI dựng giúp: explodePlan rã graphic _ai có bộ chuyển, giữ cảnh kịch bản / nền / loại chưa có, id không trùng timeline', async () => {
+test('AI dựng giúp: explodePlan rã graphic _ai có bộ chuyển (cả cảnh kịch bản, M224), giữ nền / loại chưa có, id không trùng timeline', async () => {
   const { explodePlan } = await import('../ai_edit.mjs');
   const tl = { width: 1080, height: 1920, duration: 30, scenes: [{ type: 'text', grp: 'kinetic_hook_1', t0: 0, t1: 1 }, { type: 'text', grp: 'kinetic_hook_1', t0: 0, t1: 1 }] };
   const plan = { scenes: [
@@ -170,10 +170,11 @@ test('AI dựng giúp: explodePlan rã graphic _ai có bộ chuyển, giữ cả
     { type: 'kinetic_cta', t0: 26, t1: 30, text: 'THEO DÕI', _ai: true, _sheet: 3 },
     { type: 'stat_card', t0: 5, t1: 8, value: '50%', _ai: true },
   ] };
-  assert.equal(explodePlan(plan, tl), 1);
+  assert.equal(explodePlan(plan, tl), 2);
   const hook = plan.scenes.filter(s => s.xpl === 'kinetic_hook');
   assert.ok(hook.length && hook.every(s => s.grp === 'kinetic_hook_2' && s._ai && s.grp_name));
-  assert.deepEqual(plan.scenes.filter(s => !s.xpl).map(s => s.type), ['frame_grid', 'kinetic_cta', 'stat_card']);
+  assert.ok(plan.scenes.filter(s => s.xpl === 'kinetic_cta').every(s => s._sheet === 3));
+  assert.deepEqual(plan.scenes.filter(s => !s.xpl).map(s => s.type), ['frame_grid', 'stat_card']);
   assert.equal(explodePlan({ scenes: null }, tl), 0);
 });
 
