@@ -140,7 +140,37 @@
     return { scenes: out, n };
   }
 
-  const T = { gidOf, members, nameOf, scenesOf, selectionOf, cycleStack, bbox, scaleAbout, span, shiftTimes, trimTimes, newId, make, unmake, rename, cloneGroup, remapGroups, layerTree, unitOf, explodeAll };
+  // S31 M228: các nhóm có ≥ 2 phần (kể cả phần ẩn) của một danh sách scene: { id: [scene…] }.
+  function groupsOf(scenes) {
+    const by = {}; for (const s of scenes || []) if (s && s.grp) (by[s.grp] = by[s.grp] || []).push(s);
+    for (const g of Object.keys(by)) if (by[g].length < 2) delete by[g];
+    return by;
+  }
+  // S31 M228: ánh xạ thời gian f (cắt ripple, đổi tốc độ / điểm vào ra clip) lên mọi scene, nhóm là một đơn vị. cut = [a, b] đoạn bị
+  // bỏ. Nhóm có mọi phần nằm trọn trong cut → xoá cả nhóm. Còn lại hộp [G0, G1] của nhóm thành [f(G0), f(G1)] và mọi phần đi theo
+  // cùng ánh xạ tuyến tính của hộp: cắt ngoài hộp = cả nhóm dời cùng một độ lệch; cắt đè một phần hộp = nhóm co theo hộp mới, không
+  // phần nào bị xoá riêng hay kẹp về các điểm khác nhau (phần giữ ≥ MIN_DUR). Scene không nhóm: như cũ (trọn trong cut thì bỏ, còn
+  // lại map từng scene, ngắn hơn 0,04 s thì bỏ). mapOne(s, g) = mapScene của studio/clips.js (map cả giờ lồng bên trong). Trả mảng mới.
+  function remapTimes(scenes, f, cut, mapOne) {
+    const inside = s => !!cut && s.t0 >= cut[0] - 1e-3 && s.t1 <= cut[1] + 1e-3;
+    const unit = {};
+    for (const [g, ss] of Object.entries(groupsOf(scenes))) {
+      const b = span(ss), a0 = f(b.t0), a1 = f(b.t1), k = b.t1 - b.t0 > 1e-6 ? (a1 - a0) / (b.t1 - b.t0) : 1;
+      unit[g] = ss.every(inside) || Math.abs(a1 - a0) <= .04 ? null : t => a0 + (t - b.t0) * k;
+    }
+    return (scenes || []).filter(s => {
+      if (s && s.grp && s.grp in unit) {
+        if (!unit[s.grp]) return false;
+        mapOne(s, unit[s.grp]);
+        if (s.t1 - s.t0 < MIN_DUR) s.t1 = r2(s.t0 + MIN_DUR);
+        return true;
+      }
+      if (inside(s)) return false;
+      mapOne(s, f); return s.t1 - s.t0 > .04;
+    });
+  }
+
+  const T = { gidOf, members, nameOf, scenesOf, selectionOf, cycleStack, bbox, scaleAbout, span, shiftTimes, trimTimes, newId, make, unmake, rename, cloneGroup, remapGroups, layerTree, unitOf, explodeAll, groupsOf, remapTimes };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.GroupCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
