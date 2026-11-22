@@ -29,8 +29,9 @@ export function convertTemplate(tpl0) {
     }
     let n = 1; while (used.has(`${s.type}_${n}`)) n++;
     const grp = `${s.type}_${n}`; used.add(grp);
-    const r = X.explode(s, { brand: tpl.brand || {}, W, H, grp });
-    if (!r.ok || !r.elements.length) { inc(left, nameOf(s)); scenes.push(s); continue; }
+    const r = X.explode(s, { brand: tpl.brand || {}, W, H, grp, scenes: tpl.scenes });
+    // nhóm cần ≥ 2 phần (build_templates từ chối nhóm một phần): ra một phần thì giữ module
+    if (!r.ok || r.elements.length < 2) { inc(left, nameOf(s)); scenes.push(s); continue; }
     exploded++;
     for (const e of r.elements) { if (e.type === s.type) inc(dyn, s.type); scenes.push({ ...e, xpl: s.type }); }
     for (const m of r.missing || []) (missing[s.type] = missing[s.type] || new Set()).add(m);

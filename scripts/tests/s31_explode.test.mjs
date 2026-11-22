@@ -116,7 +116,7 @@ test('màu / font thương hiệu giữ dạng @… khi brand có khoá đó', (
 });
 
 test('scene không có bộ chuyển: ok false; ẩn / khoá đi theo; keep giữ', () => {
-  assert.equal(X.explode({ type: 'rv_proscons', t0: 0, t1: 2 }, V).ok, false);
+  assert.equal(X.explode({ type: 'sc_callout', t0: 0, t1: 2 }, V).ok, false);
   assert.equal(X.explode({ type: 'hf', block: 'glass-hero', t0: 0, t1: 2 }, V).ok, false);
   assert.equal(X.has({ type: 'hf', block: 'cta-lockup' }), true);
   assert.equal(X.has({ type: 'rv_verdict', hf: 'x' }), false, 'scene thường mang hf lạ: không rã');
