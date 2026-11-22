@@ -181,13 +181,21 @@ export async function openEngine(dir, { scale = .75 } = {}) {
         for (const c of el.childNodes) if (c.nodeType === 3 && c.nodeValue.trim()) return true;
         return false;
       };
+      const opaque = el => {
+        if (/^(IMG|VIDEO|CANVAS)$/i.test(el.tagName)) return true;
+        const cs = getComputedStyle(el); if (cs.backgroundImage !== 'none') return true;
+        const a = /rgba?\(([^)]+)\)/.exec(cs.backgroundColor); return !!a && (a[1].split(',').map(Number)[3] ?? 1) > .6;
+      };
       const els = root => {
         const out = [], FA = stage.offsetWidth * stage.offsetHeight;
         for (const el of root.querySelectorAll('*')) {
           if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
           if (/^(STYLE|SCRIPT|BR)$/.test(el.tagName) || !paints(el) || vis(el) < .2) continue;
           const r = el.getBoundingClientRect(); const c = clipR(el, r); if (!c) continue;
-          const d = toD(c); if (d.w * d.h > FA * .85 || d.w * d.h < FA * .002) continue;
+          const d = toD(c);
+          // S32 M231: một phần đặc phủ gần hết khung (ảnh, video, nền đục) = thiết kế toàn khung, như module trả cover (nhóm rã mất cờ đó)
+          if (d.w * d.h > FA * .85) { if (vis(el) > .6 && opaque(el)) out.full = true; continue; }
+          if (d.w * d.h < FA * .002) continue;
           out.push(d);
         }
         return out;
@@ -196,7 +204,7 @@ export async function openEngine(dir, { scale = .75 } = {}) {
       for (const w of stage.querySelectorAll('[data-qs]')) {
         const i = w.dataset.qs, o = res.scenes[i] || (res.scenes[i] = { texts: [], els: [], cover: false, words: '' });
         if (w.dataset.qcover) o.cover = true;
-        o.texts.push(...texts(w)); o.els.push(...els(w));
+        const ee = els(w); if (ee.full) o.full = true; o.texts.push(...texts(w)); o.els.push(...ee);
         // S13 · M111: text the engine still had to end in "…" after shrinking it (engine/fit.js last resort)
         for (const e of w.querySelectorAll('*')) if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).textOverflow === 'ellipsis' && e.textContent.trim()) (o.cut || (o.cut = [])).push(e.textContent.trim().slice(0, 60));
         o.words = (o.words + ' ' + w.textContent.replace(/\s+/g, ' ')).trim().slice(0, 300);
@@ -314,15 +322,17 @@ export function domIssues(tl, caps, P) {
     for (const [i, o] of Object.entries(s.m.scenes)) {
       const sc = tl.scenes[i]; if (!sc || isBase(sc, tl)) continue;
       const mid = Math.abs(s.t - (sc.t0 + sc.t1) / 2) < .1;
-      if (!BLEED.has(sc.type)) {
+      // S32 M231: phần của nhóm rã (S31) mang loại module gốc ở xpl; nhóm có phần toàn khung / cover là thiết kế toàn khung (cả nhóm)
+      const kind = sc.xpl || sc.type, cov = o.cover || o.full || GC.unitOf(tl.scenes, +i).some(j => s.m.scenes[j]?.cover || s.m.scenes[j]?.full);
+      if (!BLEED.has(kind)) {
         let worst = 0;
         for (const r of o.texts) if (/[\p{L}\d]/u.test(r.s)) worst = Math.max(worst, -r.x, -r.y, r.x + r.w - DW, r.y + r.h - DH);
         if (worst > M) { const h = hit('text_offcanvas', i, s.t, { px: Math.round(worst) }); if (mid) h.mid = true; }
         else if (o.texts.some(r => /[\p{L}\d]/u.test(r.s) && (r.x < SAFE.x - 2 || r.y < SAFE.y - 2 || r.x + r.w > SAFE.x + SAFE.w + 2 || r.y + r.h > SAFE.y + SAFE.h + 2)) && mid) hit('text_unsafe', i, s.t);
       }
       const rects = [...o.els, ...o.texts];
-      if (s.face && !o.cover && !LAYOUT.has(sc.type)) { const f = covered(rects, s.face); if (f > .15) hit('face_cover', i, s.t, { frac: r2(f) }); }
-      if (capR && !o.cover) { const f = covered(rects.filter(r => r.h > 14), capR); if (f > .25) hit('caption_overlap', i, s.t, { frac: r2(f) }); }
+      if (s.face && !cov && !LAYOUT.has(kind)) { const f = covered(rects, s.face); if (f > .15) hit('face_cover', i, s.t, { frac: r2(f) }); }
+      if (capR && !cov) { const f = covered(rects.filter(r => r.h > 14), capR); if (f > .25) hit('caption_overlap', i, s.t, { frac: r2(f) }); }
       if (o.cut?.length) hit('text_cut', i, s.t).s = o.cut[0];
     }
     if (s.m.cap) {
