@@ -21,6 +21,10 @@
     return { sel: c, multi: members(comps, g).filter(m => m !== c), grp: g };
   }
 
+  // Bấm lặp chọn lớp dưới (S20 M142) khi đang ở trong nhóm: chỉ đi qua các phần của nhóm đó, không rơi xuống lớp phủ khung
+  // (letterbox, nền) nằm dưới. Ngoài nhóm: cả chồng như cũ.
+  const cycleStack = (stack, inGrp) => (inGrp ? (stack || []).filter(c => gidOf(c) === inGrp) : stack || []);
+
   function bbox(rects) {
     const rs = (rects || []).filter(Boolean);
     if (!rs.length) return null;
@@ -136,7 +140,7 @@
     return { scenes: out, n };
   }
 
-  const T = { gidOf, members, nameOf, scenesOf, selectionOf, bbox, scaleAbout, span, shiftTimes, trimTimes, newId, make, unmake, rename, cloneGroup, remapGroups, layerTree, unitOf, explodeAll };
+  const T = { gidOf, members, nameOf, scenesOf, selectionOf, cycleStack, bbox, scaleAbout, span, shiftTimes, trimTimes, newId, make, unmake, rename, cloneGroup, remapGroups, layerTree, unitOf, explodeAll };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.GroupCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
