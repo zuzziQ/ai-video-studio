@@ -1,5 +1,6 @@
 {
  "id": "bds-biet-thu-toi-gian",
+ "v": 2,
  "name": "Biệt thự tối giản",
  "category": "bds",
  "aspect": "9:16",
@@ -35,7 +36,7 @@
  "scenes": [
   {
    "type": "luxury_callout",
-   "t0": 6.0,
+   "t0": 6,
    "t1": 8.6,
    "icon": "chest",
    "l1": "biệt thự",
@@ -46,7 +47,7 @@
   {
    "type": "luxury_diamonds",
    "t0": 8.8,
-   "t1": 11.0,
+   "t1": 11,
    "items": [
     {
      "text": "450 m²",
@@ -59,19 +60,152 @@
    ]
   },
   {
-   "type": "re_price",
    "t0": 11.2,
    "t1": 14.2,
-   "x": 360,
-   "y": 760,
+   "grp": "re_price_1",
+   "grp_name": "Giá (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 80,
+    "y": 641.8,
+    "w": 560,
+    "h": 236.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ giá",
+    "w": 560,
+    "h": 236.5,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 560,
+      "h": 236.5,
+      "r": 24,
+      "fill": {
+       "from": "rgba(39,63,80,0.9)",
+       "to": "rgba(15,42,61,0.93)",
+       "angle": 160
+      },
+      "stroke": "rgba(201,163,91,0.45)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 26,
+       "blur": 60,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 418,
+      "y": 32,
+      "w": 170,
+      "h": 38,
+      "fill": "#B3322A",
+      "rot": 45
+     },
+     {
+      "k": "text",
+      "x": 418,
+      "y": 32,
+      "w": 170,
+      "h": 38,
+      "text": "GIÁ THAM KHẢO",
+      "font": "Be Vietnam Pro",
+      "size": 13.5,
+      "weight": 800,
+      "color": "#FFFFFF",
+      "rot": 45,
+      "lh": 1
+     }
+    ]
+   },
+   "xpl": "re_price"
+  },
+  {
+   "t0": 11.2,
+   "t1": 14.2,
+   "grp": "re_price_1",
+   "grp_name": "Giá (ví dụ)",
+   "type": "text",
    "hideCaptions": true,
-   "size": 60,
-   "value": "38",
-   "unit": "tỷ",
-   "per_m2": false,
-   "ribbon": "GIÁ THAM KHẢO",
-   "label": "Giá (ví dụ)",
-   "count_dur": 1.2
+   "lines": [
+    {
+     "t": 11.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "GIÁ (VÍ DỤ)",
+     "x": 360,
+     "y": 683.2,
+     "size": 16,
+     "weight": 700,
+     "color": "#C9A35B",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif"
+    }
+   ],
+   "xpl": "re_price"
+  },
+  {
+   "t0": 11.2,
+   "t1": 14.2,
+   "grp": "re_price_1",
+   "grp_name": "Giá (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "38",
+     "x": 278.1,
+     "y": 777.4,
+     "align": "left",
+     "size": 118,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#C9A35B",
+     "font": "'Playfair Display',Georgia,serif",
+     "count": 1.2,
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "re_price"
+  },
+  {
+   "t0": 11.2,
+   "t1": 14.2,
+   "grp": "re_price_1",
+   "grp_name": "Giá (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "tỷ",
+     "x": 397,
+     "y": 805.7,
+     "align": "left",
+     "size": 44.8,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "re_price"
   },
   {
    "type": "luxury_labels",

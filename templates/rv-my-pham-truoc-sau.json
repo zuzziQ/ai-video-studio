@@ -1,5 +1,6 @@
 {
  "id": "rv-my-pham-truoc-sau",
+ "v": 2,
  "name": "Mỹ phẩm trước – sau",
  "category": "review",
  "aspect": "9:16",
@@ -47,16 +48,194 @@
   },
   {
    "type": "rv_product",
-   "t0": 3.0,
-   "t1": 6.0,
+   "t0": 3,
+   "t1": 6,
    "x": 360,
-   "y": 500,
+   "y": 444.6,
    "size": 100,
    "image": "media/serum.png",
-   "name": "Tên sản phẩm",
-   "brand": "Thương hiệu",
-   "price": "390.000đ",
-   "badge": "DÙNG THỬ"
+   "name": " ",
+   "brand": "",
+   "price": "",
+   "badge": "",
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "logo": "",
+   "old_price": "",
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 3,
+   "t1": 6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "THƯƠNG HIỆU",
+     "x": 265.6,
+     "y": 647.5,
+     "align": "left",
+     "size": 22,
+     "weight": 800,
+     "color": "#9A9AA6",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.28
+    }
+   ],
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 3,
+   "t1": 6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Tên sản phẩm",
+     "x": 360,
+     "y": 699.4,
+     "size": 50,
+     "lh": 1.22,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.28
+    }
+   ],
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 3,
+   "t1": 6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "celem",
+   "card": {
+    "x": 222.4,
+    "y": 741.9,
+    "w": 275.2,
+    "h": 58
+   },
+   "spec": {
+    "v": 1,
+    "name": "Giá",
+    "w": 275.2,
+    "h": 58,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 275.2,
+      "h": 58,
+      "fill": "@accent",
+      "rot": -3,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 0,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 14,
+      "y": 23,
+      "w": 12,
+      "h": 12,
+      "r": 6,
+      "fill": "rgba(34,16,26,0.9)"
+     },
+     {
+      "k": "text",
+      "x": 40,
+      "y": 0,
+      "w": 211.2,
+      "h": 58,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 40,
+      "weight": 900,
+      "color": "#111111",
+      "lh": 1.3,
+      "rot": -3
+     }
+    ]
+   },
+   "text": "390.000đ",
+   "hideCaptions": false,
+   "anim_delay": 0.55,
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 3,
+   "t1": 6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "celem",
+   "card": {
+    "x": 372.3,
+    "y": 233.7,
+    "w": 158.7,
+    "h": 40.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Huy hiệu",
+    "w": 158.7,
+    "h": 40.6,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 158.7,
+      "h": 40.6,
+      "fill": "#FF4D4D",
+      "rot": 8,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 18,
+       "color": "rgba(0,0,0,.4)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 158.7,
+      "h": 40.6,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "rot": 8
+     }
+    ]
+   },
+   "text": "DÙNG THỬ",
+   "hideCaptions": false,
+   "anim_delay": 0.55,
+   "xpl": "rv_product"
   },
   {
    "type": "tf_slider",
@@ -72,7 +251,7 @@
   {
    "type": "tf_stats",
    "t0": 10.8,
-   "t1": 15.0,
+   "t1": 15,
    "x": 360,
    "y": 470,
    "size": 100,
