@@ -18,11 +18,12 @@
   }
 
   // S31 M227: celem sau khi gộp phải qua cổng CELEM.check (engine/celem.js) và giữ lớp chữ '{text}' nếu bản đang có có nó.
-  // Trình duyệt: CELEM ở cửa sổ engine (biến toàn cục win của studio.js); Node: require. Không có cổng thì chỉ kiểm hình dạng.
+  // Trình duyệt: CELEM ở cửa sổ engine (iframe #frame); Node: require. Không có cổng thì chỉ kiểm hình dạng.
   let NODE_CELEM;
   function celemApi() {
     if (root.CELEM) return root.CELEM;
-    try { if (typeof win !== 'undefined' && win && win.CELEM) return win.CELEM; } catch { /* không có studio.js */ } // eslint-disable-line no-undef
+    // cửa sổ engine lấy thẳng từ iframe #frame: thử tay M227 thấy biến win của studio.js không trỏ tới nó lúc gộp (bản vá hỏng lọt qua)
+    try { const f = root.document && root.document.getElementById('frame'); if (f && f.contentWindow && f.contentWindow.CELEM) return f.contentWindow.CELEM; } catch { /* khác origin */ }
     if (NODE_CELEM === undefined) { try { NODE_CELEM = typeof require === 'function' ? require('../../engine/celem.js') : null; } catch { NODE_CELEM = null; } }
     return NODE_CELEM;
   }

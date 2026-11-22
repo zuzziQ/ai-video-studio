@@ -145,3 +145,15 @@ test('6. thay cảnh từ chi tiết thư viện giữ grp / grp_name của cả
   const i = src.indexOf("if (d.replace === 'scene')"), body = src.slice(i, src.indexOf('S.TL.scenes[i] = s', i));
   assert.match(body, /\['grp', 'grp_name'\]/);
 });
+
+test('1b. trình duyệt: TplFitCore lấy CELEM từ iframe #frame (thử tay M227: bản vá hỏng lọt khi chỉ tìm biến win)', async () => {
+  const vm = await import('node:vm');
+  const src = fs.readFileSync(path.join(ROOT, 'studio', 'features', '27_tplfit.core.js'), 'utf8');
+  const frame = { contentWindow: { CELEM } }, window = { document: { getElementById: id => (id === 'frame' ? frame : null) } };
+  vm.runInNewContext(src, { window, globalThis: window, JSON, Math, Number, Array, Object, Set, Map, String });
+  const C = window.TplFitCore;
+  assert.ok(C, 'lõi gắn vào window');
+  const cur = celemOf('bds-can-ho-ngang'), bad = clone(cur); bad.spec.layers[0].k = 'xx';
+  assert.equal(C.celemOk(cur), true);
+  assert.equal(C.celemOk(bad), false, 'spec hỏng bị chặn bằng CELEM.check của engine');
+});
