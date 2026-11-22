@@ -38,7 +38,7 @@ test('mẫu bản 1 cho ra timeline trùng từng byte với trước khi sửa 
     assert.equal(sha(outputs(apply, raw)), s.out, f); n++;
   }
   // M220–M222 chuyển dần mẫu sang bản 2: so mọi mẫu còn bản 1 (không sót mẫu bản 1 nào bị sửa ngoài ý muốn)
-  assert.ok(n >= v1 && n >= 20, `chỉ so được ${n} / ${v1} mẫu bản 1`);
+  assert.ok(n >= v1 && v1 >= 1, `chỉ so được ${n} / ${v1} mẫu bản 1`);
 });
 
 for (const dur of [15, 60, 120]) {
@@ -135,4 +135,17 @@ test('groupAudit báo nhóm lệch thời gian giữa các phần', () => {
   const iss = groupAudit(V2, tl, 60);
   assert.equal(iss.length, 1);
   assert.match(iss[0].msg, /Thẻ/);
+});
+
+test('M222: không rã ra nhóm một phần; mega tách hàng theo <br>', () => {
+  const r = convertTemplate({ id: 'x', aspect: '9:16', scenes: [
+    { type: 'mega', t0: 0, t1: 2, text: 'HOT<br><em>TREND</em>', align: 'center', y: 16, size: 130 },
+    { type: 'mega', t0: 3, t1: 4, text: '<em>-30%</em>', align: 'center', y: 18, size: 150 }] });
+  const by = {};
+  for (const s of r.tpl.scenes) if (s.grp) (by[s.grp] = by[s.grp] || []).push(s);
+  for (const [g, a] of Object.entries(by)) assert.ok(a.length >= 2, `nhóm ${g} một phần`);
+  assert.equal(r.tpl.scenes.filter(s => s.type === 'mega').length, 1, 'mega một chữ giữ module');
+  const ys = r.tpl.scenes.filter(s => s.xpl === 'mega').map(s => s.lines[0].y);
+  assert.equal(new Set(ys).size, 2, 'HOT và TREND hai hàng');
+  for (const s of r.tpl.scenes.filter(s => s.xpl === 'mega')) assert.ok(s.lines[0].x >= 0, 'chữ trong khung');
 });

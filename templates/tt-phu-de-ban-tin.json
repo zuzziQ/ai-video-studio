@@ -1,5 +1,6 @@
 {
  "id": "tt-phu-de-ban-tin",
+ "v": 2,
  "name": "Phụ đề bản tin chữ to",
  "category": "tintuc",
  "aspect": "9:16",
@@ -45,7 +46,7 @@
   },
   {
    "type": "bc_capnews_badge",
-   "t0": 3.0,
+   "t0": 3,
    "t1": 20.2,
    "keep": true,
    "a": "BẢN TIN",
@@ -54,27 +55,143 @@
   {
    "type": "bc_capnews_list",
    "t0": 5.4,
-   "t1": 9.0,
+   "t1": 9,
    "cut": true,
-   "title": "Ba điều cần nhớ (ví dụ)",
+   "title": "",
    "items": [
     {
-     "text": "Quay một lần",
+     "text": "",
      "t": 5.8
     },
     {
-     "text": "AI tự cắt ghép",
+     "text": "",
      "t": 6.7
     },
     {
-     "text": "Xuất trong vài phút",
+     "text": "",
      "t": 7.6
     }
-   ]
+   ],
+   "grp": "bc_capnews_list_1",
+   "grp_name": "Danh sách Ba điều cần nhớ (ví dụ)",
+   "xpl": "bc_capnews_list"
+  },
+  {
+   "t0": 5.4,
+   "t1": 9,
+   "grp": "bc_capnews_list_1",
+   "grp_name": "Danh sách Ba điều cần nhớ (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Ba điều cần nhớ (ví dụ)",
+     "x": 43,
+     "y": 328.3,
+     "w": 634,
+     "align": "left",
+     "size": 48,
+     "lh": 1.18,
+     "weight": 900,
+     "color": "#F7F5EF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "bc_capnews_list"
+  },
+  {
+   "t0": 5.4,
+   "t1": 9,
+   "grp": "bc_capnews_list_1",
+   "grp_name": "Danh sách Ba điều cần nhớ (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Quay một lần",
+     "x": 164,
+     "y": 480,
+     "align": "left",
+     "size": 40,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#0E0E0C",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.52
+    }
+   ],
+   "xpl": "bc_capnews_list"
+  },
+  {
+   "t0": 5.4,
+   "t1": 9,
+   "grp": "bc_capnews_list_1",
+   "grp_name": "Danh sách Ba điều cần nhớ (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "AI tự cắt ghép",
+     "x": 164,
+     "y": 652,
+     "align": "left",
+     "size": 40,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#0E0E0C",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.42
+    }
+   ],
+   "xpl": "bc_capnews_list"
+  },
+  {
+   "t0": 5.4,
+   "t1": 9,
+   "grp": "bc_capnews_list_1",
+   "grp_name": "Danh sách Ba điều cần nhớ (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Xuất trong vài phút",
+     "x": 164,
+     "y": 824,
+     "align": "left",
+     "size": 40,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#0E0E0C",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 2.32
+    }
+   ],
+   "xpl": "bc_capnews_list"
   },
   {
    "type": "bc_capnews_doc",
-   "t0": 10.0,
+   "t0": 10,
    "t1": 13.8,
    "cut": true,
    "kicker": "Tài liệu mẫu",
@@ -100,7 +217,7 @@
   {
    "type": "bc_capnews_grid",
    "t0": 14.6,
-   "t1": 18.0,
+   "t1": 18,
    "cut": true,
    "kicker": "Ví dụ",
    "title": "Những việc tốn thời gian",
@@ -108,7 +225,7 @@
     {
      "icon": "cut",
      "label": "Cắt ghép",
-     "t": 15.0,
+     "t": 15,
      "badge": ""
     },
     {

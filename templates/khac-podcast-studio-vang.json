@@ -1,5 +1,6 @@
 {
  "id": "khac-podcast-studio-vang",
+ "v": 2,
  "name": "Podcast studio vàng",
  "category": "khac",
  "aspect": "9:16",
@@ -63,65 +64,688 @@
    ]
   },
   {
-   "type": "podcast_tag",
    "t0": 0.15,
    "t1": 5.1,
-   "text": "Podcast · Tập mới",
-   "x": 360,
-   "y": 64,
-   "size": 18
+   "grp": "podcast_tag_1",
+   "grp_name": "Nhãn",
+   "type": "celem",
+   "card": {
+    "x": 218,
+    "y": 43.3,
+    "w": 284.1,
+    "h": 41.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 284.1,
+    "h": 41.4,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 284.1,
+      "h": 41.4,
+      "fill": "rgba(247,211,59,0.07)",
+      "stroke": "#F7D33B",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 26,
+       "color": "rgba(247,211,59,0.16)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 19.8,
+      "y": 16.7,
+      "w": 8.1,
+      "h": 8.1,
+      "r": 4.1,
+      "fill": "#F7D33B",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 10,
+       "color": "#F7D33B"
+      }
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "xpl": "podcast_tag"
   },
   {
-   "type": "podcast_lockup",
+   "t0": 0.15,
+   "t1": 5.1,
+   "grp": "podcast_tag_1",
+   "grp_name": "Nhãn",
+   "type": "celem",
+   "card": {
+    "x": 218,
+    "y": 43.3,
+    "w": 284.1,
+    "h": 41.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ nhãn",
+    "w": 284.1,
+    "h": 41.4,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "text",
+      "x": 36.9,
+      "y": 0,
+      "w": 231,
+      "h": 41.4,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 18,
+      "weight": 800,
+      "color": "#FFF160",
+      "ls": 2.3,
+      "upper": true,
+      "align": "left",
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "Podcast · Tập mới",
+   "hideCaptions": false,
+   "xpl": "podcast_tag"
+  },
+  {
    "t0": 0.6,
    "t1": 5.1,
-   "l1": "Chương trình",
-   "l2": "TÊN PODCAST",
-   "l3": "TẬP 01",
-   "rule": 210,
-   "x": 360,
-   "y": 230,
-   "size": 52
+   "grp": "podcast_lockup_1",
+   "grp_name": "Lockup chương trình",
+   "type": "celem",
+   "card": {
+    "x": 255.8,
+    "y": 149.3,
+    "w": 208.5,
+    "h": 24.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng 1",
+    "w": 208.5,
+    "h": 24.1,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 208.5,
+      "h": 24.1,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 18.6,
+      "weight": 800,
+      "color": "#F7D33B",
+      "ls": 5.6,
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "CHƯƠNG TRÌNH",
+   "hideCaptions": true,
+   "xpl": "podcast_lockup"
   },
   {
-   "type": "podcast_myth",
+   "t0": 0.6,
+   "t1": 5.1,
+   "grp": "podcast_lockup_1",
+   "grp_name": "Lockup chương trình",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "TÊN PODCAST",
+     "x": 360,
+     "y": 207.3,
+     "size": 52,
+     "lh": 1.1,
+     "weight": 800,
+     "color": "#F4F2E5",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "podcast_lockup"
+  },
+  {
+   "t0": 0.6,
+   "t1": 5.1,
+   "grp": "podcast_lockup_1",
+   "grp_name": "Lockup chương trình",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "TẬP 01",
+     "x": 360,
+     "y": 266.1,
+     "size": 57.6,
+     "lh": 1.05,
+     "weight": 800,
+     "color": "#F7D33B",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "podcast_lockup"
+  },
+  {
+   "t0": 0.6,
+   "t1": 5.1,
+   "grp": "podcast_lockup_1",
+   "grp_name": "Lockup chương trình",
+   "type": "celem",
+   "card": {
+    "x": 255,
+    "y": 305.7,
+    "w": 210,
+    "h": 5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Gạch vàng",
+    "w": 210,
+    "h": 5,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 5,
+      "r": 3,
+      "fill": "#F7D33B",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 26,
+       "color": "rgba(247,211,59,0.6)"
+      },
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "hideCaptions": true,
+   "anim_delay": 0.75,
+   "xpl": "podcast_lockup"
+  },
+  {
    "t0": 5.2,
    "t1": 7.4,
-   "text": "Hiểu lầm phổ biến (ví dụ)",
-   "strike": 0.6,
-   "x": 360,
-   "y": 760,
-   "size": 26
+   "grp": "podcast_myth_1",
+   "grp_name": "Hiểu lầm",
+   "type": "celem",
+   "card": {
+    "x": 157.2,
+    "y": 730.1,
+    "w": 405.6,
+    "h": 59.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ hiểu lầm",
+    "w": 405.6,
+    "h": 59.8,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 405.6,
+      "h": 59.8,
+      "r": 17.4,
+      "fill": "#1F1C13",
+      "stroke": "rgba(255,241,150,.14)",
+      "sw": 1
+     },
+     {
+      "k": "text",
+      "x": 22.1,
+      "y": 0,
+      "w": 23.4,
+      "h": 59.8,
+      "text": "✕",
+      "font": "Be Vietnam Pro",
+      "size": 26,
+      "weight": 800,
+      "color": "#FF4D3D",
+      "in": "fade",
+      "delay": 0.6,
+      "dur": 0.5,
+      "align": "left"
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "xpl": "podcast_myth"
   },
   {
-   "type": "podcast_chips",
-   "t0": 7.66,
-   "t1": 11.0,
-   "mode": "flow",
-   "items": [
-    "Ý một",
-    "Ý hai",
-    "Ý ba"
+   "t0": 5.2,
+   "t1": 7.4,
+   "grp": "podcast_myth_1",
+   "grp_name": "Hiểu lầm",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Hiểu lầm phổ biến (ví dụ)",
+     "x": 215.7,
+     "y": 760,
+     "align": "left",
+     "size": 26,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "#F4F2E5",
+     "font": "'Be Vietnam Pro',sans-serif"
+    }
    ],
-   "stagger": 1.0,
-   "x": 360,
-   "y": 800,
-   "size": 22
+   "xpl": "podcast_myth"
   },
   {
-   "type": "podcast_bigtype",
+   "t0": 5.2,
+   "t1": 7.4,
+   "grp": "podcast_myth_1",
+   "grp_name": "Hiểu lầm",
+   "type": "celem",
+   "card": {
+    "x": 174.1,
+    "y": 757,
+    "w": 371.8,
+    "h": 6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Gạch đỏ",
+    "w": 371.8,
+    "h": 6,
+    "in": "none",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 1.5,
+      "w": 371.8,
+      "h": 3,
+      "r": 2,
+      "fill": "#FF4D3D",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 14,
+       "color": "rgba(255,77,61,.8)"
+      },
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "anim_delay": 0.6,
+   "xpl": "podcast_myth"
+  },
+  {
+   "t0": 7.66,
+   "t1": 11,
+   "grp": "podcast_chips_1",
+   "grp_name": "Chip",
+   "type": "celem",
+   "card": {
+    "x": 155.4,
+    "y": 774.7,
+    "w": 110,
+    "h": 50.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ý một",
+    "w": 110,
+    "h": 50.6,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 50.6,
+      "fill": "rgba(247,211,59,0.1)",
+      "stroke": "#F7D33B",
+      "sw": 1.5
+     },
+     {
+      "k": "text",
+      "x": 22,
+      "y": 0,
+      "w": 77,
+      "h": 50.6,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 800,
+      "color": "#FFF160",
+      "align": "left",
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "Ý một",
+   "hideCaptions": false,
+   "xpl": "podcast_chips"
+  },
+  {
+   "t0": 7.66,
+   "t1": 11,
+   "grp": "podcast_chips_1",
+   "grp_name": "Chip",
+   "type": "celem",
+   "card": {
+    "x": 276.4,
+    "y": 794,
+    "w": 24.2,
+    "h": 12
+   },
+   "spec": {
+    "v": 1,
+    "name": "Mũi tên",
+    "w": 24.2,
+    "h": 12,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 5,
+      "w": 21.2,
+      "h": 2,
+      "fill": "rgba(247,211,59,0.55)"
+     },
+     {
+      "k": "rect",
+      "x": 15.2,
+      "y": 2.5,
+      "w": 7,
+      "h": 7,
+      "rot": 45,
+      "fill": "transparent",
+      "stroke": "rgba(247,211,59,0.8)",
+      "sw": 2
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "anim_delay": 0.6,
+   "xpl": "podcast_chips"
+  },
+  {
+   "t0": 7.66,
+   "t1": 11,
+   "grp": "podcast_chips_1",
+   "grp_name": "Chip",
+   "type": "celem",
+   "card": {
+    "x": 311.6,
+    "y": 774.7,
+    "w": 110,
+    "h": 50.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ý hai",
+    "w": 110,
+    "h": 50.6,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 50.6,
+      "fill": "rgba(247,211,59,0.1)",
+      "stroke": "#F7D33B",
+      "sw": 1.5
+     },
+     {
+      "k": "text",
+      "x": 22,
+      "y": 0,
+      "w": 77,
+      "h": 50.6,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 800,
+      "color": "#FFF160",
+      "align": "left",
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "Ý hai",
+   "hideCaptions": false,
+   "anim_delay": 1,
+   "xpl": "podcast_chips"
+  },
+  {
+   "t0": 7.66,
+   "t1": 11,
+   "grp": "podcast_chips_1",
+   "grp_name": "Chip",
+   "type": "celem",
+   "card": {
+    "x": 432.6,
+    "y": 794,
+    "w": 24.2,
+    "h": 12
+   },
+   "spec": {
+    "v": 1,
+    "name": "Mũi tên",
+    "w": 24.2,
+    "h": 12,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 5,
+      "w": 21.2,
+      "h": 2,
+      "fill": "rgba(247,211,59,0.55)"
+     },
+     {
+      "k": "rect",
+      "x": 15.2,
+      "y": 2.5,
+      "w": 7,
+      "h": 7,
+      "rot": 45,
+      "fill": "transparent",
+      "stroke": "rgba(247,211,59,0.8)",
+      "sw": 2
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "anim_delay": 1.6,
+   "xpl": "podcast_chips"
+  },
+  {
+   "t0": 7.66,
+   "t1": 11,
+   "grp": "podcast_chips_1",
+   "grp_name": "Chip",
+   "type": "celem",
+   "card": {
+    "x": 467.8,
+    "y": 774.7,
+    "w": 96.8,
+    "h": 50.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ý ba",
+    "w": 96.8,
+    "h": 50.6,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 96.8,
+      "h": 50.6,
+      "fill": "rgba(247,211,59,0.1)",
+      "stroke": "#F7D33B",
+      "sw": 1.5
+     },
+     {
+      "k": "text",
+      "x": 22,
+      "y": 0,
+      "w": 63.8,
+      "h": 50.6,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 800,
+      "color": "#FFF160",
+      "align": "left",
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "Ý ba",
+   "hideCaptions": false,
+   "anim_delay": 2,
+   "xpl": "podcast_chips"
+  },
+  {
    "t0": 11.2,
    "t1": 14.8,
-   "kicker": "Điều quan trọng",
-   "big": "Kiên trì",
-   "sub": "hơn là |tài năng|",
-   "x": 360,
-   "y": 205,
-   "size": 92
+   "grp": "podcast_bigtype_1",
+   "grp_name": "Chữ lớn Kiên trì",
+   "type": "celem",
+   "card": {
+    "x": 241.3,
+    "y": 125.4,
+    "w": 237.4,
+    "h": 23.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng dẫn",
+    "w": 237.4,
+    "h": 23.7,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 237.4,
+      "h": 23.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 18.2,
+      "weight": 800,
+      "color": "#F7D33B",
+      "ls": 4.4,
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "ĐIỀU QUAN TRỌNG",
+   "hideCaptions": true,
+   "xpl": "podcast_bigtype"
+  },
+  {
+   "t0": 11.2,
+   "t1": 14.8,
+   "grp": "podcast_bigtype_1",
+   "grp_name": "Chữ lớn Kiên trì",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Kiên trì",
+     "x": 360,
+     "y": 198.7,
+     "size": 92,
+     "lh": 1,
+     "weight": 800,
+     "color": "#F7D33B",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.08
+    }
+   ],
+   "xpl": "podcast_bigtype"
+  },
+  {
+   "t0": 11.2,
+   "t1": 14.8,
+   "grp": "podcast_bigtype_1",
+   "grp_name": "Chữ lớn Kiên trì",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "hơn là tài năng",
+     "x": 360,
+     "y": 268.4,
+     "size": 24.9,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "rgba(244,242,229,0.92)",
+     "font": "'Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "podcast_bigtype"
   },
   {
    "type": "podcast_chart",
-   "t0": 15.0,
+   "t0": 15,
    "t1": 18.3,
    "kind": "line",
    "kicker": "Theo thời gian",
@@ -132,15 +756,105 @@
    "size": 22
   },
   {
-   "type": "podcast_cta",
    "t0": 18.4,
    "t1": 20.2,
+   "grp": "podcast_cta_1",
+   "grp_name": "Nút CTA",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 161.9,
+    "y": 778,
+    "w": 396.2,
+    "h": 72.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút CTA",
+    "w": 396.2,
+    "h": 72.5,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 396.2,
+      "h": 72.5,
+      "fill": "#F7D33B",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 48,
+       "color": "rgba(247,211,59,0.42)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 76.9,
+      "y": 0,
+      "w": 288.3,
+      "h": 72.5,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 31,
+      "weight": 800,
+      "color": "#0B0A08",
+      "ls": 0.6,
+      "align": "left",
+      "lh": 1.3
+     }
+    ]
+   },
    "text": "NGHE TẬP ĐẦY ĐỦ",
-   "sub": "Link ở phần mô tả",
-   "x": 360,
-   "y": 830,
-   "size": 31,
-   "keep": true
+   "hideCaptions": false,
+   "xpl": "podcast_cta"
+  },
+  {
+   "t0": 18.4,
+   "t1": 20.2,
+   "grp": "podcast_cta_1",
+   "grp_name": "Nút CTA",
+   "keep": true,
+   "type": "icon",
+   "icon": "pod:link",
+   "x": 214.3,
+   "y": 814.3,
+   "size": 24,
+   "color": "#0B0A08",
+   "sw": 2.2,
+   "anim": "fade",
+   "hideCaptions": false,
+   "anim_delay": 0.05,
+   "xpl": "podcast_cta"
+  },
+  {
+   "t0": 18.4,
+   "t1": 20.2,
+   "grp": "podcast_cta_1",
+   "grp_name": "Nút CTA",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 18.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Link ở phần mô tả",
+     "x": 360,
+     "y": 870.3,
+     "size": 18,
+     "lh": 1.3,
+     "weight": 500,
+     "color": "rgba(255,241,96,0.85)",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "podcast_cta"
   }
  ]
 }

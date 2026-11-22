@@ -1,5 +1,6 @@
 {
  "id": "cs-pov-hanh-trinh",
+ "v": 2,
  "name": "POV hành trình",
  "category": "chiase",
  "aspect": "9:16",
@@ -33,7 +34,7 @@
  },
  "fx": [
   {
-   "t": 12.0,
+   "t": 12,
    "type": "punch"
   }
  ],
@@ -51,17 +52,145 @@
    "type": "mt_pov_kinetic",
    "t0": 0,
    "t1": 2.4,
-   "kicker": "POV",
+   "kicker": "",
+   "lines": [],
+   "grp": "mt_pov_kinetic_1",
+   "grp_name": "Chữ POV",
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "mt_pov_kinetic_1",
+   "grp_name": "Chữ POV",
+   "type": "celem",
+   "card": {
+    "x": 56,
+    "y": 634.6,
+    "w": 83.8,
+    "h": 40
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ POV",
+    "w": 83.8,
+    "h": 40,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 83.8,
+      "h": 40,
+      "r": 8,
+      "fill": "#A6FF00"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 83.8,
+      "h": 40,
+      "text": "{text}",
+      "font": "JetBrains Mono",
+      "size": 24,
+      "weight": 800,
+      "color": "#111111",
+      "lh": 1,
+      "ls": 2.9,
+      "upper": true
+     }
+    ]
+   },
+   "text": "POV",
+   "hideCaptions": true,
+   "anim_delay": 0.05,
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "mt_pov_kinetic_1",
+   "grp_name": "Chữ POV",
+   "type": "text",
+   "hideCaptions": true,
    "lines": [
     {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
      "text": "39 phút nữa",
-     "at": 0.15
-    },
-    {
-     "text": "mà mình *vẫn trễ*",
-     "at": 0.7
+     "x": 56,
+     "y": 735,
+     "align": "left",
+     "size": 64,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.15
     }
-   ]
+   ],
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "mt_pov_kinetic_1",
+   "grp_name": "Chữ POV",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "mà mình",
+     "x": 56,
+     "y": 811.8,
+     "align": "left",
+     "size": 64,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "mt_pov_kinetic_1",
+   "grp_name": "Chữ POV",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "vẫn trễ",
+     "x": 312,
+     "y": 811.8,
+     "align": "left",
+     "size": 64,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#A6FF00",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "mt_pov_kinetic"
   },
   {
    "type": "mt_pov_rewind",
@@ -73,8 +202,8 @@
   },
   {
    "type": "mt_pov_stats",
-   "t0": 5.0,
-   "t1": 8.0,
+   "t0": 5,
+   "t1": 8,
    "items": [
     {
      "icon": "route",
@@ -93,7 +222,7 @@
   {
    "type": "mt_pov_clips",
    "t0": 8.6,
-   "t1": 11.0,
+   "t1": 11,
    "images": [
     "media/top_halong.jpg",
     "media/top_phuquoc.jpg",
@@ -105,7 +234,7 @@
   },
   {
    "type": "mt_pov_freeze",
-   "t0": 12.0,
+   "t0": 12,
    "t1": 13.4,
    "emoji": "😱",
    "label": "KHOẢNH KHẮC ĐÓ",
@@ -116,18 +245,121 @@
    "type": "mt_pov_kinetic",
    "t0": 17.6,
    "t1": 20.2,
-   "kicker": "còn bạn?",
+   "kicker": "",
+   "lines": [],
+   "keep": true,
+   "grp": "mt_pov_kinetic_2",
+   "grp_name": "Chữ POV",
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "mt_pov_kinetic_2",
+   "grp_name": "Chữ POV",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 56,
+    "y": 634.6,
+    "w": 170.2,
+    "h": 40
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ POV",
+    "w": 170.2,
+    "h": 40,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 170.2,
+      "h": 40,
+      "r": 8,
+      "fill": "#A6FF00"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 170.2,
+      "h": 40,
+      "text": "{text}",
+      "font": "JetBrains Mono",
+      "size": 24,
+      "weight": 800,
+      "color": "#111111",
+      "lh": 1,
+      "ls": 2.9,
+      "upper": true
+     }
+    ]
+   },
+   "text": "CÒN BẠN?",
+   "hideCaptions": true,
+   "anim_delay": 0.05,
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "mt_pov_kinetic_2",
+   "grp_name": "Chữ POV",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
    "lines": [
     {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
      "text": "Bạn sẽ làm gì",
-     "at": 0.1
-    },
-    {
-     "text": "*nếu là mình?*",
-     "at": 0.55
+     "x": 56,
+     "y": 735,
+     "align": "left",
+     "size": 64,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
     }
    ],
-   "keep": true
+   "xpl": "mt_pov_kinetic"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "mt_pov_kinetic_2",
+   "grp_name": "Chữ POV",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "nếu là mình?",
+     "x": 56,
+     "y": 811.8,
+     "align": "left",
+     "size": 64,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#A6FF00",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.55
+    }
+   ],
+   "xpl": "mt_pov_kinetic"
   }
  ]
 }

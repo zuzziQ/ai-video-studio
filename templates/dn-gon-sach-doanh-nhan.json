@@ -1,5 +1,6 @@
 {
  "id": "dn-gon-sach-doanh-nhan",
+ "v": 2,
  "name": "Gọn sạch doanh nhân",
  "category": "khac",
  "aspect": "9:16",
@@ -45,11 +46,165 @@
  ],
  "scenes": [
   {
-   "type": "sh_stat",
    "t0": 2.6,
    "t1": 5.4,
-   "value": "3×",
-   "label": "doanh thu sau 6 tháng (ví dụ)"
+   "grp": "sh_stat_1",
+   "grp_name": "Số 3×",
+   "type": "celem",
+   "card": {
+    "x": 118,
+    "y": 737.8,
+    "w": 484.1,
+    "h": 247.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ số",
+    "w": 484.1,
+    "h": 247.2,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 484.1,
+      "h": 247.2,
+      "r": 26,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 2.6,
+   "t1": 5.4,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 3×",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "3",
+     "x": 340.2,
+     "y": 834.2,
+     "size": 124,
+     "lh": 1.12,
+     "weight": 400,
+     "color": "@primary",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "count": 1.1,
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 2.6,
+   "t1": 5.4,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 3×",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.6,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "×",
+     "x": 379.6,
+     "y": 859,
+     "align": "left",
+     "size": 55,
+     "lh": 1.12,
+     "weight": 600,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 2.6,
+   "t1": 5.4,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 3×",
+   "type": "celem",
+   "card": {
+    "x": 300,
+    "y": 909.6,
+    "w": 120,
+    "h": 3
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 120,
+    "h": 3,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 3,
+      "r": 2,
+      "fill": "#E0B400",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "anim_delay": 0.7,
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 2.6,
+   "t1": 5.4,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 3×",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "doanh thu sau 6 tháng (ví dụ)",
+     "x": 360,
+     "y": 940.8,
+     "w": 396,
+     "size": 26,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "#7D7166",
+     "font": "@font",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sh_stat"
   },
   {
    "type": "sh_lesson",

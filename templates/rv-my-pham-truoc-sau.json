@@ -280,10 +280,91 @@
    "x": 360,
    "y": 520,
    "size": 100,
-   "text": "WOW!",
+   "text": " ",
    "style": "wow",
-   "sub": "Kết quả mỗi người khác nhau",
-   "keep": true
+   "sub": " ",
+   "keep": true,
+   "grp": "tf_stamp_1",
+   "grp_name": "Con dấu",
+   "font_size": 100,
+   "xpl": "tf_stamp"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "tf_stamp_1",
+   "grp_name": "Con dấu",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 185,
+    "y": 449.8,
+    "w": 350,
+    "h": 130
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ WOW",
+    "w": 350,
+    "h": 130,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 350,
+      "h": 130,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 100,
+      "weight": 900,
+      "italic": true,
+      "color": "@primary",
+      "ls": -2,
+      "lh": 1.1,
+      "rot": -8,
+      "shadow": {
+       "x": 4,
+       "y": 6,
+       "blur": 0,
+       "color": "#1A1020"
+      }
+     }
+    ]
+   },
+   "text": "WOW!",
+   "hideCaptions": true,
+   "anim_delay": 0.05,
+   "xpl": "tf_stamp"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "tf_stamp_1",
+   "grp_name": "Con dấu",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Kết quả mỗi người khác nhau",
+     "x": 360,
+     "y": 765,
+     "size": 30,
+     "lh": 1.35,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "tf_stamp"
   }
  ]
 }

@@ -34,31 +34,475 @@
  },
  "scenes": [
   {
-   "type": "rv_unbox",
    "t0": 0.2,
    "t1": 4.2,
-   "x": 360,
-   "y": 460,
-   "size": 100,
-   "stagger": 0.25,
-   "items": [
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "celem",
+   "card": {
+    "x": 100,
+    "y": 273.5,
+    "w": 520,
+    "h": 373
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ trong hộp",
+    "w": 520,
+    "h": 373,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 520,
+      "h": 373,
+      "r": 28,
+      "fill": {
+       "from": "rgba(22,17,10,0.95)",
+       "to": "rgba(22,17,10,0.9)",
+       "angle": 180
+      },
+      "stroke": "rgba(255,255,255,.09)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 26,
+       "blur": 60,
+       "color": "rgba(0,0,0,.55)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 27.5,
+      "y": 44.5,
+      "w": 10,
+      "h": 10,
+      "r": 3,
+      "fill": "@accent"
+     }
+    ]
+   },
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
     {
-     "icon": "📦",
-     "text": "Thân máy"
-    },
-    {
-     "icon": "🔌",
-     "text": "Cáp sạc"
-    },
-    {
-     "icon": "🎧",
-     "text": "Tai nghe"
-    },
-    {
-     "icon": "📄",
-     "text": "Sách hướng dẫn"
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "TRONG HỘP CÓ",
+     "x": 147.5,
+     "y": 323,
+     "align": "left",
+     "size": 21,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "@accent",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif"
     }
-   ]
+   ],
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "icon",
+   "icon": "📦",
+   "x": 570.5,
+   "y": 323,
+   "size": 44,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "celem",
+   "card": {
+    "x": 133.5,
+    "y": 367,
+    "w": 36,
+    "h": 36
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô 1",
+    "w": 36,
+    "h": 36,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "r": 10,
+      "fill": "#FF8A00",
+      "stroke": "@primary",
+      "sw": 2.5
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 0.53,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "icon",
+   "icon": "📦",
+   "x": 207.5,
+   "y": 385,
+   "size": 44,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.35,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Thân máy",
+     "x": 245.5,
+     "y": 385,
+     "align": "left",
+     "size": 25,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "celem",
+   "card": {
+    "x": 133.5,
+    "y": 435,
+    "w": 36,
+    "h": 36
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô 2",
+    "w": 36,
+    "h": 36,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "r": 10,
+      "fill": "#FF8A00",
+      "stroke": "@primary",
+      "sw": 2.5
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 0.78,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "icon",
+   "icon": "🔌",
+   "x": 207.5,
+   "y": 453,
+   "size": 44,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.6,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Cáp sạc",
+     "x": 245.5,
+     "y": 453,
+     "align": "left",
+     "size": 25,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.6
+    }
+   ],
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "celem",
+   "card": {
+    "x": 133.5,
+    "y": 503,
+    "w": 36,
+    "h": 36
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô 3",
+    "w": 36,
+    "h": 36,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "r": 10,
+      "fill": "#FF8A00",
+      "stroke": "@primary",
+      "sw": 2.5
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 1.03,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "icon",
+   "icon": "🎧",
+   "x": 207.5,
+   "y": 521,
+   "size": 44,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.85,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Tai nghe",
+     "x": 245.5,
+     "y": 521,
+     "align": "left",
+     "size": 25,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.85
+    }
+   ],
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "celem",
+   "card": {
+    "x": 133.5,
+    "y": 571,
+    "w": 36,
+    "h": 36
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô 4",
+    "w": 36,
+    "h": 36,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "r": 10,
+      "fill": "#FF8A00",
+      "stroke": "@primary",
+      "sw": 2.5
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 36,
+      "h": 36,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 1.28,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "icon",
+   "icon": "📄",
+   "x": 207.5,
+   "y": 589,
+   "size": 44,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 1.1,
+   "xpl": "rv_unbox"
+  },
+  {
+   "t0": 0.2,
+   "t1": 4.2,
+   "grp": "rv_unbox_1",
+   "grp_name": "Trong hộp có",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Sách hướng dẫn",
+     "x": 245.5,
+     "y": 589,
+     "align": "left",
+     "size": 25,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 1.1
+    }
+   ],
+   "xpl": "rv_unbox"
   },
   {
    "type": "rv_product",
@@ -1083,8 +1527,68 @@
    "y": 378,
    "size": 88,
    "score": 8.2,
-   "label": "Điểm của mình",
-   "keep": true
+   "label": "                         ",
+   "keep": true,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.2",
+   "title": "                        ",
+   "xpl": "rv_score"
+  },
+  {
+   "t0": 16.4,
+   "t1": 20.2,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.2",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ĐIỂM ĐÁNH GIÁ",
+     "x": 273.9,
+     "y": 210.6,
+     "align": "left",
+     "size": 18.5,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "rv_score"
+  },
+  {
+   "t0": 16.4,
+   "t1": 20.2,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.2",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Điểm của mình",
+     "x": 360,
+     "y": 534.3,
+     "size": 24.6,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "#0B0B0C",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.15
+    }
+   ],
+   "xpl": "rv_score"
   },
   {
    "t0": 18.2,

@@ -1,5 +1,6 @@
 {
  "id": "cs-tap-chi-editorial",
+ "v": 2,
  "name": "Tạp chí editorial",
  "category": "chiase",
  "aspect": "9:16",
@@ -42,18 +43,298 @@
    "mode": "full"
   },
   {
-   "type": "sh_stat",
    "t0": 5.2,
    "t1": 8,
-   "value": "80%",
-   "label": "người bỏ cuộc ở tháng đầu (ví dụ)"
+   "grp": "sh_stat_1",
+   "grp_name": "Số 80%",
+   "type": "celem",
+   "card": {
+    "x": 90.9,
+    "y": 737.8,
+    "w": 538.2,
+    "h": 247.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ số",
+    "w": 538.2,
+    "h": 247.2,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 538.2,
+      "h": 247.2,
+      "r": 26,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_stat"
   },
   {
-   "type": "sh_quote",
+   "t0": 5.2,
+   "t1": 8,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 80%",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 5.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "80%",
+     "x": 360,
+     "y": 834.2,
+     "size": 124,
+     "lh": 1.12,
+     "weight": 400,
+     "color": "@primary",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "count": 1.1,
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 5.2,
+   "t1": 8,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 80%",
+   "type": "celem",
+   "card": {
+    "x": 300,
+    "y": 909.6,
+    "w": 120,
+    "h": 3
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 120,
+    "h": 3,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 3,
+      "r": 2,
+      "fill": "#B93026",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "anim_delay": 0.7,
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 5.2,
+   "t1": 8,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 80%",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 5.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "người bỏ cuộc ở tháng đầu (ví dụ)",
+     "x": 360,
+     "y": 940.8,
+     "w": 450,
+     "size": 26,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "#7D7166",
+     "font": "@font",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
    "t0": 10.4,
    "t1": 14.4,
-   "text": "Kỷ luật là *chọn điều mình muốn nhất* thay vì điều mình muốn ngay.",
-   "author": "Câu nói mẫu"
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 667.4,
+    "w": 600,
+    "h": 317.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ trích dẫn",
+    "w": 600,
+    "h": 317.6,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 317.6,
+      "r": 22,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 10.4,
+   "t1": 14.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "“",
+     "x": 86,
+     "y": 693.4,
+     "align": "left",
+     "size": 200,
+     "lh": 1,
+     "weight": 400,
+     "color": "@primary",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 10.4,
+   "t1": 14.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Kỷ luật là chọn điều mình muốn nhất thay vì điều mình muốn ngay.",
+     "x": 104,
+     "y": 814.2,
+     "w": 512,
+     "align": "left",
+     "size": 40,
+     "lh": 1.38,
+     "weight": 500,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 10.4,
+   "t1": 14.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "celem",
+   "card": {
+    "x": 104,
+    "y": 932,
+    "w": 38,
+    "h": 2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch tác giả",
+    "w": 38,
+    "h": 2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 38,
+      "h": 2,
+      "fill": "#B93026",
+      "in": "grow_x",
+      "dur": 0.4
+     }
+    ]
+   },
+   "anim_delay": 3.15,
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 10.4,
+   "t1": 14.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Câu nói mẫu",
+     "x": 156,
+     "y": 933,
+     "align": "left",
+     "size": 20,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "#7D7166",
+     "font": "@font",
+     "anim_delay": 3.15
+    }
+   ],
+   "xpl": "sh_quote"
   },
   {
    "type": "sh_chapter",

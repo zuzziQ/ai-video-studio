@@ -1,5 +1,6 @@
 {
  "id": "kh-hoi-dap-hoc-vien",
+ "v": 2,
  "name": "Hỏi đáp học viên",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -38,11 +39,190 @@
    "total": 3
   },
   {
-   "type": "qa_comment_q",
    "t0": 0.3,
    "t1": 3.6,
-   "user": "@hocvien.vidu",
-   "text": "Người mới nên |bắt đầu| từ đâu ạ?"
+   "grp": "qa_comment_q_1",
+   "grp_name": "Bình luận @hocvien.vidu",
+   "type": "celem",
+   "card": {
+    "x": 180,
+    "y": 215,
+    "w": 360,
+    "h": 170
+   },
+   "spec": {
+    "v": 1,
+    "name": "Bong bóng bình luận",
+    "w": 360,
+    "h": 170,
+    "in": "slide_r",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 360,
+      "h": 170,
+      "r": 16.8,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 14,
+       "blur": 34,
+       "color": "rgba(0,0,0,.35)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 39.2,
+      "y": 151.8,
+      "w": 30.8,
+      "h": 30.8,
+      "fill": "#FFFFFF",
+      "rot": 45
+     }
+    ]
+   },
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 0.3,
+   "t1": 3.6,
+   "grp": "qa_comment_q_1",
+   "grp_name": "Bình luận @hocvien.vidu",
+   "type": "celem",
+   "card": {
+    "x": 199.6,
+    "y": 230.4,
+    "w": 58.8,
+    "h": 58.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ảnh đại diện",
+    "w": 58.8,
+    "h": 58.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 58.8,
+      "h": 58.8,
+      "r": 29.4,
+      "fill": {
+       "from": "#FF3D7F",
+       "to": "#2F7BFF",
+       "angle": 135
+      },
+      "stroke": "#FFFFFF",
+      "sw": 2
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 58.8,
+      "h": 58.8,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 28.2,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "H",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 0.3,
+   "t1": 3.6,
+   "grp": "qa_comment_q_1",
+   "grp_name": "Bình luận @hocvien.vidu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Trả lời bình luận của",
+     "x": 271,
+     "y": 246.9,
+     "align": "left",
+     "size": 17.4,
+     "lh": 1.15,
+     "weight": 600,
+     "color": "#6B7280",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 0.3,
+   "t1": 3.6,
+   "grp": "qa_comment_q_1",
+   "grp_name": "Bình luận @hocvien.vidu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "@hocvien.vidu",
+     "x": 271,
+     "y": 269.8,
+     "align": "left",
+     "size": 22.4,
+     "lh": 1.15,
+     "weight": 900,
+     "color": "#111216",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 0.3,
+   "t1": 3.6,
+   "grp": "qa_comment_q_1",
+   "grp_name": "Bình luận @hocvien.vidu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Người mới nên bắt đầu từ đâu ạ?",
+     "x": 199.6,
+     "y": 332.9,
+     "w": 321,
+     "align": "left",
+     "size": 28,
+     "lh": 1.26,
+     "weight": 800,
+     "color": "#111216",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "qa_comment_q"
   },
   {
    "type": "qa_answer",
@@ -63,11 +243,179 @@
    "total": 3
   },
   {
-   "type": "qa_question",
    "t0": 8.4,
    "t1": 11.6,
-   "text": "Học bao lâu thì |làm được| việc?",
-   "num": 2
+   "grp": "qa_question_1",
+   "grp_name": "Câu hỏi 2",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 225.1,
+    "w": 600,
+    "h": 229.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ câu hỏi",
+    "w": 600,
+    "h": 229.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 229.8,
+      "r": 22,
+      "fill": "#FFFFFF",
+      "stroke": "#111216",
+      "sw": 4,
+      "shadow": {
+       "x": 8,
+       "y": 10,
+       "blur": 0,
+       "color": "#111216"
+      }
+     }
+    ]
+   },
+   "xpl": "qa_question"
+  },
+  {
+   "t0": 8.4,
+   "t1": 11.6,
+   "grp": "qa_question_1",
+   "grp_name": "Câu hỏi 2",
+   "type": "celem",
+   "card": {
+    "x": 600.2,
+    "y": 187.7,
+    "w": 84,
+    "h": 84
+   },
+   "spec": {
+    "v": 1,
+    "name": "Huy hiệu ?",
+    "w": 84,
+    "h": 84,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 84,
+      "r": 42,
+      "fill": "#8B7CFF",
+      "stroke": "#111216",
+      "sw": 3,
+      "rot": 6,
+      "shadow": {
+       "x": 3,
+       "y": 4,
+       "blur": 0,
+       "color": "#111216"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 84,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 55.4,
+      "weight": 900,
+      "color": "#111216",
+      "lh": 1,
+      "rot": 6
+     }
+    ]
+   },
+   "text": "?",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "qa_question"
+  },
+  {
+   "t0": 8.4,
+   "t1": 11.6,
+   "grp": "qa_question_1",
+   "grp_name": "Câu hỏi 2",
+   "type": "celem",
+   "card": {
+    "x": 94.8,
+    "y": 253.3,
+    "w": 237.6,
+    "h": 46.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn câu hỏi",
+    "w": 237.6,
+    "h": 46.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 237.6,
+      "h": 46.2,
+      "r": 8.8,
+      "fill": "#111216"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 237.6,
+      "h": 46.2,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 900,
+      "color": "#8B7CFF",
+      "lh": 1.3
+     }
+    ]
+   },
+   "text": "CÂU HỎI #2",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "qa_question"
+  },
+  {
+   "t0": 8.4,
+   "t1": 11.6,
+   "grp": "qa_question_1",
+   "grp_name": "Câu hỏi 2",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "Học bao lâu thì làm được việc?",
+     "x": 94.8,
+     "y": 368.6,
+     "w": 486,
+     "align": "left",
+     "size": 44,
+     "lh": 1.22,
+     "weight": 800,
+     "color": "#111216",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "qa_question"
   },
   {
    "type": "qa_reveal",
@@ -79,12 +427,205 @@
    "sub": "nếu |thực hành| đều (ví dụ)"
   },
   {
-   "type": "qa_comment_q",
-   "t0": 17.0,
+   "t0": 17,
    "t1": 20.2,
-   "variant": "input",
-   "text": "Hỏi tiếp ở bình luận nhé 👇",
-   "keep": true
+   "grp": "qa_comment_q_2",
+   "grp_name": "Ô bình luận",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 50,
+    "y": 699.5,
+    "w": 620,
+    "h": 90
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô bình luận",
+    "w": 620,
+    "h": 90,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 90,
+      "fill": "#FFFFFF",
+      "stroke": "#111216",
+      "sw": 3,
+      "shadow": {
+       "x": 6,
+       "y": 8,
+       "blur": 0,
+       "color": "#111216"
+      }
+     }
+    ]
+   },
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "qa_comment_q_2",
+   "grp_name": "Ô bình luận",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 67,
+    "y": 715.1,
+    "w": 58.8,
+    "h": 58.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ảnh đại diện",
+    "w": 58.8,
+    "h": 58.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 58.8,
+      "h": 58.8,
+      "r": 29.4,
+      "fill": {
+       "from": "#FF3D7F",
+       "to": "#2F7BFF",
+       "angle": 135
+      },
+      "stroke": "#FFFFFF",
+      "sw": 2
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 58.8,
+      "h": 58.8,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 28.2,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "B",
+   "hideCaptions": false,
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "qa_comment_q_2",
+   "grp_name": "Ô bình luận",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 592.8,
+    "y": 713.7,
+    "w": 61.6,
+    "h": 61.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút gửi",
+    "w": 61.6,
+    "h": 61.6,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 61.6,
+      "h": 61.6,
+      "r": 30.8,
+      "fill": "#FF3D7F"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 61.6,
+      "h": 61.6,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 27.7,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "➤",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "qa_comment_q_2",
+   "grp_name": "Ô bình luận",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "Hỏi tiếp ở bình luận nhé 👇",
+     "x": 139.8,
+     "y": 744.5,
+     "w": 442,
+     "align": "left",
+     "size": 28,
+     "lh": 1.25,
+     "weight": 700,
+     "color": "#111216",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "qa_comment_q"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "qa_comment_q_2",
+   "grp_name": "Ô bình luận",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "HỎI TIẾP Ở BÌNH LUẬN",
+     "x": 360,
+     "y": 822,
+     "size": 30.800000000000004,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "qa_comment_q"
   }
  ]
 }

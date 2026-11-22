@@ -1179,8 +1179,68 @@
    "y": 330,
    "size": 76,
    "score": 8.6,
-   "label": "Đáng mua",
-   "keep": true
+   "label": "                ",
+   "keep": true,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.6",
+   "title": "                        ",
+   "xpl": "rv_score"
+  },
+  {
+   "t0": 16.4,
+   "t1": 20.2,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.6",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ĐIỂM ĐÁNH GIÁ",
+     "x": 825.7,
+     "y": 185.4,
+     "align": "left",
+     "size": 16,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "rv_score"
+  },
+  {
+   "t0": 16.4,
+   "t1": 20.2,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.6",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Đáng mua",
+     "x": 900,
+     "y": 465,
+     "size": 21.3,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "#0B0B0C",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.15
+    }
+   ],
+   "xpl": "rv_score"
   }
  ]
 }

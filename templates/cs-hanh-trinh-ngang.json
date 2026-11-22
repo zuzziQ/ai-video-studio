@@ -1,5 +1,6 @@
 {
  "id": "cs-hanh-trinh-ngang",
+ "v": 2,
  "name": "Hành trình YouTube ngang",
  "category": "chiase",
  "aspect": "16:9",
@@ -73,17 +74,196 @@
    ]
   },
   {
-   "type": "sh_stat",
-   "t0": 7.0,
+   "t0": 7,
    "t1": 9.6,
-   "value": "1.000+",
-   "kicker": "Con số (ví dụ)",
-   "label": "ngày kiên trì"
+   "grp": "sh_stat_1",
+   "grp_name": "Số 1.000+",
+   "type": "celem",
+   "card": {
+    "x": 437.8,
+    "y": 415.8,
+    "w": 404.4,
+    "h": 274.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ số",
+    "w": 404.4,
+    "h": 274.2,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 404.4,
+      "h": 274.2,
+      "r": 26,
+      "fill": {
+       "from": "#f2f5f8",
+       "to": "#e5e6e7",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 7,
+   "t1": 9.6,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 1.000+",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 7,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "CON SỐ (VÍ DỤ)",
+     "x": 640,
+     "y": 451.3,
+     "size": 18,
+     "lh": 1.5,
+     "weight": 700,
+     "color": "#8FA98F",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif"
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 7,
+   "t1": 9.6,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 1.000+",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 7,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "1.000",
+     "x": 620.2,
+     "y": 539.2,
+     "size": 124,
+     "lh": 1.12,
+     "weight": 400,
+     "color": "@primary",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "count": 1.1,
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 7,
+   "t1": 9.6,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 1.000+",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 7,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "+",
+     "x": 768.7,
+     "y": 564,
+     "align": "left",
+     "size": 55,
+     "lh": 1.12,
+     "weight": 600,
+     "color": "#1D1B19",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 7,
+   "t1": 9.6,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 1.000+",
+   "type": "celem",
+   "card": {
+    "x": 580,
+    "y": 614.6,
+    "w": 120,
+    "h": 3
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 120,
+    "h": 3,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 3,
+      "r": 2,
+      "fill": "#8FA98F",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "anim_delay": 0.7,
+   "xpl": "sh_stat"
+  },
+  {
+   "t0": 7,
+   "t1": 9.6,
+   "grp": "sh_stat_1",
+   "grp_name": "Số 1.000+",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 7,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ngày kiên trì",
+     "x": 640,
+     "y": 645.8,
+     "w": 180,
+     "size": 26,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "#7D7166",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sh_stat"
   },
   {
    "type": "sh_poll",
    "t0": 9.8,
-   "t1": 13.0,
+   "t1": 13,
    "question": "Bạn chọn *an toàn* hay *mạo hiểm*?",
    "options": [
     {
@@ -101,7 +281,7 @@
   {
    "type": "sh_source",
    "t0": 13.2,
-   "t1": 16.0,
+   "t1": 16,
    "title": "Tên cuốn sách",
    "author": "Tác giả",
    "note": "Cuốn sách đổi cách mình nghĩ"

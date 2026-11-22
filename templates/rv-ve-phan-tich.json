@@ -1,5 +1,6 @@
 {
  "id": "rv-ve-phan-tich",
+ "v": 2,
  "name": "Vẽ phân tích dừng hình",
  "category": "review",
  "aspect": "9:16",
@@ -46,7 +47,7 @@
   },
   {
    "type": "bc_tele_freeze",
-   "t0": 3.0,
+   "t0": 3,
    "t1": 5.5,
    "cut": true,
    "ring": {
@@ -80,7 +81,7 @@
     "small": "CÁCH CŨ (VÍ DỤ)",
     "x": 330,
     "y": 230,
-    "at": 1.0
+    "at": 1
    }
   },
   {
@@ -181,26 +182,289 @@
   {
    "type": "bc_tele_rows",
    "t0": 15.2,
-   "t1": 18.0,
+   "t1": 18,
    "cut": true,
-   "title": "Cần làm gì (ví dụ)",
+   "title": "",
    "items": [
     {
      "icon": "cursor",
-     "text": "Kéo thả video",
+     "text": "",
      "t": 15.6
     },
     {
      "icon": "spark",
-     "text": "Chọn hiệu ứng",
+     "text": "",
      "t": 16.3
     },
     {
      "icon": "video",
-     "text": "Xuất clip",
-     "t": 17.0
+     "text": "",
+     "t": 17
     }
-   ]
+   ],
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "eyebrow": " ",
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 40,
+    "y": 170.2,
+    "w": 120,
+    "h": 37.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng nhãn",
+    "w": 120,
+    "h": 37.7,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 37.7,
+      "text": "{text}",
+      "font": "Oswald",
+      "size": 26,
+      "weight": 600,
+      "color": "#FFD400",
+      "ls": 3,
+      "lh": 1.5,
+      "upper": true,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "TÓM LẠI",
+   "hideCaptions": false,
+   "anim_delay": 0.2,
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 15.2,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "text": "Cần làm gì (ví dụ)",
+     "x": 40,
+     "y": 238.9,
+     "align": "left",
+     "size": 52,
+     "lh": 1.2,
+     "weight": 900,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 15.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "Kéo thả video",
+     "x": 220,
+     "y": 385,
+     "align": "left",
+     "size": 44,
+     "lh": 1.15,
+     "weight": 900,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 230,
+    "y": 418,
+    "w": 331.8,
+    "h": 10
+   },
+   "spec": {
+    "v": 1,
+    "name": "Gạch chân",
+    "w": 331.8,
+    "h": 10,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "line",
+      "x": 0,
+      "y": 0,
+      "w": 331.8,
+      "h": 10,
+      "sw": 6,
+      "stroke": "#FFD400",
+      "in": "grow_x",
+      "dur": 0.4
+     }
+    ]
+   },
+   "anim_delay": 0.65,
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 15.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "Chọn hiệu ứng",
+     "x": 220,
+     "y": 565,
+     "align": "left",
+     "size": 44,
+     "lh": 1.15,
+     "weight": 900,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.1
+    }
+   ],
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 230,
+    "y": 598,
+    "w": 331.8,
+    "h": 10
+   },
+   "spec": {
+    "v": 1,
+    "name": "Gạch chân",
+    "w": 331.8,
+    "h": 10,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "line",
+      "x": 0,
+      "y": 0,
+      "w": 331.8,
+      "h": 10,
+      "sw": 6,
+      "stroke": "#FFD400",
+      "in": "grow_x",
+      "dur": 0.4
+     }
+    ]
+   },
+   "anim_delay": 1.35,
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 15.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "Xuất clip",
+     "x": 220,
+     "y": 745,
+     "align": "left",
+     "size": 44,
+     "lh": 1.15,
+     "weight": 900,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.8
+    }
+   ],
+   "xpl": "bc_tele_rows"
+  },
+  {
+   "t0": 15.2,
+   "t1": 18,
+   "grp": "bc_tele_rows_1",
+   "grp_name": "Bảng Cần làm gì (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 230,
+    "y": 778,
+    "w": 229.7,
+    "h": 10
+   },
+   "spec": {
+    "v": 1,
+    "name": "Gạch chân",
+    "w": 229.7,
+    "h": 10,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "line",
+      "x": 0,
+      "y": 0,
+      "w": 229.7,
+      "h": 10,
+      "sw": 6,
+      "stroke": "#FFD400",
+      "in": "grow_x",
+      "dur": 0.4
+     }
+    ]
+   },
+   "anim_delay": 2.05,
+   "xpl": "bc_tele_rows"
   },
   {
    "type": "bc_tele_stamp",

@@ -1,5 +1,6 @@
 {
  "id": "dn-bao-cao-so-lieu",
+ "v": 2,
  "name": "Báo cáo số liệu",
  "category": "doanhnghiep",
  "aspect": "9:16",
@@ -40,17 +41,117 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "count-up",
    "t0": 0.4,
    "t1": 3.6,
-   "y": 640,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền đếm số",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#0B0C0E"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.4,
+   "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "end": 245,
-    "prefix": "+",
-    "suffix": "%"
-   }
+   "lines": [
+    {
+     "t": 0.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "+",
+     "x": 213.1,
+     "y": 636.6,
+     "size": 75.7,
+     "color": "#d1b5ff",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.4,
+   "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "245",
+     "x": 354.3,
+     "y": 638.3,
+     "size": 137.7,
+     "color": "#C5A3FF",
+     "count": 1.2,
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.4,
+   "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "%",
+     "x": 501.2,
+     "y": 664,
+     "size": 75.7,
+     "color": "#d1b5ff",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",
@@ -67,12 +168,102 @@
    "t1": 17.4
   },
   {
-   "type": "hf",
-   "block": "success-check",
    "t0": 17.6,
    "t1": 20.2,
-   "y": 640,
-   "hideCaptions": true
+   "grp": "hf_2",
+   "grp_name": "Dấu tích",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền dấu tích",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#F7F7F8"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Dấu tích",
+   "type": "celem",
+   "card": {
+    "x": 344.6,
+    "y": 624.6,
+    "w": 30.8,
+    "h": 30.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Đĩa dấu tích",
+    "w": 30.8,
+    "h": 30.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30.8,
+      "h": 30.8,
+      "r": 15.4,
+      "fill": "#DCFCE7",
+      "shadow": {
+       "x": 0,
+       "y": 9,
+       "blur": 30,
+       "color": "rgba(22,163,74,.18)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 5.3,
+      "y": 5.3,
+      "w": 20.3,
+      "h": 20.3,
+      "r": 10.1,
+      "fill": "rgba(0,0,0,0)",
+      "stroke": "#16A34A",
+      "sw": 1.9,
+      "opacity": 0.3
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Dấu tích",
+   "type": "icon",
+   "icon": "check",
+   "x": 360.2,
+   "y": 640.2,
+   "size": 14,
+   "color": "#16A34A",
+   "sw": 3.2,
+   "anim": "pop",
+   "anim_delay": 0.35,
+   "xpl": "hf"
   }
  ]
 }

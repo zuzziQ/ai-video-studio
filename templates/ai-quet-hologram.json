@@ -1,5 +1,6 @@
 {
  "id": "ai-quet-hologram",
+ "v": 2,
  "name": "Quét hologram AI",
  "category": "ai",
  "aspect": "9:16",
@@ -55,7 +56,7 @@
     {
      "part": "screen",
      "label": "Khung hình",
-     "t": 4.0
+     "t": 4
     },
     {
      "part": "timeline",
@@ -76,8 +77,8 @@
   },
   {
    "type": "bc_holo_target",
-   "t0": 8.0,
-   "t1": 10.0,
+   "t0": 8,
+   "t1": 10,
    "x": 470,
    "y": 660,
    "w": 170,
@@ -115,12 +116,197 @@
    ]
   },
   {
-   "type": "bc_holo_card",
    "t0": 17.4,
    "t1": 20.2,
-   "label": "Kết quả",
-   "value": "Sẵn sàng đăng",
-   "y": 800
+   "grp": "bc_holo_card_1",
+   "grp_name": "Thẻ Kết quả",
+   "type": "celem",
+   "card": {
+    "x": 87,
+    "y": 800,
+    "w": 547,
+    "h": 148.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ HUD",
+    "w": 547,
+    "h": 148.8,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 547,
+      "h": 148.8,
+      "fill": "rgba(1,8,12,.76)",
+      "stroke": "hsla(188,100%,72%,0.28)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 0,
+       "color": "rgba(0,0,0,.3)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": -2,
+      "y": -2,
+      "w": 12,
+      "h": 3,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": -2,
+      "y": -2,
+      "w": 3,
+      "h": 12,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": 537,
+      "y": -2,
+      "w": 12,
+      "h": 3,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": 546,
+      "y": -2,
+      "w": 3,
+      "h": 12,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": -2,
+      "y": 147.8,
+      "w": 12,
+      "h": 3,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": -2,
+      "y": 138.8,
+      "w": 3,
+      "h": 12,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": 537,
+      "y": 147.8,
+      "w": 12,
+      "h": 3,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": 546,
+      "y": 138.8,
+      "w": 3,
+      "h": 12,
+      "fill": "hsla(188,100%,72%,0.95)"
+     },
+     {
+      "k": "rect",
+      "x": 21,
+      "y": 125.8,
+      "w": 505,
+      "h": 6,
+      "fill": "hsla(188,100%,72%,0.15)"
+     },
+     {
+      "k": "rect",
+      "x": 21,
+      "y": 125.8,
+      "w": 505,
+      "h": 6,
+      "fill": "hsl(38,100%,64%)",
+      "in": "grow_x",
+      "delay": 0.2,
+      "dur": 0.5
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "bc_holo_card"
+  },
+  {
+   "t0": 17.4,
+   "t1": 20.2,
+   "grp": "bc_holo_card_1",
+   "grp_name": "Thẻ Kết quả",
+   "type": "celem",
+   "card": {
+    "x": 108,
+    "y": 815,
+    "w": 142.7,
+    "h": 31.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 142.7,
+    "h": 31.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 142.7,
+      "h": 31.2,
+      "text": "{text}",
+      "font": "Exo 2",
+      "size": 26,
+      "weight": 700,
+      "color": "hsla(188,100%,72%,0.95)",
+      "ls": 3.6,
+      "lh": 1.2,
+      "upper": true,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "Kết quả",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "bc_holo_card"
+  },
+  {
+   "t0": 17.4,
+   "t1": 20.2,
+   "grp": "bc_holo_card_1",
+   "grp_name": "Thẻ Kết quả",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.4,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "text": "Sẵn sàng đăng",
+     "x": 108,
+     "y": 881,
+     "align": "left",
+     "size": 58,
+     "lh": 1.2,
+     "weight": 500,
+     "color": "hsl(38,100%,64%)",
+     "font": "'Exo 2','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "bc_holo_card"
   }
  ]
 }

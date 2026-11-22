@@ -1,5 +1,6 @@
 {
  "id": "kh-tutorial-phat-sang",
+ "v": 2,
  "name": "Tutorial phát sáng",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -24,7 +25,7 @@
  "preview": {
   "from": 0.2,
   "to": 6.2,
-  "still": 3.0
+  "still": 3
  },
  "scenes": [
   {
@@ -35,30 +36,118 @@
    "bottom": 0.5
   },
   {
-   "type": "glow_title",
    "t0": 0.3,
    "t1": 4.4,
-   "big": "AI",
-   "small": "làm hộ bạn",
-   "x": 360,
-   "y": 170,
-   "size": 200
+   "grp": "glow_title_1",
+   "grp_name": "Tiêu đề AI",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "AI",
+     "x": 81.6,
+     "y": 128.5,
+     "align": "left",
+     "size": 200,
+     "lh": 0.98,
+     "weight": 800,
+     "color": "#F5F2CD",
+     "font": "'Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "glow_title"
   },
   {
-   "type": "glow_title",
+   "t0": 0.3,
+   "t1": 4.4,
+   "grp": "glow_title_1",
+   "grp_name": "Tiêu đề AI",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "làm hộ bạn",
+     "x": 165.6,
+     "y": 258,
+     "align": "left",
+     "size": 92,
+     "lh": 1.12,
+     "weight": 700,
+     "color": "#FAFAFA",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.18
+    }
+   ],
+   "xpl": "glow_title"
+  },
+  {
    "t0": 2.2,
    "t1": 4.4,
-   "big": "3 bước",
-   "small": "cực nhanh",
-   "x": 360,
-   "y": 960,
-   "size": 110,
-   "layout": "below",
-   "hideCaptions": true
+   "grp": "glow_title_2",
+   "grp_name": "Tiêu đề 3 bước",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "3 bước",
+     "x": 178.7,
+     "y": 936.9,
+     "align": "left",
+     "size": 110,
+     "lh": 0.98,
+     "weight": 800,
+     "color": "#F5F2CD",
+     "font": "'Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "glow_title"
+  },
+  {
+   "t0": 2.2,
+   "t1": 4.4,
+   "grp": "glow_title_2",
+   "grp_name": "Tiêu đề 3 bước",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.2,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "cực nhanh",
+     "x": 224.9,
+     "y": 1008.4,
+     "align": "left",
+     "size": 51,
+     "lh": 1.12,
+     "weight": 700,
+     "color": "#FAFAFA",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.18
+    }
+   ],
+   "xpl": "glow_title"
   },
   {
    "type": "glow_marker",
-   "t0": 5.0,
+   "t0": 5,
    "t1": 8.6,
    "text": "Bước",
    "num": "01",

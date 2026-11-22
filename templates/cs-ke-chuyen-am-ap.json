@@ -1,5 +1,6 @@
 {
  "id": "cs-ke-chuyen-am-ap",
+ "v": 2,
  "name": "Kể chuyện ấm áp",
  "category": "chiase",
  "aspect": "9:16",
@@ -30,12 +31,165 @@
  },
  "scenes": [
   {
-   "type": "sh_quote",
-   "t0": 3.0,
+   "t0": 3,
    "t1": 6.4,
-   "text": "Đi chậm cũng được, miễn là *đừng dừng lại*.",
-   "author": "Câu mình hay tự nhắc",
-   "wps": 8
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 722.6,
+    "w": 600,
+    "h": 262.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ trích dẫn",
+    "w": 600,
+    "h": 262.4,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 262.4,
+      "r": 22,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 3,
+   "t1": 6.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "“",
+     "x": 86,
+     "y": 748.6,
+     "align": "left",
+     "size": 200,
+     "lh": 1,
+     "weight": 400,
+     "color": "#D9653B",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 3,
+   "t1": 6.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Đi chậm cũng được, miễn là đừng dừng lại.",
+     "x": 104,
+     "y": 841.8,
+     "w": 512,
+     "align": "left",
+     "size": 40,
+     "lh": 1.38,
+     "weight": 500,
+     "color": "#1D1B19",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 3,
+   "t1": 6.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "celem",
+   "card": {
+    "x": 104,
+    "y": 932,
+    "w": 38,
+    "h": 2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch tác giả",
+    "w": 38,
+    "h": 2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 38,
+      "h": 2,
+      "fill": "#8FA98F",
+      "in": "grow_x",
+      "dur": 0.4
+     }
+    ]
+   },
+   "anim_delay": 1.475,
+   "xpl": "sh_quote"
+  },
+  {
+   "t0": 3,
+   "t1": 6.4,
+   "grp": "sh_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Câu mình hay tự nhắc",
+     "x": 156,
+     "y": 933,
+     "align": "left",
+     "size": 20,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "#7D7166",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 1.475
+    }
+   ],
+   "xpl": "sh_quote"
   },
   {
    "type": "sh_list",
@@ -45,7 +199,7 @@
    "items": [
     {
      "text": "Bài học thứ nhất",
-     "t": 7.0
+     "t": 7
     },
     {
      "text": "Bài học thứ hai",

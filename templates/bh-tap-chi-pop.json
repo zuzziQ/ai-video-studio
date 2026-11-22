@@ -44,13 +44,58 @@
  ],
  "scenes": [
   {
-   "type": "mega",
    "t0": 0.2,
    "t1": 2.4,
-   "text": "HOT<br><em>TREND</em>",
-   "align": "center",
-   "y": 16,
-   "size": 130
+   "grp": "mega_1",
+   "grp_name": "Chữ lớn HOTTREND",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "pop",
+     "align": "left",
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "text": "HOT",
+     "x": 215.7,
+     "y": 74.5,
+     "size": 130,
+     "lh": 0.9,
+     "weight": 900
+    }
+   ],
+   "xpl": "mega"
+  },
+  {
+   "t0": 0.2,
+   "t1": 2.4,
+   "grp": "mega_1",
+   "grp_name": "Chữ lớn HOTTREND",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "pop",
+     "align": "left",
+     "color": "#FF2E88",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "text": "TREND",
+     "x": 119.5,
+     "y": 191.5,
+     "size": 130,
+     "lh": 0.9,
+     "weight": 900
+    }
+   ],
+   "xpl": "mega"
   },
   {
    "type": "kinetic_broll",

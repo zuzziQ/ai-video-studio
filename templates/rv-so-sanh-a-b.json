@@ -34,14 +34,87 @@
  },
  "scenes": [
   {
-   "type": "split_label",
    "t0": 0.2,
    "t1": 2.4,
-   "text": "Sản phẩm A vs Sản phẩm B",
-   "icon": "⚔️",
-   "x": 360,
+   "grp": "split_label_1",
+   "grp_name": "Nhãn Sản phẩm A vs Sản phẩm B",
+   "type": "celem",
+   "card": {
+    "x": 105.7,
+    "y": 140,
+    "w": 508.6,
+    "h": 60.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip nhãn",
+    "w": 508.6,
+    "h": 60.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 508.6,
+      "h": 60.1,
+      "fill": "rgba(12,14,19,.78)",
+      "stroke": "rgba(0,229,255,0.55)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 22,
+       "color": "rgba(0,0,0,.4)"
+      }
+     }
+    ]
+   },
+   "xpl": "split_label"
+  },
+  {
+   "t0": 0.2,
+   "t1": 2.4,
+   "grp": "split_label_1",
+   "grp_name": "Nhãn Sản phẩm A vs Sản phẩm B",
+   "type": "sticker",
+   "src": "⚔️",
+   "t": 0.2,
+   "x": 141.4,
    "y": 170,
-   "size": 100
+   "size": 32,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "xpl": "split_label"
+  },
+  {
+   "t0": 0.2,
+   "t1": 2.4,
+   "grp": "split_label_1",
+   "grp_name": "Nhãn Sản phẩm A vs Sản phẩm B",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "SẢN PHẨM A VS SẢN PHẨM B",
+     "x": 167.6,
+     "y": 170,
+     "align": "left",
+     "size": 27,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "split_label"
   },
   {
    "type": "split_compare",

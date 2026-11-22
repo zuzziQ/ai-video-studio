@@ -1,5 +1,6 @@
 {
  "id": "kh-bai-giang-xanh",
+ "v": 2,
  "name": "Bài giảng xanh dương",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -32,18 +33,183 @@
  },
  "scenes": [
   {
-   "type": "course_keypoint",
-   "t0": 5.0,
+   "t0": 5,
    "t1": 7.4,
-   "kind": "remember",
-   "key_t": 5.05,
-   "text": "Ý chính *quan trọng nhất* của bài"
+   "grp": "course_keypoint_1",
+   "grp_name": "Ghi nhớ",
+   "type": "celem",
+   "card": {
+    "x": 40,
+    "y": 684.1,
+    "w": 640,
+    "h": 171.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ ý chính",
+    "w": 640,
+    "h": 171.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 171.8,
+      "r": 22,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 18,
+       "blur": 44,
+       "color": "rgba(14,26,58,.22)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 171.8,
+      "fill": "#2B59FF"
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 5,
+   "t1": 7.4,
+   "grp": "course_keypoint_1",
+   "grp_name": "Ghi nhớ",
+   "type": "celem",
+   "card": {
+    "x": 70,
+    "y": 727,
+    "w": 84,
+    "h": 84
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô icon",
+    "w": 84,
+    "h": 84,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 84,
+      "r": 22,
+      "fill": "rgba(43,89,255,0.16)"
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 5,
+   "t1": 7.4,
+   "grp": "course_keypoint_1",
+   "grp_name": "Ghi nhớ",
+   "type": "sticker",
+   "src": "📌",
+   "t": 5,
+   "x": 112,
+   "y": 769,
+   "size": 54,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "anim_delay": 0.05,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 5,
+   "t1": 7.4,
+   "grp": "course_keypoint_1",
+   "grp_name": "Ghi nhớ",
+   "type": "celem",
+   "card": {
+    "x": 174,
+    "y": 706.1,
+    "w": 116.8,
+    "h": 29.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 116.8,
+    "h": 29.5,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 116.8,
+      "h": 29.5,
+      "fill": "#2B59FF"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 116.8,
+      "h": 29.5,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 17,
+      "weight": 800,
+      "color": "#FFFFFF",
+      "lh": 1.5
+     }
+    ]
+   },
+   "text": "GHI NHỚ",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 5,
+   "t1": 7.4,
+   "grp": "course_keypoint_1",
+   "grp_name": "Ghi nhớ",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Ý chính quan trọng nhất của bài",
+     "x": 174,
+     "y": 787.8,
+     "w": 480,
+     "align": "left",
+     "size": 32,
+     "lh": 1.38,
+     "weight": 700,
+     "color": "#0E1A3A",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "course_keypoint"
   },
   {
    "type": "course_quiz",
    "t0": 7.6,
-   "t1": 11.0,
-   "reveal_t": 10.0,
+   "t1": 11,
+   "reveal_t": 10,
    "question": "Câu hỏi kiểm tra nhanh?",
    "options": [
     "Đáp án đúng",
@@ -56,7 +222,7 @@
   {
    "type": "course_term",
    "t0": 11.4,
-   "t1": 15.0,
+   "t1": 15,
    "term": "Thuật ngữ",
    "en": "Term · tiếng Anh",
    "definition": "Giải thích *ngắn gọn, dễ hiểu* cho người mới.",

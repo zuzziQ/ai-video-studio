@@ -1,5 +1,6 @@
 {
  "id": "bds-du-an-greenscreen",
+ "v": 2,
  "name": "Review dự án qua web",
  "category": "bds",
  "aspect": "9:16",
@@ -29,7 +30,7 @@
  "preview": {
   "from": 0.5,
   "to": 6.5,
-  "still": 2.0
+  "still": 2
  },
  "scenes": [
   {
@@ -70,7 +71,7 @@
      "s": 1
     },
     {
-     "t": 4.0,
+     "t": 4,
      "x": 50,
      "y": 33,
      "s": 1.08
@@ -107,7 +108,70 @@
    "y": 330,
    "w": 560,
    "h": 150,
-   "label": "XEM KỸ CHỖ NÀY"
+   "label": "",
+   "grp": "gs_pointer_1",
+   "grp_name": "Chỉ XEM KỸ CHỖ NÀY",
+   "from": {
+    "x": 400,
+    "y": 707.6
+   },
+   "xpl": "gs_pointer"
+  },
+  {
+   "t0": 8.5,
+   "t1": 10.6,
+   "grp": "gs_pointer_1",
+   "grp_name": "Chỉ XEM KỸ CHỖ NÀY",
+   "type": "celem",
+   "card": {
+    "x": 415.8,
+    "y": 733.6,
+    "w": 268.3,
+    "h": 41.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn XEM KỸ CHỖ NÀY",
+    "w": 268.3,
+    "h": 41.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 268.3,
+      "h": 41.8,
+      "r": 10,
+      "fill": "@primary",
+      "rot": -3,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 0,
+       "color": "rgba(0,0,0,.35)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 268.3,
+      "h": 41.8,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 26,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "rot": -3
+     }
+    ]
+   },
+   "text": "XEM KỸ CHỖ NÀY",
+   "hideCaptions": false,
+   "anim_delay": 0.35,
+   "xpl": "gs_pointer"
   },
   {
    "type": "gs_backdrop",
@@ -122,13 +186,72 @@
   {
    "type": "gs_pointer",
    "t0": 11.4,
-   "t1": 14.0,
+   "t1": 14,
    "kind": "circle",
    "x": 360,
    "y": 330,
    "w": 520,
    "h": 220,
-   "label": "BẾP MỞ"
+   "label": "",
+   "grp": "gs_pointer_2",
+   "grp_name": "Chỉ BẾP MỞ",
+   "xpl": "gs_pointer"
+  },
+  {
+   "t0": 11.4,
+   "t1": 14,
+   "grp": "gs_pointer_2",
+   "grp_name": "Chỉ BẾP MỞ",
+   "type": "celem",
+   "card": {
+    "x": 291.6,
+    "y": 154,
+    "w": 136.8,
+    "h": 41.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn BẾP MỞ",
+    "w": 136.8,
+    "h": 41.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 136.8,
+      "h": 41.8,
+      "r": 10,
+      "fill": "@primary",
+      "rot": -3,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 0,
+       "color": "rgba(0,0,0,.35)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 136.8,
+      "h": 41.8,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 26,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "rot": -3
+     }
+    ]
+   },
+   "text": "BẾP MỞ",
+   "hideCaptions": false,
+   "anim_delay": 0.35,
+   "xpl": "gs_pointer"
   },
   {
    "type": "gs_backdrop",

@@ -1,5 +1,6 @@
 {
  "id": "bh-san-pham-theo-nhip",
+ "v": 2,
  "name": "Sản phẩm theo nhịp",
  "category": "banhang",
  "aspect": "9:16",
@@ -35,14 +36,238 @@
  },
  "scenes": [
   {
-   "type": "beat_intro",
    "t0": 0,
    "t1": 1.94,
-   "bpm": 124,
-   "title": "Bộ sưu tập *mới*",
-   "tag": "RA MẮT",
-   "sub": "Số lượng có hạn",
-   "image": "media/gs_hero.jpg"
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "photo",
+   "mode": "full",
+   "src": "media/gs_hero.jpg",
+   "kb": 0.12,
+   "fade": 0.01,
+   "xpl": "beat_intro"
+  },
+  {
+   "t0": 0,
+   "t1": 1.94,
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Lớp tối",
+    "w": 720,
+    "h": 1280,
+    "in": "none",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": "rgba(0,0,0,0.5)"
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 358.4,
+      "fill": {
+       "from": "rgba(0,0,0,.35)",
+       "to": "rgba(0,0,0,0)",
+       "angle": 180
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 921.6,
+      "w": 720,
+      "h": 358.4,
+      "fill": {
+       "from": "rgba(0,0,0,0)",
+       "to": "rgba(0,0,0,.35)",
+       "angle": 180
+      }
+     }
+    ]
+   },
+   "xpl": "beat_intro"
+  },
+  {
+   "t0": 0,
+   "t1": 1.94,
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 273.9,
+    "y": 451.4,
+    "w": 172.2,
+    "h": 47.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 172.2,
+    "h": 47.7,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 172.2,
+      "h": 47.7,
+      "fill": "@accent"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 172.2,
+      "h": 47.7,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 26,
+      "weight": 800,
+      "color": "#111214",
+      "ls": 3.6,
+      "lh": 1.2,
+      "upper": true
+     }
+    ]
+   },
+   "text": "RA MẮT",
+   "hideCaptions": true,
+   "anim_delay": 0.484,
+   "xpl": "beat_intro"
+  },
+  {
+   "t0": 0,
+   "t1": 1.94,
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "blur_zoom",
+     "text": "Bộ sưu tập",
+     "x": 117,
+     "y": 556.7,
+     "align": "left",
+     "size": 75,
+     "lh": 1,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.968
+    }
+   ],
+   "xpl": "beat_intro"
+  },
+  {
+   "t0": 0,
+   "t1": 1.94,
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "blur_zoom",
+     "text": "mới",
+     "x": 280.5,
+     "y": 631.7,
+     "align": "left",
+     "size": 75,
+     "lh": 1,
+     "weight": 900,
+     "color": "@accent",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.968
+    }
+   ],
+   "xpl": "beat_intro"
+  },
+  {
+   "t0": 0,
+   "t1": 1.94,
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Số lượng có hạn",
+     "x": 360,
+     "y": 703.4,
+     "size": 28,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 1.452
+    }
+   ],
+   "xpl": "beat_intro"
+  },
+  {
+   "t0": 0,
+   "t1": 1.94,
+   "grp": "beat_intro_1",
+   "grp_name": "Mở đầu theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 280,
+    "y": 743.6,
+    "w": 160,
+    "h": 5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 160,
+    "h": 5,
+    "in": "none",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 5,
+      "r": 3,
+      "fill": "@accent",
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "anim_delay": 0.968,
+   "xpl": "beat_intro"
   },
   {
    "type": "beat_slideshow",
@@ -77,18 +302,224 @@
    "y": 1180
   },
   {
-   "type": "beat_text",
    "t0": 9.7,
+   "t1": 10.1839,
+   "grp": "beat_text_1",
+   "grp_name": "Chữ theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 158.2,
+    "y": 480,
+    "w": 403.6,
+    "h": 160.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ GIẢM",
+    "w": 403.6,
+    "h": 160.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 403.6,
+      "h": 160.1,
+      "r": 24,
+      "fill": "rgba(0,0,0,.45)"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 403.6,
+      "h": 160.1,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 118,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1,
+      "ls": -1.2,
+      "upper": true,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 30,
+       "color": "rgba(0,0,0,.55)"
+      }
+     }
+    ]
+   },
+   "text": "GIẢM",
+   "hideCaptions": true,
+   "xpl": "beat_text"
+  },
+  {
+   "t0": 10.1839,
+   "t1": 10.6677,
+   "grp": "beat_text_1",
+   "grp_name": "Chữ theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 205.4,
+    "y": 480,
+    "w": 309.2,
+    "h": 160.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ 30%",
+    "w": 309.2,
+    "h": 160.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 309.2,
+      "h": 160.1,
+      "r": 24,
+      "fill": "rgba(0,0,0,.45)"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 309.2,
+      "h": 160.1,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 118,
+      "weight": 900,
+      "color": "@accent",
+      "lh": 1,
+      "ls": -1.2,
+      "upper": true,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 30,
+       "color": "rgba(0,0,0,.55)"
+      }
+     }
+    ]
+   },
+   "text": "30%",
+   "hideCaptions": true,
+   "xpl": "beat_text"
+  },
+  {
+   "t0": 10.6677,
+   "t1": 11.1516,
+   "grp": "beat_text_1",
+   "grp_name": "Chữ theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 170.6,
+    "y": 480,
+    "w": 378.8,
+    "h": 160.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ HÔM",
+    "w": 378.8,
+    "h": 160.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 378.8,
+      "h": 160.1,
+      "r": 24,
+      "fill": "rgba(0,0,0,.45)"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 378.8,
+      "h": 160.1,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 118,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1,
+      "ls": -1.2,
+      "upper": true,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 30,
+       "color": "rgba(0,0,0,.55)"
+      }
+     }
+    ]
+   },
+   "text": "HÔM",
+   "hideCaptions": true,
+   "xpl": "beat_text"
+  },
+  {
+   "t0": 11.1516,
    "t1": 12.6,
-   "bpm": 124,
-   "words": [
-    "GIẢM",
-    "*30%*",
-    "HÔM",
-    "NAY"
-   ],
-   "y": 560,
-   "box": true
+   "grp": "beat_text_1",
+   "grp_name": "Chữ theo nhịp",
+   "type": "celem",
+   "card": {
+    "x": 193.6,
+    "y": 480,
+    "w": 332.8,
+    "h": 160.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ NAY",
+    "w": 332.8,
+    "h": 160.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 332.8,
+      "h": 160.1,
+      "r": 24,
+      "fill": "rgba(0,0,0,.45)"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 332.8,
+      "h": 160.1,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 118,
+      "weight": 900,
+      "color": "@primary",
+      "lh": 1,
+      "ls": -1.2,
+      "upper": true,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 30,
+       "color": "rgba(0,0,0,.55)"
+      }
+     }
+    ]
+   },
+   "text": "NAY",
+   "hideCaptions": true,
+   "xpl": "beat_text"
   },
   {
    "type": "beat_pulse",
@@ -99,14 +530,315 @@
    "edge": true
   },
   {
-   "type": "beat_outro",
    "t0": 16.9,
    "t1": 20.2,
-   "bpm": 124,
-   "image": "media/gs_hero.jpg",
-   "name": "Đặt *ngay*",
-   "cta": "MUA NGAY",
-   "keep": true
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "photo",
+   "mode": "full",
+   "src": "media/gs_hero.jpg",
+   "kb": 0.12,
+   "fade": 0.01,
+   "xpl": "beat_outro"
+  },
+  {
+   "t0": 16.9,
+   "t1": 20.2,
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Lớp tối",
+    "w": 720,
+    "h": 1280,
+    "in": "none",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": "rgba(0,0,0,0.58)"
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 358.4,
+      "fill": {
+       "from": "rgba(0,0,0,.35)",
+       "to": "rgba(0,0,0,0)",
+       "angle": 180
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 921.6,
+      "w": 720,
+      "h": 358.4,
+      "fill": {
+       "from": "rgba(0,0,0,0)",
+       "to": "rgba(0,0,0,.35)",
+       "angle": 180
+      }
+     }
+    ]
+   },
+   "xpl": "beat_outro"
+  },
+  {
+   "t0": 16.9,
+   "t1": 20.2,
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 16.9,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "pop",
+     "text": "Đặt",
+     "x": 182.4,
+     "y": 500.5,
+     "align": "left",
+     "size": 64,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.484
+    }
+   ],
+   "xpl": "beat_outro"
+  },
+  {
+   "t0": 16.9,
+   "t1": 20.2,
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 16.9,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "pop",
+     "text": "ngay",
+     "x": 346.9,
+     "y": 500.5,
+     "align": "left",
+     "size": 64,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "@accent",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.484
+    }
+   ],
+   "xpl": "beat_outro"
+  },
+  {
+   "t0": 16.9,
+   "t1": 20.2,
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 205.4,
+    "y": 559.1,
+    "w": 309.2,
+    "h": 61
+   },
+   "spec": {
+    "v": 1,
+    "name": "Liên hệ 1",
+    "w": 309.2,
+    "h": 61,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 309.2,
+      "h": 61,
+      "fill": "rgba(0,0,0,.35)",
+      "stroke": "rgba(255,255,255,.18)",
+      "sw": 1
+     },
+     {
+      "k": "text",
+      "x": 27,
+      "y": 0,
+      "w": 36,
+      "h": 61,
+      "text": "📞",
+      "font": "Be Vietnam Pro",
+      "size": 30,
+      "weight": 900,
+      "color": "@accent",
+      "lh": 1.3
+     },
+     {
+      "k": "text",
+      "x": 77,
+      "y": 0,
+      "w": 209.2,
+      "h": 61,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 30,
+      "weight": 700,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "09xx xxx xxx",
+   "hideCaptions": true,
+   "anim_delay": 0.968,
+   "xpl": "beat_outro"
+  },
+  {
+   "t0": 16.9,
+   "t1": 20.2,
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 205.4,
+    "y": 632.1,
+    "w": 309.2,
+    "h": 61
+   },
+   "spec": {
+    "v": 1,
+    "name": "Liên hệ 2",
+    "w": 309.2,
+    "h": 61,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 309.2,
+      "h": 61,
+      "fill": "rgba(0,0,0,.35)",
+      "stroke": "rgba(255,255,255,.18)",
+      "sw": 1
+     },
+     {
+      "k": "text",
+      "x": 27,
+      "y": 0,
+      "w": 36,
+      "h": 61,
+      "text": "🌐",
+      "font": "Be Vietnam Pro",
+      "size": 30,
+      "weight": 900,
+      "color": "@accent",
+      "lh": 1.3
+     },
+     {
+      "k": "text",
+      "x": 77,
+      "y": 0,
+      "w": 209.2,
+      "h": 61,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 30,
+      "weight": 700,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "shop-vidu.vn",
+   "hideCaptions": true,
+   "anim_delay": 1.068,
+   "xpl": "beat_outro"
+  },
+  {
+   "t0": 16.9,
+   "t1": 20.2,
+   "grp": "beat_outro_1",
+   "grp_name": "Kết theo nhịp",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 217.5,
+    "y": 723.1,
+    "w": 285,
+    "h": 71
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút CTA",
+    "w": 285,
+    "h": 71,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 285,
+      "h": 71,
+      "fill": "@accent",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 24,
+       "color": "rgba(124,255,203,0.6)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 285,
+      "h": 71,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 32,
+      "weight": 900,
+      "color": "#111214",
+      "ls": 1.3,
+      "lh": 1.2,
+      "upper": true
+     }
+    ]
+   },
+   "text": "MUA NGAY",
+   "hideCaptions": true,
+   "anim_delay": 1.452,
+   "xpl": "beat_outro"
   }
  ]
 }

@@ -1,5 +1,6 @@
 {
  "id": "cs-neon-dem-khuya",
+ "v": 2,
  "name": "Neon đêm khuya",
  "category": "chiase",
  "aspect": "9:16",
@@ -108,14 +109,114 @@
    "step": 0.3
   },
   {
-   "type": "neon_bigtype",
    "t0": 1.2,
    "t1": 2.8,
+   "grp": "neon_bigtype_1",
+   "grp_name": "Chữ neon lớn",
+   "type": "celem",
+   "card": {
+    "x": 40.7,
+    "y": 136.2,
+    "w": 638.6,
+    "h": 147.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Quầng dòng 1",
+    "w": 638.6,
+    "h": 147.7,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 638.6,
+      "h": 147.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 104,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 10,
+       "color": "rgba(255,225,26,0.95)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 638.6,
+      "h": 147.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 104,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 26,
+       "color": "rgba(255,225,26,0.8)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 638.6,
+      "h": 147.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 104,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 58,
+       "color": "rgba(255,225,26,0.45)"
+      }
+     }
+    ]
+   },
    "text": "SỰ THẬT",
-   "x": 360,
-   "y": 210,
-   "size": 104,
-   "color": "#FFFF6B"
+   "xpl": "neon_bigtype"
+  },
+  {
+   "t0": 1.2,
+   "t1": 2.8,
+   "grp": "neon_bigtype_1",
+   "grp_name": "Chữ neon lớn",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 1.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "SỰ THẬT",
+     "x": 360,
+     "y": 210,
+     "size": 104,
+     "lh": 1.02,
+     "weight": 800,
+     "color": "#FFFF6B",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif"
+    }
+   ],
+   "xpl": "neon_bigtype"
   },
   {
    "type": "neon_flash",
@@ -137,27 +238,331 @@
    "size": 150
   },
   {
-   "type": "neon_counter",
    "t0": 11.4,
    "t1": 13.6,
-   "from": 0,
-   "to": 90,
-   "unit": "%",
-   "icon": "up",
-   "x": 360,
-   "y": 220,
-   "size": 86
+   "grp": "neon_counter_1",
+   "grp_name": "Số đếm neon",
+   "type": "celem",
+   "card": {
+    "x": 308.5,
+    "y": 137.5,
+    "w": 103,
+    "h": 103
+   },
+   "spec": {
+    "v": 1,
+    "name": "Icon số đếm",
+    "w": 103,
+    "h": 103,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "line",
+      "x": 3.2,
+      "y": 57.2,
+      "w": 47.3,
+      "h": 9.3,
+      "sw": 9.3,
+      "stroke": "#FFFFFF",
+      "rot": -49.4
+     },
+     {
+      "k": "line",
+      "x": 31.6,
+      "y": 51,
+      "w": 35.7,
+      "h": 9.3,
+      "sw": 9.3,
+      "stroke": "#FFFFFF",
+      "rot": 38.7
+     },
+     {
+      "k": "line",
+      "x": 45.6,
+      "y": 39.7,
+      "w": 59.1,
+      "h": 9.3,
+      "sw": 9.3,
+      "stroke": "#FFFFFF",
+      "rot": -51.7
+     },
+     {
+      "k": "line",
+      "x": 63.3,
+      "y": 20.1,
+      "w": 31.9,
+      "h": 9.3,
+      "sw": 9.3,
+      "stroke": "#FFFFFF",
+      "rot": 0
+     },
+     {
+      "k": "line",
+      "x": 74.7,
+      "y": 31.4,
+      "w": 31.9,
+      "h": 9.3,
+      "sw": 9.3,
+      "stroke": "#FFFFFF",
+      "rot": 90
+     }
+    ]
+   },
+   "xpl": "neon_counter"
   },
   {
-   "type": "neon_bigtype",
+   "t0": 11.4,
+   "t1": 13.6,
+   "grp": "neon_counter_1",
+   "grp_name": "Số đếm neon",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 11.4,
+     "style": "clean",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "90 %",
+     "x": 360,
+     "y": 272.5,
+     "size": 60,
+     "lh": 1,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "count": 1.4,
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "neon_counter"
+  },
+  {
    "t0": 18.4,
    "t1": 20.2,
-   "text": "BẠN NGHĨ\nSAO?",
-   "x": 360,
-   "y": 230,
-   "size": 84,
-   "color": "#FFBCFF",
-   "keep": true
+   "grp": "neon_bigtype_2",
+   "grp_name": "Chữ neon lớn",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 68.3,
+    "y": 127.6,
+    "w": 583.4,
+    "h": 119.3
+   },
+   "spec": {
+    "v": 1,
+    "name": "Quầng dòng 1",
+    "w": 583.4,
+    "h": 119.3,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 583.4,
+      "h": 119.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 84,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 10,
+       "color": "rgba(186,80,255,0.95)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 583.4,
+      "h": 119.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 84,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 26,
+       "color": "rgba(186,80,255,0.8)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 583.4,
+      "h": 119.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 84,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 58,
+       "color": "rgba(186,80,255,0.45)"
+      }
+     }
+    ]
+   },
+   "text": "BẠN NGHĨ",
+   "xpl": "neon_bigtype"
+  },
+  {
+   "t0": 18.4,
+   "t1": 20.2,
+   "grp": "neon_bigtype_2",
+   "grp_name": "Chữ neon lớn",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 18.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "BẠN NGHĨ",
+     "x": 360,
+     "y": 187.2,
+     "size": 84,
+     "lh": 1.02,
+     "weight": 800,
+     "color": "#FFBCFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif"
+    }
+   ],
+   "xpl": "neon_bigtype"
+  },
+  {
+   "t0": 18.4,
+   "t1": 20.2,
+   "grp": "neon_bigtype_2",
+   "grp_name": "Chữ neon lớn",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 187.6,
+    "y": 213.2,
+    "w": 344.8,
+    "h": 119.3
+   },
+   "spec": {
+    "v": 1,
+    "name": "Quầng dòng 2",
+    "w": 344.8,
+    "h": 119.3,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 344.8,
+      "h": 119.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 84,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 10,
+       "color": "rgba(186,80,255,0.95)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 344.8,
+      "h": 119.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 84,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 26,
+       "color": "rgba(186,80,255,0.8)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 344.8,
+      "h": 119.3,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 84,
+      "weight": 800,
+      "color": "transparent",
+      "lh": 1,
+      "ls": 0,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 58,
+       "color": "rgba(186,80,255,0.45)"
+      }
+     }
+    ]
+   },
+   "text": "SAO?",
+   "anim_delay": 0.08,
+   "xpl": "neon_bigtype"
+  },
+  {
+   "t0": 18.4,
+   "t1": 20.2,
+   "grp": "neon_bigtype_2",
+   "grp_name": "Chữ neon lớn",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 18.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "SAO?",
+     "x": 360,
+     "y": 272.8,
+     "size": 84,
+     "lh": 1.02,
+     "weight": 800,
+     "color": "#FFBCFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.08
+    }
+   ],
+   "xpl": "neon_bigtype"
   },
   {
    "type": "neon_doodle",

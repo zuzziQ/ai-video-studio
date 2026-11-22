@@ -1,5 +1,6 @@
 {
  "id": "kh-bang-trang-code",
+ "v": 2,
  "name": "Bảng trắng + code",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -33,12 +34,207 @@
  },
  "scenes": [
   {
-   "type": "course_chapter",
    "t0": 0,
    "t1": 2.4,
-   "num": "BÀI 2",
-   "title": "Vòng lặp *for*",
-   "subtitle": "Khoá học Python cơ bản (ví dụ)"
+   "grp": "course_chapter_1",
+   "grp_name": "BÀI 2",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Trang bìa",
+    "w": 720,
+    "h": 1280,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": {
+       "from": "#12A150",
+       "to": "#0e7744",
+       "angle": 155
+      }
+     }
+    ]
+   },
+   "xpl": "course_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "course_chapter_1",
+   "grp_name": "BÀI 2",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "02",
+     "x": 750,
+     "y": 318,
+     "align": "right",
+     "size": 360,
+     "lh": 1.1,
+     "weight": 900,
+     "color": "rgba(255,255,255,.07)",
+     "font": "'Lexend','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.32
+    }
+   ],
+   "xpl": "course_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "course_chapter_1",
+   "grp_name": "BÀI 2",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 480.1,
+    "w": 125.4,
+    "h": 43
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip bài",
+    "w": 125.4,
+    "h": 43,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 125.4,
+      "h": 43,
+      "fill": "#FFB020"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 125.4,
+      "h": 43,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 26,
+      "weight": 800,
+      "color": "#0B2318",
+      "lh": 1.5
+     }
+    ]
+   },
+   "text": "BÀI 2",
+   "hideCaptions": true,
+   "anim_delay": 0.2,
+   "xpl": "course_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "course_chapter_1",
+   "grp_name": "BÀI 2",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Vòng lặp for",
+     "x": 60,
+     "y": 587.3,
+     "w": 600,
+     "align": "left",
+     "size": 66,
+     "lh": 1.28,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Lexend','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.32
+    }
+   ],
+   "xpl": "course_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "course_chapter_1",
+   "grp_name": "BÀI 2",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 649.6,
+    "w": 120,
+    "h": 8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 120,
+    "h": 8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 8,
+      "r": 4,
+      "fill": "#FFB020",
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "anim_delay": 0.6,
+   "xpl": "course_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "course_chapter_1",
+   "grp_name": "BÀI 2",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Khoá học Python cơ bản (ví dụ)",
+     "x": 60,
+     "y": 701.3,
+     "w": 600,
+     "align": "left",
+     "size": 30,
+     "lh": 1.45,
+     "weight": 500,
+     "color": "rgba(255,255,255,.86)",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.55
+    }
+   ],
+   "xpl": "course_chapter"
   },
   {
    "type": "course_board",
@@ -72,7 +268,7 @@
    "steps": [
     {
      "text": "Tạo *danh sách*",
-     "t": 12.0
+     "t": 12
     },
     {
      "text": "Viết vòng lặp",
@@ -85,12 +281,177 @@
    ]
   },
   {
-   "type": "course_keypoint",
    "t0": 15.6,
    "t1": 17.6,
-   "kind": "tip",
-   "key_t": 15.65,
-   "text": "Thụt lề *4 dấu cách* trong thân vòng lặp"
+   "grp": "course_keypoint_1",
+   "grp_name": "Mẹo",
+   "type": "celem",
+   "card": {
+    "x": 40,
+    "y": 684.1,
+    "w": 640,
+    "h": 171.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ ý chính",
+    "w": 640,
+    "h": 171.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 171.8,
+      "r": 22,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 18,
+       "blur": 44,
+       "color": "rgba(14,26,58,.22)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 171.8,
+      "fill": "#12B76A"
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 15.6,
+   "t1": 17.6,
+   "grp": "course_keypoint_1",
+   "grp_name": "Mẹo",
+   "type": "celem",
+   "card": {
+    "x": 70,
+    "y": 727,
+    "w": 84,
+    "h": 84
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô icon",
+    "w": 84,
+    "h": 84,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 84,
+      "r": 22,
+      "fill": "rgba(18,183,106,0.16)"
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 15.6,
+   "t1": 17.6,
+   "grp": "course_keypoint_1",
+   "grp_name": "Mẹo",
+   "type": "sticker",
+   "src": "✨",
+   "t": 15.6,
+   "x": 112,
+   "y": 769,
+   "size": 54,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "anim_delay": 0.05,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 15.6,
+   "t1": 17.6,
+   "grp": "course_keypoint_1",
+   "grp_name": "Mẹo",
+   "type": "celem",
+   "card": {
+    "x": 174,
+    "y": 706.1,
+    "w": 63.8,
+    "h": 29.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 63.8,
+    "h": 29.5,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 63.8,
+      "h": 29.5,
+      "fill": "#12B76A"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 63.8,
+      "h": 29.5,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 17,
+      "weight": 800,
+      "color": "#FFFFFF",
+      "lh": 1.5
+     }
+    ]
+   },
+   "text": "MẸO",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "course_keypoint"
+  },
+  {
+   "t0": 15.6,
+   "t1": 17.6,
+   "grp": "course_keypoint_1",
+   "grp_name": "Mẹo",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 15.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Thụt lề 4 dấu cách trong thân vòng lặp",
+     "x": 174,
+     "y": 787.8,
+     "w": 480,
+     "align": "left",
+     "size": 32,
+     "lh": 1.38,
+     "weight": 700,
+     "color": "@dark",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "course_keypoint"
   },
   {
    "type": "course_cta",

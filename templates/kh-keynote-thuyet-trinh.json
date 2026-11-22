@@ -1,5 +1,6 @@
 {
  "id": "kh-keynote-thuyet-trinh",
+ "v": 2,
  "name": "Keynote thuyết trình",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -51,7 +52,7 @@
      "preset": "mid"
     },
     {
-     "t": 13.0,
+     "t": 13,
      "preset": "mini-center"
     },
     {
@@ -61,15 +62,84 @@
    ]
   },
   {
-   "type": "keynote_bigtype",
    "t0": 0.9,
    "t1": 4.6,
-   "x": 360,
-   "y": 830,
-   "size": 96,
-   "kicker": "Chỉ cần",
-   "big": "3 bước",
-   "sub": "là bạn |nắm được bài|"
+   "grp": "keynote_bigtype_1",
+   "grp_name": "Chữ lớn 3 bước",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "CHỈ CẦN",
+     "x": 360,
+     "y": 758.4,
+     "size": 19,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "@primary",
+     "font": "'Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "keynote_bigtype"
+  },
+  {
+   "t0": 0.9,
+   "t1": 4.6,
+   "grp": "keynote_bigtype_1",
+   "grp_name": "Chữ lớn 3 bước",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "3 bước",
+     "x": 360,
+     "y": 823.8,
+     "size": 96,
+     "lh": 1,
+     "weight": 800,
+     "color": "@primary",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.08
+    }
+   ],
+   "xpl": "keynote_bigtype"
+  },
+  {
+   "t0": 0.9,
+   "t1": 4.6,
+   "grp": "keynote_bigtype_1",
+   "grp_name": "Chữ lớn 3 bước",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "là bạn nắm được bài",
+     "x": 360,
+     "y": 897.4,
+     "size": 26,
+     "lh": 1.2,
+     "weight": 600,
+     "color": "#F4F2E5",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "keynote_bigtype"
   },
   {
    "type": "keynote_myth",
@@ -85,8 +155,8 @@
   },
   {
    "type": "keynote_tag",
-   "t0": 6.0,
-   "t1": 9.0,
+   "t0": 6,
+   "t1": 9,
    "x": 360,
    "y": 70,
    "size": 18,
@@ -95,7 +165,7 @@
   {
    "type": "keynote_chart",
    "t0": 6.2,
-   "t1": 9.0,
+   "t1": 9,
    "x": 360,
    "y": 215,
    "size": 22,
@@ -144,16 +214,119 @@
    ]
   },
   {
-   "type": "keynote_bigtype",
-   "t0": 13.0,
+   "t0": 13,
    "t1": 18.2,
-   "x": 360,
-   "y": 165,
-   "size": 96,
-   "kicker": "Lộ trình",
-   "big": "3 tuần",
-   "big2": "THÀNH THẠO",
-   "rule": 220
+   "grp": "keynote_bigtype_2",
+   "grp_name": "Chữ lớn 3 tuần",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 13,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "LỘ TRÌNH",
+     "x": 360,
+     "y": 87,
+     "size": 20,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "@primary",
+     "font": "'Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "keynote_bigtype"
+  },
+  {
+   "t0": 13,
+   "t1": 18.2,
+   "grp": "keynote_bigtype_2",
+   "grp_name": "Chữ lớn 3 tuần",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 13,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "3 tuần",
+     "x": 360,
+     "y": 136.9,
+     "size": 58,
+     "lh": 1.1,
+     "weight": 800,
+     "color": "#F4F2E5",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "keynote_bigtype"
+  },
+  {
+   "t0": 13,
+   "t1": 18.2,
+   "grp": "keynote_bigtype_2",
+   "grp_name": "Chữ lớn 3 tuần",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 13,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "THÀNH THẠO",
+     "x": 360,
+     "y": 203.4,
+     "size": 64,
+     "lh": 1.08,
+     "weight": 800,
+     "color": "@primary",
+     "font": "'Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "keynote_bigtype"
+  },
+  {
+   "t0": 13,
+   "t1": 18.2,
+   "grp": "keynote_bigtype_2",
+   "grp_name": "Chữ lớn 3 tuần",
+   "type": "celem",
+   "card": {
+    "x": 250,
+    "y": 250,
+    "w": 220,
+    "h": 5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch vàng",
+    "w": 220,
+    "h": 5,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 5,
+      "r": 3,
+      "fill": "#2EE6C5",
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "anim_delay": 0.45,
+   "xpl": "keynote_bigtype"
   },
   {
    "type": "keynote_steps",

@@ -1,5 +1,6 @@
 {
  "id": "kh-chia-man-hinh",
+ "v": 2,
  "name": "Dạy kèm màn hình",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -31,14 +32,86 @@
  },
  "scenes": [
   {
-   "type": "split_label",
    "t0": 0.3,
    "t1": 2.6,
-   "text": "Bài 1 · Làm quen giao diện",
-   "x": 360,
-   "y": 170,
-   "size": 100,
-   "dot": true
+   "grp": "split_label_1",
+   "grp_name": "Nhãn Bài 1 · Làm quen giao diện",
+   "type": "celem",
+   "card": {
+    "x": 98.4,
+    "y": 140,
+    "w": 523.3,
+    "h": 60.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip nhãn",
+    "w": 523.3,
+    "h": 60.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 523.3,
+      "h": 60.1,
+      "fill": "rgba(12,14,19,.78)",
+      "stroke": "rgba(92,225,230,0.55)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 22,
+       "color": "rgba(0,0,0,.4)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 19.5,
+      "y": 24.1,
+      "w": 12,
+      "h": 12,
+      "r": 6,
+      "fill": "#5CE1E6",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 8,
+       "color": "#5CE1E6"
+      }
+     }
+    ]
+   },
+   "xpl": "split_label"
+  },
+  {
+   "t0": 0.3,
+   "t1": 2.6,
+   "grp": "split_label_1",
+   "grp_name": "Nhãn Bài 1 · Làm quen giao diện",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "BÀI 1 · LÀM QUEN GIAO DIỆN",
+     "x": 139.9,
+     "y": 170,
+     "align": "left",
+     "size": 27,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "split_label"
   },
   {
    "type": "split_stack",
@@ -95,7 +168,7 @@
      "v": 0.7
     },
     {
-     "t": 16.0,
+     "t": 16,
      "v": 0.3
     }
    ],
@@ -107,15 +180,90 @@
    }
   },
   {
-   "type": "split_label",
    "t0": 17.9,
    "t1": 20.2,
-   "text": "Lưu lại để làm theo",
-   "icon": "📌",
-   "x": 360,
+   "grp": "split_label_2",
+   "grp_name": "Nhãn Lưu lại để làm theo",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 149.6,
+    "y": 140,
+    "w": 420.9,
+    "h": 60.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip nhãn",
+    "w": 420.9,
+    "h": 60.1,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 420.9,
+      "h": 60.1,
+      "fill": "rgba(12,14,19,.78)",
+      "stroke": "rgba(92,225,230,0.55)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 22,
+       "color": "rgba(0,0,0,.4)"
+      }
+     }
+    ]
+   },
+   "xpl": "split_label"
+  },
+  {
+   "t0": 17.9,
+   "t1": 20.2,
+   "grp": "split_label_2",
+   "grp_name": "Nhãn Lưu lại để làm theo",
+   "keep": true,
+   "type": "sticker",
+   "src": "📌",
+   "t": 17.9,
+   "x": 185.3,
    "y": 170,
-   "size": 100,
-   "keep": true
+   "size": 32,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "xpl": "split_label"
+  },
+  {
+   "t0": 17.9,
+   "t1": 20.2,
+   "grp": "split_label_2",
+   "grp_name": "Nhãn Lưu lại để làm theo",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "LƯU LẠI ĐỂ LÀM THEO",
+     "x": 211.5,
+     "y": 170,
+     "align": "left",
+     "size": 27,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "split_label"
   }
  ]
 }

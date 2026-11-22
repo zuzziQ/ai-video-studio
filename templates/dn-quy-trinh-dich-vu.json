@@ -1,5 +1,6 @@
 {
  "id": "dn-quy-trinh-dich-vu",
+ "v": 2,
  "name": "Quy trình dịch vụ",
  "category": "doanhnghiep",
  "aspect": "9:16",
@@ -60,12 +61,102 @@
    "hideCaptions": true
   },
   {
-   "type": "hf",
-   "block": "success-check",
    "t0": 17.6,
    "t1": 20.2,
-   "y": 640,
-   "hideCaptions": true
+   "grp": "hf_1",
+   "grp_name": "Dấu tích",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền dấu tích",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#F7F7F8"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "Dấu tích",
+   "type": "celem",
+   "card": {
+    "x": 344.6,
+    "y": 624.6,
+    "w": 30.8,
+    "h": 30.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Đĩa dấu tích",
+    "w": 30.8,
+    "h": 30.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30.8,
+      "h": 30.8,
+      "r": 15.4,
+      "fill": "#DCFCE7",
+      "shadow": {
+       "x": 0,
+       "y": 9,
+       "blur": 30,
+       "color": "rgba(22,163,74,.18)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 5.3,
+      "y": 5.3,
+      "w": 20.3,
+      "h": 20.3,
+      "r": 10.1,
+      "fill": "rgba(0,0,0,0)",
+      "stroke": "#16A34A",
+      "sw": 1.9,
+      "opacity": 0.3
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "Dấu tích",
+   "type": "icon",
+   "icon": "check",
+   "x": 360.2,
+   "y": 640.2,
+   "size": 14,
+   "color": "#16A34A",
+   "sw": 3.2,
+   "anim": "pop",
+   "anim_delay": 0.35,
+   "xpl": "hf"
   }
  ]
 }
