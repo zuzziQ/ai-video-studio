@@ -31,12 +31,14 @@ const V2 = { id: 'x', v: 2, aspect: '9:16', base_dur: 20.2, use_recipe: false, s
 
 test('mẫu bản 1 cho ra timeline trùng từng byte với trước khi sửa (ảnh chụp fixtures/s31_tplv1.json)', () => {
   const snap = JSON.parse(fs.readFileSync(SNAP, 'utf8'));
-  let n = 0;
+  let n = 0, v1 = 0;
   for (const { f, raw } of templates()) {
+    if (snap[f] && JSON.parse(raw).v !== 2) v1++;
     const s = snap[f]; if (!s || s.tpl !== sha(raw)) continue; // mẫu đã đổi (đã chuyển sang bản 2) thì bỏ
     assert.equal(sha(outputs(apply, raw)), s.out, f); n++;
   }
-  assert.ok(n >= 80, `chỉ so được ${n} mẫu`);
+  // M220–M222 chuyển dần mẫu sang bản 2: so mọi mẫu còn bản 1 (không sót mẫu bản 1 nào bị sửa ngoài ý muốn)
+  assert.ok(n >= v1 && n >= 20, `chỉ so được ${n} / ${v1} mẫu bản 1`);
 });
 
 for (const dur of [15, 60, 120]) {

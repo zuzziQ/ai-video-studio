@@ -69,7 +69,10 @@ Hàm `window.applyTemplate(tl, tpl, captions, title)` ở cuối `engine/packs/c
 
 Scene của mẫu là element của kho (`text` một dòng, `shape`, `photo`, `celem`, `icon`, `sticker`) gom theo nhóm `grp` + `grp_name` (một thẻ = một
 nhóm), mỗi phần đã rã mang `xpl: "<module gốc>"`. Scene module chưa có bộ chuyển giữ nguyên, nên một mẫu có thể trộn module với nhóm element;
-phần động theo `C44` (vd. số slam của `top_number`) là một scene module trong nhóm. Chuyển mẫu bằng bộ chuyển `engine/explode.js`:
+phần động theo `C44` (vd. số slam của `top_number`, ảnh lắc 3D của `rv_product`) là một scene module trong nhóm. Chuyển mẫu bằng bộ chuyển
+`engine/explode.js` (18 loại, 71/505 scene của mẫu gốc: `top_*`, `kinetic_*`, `re_specs`, `re_price`, `re_title`, `re_agent`, `re_gallery`
+(mỗi ảnh một `photo`, đổi ảnh ở Thuộc tính của ảnh), `rv_product`, `rv_verdict`, `rv_callout`, `rv_coupon`, `rv_price_compare`, `rv_rating_bar`,
+khối HF `hf:cta-lockup`):
 
 ```bash
 node scripts/tpl_v2.mjs <id…|--all> [--write] [--report]   # mặc định chạy thử, không ghi

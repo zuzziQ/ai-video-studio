@@ -816,23 +816,598 @@
    "xpl": "re_specs"
   },
   {
-   "type": "re_gallery",
    "t0": 5,
    "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền chờ ảnh",
+    "w": 720,
+    "h": 1280,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "r": 0,
+      "fill": {
+       "from": "#3f5564",
+       "to": "#0F2A3D",
+       "angle": 165
+      }
+     },
+     {
+      "k": "round",
+      "x": -180,
+      "y": -256,
+      "w": 648,
+      "h": 768,
+      "r": 324,
+      "fill": "rgba(201,163,91,0.12)"
+     }
+    ]
+   },
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5,
+   "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "icon",
+   "icon": "re:house",
+   "x": 360,
+   "y": 588.8,
+   "size": 187,
+   "color": "rgba(201,163,91,0.9)",
+   "sw": 1.1,
+   "anim": "fade",
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5,
+   "t1": 6.125,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "photo",
+   "kb": 0.12,
+   "kb_dir": 1,
+   "fade": 0.3,
+   "src": "media/living.jpg",
    "mode": "full",
-   "per": 0.75,
-   "images": [
-    "media/living.jpg",
-    "media/bedroom.jpg",
-    "media/kitchen.jpg",
-    "media/facade.jpg"
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5.75,
+   "t1": 6.875,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "photo",
+   "kb": 0.12,
+   "kb_dir": -1,
+   "fade": 0.375,
+   "src": "media/bedroom.jpg",
+   "mode": "full",
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 6.5,
+   "t1": 7.625,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "photo",
+   "kb": 0.12,
+   "kb_dir": 1,
+   "fade": 0.375,
+   "src": "media/kitchen.jpg",
+   "mode": "full",
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 7.25,
+   "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "photo",
+   "kb": 0.12,
+   "kb_dir": -1,
+   "fade": 0.375,
+   "src": "media/facade.jpg",
+   "mode": "full",
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5,
+   "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Lớp tối",
+    "w": 720,
+    "h": 1280,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 281.6,
+      "fill": {
+       "from": "rgba(15,42,61,0.5)",
+       "to": "rgba(15,42,61,0)",
+       "angle": 180
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 576,
+      "w": 720,
+      "h": 268.8,
+      "fill": {
+       "from": "rgba(15,42,61,0)",
+       "to": "rgba(15,42,61,0.55)",
+       "angle": 180
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 844.8,
+      "w": 720,
+      "h": 435.2,
+      "fill": {
+       "from": "rgba(15,42,61,0.55)",
+       "to": "rgba(15,42,61,0.88)",
+       "angle": 180
+      }
+     }
+    ]
+   },
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5,
+   "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 153
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh tiến độ",
+    "w": 720,
+    "h": 153,
+    "in": "none",
+    "layers": [
+     {
+      "k": "round",
+      "x": 40,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "rgba(246,241,231,0.3)"
+     },
+     {
+      "k": "round",
+      "x": 202,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "rgba(246,241,231,0.3)"
+     },
+     {
+      "k": "round",
+      "x": 364,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "rgba(246,241,231,0.3)"
+     },
+     {
+      "k": "round",
+      "x": 526,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "rgba(246,241,231,0.3)"
+     },
+     {
+      "k": "round",
+      "x": 40,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "delay": 0,
+      "dur": 0.8
+     },
+     {
+      "k": "round",
+      "x": 202,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "delay": 0.8,
+      "dur": 0.8
+     },
+     {
+      "k": "round",
+      "x": 364,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "delay": 1.5,
+      "dur": 0.8
+     },
+     {
+      "k": "round",
+      "x": 526,
+      "y": 150,
+      "w": 154,
+      "h": 3,
+      "r": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "delay": 2.3,
+      "dur": 0.8
+     }
+    ]
+   },
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5,
+   "t1": 5.75,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 44,
+    "y": 776.7,
+    "w": 159.4,
+    "h": 20.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Số ảnh",
+    "w": 159.4,
+    "h": 20.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 87.4,
+      "h": 20.8,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 16,
+      "weight": 700,
+      "color": "#C9A35B",
+      "ls": 3.5,
+      "align": "left",
+      "lh": 1.3
+     },
+     {
+      "k": "rect",
+      "x": 99.4,
+      "y": 9.4,
+      "w": 60,
+      "h": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "text": "01 / 04",
+   "hideCaptions": false,
+   "anim_delay": 0.2,
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5,
+   "t1": 5.75,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Phòng khách",
+     "x": 44,
+     "y": 838.8,
+     "align": "left",
+     "size": 50,
+     "lh": 1.25,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.2
+    }
    ],
-   "labels": [
-    "Phòng khách",
-    "Phòng ngủ",
-    "Bếp",
-    "Mặt tiền"
-   ]
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5.75,
+   "t1": 6.5,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 44,
+    "y": 776.7,
+    "w": 159.4,
+    "h": 20.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Số ảnh",
+    "w": 159.4,
+    "h": 20.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 87.4,
+      "h": 20.8,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 16,
+      "weight": 700,
+      "color": "#C9A35B",
+      "ls": 3.5,
+      "align": "left",
+      "lh": 1.3
+     },
+     {
+      "k": "rect",
+      "x": 99.4,
+      "y": 9.4,
+      "w": 60,
+      "h": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "text": "02 / 04",
+   "hideCaptions": false,
+   "anim_delay": 0.188,
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 5.75,
+   "t1": 6.5,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5.75,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Phòng ngủ",
+     "x": 44,
+     "y": 838.8,
+     "align": "left",
+     "size": 50,
+     "lh": 1.25,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.188
+    }
+   ],
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 6.5,
+   "t1": 7.25,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 44,
+    "y": 776.7,
+    "w": 159.4,
+    "h": 20.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Số ảnh",
+    "w": 159.4,
+    "h": 20.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 87.4,
+      "h": 20.8,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 16,
+      "weight": 700,
+      "color": "#C9A35B",
+      "ls": 3.5,
+      "align": "left",
+      "lh": 1.3
+     },
+     {
+      "k": "rect",
+      "x": 99.4,
+      "y": 9.4,
+      "w": 60,
+      "h": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "text": "03 / 04",
+   "hideCaptions": false,
+   "anim_delay": 0.188,
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 6.5,
+   "t1": 7.25,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.5,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Bếp",
+     "x": 44,
+     "y": 838.8,
+     "align": "left",
+     "size": 50,
+     "lh": 1.25,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.188
+    }
+   ],
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 7.25,
+   "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "celem",
+   "card": {
+    "x": 44,
+    "y": 776.7,
+    "w": 159.4,
+    "h": 20.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Số ảnh",
+    "w": 159.4,
+    "h": 20.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 87.4,
+      "h": 20.8,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 16,
+      "weight": 700,
+      "color": "#C9A35B",
+      "ls": 3.5,
+      "align": "left",
+      "lh": 1.3
+     },
+     {
+      "k": "rect",
+      "x": 99.4,
+      "y": 9.4,
+      "w": 60,
+      "h": 2,
+      "fill": "#C9A35B",
+      "in": "grow_x",
+      "dur": 0.6
+     }
+    ]
+   },
+   "text": "04 / 04",
+   "hideCaptions": false,
+   "anim_delay": 0.188,
+   "xpl": "re_gallery"
+  },
+  {
+   "t0": 7.25,
+   "t1": 8,
+   "grp": "re_gallery_1",
+   "grp_name": "Ảnh trình chiếu",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 7.25,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Mặt tiền",
+     "x": 44,
+     "y": 838.8,
+     "align": "left",
+     "size": 50,
+     "lh": 1.25,
+     "weight": 400,
+     "color": "#F6F1E7",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.188
+    }
+   ],
+   "xpl": "re_gallery"
   },
   {
    "t0": 8,

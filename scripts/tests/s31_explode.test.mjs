@@ -30,6 +30,20 @@ const CASES = [
   ['re_specs', V, { type: 're_specs', t0: 1, t1: 5, x: 360, y: 650, size: 60, title: 'Thông tin căn hộ' }],
   ['re_specs ngang', L, { type: 're_specs', t0: 1, t1: 5, x: 1000, y: 330, size: 52, title: 'Thông tin căn hộ', items: [{ icon: 'area', value: '98 m²', label: 'Diện tích' }, { icon: 'bed', value: '3', label: 'Phòng ngủ' }, { icon: 'bath', value: '2', label: 'WC' }] }],
   ['re_price', V, { type: 're_price', t0: 1, t1: 5, x: 360, y: 700, size: 60, value: '3,25', unit: 'tỷ', old: '3,6 tỷ', per_m2: '~ 43 triệu/m²', ribbon: 'GIÁ TỐT' }],
+  // S31 M220
+  ['re_title', V, { type: 're_title', t0: 1, t1: 5, x: 360, y: 800, size: 60, tag: 'NHÀ PHỐ 1 TRỆT 2 LẦU', name: 'Nhà phố mặt tiền', sub: 'Khu dân cư hiện hữu (ví dụ)', address: 'Đường số 1, Phường, Thành phố' }],
+  ['re_agent', V, { type: 're_agent', t0: 1, t1: 5, x: 360, y: 680, size: 60, cta: 'Gọi xem nhà' }],
+  ['re_agent dải', V, { type: 're_agent', t0: 1, t1: 5, mode: 'lower', x: 30, y: 800, size: 60 }],
+  ['re_gallery', V, { type: 're_gallery', t0: 1, t1: 4, mode: 'full', per: .75, images: ['media/living.jpg', 'media/bedroom.jpg', 'media/kitchen.jpg', 'media/facade.jpg'], labels: ['Phòng khách', 'Phòng ngủ', 'Bếp', 'Mặt tiền'] }],
+  ['re_gallery thẻ', V, { type: 're_gallery', t0: 1, t1: 3.6, mode: 'card', x: 360, y: 560, size: 60, images: ['media/facade.jpg', 'media/living.jpg', 'media/kitchen.jpg'], labels: ['Mặt tiền', 'Phòng khách', 'Bếp'] }],
+  ['rv_product', V, { type: 'rv_product', t0: 1, t1: 5, x: 360, y: 500, size: 100, image: 'media/serum.png', name: 'Tên sản phẩm', brand: 'Thương hiệu của bạn', price: '299.000đ', old_price: '450.000đ', badge: 'SALE' }],
+  ['rv_verdict', V, { type: 'rv_verdict', t0: 1, t1: 5, x: 360, y: 640, size: 100, verdict: 'buy', sub: 'Số lượng có hạn' }],
+  ['rv_callout', V, { type: 'rv_callout', t0: 1, t1: 5, px: 360, py: 300, x: 170, y: 180, size: 100, text: 'Giảm 33%', sub: 'chỉ hôm nay (ví dụ)', w: 240 }],
+  ['rv_coupon', V, { type: 'rv_coupon', t0: 1, t1: 5, x: 360, y: 520, size: 100, discount: '50K', sub: 'cho đơn từ 299K', code: 'MAVIDU50', expiry: 'HSD: ngày/tháng', logo: '🎁', shop: 'Shop của bạn' }],
+  ['rv_price_compare', V, { type: 'rv_price_compare', t0: 1, t1: 5, x: 360, y: 470, size: 100, stagger: .2, shops: [{ shop: 'Giá niêm yết', icon: '🏷️', price: '450.000đ', note: '' }, { shop: 'Giá thường', icon: '🛒', price: '350.000đ', note: '' }, { shop: 'Hôm nay', icon: '🔥', price: '299.000đ', note: 'Kèm quà' }] }],
+  ['rv_rating_bar', V, { type: 'rv_rating_bar', t0: 1, t1: 5, x: 360, y: 470, size: 100, stagger: .15, items: [{ label: 'Thiết kế', score: 9, icon: '🎨' }, { label: 'Pin', score: 8.5, icon: '🔋' }, { label: 'Camera', score: 7.5, icon: '📷' }, { label: 'Hiệu năng', score: 8.5, icon: '⚡' }, { label: 'Giá', score: 7, icon: '💰' }] }],
+  ['hf:cta-lockup', V, { type: 'hf', block: 'cta-lockup', t0: 1, t1: 5, y: 640, hideCaptions: true, vars: { action_line: 'Đặt lịch hôm nay', button_label: 'Nhận tư vấn miễn phí', microcopy: 'Ưu đãi cho 20 khách đầu' } }],
+  ['hf:cta-lockup ngang', L, { type: 'hf', block: 'cta-lockup', t0: 1, t1: 5, hideCaptions: true, vars: { action_line: 'Chốt đơn ngay', button_label: 'Đặt hàng', microcopy: 'Freeship hôm nay' } }],
 ];
 
 // mọi chuỗi đi vào style="…" (màu, font, nền) không được có ngoặc kép (dev-memory ai-video-studio-053)
@@ -90,8 +104,10 @@ test('màu / font thương hiệu giữ dạng @… khi brand có khoá đó', (
 });
 
 test('scene không có bộ chuyển: ok false; ẩn / khoá đi theo; keep giữ', () => {
-  assert.equal(X.explode({ type: 'rv_verdict', t0: 0, t1: 2 }, V).ok, false);
-  assert.equal(X.explode({ type: 'hf', hf: 'cta-lockup', t0: 0, t1: 2 }, V).ok, false);
+  assert.equal(X.explode({ type: 'rv_proscons', t0: 0, t1: 2 }, V).ok, false);
+  assert.equal(X.explode({ type: 'hf', block: 'glass-hero', t0: 0, t1: 2 }, V).ok, false);
+  assert.equal(X.has({ type: 'hf', block: 'cta-lockup' }), true);
+  assert.equal(X.has({ type: 'rv_verdict', hf: 'x' }), false, 'scene thường mang hf lạ: không rã');
   assert.equal(X.has({ type: 'top_item' }), true);
   const r = X.explode({ ...CASES[0][2], hidden: true, keep: true }, V);
   assert.ok(r.elements.every(e => e.hidden && e.keep));
@@ -158,7 +174,7 @@ test('so khung module ↔ nhóm rã (S31_FRAMES=1)', { skip: !FRAMES && 'chạy 
       const [m, e, z] = [await shot(tl([s]), t, w, h), await shot(tl(els), t, w, h), await shot(tl([]), t, w, h)];
       const dME = await page.evaluate((p, q) => __diff(p, q), m, e), dMZ = await page.evaluate((p, q) => __diff(p, q), m, z);
       rows.push({ name, dME: +dME.toFixed(2), dMZ: +dMZ.toFixed(2), k: +(dME / Math.max(.01, dMZ)).toFixed(2) });
-      if (process.env.S31_FRAMES_OUT) for (const [k, u] of [['m', m], ['e', e]]) fs.writeFileSync(path.join(process.env.S31_FRAMES_OUT, `${name.replace(/\s/g, '_')}_${k}.png`), Buffer.from(u.split(',')[1], 'base64'));
+      if (process.env.S31_FRAMES_OUT) for (const [k, u] of [['m', m], ['e', e]]) fs.writeFileSync(path.join(process.env.S31_FRAMES_OUT, `${name.replace(/[\s:]/g, '_')}_${k}.png`), Buffer.from(u.split(',')[1], 'base64'));
     }
     console.table(rows);
     // ngưỡng: bản rã phải gần module hơn hẳn khung trống (k = Δ(module, rã) / Δ(module, trống))

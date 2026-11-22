@@ -1,5 +1,6 @@
 {
  "id": "bh-livestream-ngang",
+ "v": 2,
  "name": "Giới thiệu SP ngang",
  "category": "banhang",
  "aspect": "16:9",
@@ -29,66 +30,1146 @@
  "preview": {
   "from": 0,
   "to": 6,
-  "still": 2.0
+  "still": 2
  },
  "scenes": [
   {
    "type": "rv_product",
-   "t0": 0.0,
+   "t0": 0,
    "t1": 3.6,
    "x": 900,
-   "y": 360,
+   "y": 315.7,
    "size": 80,
    "image": "media/phone_a.png",
-   "name": "Tên sản phẩm",
-   "brand": "Thương hiệu",
-   "price": "Giá (ví dụ)",
-   "badge": "MỚI"
+   "name": " ",
+   "brand": "",
+   "price": "",
+   "badge": "",
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "logo": "",
+   "old_price": "",
+   "xpl": "rv_product"
   },
   {
-   "type": "rv_rating_bar",
-   "t0": 3.8,
-   "t1": 8.0,
-   "x": 900,
-   "y": 360,
-   "size": 80,
-   "stagger": 0.15,
-   "items": [
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
     {
-     "label": "Thiết kế",
-     "score": 9,
-     "icon": "🎨"
-    },
-    {
-     "label": "Tiện dụng",
-     "score": 8.5,
-     "icon": "👌"
-    },
-    {
-     "label": "Độ bền",
-     "score": 8,
-     "icon": "🛡️"
-    },
-    {
-     "label": "Giá",
-     "score": 7.5,
-     "icon": "💰"
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "THƯƠNG HIỆU",
+     "x": 824.5,
+     "y": 426,
+     "align": "left",
+     "size": 17.6,
+     "weight": 800,
+     "color": "#9A9AA6",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.28
     }
-   ]
+   ],
+   "xpl": "rv_product"
   },
   {
-   "type": "rv_coupon",
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Tên sản phẩm",
+     "x": 900,
+     "y": 467.5,
+     "size": 40,
+     "lh": 1.22,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.28
+    }
+   ],
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "celem",
+   "card": {
+    "x": 758.2,
+    "y": 501.5,
+    "w": 283.5,
+    "h": 46.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Giá",
+    "w": 283.5,
+    "h": 46.4,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 283.5,
+      "h": 46.4,
+      "fill": "@accent",
+      "rot": -3,
+      "shadow": {
+       "x": 0,
+       "y": 6.4,
+       "blur": 0,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 11.2,
+      "y": 18.4,
+      "w": 9.6,
+      "h": 9.6,
+      "r": 4.8,
+      "fill": "rgba(11,20,22,0.9)"
+     },
+     {
+      "k": "text",
+      "x": 32,
+      "y": 0,
+      "w": 232.3,
+      "h": 46.4,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 32,
+      "weight": 900,
+      "color": "#111111",
+      "lh": 1.3,
+      "rot": -3
+     }
+    ]
+   },
+   "text": "Giá (ví dụ)",
+   "hideCaptions": false,
+   "anim_delay": 0.55,
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "rv_product_1",
+   "grp_name": "Tên sản phẩm",
+   "type": "celem",
+   "card": {
+    "x": 941.2,
+    "y": 190.6,
+    "w": 63.6,
+    "h": 32.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Huy hiệu",
+    "w": 63.6,
+    "h": 32.5,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 63.6,
+      "h": 32.5,
+      "fill": "#FF4D4D",
+      "rot": 8,
+      "shadow": {
+       "x": 0,
+       "y": 6.4,
+       "blur": 14.4,
+       "color": "rgba(0,0,0,.4)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 63.6,
+      "h": 32.5,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 17.6,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "rot": 8
+     }
+    ]
+   },
+   "text": "MỚI",
+   "hideCaptions": false,
+   "anim_delay": 0.55,
+   "xpl": "rv_product"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "celem",
+   "card": {
+    "x": 660,
+    "y": 243.5,
+    "w": 480,
+    "h": 233
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ điểm",
+    "w": 480,
+    "h": 233,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 233,
+      "r": 22.4,
+      "fill": {
+       "from": "rgba(11,20,22,0.95)",
+       "to": "rgba(11,20,22,0.9)",
+       "angle": 180
+      },
+      "stroke": "rgba(255,255,255,.09)",
+      "sw": 1.2,
+      "shadow": {
+       "x": 0,
+       "y": 20.8,
+       "blur": 48,
+       "color": "rgba(0,0,0,.55)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 22.4,
+      "y": 29.3,
+      "w": 8,
+      "h": 8,
+      "r": 2.4,
+      "fill": "@accent"
+     }
+    ]
+   },
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ĐIỂM CHI TIẾT",
+     "x": 698.4,
+     "y": 276.8,
+     "align": "left",
+     "size": 16.8,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "@accent",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "icon",
+   "icon": "🎨",
+   "x": 696,
+   "y": 315.7,
+   "size": 27,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.3,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Thiết kế",
+     "x": 720.8,
+     "y": 315.7,
+     "align": "left",
+     "size": 18.4,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "celem",
+   "card": {
+    "x": 860,
+    "y": 310.1,
+    "w": 200,
+    "h": 11.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh Thiết kế",
+    "w": 200,
+    "h": 11.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "rgba(255,255,255,.08)"
+     },
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "#2EC4B6",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 9.600000000000001,
+       "color": "rgba(46,196,182,0.55)"
+      },
+      "in": "grow_x",
+      "dur": 0.7
+     }
+    ]
+   },
+   "anim_delay": 0.3,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "9.0",
+     "x": 1117.6,
+     "y": 315.7,
+     "align": "right",
+     "size": 21.6,
+     "lh": 1.25,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "count": 0.7,
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "icon",
+   "icon": "👌",
+   "x": 696,
+   "y": 357.3,
+   "size": 27,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.45,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Tiện dụng",
+     "x": 720.8,
+     "y": 357.3,
+     "align": "left",
+     "size": 18.4,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "celem",
+   "card": {
+    "x": 860,
+    "y": 351.7,
+    "w": 200,
+    "h": 11.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh Tiện dụng",
+    "w": 200,
+    "h": 11.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "rgba(255,255,255,.08)"
+     },
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "#2EC4B6",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 9.600000000000001,
+       "color": "rgba(46,196,182,0.55)"
+      },
+      "in": "grow_x",
+      "dur": 0.7
+     }
+    ]
+   },
+   "anim_delay": 0.45,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "8.5",
+     "x": 1117.6,
+     "y": 357.3,
+     "align": "right",
+     "size": 21.6,
+     "lh": 1.25,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "count": 0.7,
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "icon",
+   "icon": "🛡️",
+   "x": 696,
+   "y": 398.9,
+   "size": 27,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.6,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Độ bền",
+     "x": 720.8,
+     "y": 398.9,
+     "align": "left",
+     "size": 18.4,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.6
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "celem",
+   "card": {
+    "x": 860,
+    "y": 393.3,
+    "w": 200,
+    "h": 11.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh Độ bền",
+    "w": 200,
+    "h": 11.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "rgba(255,255,255,.08)"
+     },
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 160,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "#2EC4B6",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 9.600000000000001,
+       "color": "rgba(46,196,182,0.55)"
+      },
+      "in": "grow_x",
+      "dur": 0.7
+     }
+    ]
+   },
+   "anim_delay": 0.6,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "8.0",
+     "x": 1117.6,
+     "y": 398.9,
+     "align": "right",
+     "size": 21.6,
+     "lh": 1.25,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "count": 0.7,
+     "anim_delay": 0.6
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "icon",
+   "icon": "💰",
+   "x": 696,
+   "y": 440.5,
+   "size": 27,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.75,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Giá",
+     "x": 720.8,
+     "y": 440.5,
+     "align": "left",
+     "size": 18.4,
+     "lh": 1.32,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.75
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "celem",
+   "card": {
+    "x": 860,
+    "y": 434.9,
+    "w": 200,
+    "h": 11.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh Giá",
+    "w": 200,
+    "h": 11.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 200,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "rgba(255,255,255,.08)"
+     },
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 150,
+      "h": 11.2,
+      "r": 5.6,
+      "fill": "#FFD166",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 9.600000000000001,
+       "color": "rgba(255,209,102,0.55)"
+      },
+      "in": "grow_x",
+      "dur": 0.7
+     }
+    ]
+   },
+   "anim_delay": 0.75,
+   "xpl": "rv_rating_bar"
+  },
+  {
+   "t0": 3.8,
+   "t1": 8,
+   "grp": "rv_rating_bar_1",
+   "grp_name": "Điểm chi tiết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "7.5",
+     "x": 1117.6,
+     "y": 440.5,
+     "align": "right",
+     "size": 21.6,
+     "lh": 1.25,
+     "weight": 900,
+     "color": "@accent",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "count": 0.7,
+     "anim_delay": 0.75
+    }
+   ],
+   "xpl": "rv_rating_bar"
+  },
+  {
    "t0": 8.4,
    "t1": 12.4,
-   "x": 900,
-   "y": 360,
-   "size": 80,
-   "discount": "10%",
-   "sub": "tối đa 100K",
-   "code": "MAVIDU10",
-   "expiry": "HSD: ngày/tháng",
-   "logo": "🎟️",
-   "shop": "Shop của bạn"
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "celem",
+   "card": {
+    "x": 652,
+    "y": 265.6,
+    "w": 496,
+    "h": 188.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vé",
+    "w": 496,
+    "h": 188.8,
+    "in": "slide_r",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 496,
+      "h": 188.8,
+      "r": 17.6,
+      "fill": "#0B1416",
+      "stroke": "rgba(255,255,255,.1)",
+      "sw": 1.2,
+      "shadow": {
+       "x": 0,
+       "y": 17.6,
+       "blur": 27.200000000000003,
+       "color": "rgba(0,0,0,.55)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 179.2,
+      "h": 188.8,
+      "r": 17.6,
+      "fill": "@accent"
+     },
+     {
+      "k": "rect",
+      "x": 160,
+      "y": 0,
+      "w": 20.8,
+      "h": 188.8,
+      "fill": "#0B1416"
+     },
+     {
+      "k": "line",
+      "x": 86.4,
+      "y": 92.8,
+      "w": 147.2,
+      "h": 3.2,
+      "stroke": "rgba(0,0,0,.4)",
+      "sw": 2.4,
+      "dash": true,
+      "rot": 90
+     }
+    ]
+   },
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "GIẢM",
+     "x": 732,
+     "y": 321.4,
+     "size": 17.6,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "#111111",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "10%",
+     "x": 732,
+     "y": 361,
+     "size": 51.2,
+     "lh": 1.1,
+     "weight": 900,
+     "color": "#111111",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "tối đa 100K",
+     "x": 732,
+     "y": 401.2,
+     "size": 13.6,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#111111",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "celem",
+   "card": {
+    "x": 836,
+    "y": 296.9,
+    "w": 24,
+    "h": 24
+   },
+   "spec": {
+    "v": 1,
+    "name": "Logo",
+    "w": 24,
+    "h": 24,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 24,
+      "h": 24,
+      "r": 6.2,
+      "fill": "#FFFFFF",
+      "stroke": "rgba(255,255,255,.12)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 2.64,
+       "blur": 6.720000000000001,
+       "color": "rgba(0,0,0,.35)"
+      }
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "anim_delay": 0.2,
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "icon",
+   "icon": "🎟️",
+   "x": 848,
+   "y": 308.9,
+   "size": 16,
+   "color": "#111111",
+   "anim": "pop",
+   "hideCaptions": false,
+   "anim_delay": 0.2,
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "MÃ GIẢM GIÁ",
+     "x": 868,
+     "y": 308.9,
+     "align": "left",
+     "size": 14.4,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "#9A9AA6",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "celem",
+   "card": {
+    "x": 836,
+    "y": 330.5,
+    "w": 195,
+    "h": 53.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô mã",
+    "w": 195,
+    "h": 53.1,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 195,
+      "h": 53.1,
+      "r": 9.6,
+      "fill": "rgba(255,209,102,0.08)",
+      "stroke": "#FFD166",
+      "sw": 2,
+      "dash": true
+     }
+    ]
+   },
+   "anim_delay": 0.3,
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "MAVIDU10",
+     "x": 850.8,
+     "y": 357,
+     "align": "left",
+     "size": 30.4,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "Menlo,'SF Mono',Consolas,'Courier New',monospace",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "celem",
+   "card": {
+    "x": 836,
+    "y": 393.2,
+    "w": 135.4,
+    "h": 29.9
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút sao chép",
+    "w": 135.4,
+    "h": 29.9,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 135.4,
+      "h": 29.9,
+      "fill": "@primary"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 135.4,
+      "h": 29.9,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 14.4,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1.3,
+      "ls": 0.8
+     }
+    ]
+   },
+   "text": "⧉ SAO CHÉP",
+   "hideCaptions": false,
+   "anim_delay": 0.8,
+   "xpl": "rv_coupon"
+  },
+  {
+   "t0": 8.4,
+   "t1": 12.4,
+   "grp": "rv_coupon_1",
+   "grp_name": "Mã MAVIDU10",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 8.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "HSD: ngày/tháng",
+     "x": 982.6,
+     "y": 408.2,
+     "align": "left",
+     "size": 13.6,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#9A9AA6",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.85
+    }
+   ],
+   "xpl": "rv_coupon"
   },
   {
    "type": "rv_score",
