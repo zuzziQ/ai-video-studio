@@ -37,6 +37,7 @@ function capsFor(D) {
   return out;
 }
 // Background-ish modules that are meant to sit under the whole video (frames, persistent layouts) — not "too long".
+// Nhóm rã (M226) mang loại module gốc (xpl) nên nhóm từ news_live / news_ticker… cũng được miễn.
 const LONG_OK = /frame|layout|bg|backdrop|split|bubble_layout|screen|cinema_bars|letterbox|multicam|greenscreen|ticker|podcast|chrome|grid|watermark|progress|badge|bars|live|reaction|scrim|grade|facecam|strap/;
 function checkTl(tl, D) {
   const issues = [];
@@ -44,7 +45,7 @@ function checkTl(tl, D) {
   for (const s of (tl.scenes || []).filter(s => !s.hidden)) {
     if (!s.grp) { sc.push(s); continue; }
     const g = grp[s.grp];
-    if (!g) { grp[s.grp] = { type: 'nhóm', grp_name: s.grp_name || s.grp, t0: s.t0, t1: s.t1, parts: 1 }; sc.push(grp[s.grp]); continue; }
+    if (!g) { grp[s.grp] = { type: s.xpl || 'nhóm', grp_name: s.grp_name || s.grp, t0: s.t0, t1: s.t1, parts: 1 }; sc.push(grp[s.grp]); continue; }
     g.t0 = Math.min(g.t0, s.t0); g.t1 = Math.max(g.t1, s.t1); g.parts++; if (s.grp_name) g.grp_name = s.grp_name;
   }
   for (const s of sc) {

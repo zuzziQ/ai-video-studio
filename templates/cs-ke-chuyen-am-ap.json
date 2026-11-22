@@ -192,24 +192,316 @@
    "xpl": "sh_quote"
   },
   {
-   "type": "sh_list",
    "t0": 6.6,
    "t1": 10.6,
-   "title": "3 điều mình *ước biết sớm hơn*",
-   "items": [
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "celem",
+   "card": {
+    "x": 50,
+    "y": 590.2,
+    "w": 620,
+    "h": 394.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ danh sách",
+    "w": 620,
+    "h": 394.8,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 394.8,
+      "r": 22,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
     {
-     "text": "Bài học thứ nhất",
-     "t": 7
-    },
-    {
-     "text": "Bài học thứ hai",
-     "t": 7.8
-    },
-    {
-     "text": "Bài học thứ ba",
-     "t": 8.6
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "3 điều mình ước biết sớm hơn",
+     "x": 86,
+     "y": 671.6,
+     "w": 548,
+     "align": "left",
+     "size": 38,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "#1D1B19",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.15
     }
-   ]
+   ],
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "celem",
+   "card": {
+    "x": 86,
+    "y": 735,
+    "w": 548,
+    "h": 76
+   },
+   "spec": {
+    "v": 1,
+    "name": "Mục 1",
+    "w": 548,
+    "h": 76,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 12,
+      "w": 52,
+      "h": 52,
+      "fill": "#D9653B"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 12,
+      "w": 52,
+      "h": 52,
+      "text": "1",
+      "font": "DM Serif Display",
+      "size": 30,
+      "weight": 400,
+      "color": "#F4EDE2",
+      "align": "center",
+      "valign": "middle"
+     }
+    ]
+   },
+   "anim_delay": 0.4,
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Bài học thứ nhất",
+     "x": 158,
+     "y": 773,
+     "w": 476,
+     "align": "left",
+     "size": 28,
+     "lh": 1.38,
+     "weight": 600,
+     "color": "#1D1B19",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "celem",
+   "card": {
+    "x": 86,
+    "y": 811,
+    "w": 548,
+    "h": 76
+   },
+   "spec": {
+    "v": 1,
+    "name": "Mục 2",
+    "w": 548,
+    "h": 76,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 548,
+      "h": 1,
+      "fill": "rgba(29,27,25,0.1)"
+     },
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 12,
+      "w": 52,
+      "h": 52,
+      "fill": "#D9653B"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 12,
+      "w": 52,
+      "h": 52,
+      "text": "2",
+      "font": "DM Serif Display",
+      "size": 30,
+      "weight": 400,
+      "color": "#F4EDE2",
+      "align": "center",
+      "valign": "middle"
+     }
+    ]
+   },
+   "anim_delay": 1.2,
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Bài học thứ hai",
+     "x": 158,
+     "y": 849,
+     "w": 476,
+     "align": "left",
+     "size": 28,
+     "lh": 1.38,
+     "weight": 600,
+     "color": "#1D1B19",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 1.3
+    }
+   ],
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "celem",
+   "card": {
+    "x": 86,
+    "y": 887,
+    "w": 548,
+    "h": 76
+   },
+   "spec": {
+    "v": 1,
+    "name": "Mục 3",
+    "w": 548,
+    "h": 76,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 548,
+      "h": 1,
+      "fill": "rgba(29,27,25,0.1)"
+     },
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 12,
+      "w": 52,
+      "h": 52,
+      "fill": "#D9653B"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 12,
+      "w": 52,
+      "h": 52,
+      "text": "3",
+      "font": "DM Serif Display",
+      "size": 30,
+      "weight": 400,
+      "color": "#F4EDE2",
+      "align": "center",
+      "valign": "middle"
+     }
+    ]
+   },
+   "anim_delay": 2,
+   "xpl": "sh_list"
+  },
+  {
+   "t0": 6.6,
+   "t1": 10.6,
+   "grp": "sh_list_1",
+   "grp_name": "Danh sách",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Bài học thứ ba",
+     "x": 158,
+     "y": 925,
+     "w": 476,
+     "align": "left",
+     "size": 28,
+     "lh": 1.38,
+     "weight": 600,
+     "color": "#1D1B19",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 2.1
+    }
+   ],
+   "xpl": "sh_list"
   }
  ]
 }

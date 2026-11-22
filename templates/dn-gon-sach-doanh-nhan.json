@@ -207,17 +207,409 @@
    "xpl": "sh_stat"
   },
   {
-   "type": "sh_lesson",
    "t0": 10.2,
    "t1": 13.6,
-   "text": "Bán *giá trị*, đừng bán giá rẻ.",
-   "note": "ý chính"
+   "grp": "sh_lesson_1",
+   "grp_name": "Bài học",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 689,
+    "w": 600,
+    "h": 296
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ bài học",
+    "w": 600,
+    "h": 296,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 296,
+      "r": 22,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_lesson"
   },
   {
-   "type": "sh_cta",
+   "t0": 10.2,
+   "t1": 13.6,
+   "grp": "sh_lesson_1",
+   "grp_name": "Bài học",
+   "type": "sticker",
+   "src": "💡",
+   "t": 10.2,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "x": 129,
+   "y": 746,
+   "size": 50,
+   "anim_delay": 0.05,
+   "xpl": "sh_lesson"
+  },
+  {
+   "t0": 10.2,
+   "t1": 13.6,
+   "grp": "sh_lesson_1",
+   "grp_name": "Bài học",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "BÀI HỌC",
+     "x": 172,
+     "y": 746,
+     "align": "left",
+     "size": 20,
+     "lh": 1.5,
+     "weight": 700,
+     "color": "@primary",
+     "font": "@font",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "sh_lesson"
+  },
+  {
+   "t0": 10.2,
+   "t1": 13.6,
+   "grp": "sh_lesson_1",
+   "grp_name": "Bài học",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Bán giá trị, đừng bán giá rẻ.",
+     "x": 100,
+     "y": 841,
+     "w": 520,
+     "align": "left",
+     "size": 40,
+     "lh": 1.4,
+     "weight": 500,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "sh_lesson"
+  },
+  {
+   "t0": 10.2,
+   "t1": 13.6,
+   "grp": "sh_lesson_1",
+   "grp_name": "Bài học",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ý chính",
+     "x": 620,
+     "y": 931,
+     "align": "right",
+     "size": 25,
+     "lh": 1.6,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Pacifico','Be Vietnam Pro',cursive",
+     "anim_delay": 2.15
+    }
+   ],
+   "xpl": "sh_lesson"
+  },
+  {
    "t0": 17.6,
    "t1": 20.2,
-   "keep": true
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 707,
+    "w": 600,
+    "h": 278
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ kêu gọi",
+    "w": 600,
+    "h": 278,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 278,
+      "r": 22,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "NẾU VIDEO CÓ ÍCH VỚI BẠN",
+     "x": 360,
+     "y": 750.5,
+     "size": 18,
+     "lh": 1.5,
+     "weight": 700,
+     "color": "@accent",
+     "font": "@font",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Lưu lại & chia sẻ cho người cần nhé",
+     "x": 360,
+     "y": 824,
+     "w": 528,
+     "align": "center",
+     "size": 40,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 96,
+    "y": 898,
+    "w": 256,
+    "h": 59
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút 1",
+    "w": 256,
+    "h": 59,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 59,
+      "fill": "#FFD23F"
+     }
+    ]
+   },
+   "anim_delay": 0.35,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "sticker",
+   "src": "🔖",
+   "t": 17.6,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "x": 171.8,
+   "y": 927.5,
+   "size": 28,
+   "anim_delay": 0.5,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Lưu lại",
+     "x": 198.8,
+     "y": 927.5,
+     "align": "left",
+     "size": 24,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F4EDE2",
+     "font": "@font",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 368,
+    "y": 898,
+    "w": 256,
+    "h": 59
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút 2",
+    "w": 256,
+    "h": 59,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 59,
+      "fill": "#FFD23F"
+     }
+    ]
+   },
+   "anim_delay": 0.67,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "sticker",
+   "src": "📤",
+   "t": 17.6,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "x": 443.8,
+   "y": 927.5,
+   "size": 28,
+   "anim_delay": 0.82,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Chia sẻ",
+     "x": 470.8,
+     "y": 927.5,
+     "align": "left",
+     "size": 24,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F4EDE2",
+     "font": "@font",
+     "anim_delay": 0.82
+    }
+   ],
+   "xpl": "sh_cta"
   }
  ]
 }

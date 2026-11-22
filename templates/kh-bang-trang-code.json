@@ -454,14 +454,392 @@
    "xpl": "course_keypoint"
   },
   {
-   "type": "course_cta",
    "t0": 17.8,
    "t1": 20.2,
-   "course": "Python cho người mới",
-   "old_price": "1.990.000đ",
-   "price": "990.000đ (ví dụ)",
-   "countdown": 86352,
-   "keep": true
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền CTA",
+    "w": 720,
+    "h": 1280,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": {
+       "from": "#0a4335",
+       "to": "#050A24",
+       "angle": 180
+      }
+     }
+    ]
+   },
+   "hideCaptions": true,
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 50,
+    "y": 367.1,
+    "w": 620,
+    "h": 465.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ CTA",
+    "w": 620,
+    "h": 465.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 465.8,
+      "r": 28,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 30,
+       "blur": 70,
+       "color": "rgba(0,0,0,.4)"
+      }
+     }
+    ]
+   },
+   "hideCaptions": true,
+   "anim_delay": 0.1,
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 225.6,
+    "y": 401.1,
+    "w": 268.8,
+    "h": 31
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip khoá học",
+    "w": 268.8,
+    "h": 31,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 268.8,
+      "h": 31,
+      "fill": "rgba(18,161,80,0.12)"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 268.8,
+      "h": 31,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 18,
+      "weight": 800,
+      "color": "#12A150",
+      "lh": 1.5
+     }
+    ]
+   },
+   "text": "🎓 KHOÁ HỌC ONLINE",
+   "hideCaptions": true,
+   "anim_delay": 0.2,
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Python cho người mới",
+     "x": 360,
+     "y": 473.4,
+     "w": 550,
+     "size": 42,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "@dark",
+     "font": "'Lexend','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 215,
+    "y": 518.7,
+    "w": 184,
+    "h": 39.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Giá cũ",
+    "w": 184,
+    "h": 39.2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 39.2,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 28,
+      "weight": 600,
+      "color": "#5B6785",
+      "lh": 1.4
+     },
+     {
+      "k": "rect",
+      "x": -4,
+      "y": 20.4,
+      "w": 192,
+      "h": 3,
+      "fill": "#F04438",
+      "rot": -8,
+      "in": "grow_x",
+      "dur": 0.4,
+      "delay": 0.4
+     }
+    ]
+   },
+   "text": "1.990.000đ",
+   "hideCaptions": true,
+   "anim_delay": 0.45,
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 417,
+    "y": 521.3,
+    "w": 88,
+    "h": 34
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip giảm giá",
+    "w": 88,
+    "h": 34,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 88,
+      "h": 34,
+      "fill": "#F04438"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 88,
+      "h": 34,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 20,
+      "weight": 800,
+      "color": "#FFFFFF",
+      "lh": 1.5
+     }
+    ]
+   },
+   "text": "-50%",
+   "hideCaptions": true,
+   "anim_delay": 0.5,
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "990.000đ (ví dụ)",
+     "x": 360,
+     "y": 599.2,
+     "w": 580,
+     "size": 66,
+     "lh": 1.25,
+     "weight": 900,
+     "color": "@primary",
+     "font": "'Lexend','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 245.4,
+    "y": 650.4,
+    "w": 229.2,
+    "h": 46.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Đồng hồ",
+    "w": 229.2,
+    "h": 46.5,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 229.2,
+      "h": 46.5,
+      "fill": "rgba(255,176,32,0.3)"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 229.2,
+      "h": 46.5,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 23,
+      "weight": 700,
+      "color": "#0B2318",
+      "lh": 1.5
+     }
+    ]
+   },
+   "text": "⏰ Còn 23:59:10",
+   "hideCaptions": true,
+   "anim_delay": 0.75,
+   "xpl": "course_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "course_cta_1",
+   "grp_name": "CTA khoá học",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 84,
+    "y": 718.9,
+    "w": 552,
+    "h": 84
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút đăng ký",
+    "w": 552,
+    "h": 84,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 552,
+      "h": 84,
+      "r": 20,
+      "fill": "#FFB020",
+      "shadow": {
+       "x": 0,
+       "y": 12,
+       "blur": 26,
+       "color": "rgba(255,176,32,0.55)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 552,
+      "h": 84,
+      "text": "{text}",
+      "font": "Lexend",
+      "size": 32,
+      "weight": 900,
+      "color": "#0B2318",
+      "lh": 1.2,
+      "ls": 1.2
+     }
+    ]
+   },
+   "text": "ĐĂNG KÝ NGAY →",
+   "hideCaptions": true,
+   "anim_delay": 0.9,
+   "xpl": "course_cta"
   }
  ]
 }
