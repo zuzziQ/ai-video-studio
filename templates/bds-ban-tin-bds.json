@@ -1,5 +1,6 @@
 {
  "id": "bds-ban-tin-bds",
+ "v": 2,
  "name": "Bản tin BĐS",
  "category": "bds",
  "aspect": "9:16",
@@ -65,20 +66,409 @@
    ]
   },
   {
-   "type": "news_lowerthird",
    "t0": 2.2,
    "t1": 5.8,
-   "name": "Tên của bạn",
-   "title": "Chuyên viên tư vấn BĐS",
-   "tag": "Phân tích"
+   "grp": "news_lowerthird_1",
+   "grp_name": "Tên Tên của bạn",
+   "type": "celem",
+   "card": {
+    "x": 26,
+    "y": 728.7,
+    "w": 104,
+    "h": 104
+   },
+   "spec": {
+    "v": 1,
+    "name": "Logo kênh",
+    "w": 104,
+    "h": 104,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 104,
+      "fill": "@primary"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 33,
+      "w": 104,
+      "h": 38,
+      "text": "TB",
+      "font": "Montserrat",
+      "size": 40,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "xpl": "news_lowerthird"
   },
   {
-   "type": "news_headline",
+   "t0": 2.2,
+   "t1": 5.8,
+   "grp": "news_lowerthird_1",
+   "grp_name": "Tên Tên của bạn",
+   "type": "celem",
+   "card": {
+    "x": 130,
+    "y": 728.7,
+    "w": 8,
+    "h": 126.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch vàng",
+    "w": 8,
+    "h": 126.7,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 126.7,
+      "fill": "@accent"
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 2.2,
+   "t1": 5.8,
+   "grp": "news_lowerthird_1",
+   "grp_name": "Tên Tên của bạn",
+   "type": "celem",
+   "card": {
+    "x": 138,
+    "y": 728.7,
+    "w": 134.7,
+    "h": 25.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 134.7,
+    "h": 25.8,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 134.7,
+      "h": 25.8,
+      "fill": "@accent"
+     },
+     {
+      "k": "text",
+      "x": 12,
+      "y": 0,
+      "w": 110.7,
+      "h": 25.8,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 15,
+      "weight": 800,
+      "color": "@dark",
+      "lh": 1.5,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "PHÂN TÍCH",
+   "hideCaptions": false,
+   "anim_delay": 0.18,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 2.2,
+   "t1": 5.8,
+   "grp": "news_lowerthird_1",
+   "grp_name": "Tên Tên của bạn",
+   "type": "celem",
+   "card": {
+    "x": 138,
+    "y": 754.4,
+    "w": 307.8,
+    "h": 58.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Tên",
+    "w": 307.8,
+    "h": 58.2,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 307.8,
+      "h": 58.2,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 22,
+       "color": "rgba(0,0,0,.3)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 20,
+      "y": 0,
+      "w": 261.8,
+      "h": 58.2,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 34,
+      "weight": 900,
+      "color": "@dark",
+      "lh": 1.3,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "TÊN CỦA BẠN",
+   "hideCaptions": false,
+   "anim_delay": 0.18,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 2.2,
+   "t1": 5.8,
+   "grp": "news_lowerthird_1",
+   "grp_name": "Tên Tên của bạn",
+   "type": "celem",
+   "card": {
+    "x": 138,
+    "y": 812.6,
+    "w": 293.7,
+    "h": 42.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chức danh",
+    "w": 293.7,
+    "h": 42.7,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 293.7,
+      "h": 42.7,
+      "fill": {
+       "from": "#06263A",
+       "to": "rgba(6,38,58,0.88)",
+       "angle": 90
+      }
+     },
+     {
+      "k": "text",
+      "x": 20,
+      "y": 0,
+      "w": 251.7,
+      "h": 42.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 600,
+      "color": "#FFFFFF",
+      "lh": 1.4,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "Chuyên viên tư vấn BĐS",
+   "hideCaptions": false,
+   "anim_delay": 0.32,
+   "xpl": "news_lowerthird"
+  },
+  {
    "t0": 6.2,
    "t1": 10.2,
-   "tag": "Thị trường",
-   "text": "Tiêu đề tin: khu vực nào đang được quan tâm? (mẫu)",
-   "sub": "Số liệu cần dẫn nguồn"
+   "grp": "news_headline_1",
+   "grp_name": "Tin Thị trường",
+   "type": "celem",
+   "card": {
+    "x": 35,
+    "y": 666.6,
+    "w": 650,
+    "h": 186.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ tin",
+    "w": 650,
+    "h": 186.8,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 650,
+      "h": 186.8,
+      "fill": {
+       "from": "rgba(6,38,58,0.96)",
+       "to": "rgba(21,86,216,0.92)",
+       "angle": 120
+      },
+      "shadow": {
+       "x": 0,
+       "y": 20,
+       "blur": 44,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 10,
+      "h": 186.8,
+      "fill": "@primary"
+     },
+     {
+      "k": "rect",
+      "x": 34,
+      "y": 160.8,
+      "w": 590,
+      "h": 4,
+      "fill": {
+       "from": "#0A7C66",
+       "to": "#F2C14E",
+       "angle": 90
+      },
+      "in": "grow_x",
+      "dur": 0.8
+     }
+    ]
+   },
+   "xpl": "news_headline"
+  },
+  {
+   "t0": 6.2,
+   "t1": 10.2,
+   "grp": "news_headline_1",
+   "grp_name": "Tin Thị trường",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Tiêu đề tin: khu vực nào đang được quan tâm? (mẫu)",
+     "x": 69,
+     "y": 736.3,
+     "w": 590,
+     "align": "left",
+     "size": 32,
+     "lh": 1.24,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "news_headline"
+  },
+  {
+   "t0": 6.2,
+   "t1": 10.2,
+   "grp": "news_headline_1",
+   "grp_name": "Tin Thị trường",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Số liệu cần dẫn nguồn",
+     "x": 69,
+     "y": 798.7,
+     "w": 590,
+     "align": "left",
+     "size": 21,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "@accent",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "news_headline"
+  },
+  {
+   "t0": 6.2,
+   "t1": 10.2,
+   "grp": "news_headline_1",
+   "grp_name": "Tin Thị trường",
+   "type": "celem",
+   "card": {
+    "x": 57,
+    "y": 646.6,
+    "w": 179.6,
+    "h": 33.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chuyên mục",
+    "w": 179.6,
+    "h": 33.2,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 179.6,
+      "h": 33.2,
+      "fill": "@primary",
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 14,
+       "color": "rgba(0,0,0,.35)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 179.6,
+      "h": 33.2,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 18,
+      "weight": 800,
+      "color": "#FFFFFF",
+      "lh": 1.4
+     }
+    ]
+   },
+   "text": "THỊ TRƯỜNG",
+   "hideCaptions": false,
+   "anim_delay": 0.25,
+   "xpl": "news_headline"
   },
   {
    "type": "news_map",
@@ -97,13 +487,240 @@
    "text": "Nội dung điểm nóng (ví dụ)"
   },
   {
-   "type": "news_lowerthird",
    "t0": 17.4,
    "t1": 20.2,
-   "name": "Đăng ký kênh",
-   "title": "Nhận bản tin mỗi sáng",
-   "tag": "Theo dõi",
-   "keep": true
+   "grp": "news_lowerthird_2",
+   "grp_name": "Tên Đăng ký kênh",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 26,
+    "y": 728.7,
+    "w": 104,
+    "h": 104
+   },
+   "spec": {
+    "v": 1,
+    "name": "Logo kênh",
+    "w": 104,
+    "h": 104,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 104,
+      "fill": "@primary"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 33,
+      "w": 104,
+      "h": 38,
+      "text": "TB",
+      "font": "Montserrat",
+      "size": 40,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 17.4,
+   "t1": 20.2,
+   "grp": "news_lowerthird_2",
+   "grp_name": "Tên Đăng ký kênh",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 130,
+    "y": 728.7,
+    "w": 8,
+    "h": 126.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch vàng",
+    "w": 8,
+    "h": 126.7,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 8,
+      "h": 126.7,
+      "fill": "@accent"
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 17.4,
+   "t1": 20.2,
+   "grp": "news_lowerthird_2",
+   "grp_name": "Tên Đăng ký kênh",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 138,
+    "y": 728.7,
+    "w": 122.4,
+    "h": 25.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn",
+    "w": 122.4,
+    "h": 25.8,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 122.4,
+      "h": 25.8,
+      "fill": "@accent"
+     },
+     {
+      "k": "text",
+      "x": 12,
+      "y": 0,
+      "w": 98.4,
+      "h": 25.8,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 15,
+      "weight": 800,
+      "color": "@dark",
+      "lh": 1.5,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "THEO DÕI",
+   "hideCaptions": false,
+   "anim_delay": 0.18,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 17.4,
+   "t1": 20.2,
+   "grp": "news_lowerthird_2",
+   "grp_name": "Tên Đăng ký kênh",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 138,
+    "y": 754.4,
+    "w": 331.6,
+    "h": 58.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Tên",
+    "w": 331.6,
+    "h": 58.2,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 331.6,
+      "h": 58.2,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 22,
+       "color": "rgba(0,0,0,.3)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 20,
+      "y": 0,
+      "w": 285.6,
+      "h": 58.2,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 34,
+      "weight": 900,
+      "color": "@dark",
+      "lh": 1.3,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "ĐĂNG KÝ KÊNH",
+   "hideCaptions": false,
+   "anim_delay": 0.18,
+   "xpl": "news_lowerthird"
+  },
+  {
+   "t0": 17.4,
+   "t1": 20.2,
+   "grp": "news_lowerthird_2",
+   "grp_name": "Tên Đăng ký kênh",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 138,
+    "y": 812.6,
+    "w": 282.2,
+    "h": 42.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chức danh",
+    "w": 282.2,
+    "h": 42.7,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 282.2,
+      "h": 42.7,
+      "fill": {
+       "from": "#06263A",
+       "to": "rgba(6,38,58,0.88)",
+       "angle": 90
+      }
+     },
+     {
+      "k": "text",
+      "x": 20,
+      "y": 0,
+      "w": 240.2,
+      "h": 42.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 600,
+      "color": "#FFFFFF",
+      "lh": 1.4,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "Nhận bản tin mỗi sáng",
+   "hideCaptions": false,
+   "anim_delay": 0.32,
+   "xpl": "news_lowerthird"
   }
  ]
 }

@@ -212,6 +212,137 @@
     return { elements: out, missing: ['độ rộng từ đo xấp xỉ', 'ánh đỏ quanh từ nhấn', 'nền giữ khối module (C44)'] };
   }
 
+  // S31 M221. Zoom-cut: cú cắt phóng mặt + màu + viền tối giữ khối module (word rỗng); chữ nhấn rã thành chữ.
+  function kinetic_zoomcut(s, ctx) {
+    const B = ctx.brand || {}, c = kinPal(B), b = base(s, ctx, 'Zoom-cut'), v = ctx.H > ctx.W;
+    const rest = { ...s, grp: b.grp, grp_name: b.grp_name, word: '' }; delete rest.cid; delete rest.word_cid;
+    const out = [rest];
+    if (s.word) {
+      const w = upper(s, s.word), size = fitPx(w, s.size || (v ? 150 : 140), ctx.W - 60, .5);
+      out.push(text(b, delay({ text: w, x: ctx.W / 2, y: r1(s.word_y ?? ctx.H * .78), size, lh: 1, weight: 400, style: 'ink',
+        color: s.color || (s.grade === 'red' ? '#FFFFFF' : c.hi), font: c.head, anim: 'pop' }, Math.max(0, (s.word_t ?? b.t0 + .05) - b.t0)), s.hideCaptions ?? true));
+    }
+    return { elements: out, missing: ['chữ đập ×2 thay bằng pop', 'ánh đỏ quanh chữ', 'phóng mặt / màu / chớp cắt giữ khối module (C44)'] };
+  }
+
+  // B-roll + từ khoá: khung b-roll (ảnh / preset động, người nói ở nửa kia) giữ khối module (keyword, sub rỗng); từ khoá + dòng phụ rã.
+  function kinetic_broll(s, ctx) {
+    const B = ctx.brand || {}, c = kinPal(B), b = base(s, ctx, s.keyword ? `B-roll ${s.keyword}` : 'B-roll'), v = ctx.H > ctx.W;
+    const lay = s.layout || 'full', sp = s.split ?? .5, out = [];
+    const rest = { ...s, grp: b.grp, grp_name: b.grp_name, keyword: '', sub: '' }; delete rest.cid;
+    out.push(rest);
+    if (!s.keyword) return { elements: out, missing: ['khung b-roll giữ khối module (C44)'] };
+    const bx = lay === 'split' ? (v ? { w: ctx.W, h: Math.round(ctx.H * sp) } : { w: Math.round(ctx.W * sp), h: ctx.H }) : lay === 'card' ? { y: v ? 150 : 60, h: v ? 470 : 380, ...(s.card || {}) } : {};
+    const hs = lay === 'split' && !v, kwY = s.kw_y ?? (lay === 'split' ? (v ? bx.h - 90 : ctx.H * .5) : lay === 'card' ? bx.y + bx.h + 70 : ctx.H * .5);
+    const kw = upper(s, s.keyword), kwS = fitPx(s.keyword, s.size || (v ? 110 : 120), (hs ? bx.w : ctx.W) - 70, .5), x = hs ? bx.w / 2 : ctx.W / 2;
+    const subS = s.sub_size || 34, subH = s.sub ? subS * NORMAL + 30 : 0, top = kwY - (subH + kwS) / 2, d = Math.max(0, (s.kw_t ?? b.t0 + .12) - b.t0);
+    if (s.sub) out.push(text(b, delay({ text: String(s.sub), x: r1(x), y: r1(top + subS * NORMAL / 2), size: subS, weight: 800, style: 'white', color: '#FFFFFF', font: c.kin, anim: 'fade' }, Math.max(0, d - .05)), s.hideCaptions ?? true));
+    out.push(text(b, delay({ text: kw, x: r1(x), y: r1(top + subH + kwS / 2), size: kwS, lh: 1, weight: 400, style: 'ink', color: s.color || c.hi, font: c.head, anim: 'pop' }, d), s.hideCaptions ?? true));
+    return { elements: out, missing: ['từ khoá nghiêng −2° và đập ×1.9 thay bằng pop', 'khung b-roll / người nói / đường nối đỏ giữ khối module (C44)'] };
+  }
+
+  // Emoji bung: emoji giữa thành sticker (nảy + lắc nhẹ); hạt bay ra là động, giữ khối module (main: false, C44).
+  function kinetic_emoji(s, ctx) {
+    const list = s.emojis || ['😱', '🔥', '🤯'], b = base(s, ctx, `Emoji ${list[0]}`), size = s.size || 150;
+    const rest = { ...s, grp: b.grp, grp_name: b.grp_name, main: false }; delete rest.cid;
+    const st = { ...b, type: 'sticker', src: list[0], t: b.t0, x: r1(s.x ?? ctx.W * .74), y: r1(s.y ?? ctx.H * .3), size: Math.round(size), outline: 0, bob: true, from: 'pop' };
+    return { elements: [rest, st], missing: ['emoji giữa lắc ±7° thay bằng nảy của sticker', 'hạt emoji bay ra giữ khối module (C44)'] };
+  }
+
+  // ---- tin tức (gói news) ----
+  const nwPal = (B, s = {}) => ({ red: s.color || (B.news_red ? B.news_red : tokC(B, 'primary', '#D90F1A')), redV: s.color || B.news_red || B.primary || '#D90F1A',
+    navy: s.navy || tokC(B, 'dark', '#0A1C44'), navyV: s.navy || B.dark || '#0A1C44', blueV: B.secondary || '#1556D8', gold: s.accent || tokC(B, 'accent', '#FFC21A'),
+    goldV: s.accent || B.accent || '#FFC21A', disp: tokF(B, 'disp', "'Montserrat','Be Vietnam Pro',sans-serif"), dispC: B.disp && B.disp !== 'var(--disp)' ? '@disp' : 'Montserrat', font: tokF(B, 'font', SANS) });
+  // ô logo kênh: ảnh / icon, không thì chữ cái đầu của tên kênh (số giữ nguyên ở dòng 2) trên nền đỏ
+  function nwLogo(b, P, logo, name, x, y, sz, d, hc) {
+    const out = [delay(box(b, 'Logo kênh', x, y, sz, sz, [{ k: 'rect', x: 0, y: 0, w: sz, h: sz, fill: P.red }], { anim: 'pop', hideCaptions: hc }), d)];
+    if (logo) { out.push(delay({ ...b, type: isImg(logo) ? 'icon' : 'sticker', ...(isImg(logo) ? { icon: logo, color: '#FFFFFF', anim: 'pop' } : { src: logo, t: b.t0, outline: 0, bob: false, from: 'pop' }), x: r1(x + sz / 2), y: r1(y + sz / 2), size: Math.round(sz * .64) }, d)); return out; }
+    const ws = String(name || 'TV').replace(/[^\p{L}\p{N} ]/gu, '').split(/\s+/).filter(Boolean);
+    const ini = ws.filter(w => !/^\d/.test(w)).map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'TV', num = (ws.find(w => /^\d/.test(w)) || '').slice(0, 4).toUpperCase();
+    const fs = Math.round(sz * (ini.length > 2 ? .3 : .38)), ns = Math.round(sz * .2), nh = num ? ns * .95 + sz * .08 : 0, iy = sz / 2 - nh / 2;
+    out[0].spec.layers.push(rnd({ k: 'text', x: 0, y: iy - fs * .95 / 2, w: sz, h: fs * .95, text: ini, font: P.dispC, size: fs, weight: 900, color: '#FFFFFF', lh: .95 }));
+    if (num) {
+      const nw = len(num) * ns * .68 + sz * .12, ny = iy + fs * .95 / 2 + sz * .04;
+      out[0].spec.layers.push(rnd({ k: 'rect', x: sz / 2 - nw / 2, y: ny, w: nw, h: ns * .95 + sz * .04, fill: '#FFFFFF' }), rnd({ k: 'text', x: sz / 2 - nw / 2, y: ny, w: nw, h: ns * .95 + sz * .04, text: num, font: P.dispC, size: ns, weight: 900, color: P.redV, lh: .95 }));
+    }
+    return out;
+  }
+
+  // Lower third: ô logo, vạch vàng, nhãn (tuỳ chọn), tên (hộp trắng chữ hoa), chức danh (hộp xanh đậm). x = mép trái, y = tâm dọc.
+  function news_lowerthird(s, ctx) {
+    const B = ctx.brand || {}, v = ctx.H > ctx.W, P = nwPal(B, s), name = String(s.name || 'Nguyễn Văn A'), title = String(s.title || 'Phóng viên');
+    const b = base(s, ctx, `Tên ${name}`), hc = s.hideCaptions ?? false, k = (s.size ?? 100) / 100;
+    const ls = v ? 104 : 92, nfs = Math.round((v ? 34 : 30) * (name.length > 22 ? .82 : 1)), tfs = v ? 22 : 19, gs = v ? 15 : 14;
+    const tagH = s.tag ? gs * 1.45 + 4 : 0, nameH = nfs * 1.3 + (v ? 14 : 10), titH = tfs * 1.35 + (v ? 13 : 11), colH = tagH + nameH + titH, rowH = Math.max(ls, colH);
+    const x = s.x ?? (v ? 26 : 50), y = s.y ?? (v ? 792 : 548), X = px => x + px * k, Y = py => y + (py - rowH / 2) * k, S = q => q * k, out = [];
+    out.push(...nwLogo(b, P, s.logo || B.logo, B.name || name, X(0), Y(0), S(ls), 0, hc));
+    out.push(delay(box(b, 'Vạch vàng', X(ls), Y(0), S(8), S(rowH), [{ k: 'rect', x: 0, y: 0, w: S(8), h: S(rowH), fill: P.gold }], { anim: 'wipe' }), .1));
+    let yy = (rowH - colH) / 2; const cx = ls + 8;
+    const lab = (nm, txt, h, w, fill, col, font, fs, lh, weight, pad, extra, d) => { out.push(delay(box(b, nm, X(cx), Y(yy), S(w), S(h), [{ k: 'rect', x: 0, y: 0, w: S(w), h: S(h), fill, ...extra },
+      { k: 'text', x: S(pad[0]), y: 0, w: S(w - pad[0] - pad[1]), h: S(h), text: '{text}', font, size: S(fs), weight, color: col, lh, align: 'left' }], { text: txt, anim: 'wipe', hideCaptions: hc }), d)); yy += h; };
+    if (s.tag) lab('Nhãn', String(s.tag).toUpperCase(), tagH, 24 + len(s.tag) * gs * .82, P.gold, P.navy, P.dispC, gs, 1.45, 800, [12, 12], {}, .18);
+    lab('Tên', name.toUpperCase(), nameH, 46 + len(name) * nfs * .7, '#FFFFFF', P.navy, P.dispC, nfs, 1.3, 900, [20, 26], { shadow: { x: 0, y: 8, blur: 22, color: 'rgba(0,0,0,.3)' } }, .18);
+    lab('Chức danh', title, titH, 42 + len(title) * tfs * .52, { from: P.navyV, to: rgba(P.navyV, .88), angle: 90 }, '#FFFFFF', P.font === SANS ? 'Be Vietnam Pro' : '@font', tfs, 1.35, 600, [20, 22], {}, .32);
+    return { elements: out, missing: ['logo lật 3D thay bằng pop', 'chữ tên trượt vào trong hộp', 'độ rộng hộp đo xấp xỉ'] };
+  }
+
+  // Thẻ tiêu đề bản tin: thẻ (nền xanh, vạch đỏ, thanh chạy dài ra), nhãn chuyên mục, tiêu đề, dòng phụ. x, y = tâm.
+  function news_headline(s, ctx) {
+    const B = ctx.brand || {}, v = ctx.H > ctx.W, P = nwPal(B, s), hc = s.hideCaptions ?? false, k = (s.size ?? 100) / 100;
+    const txt = String(s.text || 'Tiêu đề bản tin'), w = s.w || (v ? 650 : 760), b = base(s, ctx, s.tag ? `Tin ${s.tag}` : 'Tiêu đề tin');
+    const fs = s.text_size || Math.round((v ? 36 : 34) * (txt.length > 70 ? .8 : txt.length > 45 ? .9 : 1)), ss = v ? 21 : 19, iw = w - 60;
+    const tL = Math.max(1, Math.ceil(len(txt) * fs * .6 / iw)), sL = s.sub ? Math.max(1, Math.ceil(len(s.sub) * ss * .52 / iw)) : 0, pt = s.tag ? 30 : 22;
+    const h = pt + tL * fs * 1.24 + (sL ? 8 + sL * ss * 1.4 : 0) + 18 + 22;
+    const G = scaler(s.x ?? ctx.W / 2, s.y ?? (v ? 760 : 520), w, h, k), S = G.S, out = [];
+    out.push(box(b, 'Thẻ tin', G.X(0), G.Y(0), S(w), S(h), [{ k: 'rect', x: 0, y: 0, w: S(w), h: S(h), fill: { from: rgba(P.navyV, .96), to: rgba(P.blueV, .92), angle: 120 }, shadow: { x: 0, y: S(20), blur: S(44), color: 'rgba(0,0,0,.45)' } },
+      { k: 'rect', x: 0, y: 0, w: S(10), h: S(h), fill: P.red }, { k: 'rect', x: S(34), y: S(h - 26), w: S(w - 60), h: S(4), fill: { from: P.redV, to: P.goldV, angle: 90 }, in: 'grow_x', dur: .8 }], { anim: 'wipe' }));
+    let yy = pt;
+    out.push(text(b, delay({ text: txt, x: r1(G.X(34)), y: r1(G.Y(yy + tL * fs * 1.24 / 2)), w: Math.round(S(iw)), align: 'left', size: r1(S(fs)), lh: 1.24, weight: 900, color: '#FFFFFF', font: P.disp, anim: 'fade' }, .3), hc));
+    yy += tL * fs * 1.24 + 8;
+    if (sL) out.push(text(b, delay({ text: String(s.sub), x: r1(G.X(34)), y: r1(G.Y(yy + sL * ss * 1.4 / 2)), w: Math.round(S(iw)), align: 'left', size: r1(S(ss)), lh: 1.4, weight: 600, color: P.gold, font: P.font, anim: 'fade' }, .3), hc));
+    if (s.tag) {
+      const gs = v ? 18 : 16, gw = 32 + len(s.tag) * gs * .82, gh = gs * 1.4 + 8;
+      out.push(delay(box(b, 'Chuyên mục', G.X(22), G.Y(-20), S(gw), S(gh), [{ k: 'rect', x: 0, y: 0, w: S(gw), h: S(gh), fill: P.red, shadow: { x: 0, y: S(6), blur: S(14), color: 'rgba(0,0,0,.35)' } },
+        { k: 'text', x: 0, y: 0, w: S(gw), h: S(gh), text: '{text}', font: P.dispC, size: S(gs), weight: 800, color: '#FFFFFF', lh: 1.4 }], { text: String(s.tag).toUpperCase(), anim: 'pop', hideCaptions: hc }), .25));
+    }
+    return { elements: out, missing: ['giãn chữ nhãn chuyên mục', 'số dòng tiêu đề đo xấp xỉ'] };
+  }
+
+  // ---- montage ----
+  const MT = { sans: "'Inter Tight','Be Vietnam Pro',sans-serif", hand: "'Pacifico','Be Vietnam Pro',cursive" };
+  const words = t => String(t).split(/\s+/).filter(Boolean);
+  // Chữ lớn Seoul (serif nghiêng / sans đậm) + dòng phụ trên / dưới. x, y = tâm khối.
+  function mt_seoul_word(s, ctx) {
+    const fam = s.family || 'serif', caps = !!s.caps, txt = caps ? String(s.text || '').toUpperCase() : String(s.text || 'yên bình'), b = base(s, ctx, `Chữ ${txt}`);
+    const cw = fam === 'sans' ? (caps ? .7 : .58) : (caps ? .72 : .5), width = s.width || (fam === 'sans' ? 410 : 440);
+    const size = s.size || Math.round(Math.min(138, Math.max(54, width / Math.max(1, len(txt) * cw))));
+    const pos = s.sub_pos || 'below-right', subSz = s.sub_size || 34, above = pos.startsWith('above'), al = pos.endsWith('left') ? 'left' : pos.endsWith('right') ? 'right' : 'center';
+    const bigH = size * 1.14, bigW = len(txt) * size * (fam === 'sans' ? (caps ? .68 : .56) : .46), subH = s.sub ? subSz * 1.1 : 0, subW = s.sub ? len(s.sub) * subSz * .55 : 0;
+    const Wb = Math.max(bigW, subW), x = s.x ?? ctx.W / 2, y = s.y ?? 600, top = y - (bigH + subH) / 2, hc = s.hideCaptions ?? true, col = s.color || '#FFFFFF';
+    const ax = al === 'left' ? x - Wb / 2 : al === 'right' ? x + Wb / 2 : x, at = s.at ?? 0, st = s.stagger ?? .1, out = [];
+    out.push(text(b, delay({ text: txt, x: r1(ax), y: r1(top + (above ? subH : 0) + bigH / 2), align: al, size, lh: 1.14, weight: fam === 'sans' ? 900 : 600, italic: fam !== 'sans',
+      style: 'dark', color: col, font: fam === 'sans' ? MT.sans : SERIF, anim: 'fade' }, at), hc));
+    if (s.sub) out.push(text(b, delay({ text: String(s.sub), x: r1(ax), y: r1(top + (above ? 0 : bigH) + subH / 2), align: al, size: subSz, lh: 1.15, weight: 700, style: 'dark', color: col, font: MT.sans, anim: 'fade' },
+      s.sub_at ?? at + words(txt).length * st + .15), hc));
+    return { elements: out, missing: ['quầng tối quanh chữ trắng', 'từng từ mờ dần vào thay bằng cả dòng', 'giãn chữ âm'] };
+  }
+
+  // Thẻ kết quả (phủ khung): nền giấy / xanh + hạt + con dấu giữ khối module (chữ rỗng); dòng dẫn, chữ lớn / chữ viết tay, ghi chú rã.
+  function mt_result_card(s, ctx) {
+    const sf = s.surface || 'navy', dk = sf === 'navy', ink = dk ? '#FFFDF8' : '#22252B', pen = dk ? '#FFE2A0' : '#1F3B8C', b = base(s, ctx, 'Thẻ kết quả');
+    const kick = String(s.kicker ?? 'điều mình học được'), script = !!s.script, big = script ? String(s.script) : String(s.big ?? 'KIÊN NHẪN'), ba = s.big_at ?? .45;
+    const bsz = s.size || (script ? Math.round(Math.min(104, Math.max(46, 520 / Math.max(1, len(big) * .62)))) : Math.round(Math.min(120, Math.max(44, 600 / Math.max(1, len(big) * .64)))));
+    const ks = s.kicker_size || 40, ns = s.note_size || 34, kH = kick ? ks * 1.15 : 0, bH = bsz * (script ? 1.55 : 1.1), nH = s.note ? 28 + ns * 1.6 : 0;
+    const x = s.x ?? ctx.W / 2, top = (s.y ?? ctx.H * .44) - (kH + 10 + bH + nH) / 2, hc = s.hideCaptions ?? !s.captions;
+    const rest = { ...s, grp: b.grp, grp_name: b.grp_name, kicker: '', big: '', script: '', note: '' }; delete rest.cid; delete rest.circle_at;
+    const out = [rest];
+    if (kick) out.push(text(b, delay({ text: kick, x, y: r1(top + kH / 2), size: ks, lh: 1.15, weight: 700, style: 'dark', color: ink, font: MT.sans, anim: 'fade' }, s.kicker_at ?? .1), hc));
+    out.push(text(b, delay(script ? { text: big, x, y: r1(top + kH + 10 + bH / 2), size: bsz, lh: 1.55, weight: 400, style: 'dark', color: pen, font: MT.hand, anim: 'type' }
+      : { text: big, x, y: r1(top + kH + 10 + bH / 2), size: bsz, lh: 1.1, weight: 900, style: 'dark', color: ink, font: MT.sans, anim: 'pop' }, ba), hc));
+    if (s.note) out.push(text(b, delay({ text: String(s.note), x, y: r1(top + kH + 10 + bH + 28 + ns * 1.6 / 2), size: ns, lh: 1.6, weight: 400, style: 'dark', color: pen, font: MT.hand, anim: 'type' }, s.note_at ?? ba + .5), hc));
+    return { elements: out, missing: ['vòng bút đỏ quanh chữ lớn', 'ghi chú nghiêng −3°', 'cả khung phóng nhẹ khi giữ', 'nền / hạt / con dấu giữ khối module (C44)'] };
+  }
+
   // ---- bất động sản ----
   const rePal = B => ({ navyV: B.dark || '#0F2A3D', goldV: B.accent || '#C9A35B', ivoryV: B.light || '#F6F1E7',
     gold: tokC(B, 'accent', '#C9A35B'), ivory: tokC(B, 'light', '#F6F1E7'),
@@ -637,7 +768,8 @@
   }
 
   const CONV = { top_item, top_number, kinetic_hook, kinetic_cta, kinetic_slam, kinetic_words, re_specs, re_price,
-    re_title, re_agent, re_gallery, rv_product, rv_verdict, rv_callout, rv_coupon, rv_price_compare, rv_rating_bar, 'hf:cta-lockup': hf_cta_lockup };
+    re_title, re_agent, re_gallery, rv_product, rv_verdict, rv_callout, rv_coupon, rv_price_compare, rv_rating_bar, 'hf:cta-lockup': hf_cta_lockup,
+    kinetic_zoomcut, kinetic_broll, kinetic_emoji, news_lowerthird, news_headline, mt_seoul_word, mt_result_card };
   // khoá bộ chuyển: loại module, hoặc 'hf:<block>' cho khối HyperFrames
   const keyOf = s => (s && s.type === 'hf' ? 'hf:' + (s.block || s.hf || '') : s && s.type);
   const has = s => !!(s && typeof s === 'object' && Object.prototype.hasOwnProperty.call(CONV, keyOf(s)) && (s.type === 'hf' || !s.hf));

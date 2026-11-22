@@ -1,5 +1,6 @@
 {
  "id": "bh-tap-chi-pop",
+ "v": 2,
  "name": "Tạp chí pop hồng",
  "category": "banhang",
  "aspect": "9:16",
@@ -59,7 +60,38 @@
    "broll": {
     "id": "ai--neural--ember"
    },
-   "keyword": "MỚI"
+   "keyword": "",
+   "grp": "kinetic_broll_1",
+   "grp_name": "B-roll MỚI",
+   "sub": "",
+   "xpl": "kinetic_broll"
+  },
+  {
+   "t0": 6,
+   "t1": 7.8,
+   "grp": "kinetic_broll_1",
+   "grp_name": "B-roll MỚI",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "MỚI",
+     "x": 360,
+     "y": 550,
+     "size": 110,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "@disp",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "kinetic_broll"
   },
   {
    "type": "mega",
@@ -71,11 +103,105 @@
    "size": 150
   },
   {
-   "type": "kinetic_cta",
    "t0": 17.8,
    "t1": 20.2,
-   "text": "Mua ngay",
-   "keep": true
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "MUA NGAY",
+     "x": 360,
+     "y": 1033.8,
+     "size": 70,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "@disp"
+    }
+   ],
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 221.8,
+    "y": 1090.8,
+    "w": 276.4,
+    "h": 86.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút",
+    "w": 276.4,
+    "h": 86.4,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 276.4,
+      "h": 86.4,
+      "fill": "@primary",
+      "stroke": "#FFFFFF",
+      "sw": 3,
+      "shadow": {
+       "x": 0,
+       "y": 10,
+       "blur": 0,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 276.4,
+      "h": 86.4,
+      "text": "{text}",
+      "font": "@font",
+      "size": 40,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.2
+     }
+    ]
+   },
+   "text": "＋ FOLLOW",
+   "hideCaptions": false,
+   "anim_delay": 0.15,
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "sticker",
+   "src": "👆",
+   "t": 17.8,
+   "x": 538,
+   "y": 1176,
+   "size": 96,
+   "outline": 0,
+   "bob": false,
+   "from": "up",
+   "anim_delay": 0.8,
+   "xpl": "kinetic_cta"
   }
  ]
 }

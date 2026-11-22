@@ -43,6 +43,18 @@ const CASES = [
   ['rv_price_compare', V, { type: 'rv_price_compare', t0: 1, t1: 5, x: 360, y: 470, size: 100, stagger: .2, shops: [{ shop: 'Giá niêm yết', icon: '🏷️', price: '450.000đ', note: '' }, { shop: 'Giá thường', icon: '🛒', price: '350.000đ', note: '' }, { shop: 'Hôm nay', icon: '🔥', price: '299.000đ', note: 'Kèm quà' }] }],
   ['rv_rating_bar', V, { type: 'rv_rating_bar', t0: 1, t1: 5, x: 360, y: 470, size: 100, stagger: .15, items: [{ label: 'Thiết kế', score: 9, icon: '🎨' }, { label: 'Pin', score: 8.5, icon: '🔋' }, { label: 'Camera', score: 7.5, icon: '📷' }, { label: 'Hiệu năng', score: 8.5, icon: '⚡' }, { label: 'Giá', score: 7, icon: '💰' }] }],
   ['hf:cta-lockup', V, { type: 'hf', block: 'cta-lockup', t0: 1, t1: 5, y: 640, hideCaptions: true, vars: { action_line: 'Đặt lịch hôm nay', button_label: 'Nhận tư vấn miễn phí', microcopy: 'Ưu đãi cho 20 khách đầu' } }],
+  // S31 M221
+  ['kinetic_zoomcut', V, { type: 'kinetic_zoomcut', t0: 1, t1: 4, word: 'ĐÁNG MUA', word_t: 1.2, scale: 1.5, grade: 'bw' }],
+  ['kinetic_broll', V, { type: 'kinetic_broll', t0: 1, t1: 4, layout: 'split', broll: { id: 'ai--neural--ember' }, keyword: 'MỚI', sub: 'ra mắt' }],
+  ['kinetic_broll ngang', L, { type: 'kinetic_broll', t0: 1, t1: 4, layout: 'split', broll: { id: 'ai--neural--ember' }, keyword: 'điểm cộng', kw_t: 1.4 }],
+  ['kinetic_emoji', V, { type: 'kinetic_emoji', t0: 1, t1: 3.5, emojis: ['😱', '🤯', '⚡'], x: 540, y: 330, keep: false }],
+  ['news_lowerthird', V, { type: 'news_lowerthird', t0: 1, t1: 5, name: 'Tên của bạn', title: 'Chuyên viên tư vấn BĐS', tag: 'Phân tích' }],
+  ['news_lowerthird ngang', L, { type: 'news_lowerthird', t0: 1, t1: 5, name: 'Nguyễn Văn A', title: 'Phóng viên', size: 90 }],
+  ['news_headline', V, { type: 'news_headline', t0: 1, t1: 5, tag: 'Thị trường', text: 'Tiêu đề tin: khu vực nào đang được quan tâm? (mẫu)', sub: 'Số liệu cần dẫn nguồn' }],
+  ['mt_seoul_word', V, { type: 'mt_seoul_word', t0: 1, t1: 4, text: 'sương mù', family: 'serif', sub: 'mỗi sáng sớm', y: 600 }],
+  ['mt_seoul_word sans', V, { type: 'mt_seoul_word', t0: 1, t1: 4, text: 'không', family: 'sans', caps: true, sub: 'kẹt xe', sub_pos: 'above-left', y: 600 }],
+  ['mt_result_card', V, { type: 'mt_result_card', t0: 1, t1: 4, surface: 'navy', kicker: 'hôm nay mình kể về', big: 'TẤM VÉ CŨ' }],
+  ['mt_result_card viết tay', V, { type: 'mt_result_card', t0: 1, t1: 4, surface: 'kraft', kicker: 'mỗi chuyến đi giữ lại', script: 'một tờ giấy', note: 'và một nụ cười', stamp: { text: 'NGÀY 1', at: 1.4 } }],
   ['hf:cta-lockup ngang', L, { type: 'hf', block: 'cta-lockup', t0: 1, t1: 5, hideCaptions: true, vars: { action_line: 'Chốt đơn ngay', button_label: 'Đặt hàng', microcopy: 'Freeship hôm nay' } }],
 ];
 

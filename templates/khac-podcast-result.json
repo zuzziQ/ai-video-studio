@@ -1,5 +1,6 @@
 {
  "id": "khac-podcast-result",
+ "v": 2,
  "name": "Podcast RESULT ấm áp",
  "category": "khac",
  "aspect": "9:16",
@@ -49,13 +50,71 @@
    "t0": 0,
    "t1": 2.3,
    "surface": "navy",
-   "kicker": "hôm nay mình kể về",
-   "big": "TẤM VÉ CŨ",
-   "circle_at": 1.1
+   "kicker": "",
+   "big": "",
+   "grp": "mt_result_card_1",
+   "grp_name": "Thẻ kết quả",
+   "script": "",
+   "note": "",
+   "xpl": "mt_result_card"
+  },
+  {
+   "t0": 0,
+   "t1": 2.3,
+   "grp": "mt_result_card_1",
+   "grp_name": "Thẻ kết quả",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "hôm nay mình kể về",
+     "x": 360,
+     "y": 501,
+     "size": 40,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#FFFDF8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "mt_result_card"
+  },
+  {
+   "t0": 0,
+   "t1": 2.3,
+   "grp": "mt_result_card_1",
+   "grp_name": "Thẻ kết quả",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "TẤM VÉ CŨ",
+     "x": 360,
+     "y": 591.2,
+     "size": 104,
+     "lh": 1.1,
+     "weight": 900,
+     "color": "#FFFDF8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "mt_result_card"
   },
   {
    "type": "mt_polaroid",
-   "t0": 3.0,
+   "t0": 3,
    "t1": 6.2,
    "src": "media/top_dalat.jpg",
    "label": "Đà Lạt, 2019 (ví dụ)",
@@ -68,12 +127,71 @@
    "t0": 6.6,
    "t1": 8.9,
    "surface": "kraft",
-   "kicker": "mỗi chuyến đi giữ lại",
-   "script": "một tờ giấy",
+   "kicker": "",
+   "script": "",
    "stamp": {
     "text": "NGÀY 1",
     "at": 1.4
-   }
+   },
+   "grp": "mt_result_card_2",
+   "grp_name": "Thẻ kết quả",
+   "big": "",
+   "note": "",
+   "xpl": "mt_result_card"
+  },
+  {
+   "t0": 6.6,
+   "t1": 8.9,
+   "grp": "mt_result_card_2",
+   "grp_name": "Thẻ kết quả",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "mỗi chuyến đi giữ lại",
+     "x": 360,
+     "y": 499.3,
+     "size": 40,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#22252B",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "mt_result_card"
+  },
+  {
+   "t0": 6.6,
+   "t1": 8.9,
+   "grp": "mt_result_card_2",
+   "grp_name": "Thẻ kết quả",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "một tờ giấy",
+     "x": 360,
+     "y": 591.2,
+     "size": 76,
+     "lh": 1.55,
+     "weight": 400,
+     "color": "#1F3B8C",
+     "font": "'Pacifico','Be Vietnam Pro',cursive",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "mt_result_card"
   },
   {
    "type": "mt_prop_note",
@@ -121,10 +239,71 @@
    "t0": 17.8,
    "t1": 20.2,
    "surface": "navy",
-   "kicker": "còn bạn, bạn giữ",
-   "big": "KỶ NIỆM NÀO?",
+   "kicker": "",
+   "big": "",
    "captions": false,
-   "keep": true
+   "keep": true,
+   "grp": "mt_result_card_3",
+   "grp_name": "Thẻ kết quả",
+   "script": "",
+   "note": "",
+   "xpl": "mt_result_card"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "mt_result_card_3",
+   "grp_name": "Thẻ kết quả",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "còn bạn, bạn giữ",
+     "x": 360,
+     "y": 515.3,
+     "size": 40,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#FFFDF8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "mt_result_card"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "mt_result_card_3",
+   "grp_name": "Thẻ kết quả",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "KỶ NIỆM NÀO?",
+     "x": 360,
+     "y": 591.2,
+     "size": 78,
+     "lh": 1.1,
+     "weight": 900,
+     "color": "#FFFDF8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "mt_result_card"
   }
  ]
 }

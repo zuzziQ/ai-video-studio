@@ -319,7 +319,8 @@
       }
       const k = E.outBack(prog(lt, 0, .32), 2.4);
       const bobY = Math.sin(lt * 5) * 6, rot = Math.sin(lt * 3.2) * 7;
-      const main = emoji(list[0], x - size / 2, y - size / 2, size, `transform:translateY(${bobY.toFixed(1)}px) scale(${clamp(k, 0, 1.3).toFixed(3)}) rotate(${rot.toFixed(1)}deg)`);
+      // main:false (S31 M221, bộ rã): chỉ vẽ hạt bay, emoji giữa là sticker riêng
+      const main = s.main === false ? '' : emoji(list[0], x - size / 2, y - size / 2, size, `transform:translateY(${bobY.toFixed(1)}px) scale(${clamp(k, 0, 1.3).toFixed(3)}) rotate(${rot.toFixed(1)}deg)`);
       return { front: `<div class="abs full"${cidOf(s)} style="opacity:${out.toFixed(3)}">${parts}${main}</div>` };
     },
 
