@@ -1143,6 +1143,7 @@ function cropMove(e, dx, dy) {
 }
 window.addEventListener('mousemove', e => {
   if (!drag) return;
+  if (StageCore.releaseLost(e)) return endDrag(true); // S31 M229: mouseup không tới window (nhả ngoài cửa sổ…): nút đã nhả thì thôi kéo, không dời theo chuột rê
   const dx = (e.clientX - drag.sx) / K, dy = (e.clientY - drag.sy) / K;
   if (!drag.moved && Math.hypot(dx, dy) < 2) return;
   if (drag.marq) { drag.moved = true; const box = $('#stagebox').getBoundingClientRect(); marqUpdate((e.clientX - box.left) / K, (e.clientY - box.top) / K); return drawOverlay(); }
@@ -1169,11 +1170,12 @@ window.addEventListener('mousemove', e => {
   }
   needInit = true; build(); draw(); syncPosInputs();
 });
-window.addEventListener('mouseup', () => {
+// lost = kết thúc vì mất mouseup (mousemove buttons 0, mất focus): phần đã kéo vẫn ghi như mouseup, nhưng không coi là cú bấm đổi lớp
+function endDrag(lost = false) {
   const d = drag; drag = null; guides = null;
   if (d?.dup && !d.moved) { restore(undoStack.pop()); sel = compByCid(d.dup[0]) || null; multi = d.dup.slice(1).map(compByCid).filter(Boolean); renderList(); renderTimeline(); renderInspector(); drawOverlay(); return; } // ⌥ bấm không kéo: bỏ bản sao
   if (d?.marq) { marq = null; renderList(); renderTimeline(); renderInspector(); drawOverlay(); return; }
-  if (d && !d.moved && d.cyc) { // S20 M142: bấm (không kéo) lại đúng element đang chọn → lớp kế tiếp bên dưới tại điểm đó
+  if (!lost && d && !d.moved && d.cyc) { // S20 M142: bấm (không kéo) lại đúng element đang chọn → lớp kế tiếp bên dưới tại điểm đó
     const stack = GC() ? GC().cycleStack(pickAll(d.cyc.px, d.cyc.py), ingrp) : pickAll(d.cyc.px, d.cyc.py); // trong nhóm: chỉ phần của nhóm
     const nx = Layers.nextBelow(stack, sel);
     if (nx && nx !== sel) { cycUndo = { from: sel, to: nx, grp: ingrp, at: Date.now() }; select(nx); revealOnTimeline(nx); }
@@ -1188,7 +1190,9 @@ window.addEventListener('mouseup', () => {
     const bad = [sel, ...multi].flatMap(c => qcOf(c) || []);
     if (bad.length) toast(bad[0].msg + (bad.length > 1 ? ` (+${bad.length - 1})` : ''));
   }, 180);
-});
+}
+window.addEventListener('mouseup', () => endDrag());
+window.addEventListener('blur', () => { if (drag) endDrag(true); });
 function rotMove(e) {
   const o = sel.obj, box = $('#stagebox').getBoundingClientRect();
   if (!drag.moved) { touch(o, 'rot'); drag.moved = true; }
