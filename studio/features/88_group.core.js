@@ -99,7 +99,44 @@
     return out;
   }
 
-  const T = { gidOf, members, nameOf, scenesOf, selectionOf, bbox, scaleAbout, span, shiftTimes, trimTimes, newId, make, unmake, rename, cloneGroup, remapGroups, layerTree };
+  // S31 M223: đơn vị dời của một bước tự động (QC né mặt, Claude dời / cắt): scene i thuộc nhóm có ≥ 2 phần đang hiện → mọi chỉ số
+  // của nhóm đó (issue của một phần là issue của cả nhóm), không thì [i]. Scene ẩn không tính, không dời.
+  function unitOf(scenes, i) {
+    const s = (scenes || [])[i];
+    if (!s || !s.grp) return [i];
+    const idx = []; scenes.forEach((x, j) => { if (x && x.grp === s.grp && !x.hidden) idx.push(j); });
+    return idx.length > 1 && idx.includes(i) ? idx : [i];
+  }
+  // S31 M223: rã các scene module có bộ chuyển (X = engine/explode.js: has / explode) thành nhóm element, giữ thứ tự. pick(s) chọn scene
+  // được rã (recipe: _recipe, AI dựng giúp: _ai). Bỏ qua scene đã thuộc nhóm / đã là phần rã (xpl), lớp nền (_base), scene ẩn.
+  // Mỗi phần mang xpl = loại gốc và các cờ máy (keep) của scene gốc; id nhóm `<loại>_<n>` không trùng id đang có. Bộ chuyển lỗi
+  // (ném, trả rỗng, hay ra số không hữu hạn / thời gian ngược do tham số LLM lạ) thì giữ module như cũ.
+  // ctx: { W, H, brand, used: id nhóm đã có ngoài scenes (vd timeline giữ lại) }. Trả { scenes (mảng mới), n: số scene đã rã }.
+  const KEEP = ['_recipe', '_tpl', '_ai', '_auto', '_sheet', '_qc'];
+  const finite = o => (typeof o === 'number' ? Number.isFinite(o) : !o || typeof o !== 'object' || Object.values(o).every(finite));
+  const sane = e => e && typeof e === 'object' && typeof e.type === 'string' && Number.isFinite(e.t0) && Number.isFinite(e.t1) && e.t1 > e.t0 && finite(e);
+  function explodeAll(scenes, X, ctx, pick, keep = KEEP) {
+    const { used: used0, ...cx } = ctx || {};
+    const list = scenes || [], out = [], used = new Set([...list.map(s => s && s.grp), ...(used0 || [])].filter(Boolean));
+    let n = 0;
+    for (const s of list) {
+      const ok = s && X && !s.grp && !s.xpl && !s._base && !s.hidden && (!pick || pick(s)) && X.has(s);
+      let r = null;
+      if (ok) {
+        let k = 1; while (used.has(`${s.type}_${k}`)) k++;
+        const grp = `${s.type}_${k}`;
+        try { r = X.explode(s, { ...cx, grp }); } catch (e) { r = null; }
+        if (r && r.ok && Array.isArray(r.elements) && r.elements.length && r.elements.every(sane)) used.add(grp); else r = null;
+      }
+      if (!r) { out.push(s); continue; }
+      n++;
+      const tags = {}; for (const k of keep) if (s[k] !== undefined) tags[k] = s[k];
+      for (const e of r.elements) out.push({ ...e, ...tags, xpl: s.type });
+    }
+    return { scenes: out, n };
+  }
+
+  const T = { gidOf, members, nameOf, scenesOf, selectionOf, bbox, scaleAbout, span, shiftTimes, trimTimes, newId, make, unmake, rename, cloneGroup, remapGroups, layerTree, unitOf, explodeAll };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.GroupCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

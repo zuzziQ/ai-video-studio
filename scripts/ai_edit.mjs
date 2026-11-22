@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { EXPLODE } from './explode_load.mjs'; // S31 M223: engine/explode.js + engine/explode/*.js
 import { findChrome } from './platform.mjs';
 import { launchChrome } from './chrome_profile.mjs';
 import { runLLM, askJSON, parseLooseJSON } from './llm.mjs';
@@ -28,6 +29,7 @@ const r2 = v => Math.round(v * 100) / 100;
 const BeatsCore = createRequire(import.meta.url)('../studio/features/33_beats.core.js');
 const FxTrackCore = createRequire(import.meta.url)('../studio/features/81_fxtrack.core.js'); // S28 M210: hiệu ứng theo nhịp
 const ProductsCore = createRequire(import.meta.url)('../studio/features/53_products.core.js'); // M18: graphic sản phẩm theo hồ sơ
+const GroupCore = createRequire(import.meta.url)('../studio/features/88_group.core.js'); // S31 M223: graphic AI thành nhóm element
 // S28 M210: phách mạnh (giờ video) của nền nhạc người dùng có nhịp (Studio → tab Nhịp); AI dựng giữ nền đó nên cảnh hít vào phách mạnh
 export function beatGrid(tl) {
   const m = tl?.audio?.music || [];
@@ -423,6 +425,18 @@ export function validate(raw, { tl, caps, cat, lib, o, script }) {
     ...(script ? { script: { marks: marks.length, missing: miss.map(m => ({ kind: m.kind, text: m.text, t0: m.t0 })) } } : {}) };
 }
 
+// S31 M223: graphic AI đặt (_ai, không theo kịch bản) là module có bộ chuyển (engine/explode.js) → nhóm element, tên nhóm dễ đọc
+// (grp_name của bộ chuyển), mỗi phần giữ _ai; id nhóm không trùng nhóm đang có trên timeline. Loại chưa có bộ chuyển, lớp nền
+// (_base) và cảnh theo kịch bản (_sheet: báo cáo kịch bản đếm theo cảnh) giữ như cũ. Chạy sau shortenCuts (cuts trỏ vào scene
+// module) và trước placePlan (QC né mặt dời cả nhóm). Trả số graphic đã rã.
+export function explodePlan(plan, tl) {
+  if (!plan || !Array.isArray(plan.scenes)) return 0;
+  const [W, H] = designOf(tl), used = (tl.scenes || []).map(s => s && s.grp).filter(Boolean);
+  const r = GroupCore.explodeAll(plan.scenes, EXPLODE, { W, H, brand: tl.brand || {}, used }, s => s._ai && s._sheet == null);
+  if (r.n) plan.scenes = r.scenes;
+  return r.n;
+}
+
 // S19 M134: chính tả đã học "sai → đúng" (từng từ, không phân biệt hoa thường, giữ dấu câu hai đầu). Trả số từ đã sửa.
 export function applyDict(caps, dict) {
   const m = new Map((Array.isArray(dict) ? dict : []).filter(e => e && typeof e.from === 'string' && typeof e.to === 'string' && !/\s/.test(e.from)).map(e => [e.from.normalize('NFC').toLocaleLowerCase('vi'), e.to]));
@@ -635,6 +649,8 @@ async function main() {
       if (k) Object.assign(m, { file: k.file, kho: k.kho, title: k.title });
     }
   } catch (e) { console.log('Kho: bỏ qua nhạc Kho (' + e.message + ')'); }
+  const nx = args.includes('--no-explode') ? 0 : explodePlan(plan, tl);
+  if (nx) console.log(`rã ${nx} graphic thành nhóm element`);
   // S13 · M104: render the plan once and move graphics off the speaking face / captions / unsafe edges before it is applied
   if (!args.includes('--no-place')) {
     say(.93, 'Đặt graphic né mặt, phụ đề và mép khung');

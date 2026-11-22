@@ -31,7 +31,9 @@ import { deliverProject } from './kho_deliver.mjs';
 import { recordExport, updateExport } from './exports_log.mjs';
 import { applyScript, loadScriptArg, readScript, writeScript } from './script_doc.mjs';
 import { createRequire } from 'node:module';
+import { EXPLODE } from './explode_load.mjs'; // S31 M223: engine/explode.js + engine/explode/*.js
 const ProductsCore = createRequire(import.meta.url)('../studio/features/53_products.core.js'); // M18: graphic sản phẩm theo hồ sơ
+const GroupCore = createRequire(import.meta.url)('../studio/features/88_group.core.js'); // S31 M223: recipe → nhóm element
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const S = f => path.join(SKILL, 'scripts', f);
@@ -151,6 +153,8 @@ async function applyTemplate(dir, id) {
     await pg.goto(pathToFileURL(path.join(SKILL, 'engine/index.html')).href, { waitUntil: 'domcontentloaded' });
     const out = await pg.evaluate((t, tp, c) => { const x = { ...t, captions: c }; window.applyTemplate(x, tp, c, x.title || tp.title || ''); delete x.captions; return x; }, tl, tpl, caps);
     if (errs.length) throw new Error(errs.join(' | '));
+    // S31 M223: graphic của recipe có bộ chuyển → nhóm element, như Studio (studio/library.js explodeRecipe)
+    if (tpl.use_recipe !== false) { const [W, H] = out.design || ((out.height || 1920) > (out.width || 1080) ? [720, 1280] : [1280, 720]); const r = GroupCore.explodeAll(out.scenes || [], EXPLODE, { W, H, brand: out.brand || {} }, s => s._recipe && !s._tpl); if (r.n) out.scenes = r.scenes; }
     saveTL(dir, out, caps, capFile);
     return `${tpl.name || id}: ${out.scenes?.length || 0} cảnh`;
   } finally { await b.close(); }
