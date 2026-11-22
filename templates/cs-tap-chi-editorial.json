@@ -35,12 +35,157 @@
  },
  "scenes": [
   {
-   "type": "sh_chapter",
    "t0": 0,
    "t1": 2.4,
-   "num": "PHẦN 1",
-   "title": "Điều *không ai nói*",
-   "mode": "full"
+   "grp": "sh_chapter_1",
+   "grp_name": "Chương PHẦN 1",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Trang giấy",
+    "w": 720,
+    "h": 1280,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      }
+     }
+    ]
+   },
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "sh_chapter_1",
+   "grp_name": "Chương PHẦN 1",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "01",
+     "x": 360,
+     "y": 590.7,
+     "size": 380,
+     "lh": 1,
+     "weight": 400,
+     "color": "rgba(209,63,52,0.13)",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "sh_chapter_1",
+   "grp_name": "Chương PHẦN 1",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "PHẦN 1",
+     "x": 360,
+     "y": 540.3,
+     "size": 24,
+     "lh": 1.5,
+     "weight": 700,
+     "color": "@primary",
+     "font": "@font",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "sh_chapter_1",
+   "grp_name": "Chương PHẦN 1",
+   "type": "celem",
+   "card": {
+    "x": 300,
+    "y": 574.3,
+    "w": 120,
+    "h": 2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 120,
+    "h": 2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 2,
+      "fill": "#262626",
+      "opacity": 0.7,
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "anim_delay": 0.35,
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "sh_chapter_1",
+   "grp_name": "Chương PHẦN 1",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Điều không ai nói",
+     "x": 360,
+     "y": 638,
+     "w": 620,
+     "align": "center",
+     "size": 62,
+     "lh": 1.28,
+     "weight": 600,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "sh_chapter"
   },
   {
    "t0": 5.2,
@@ -337,17 +482,418 @@
    "xpl": "sh_quote"
   },
   {
-   "type": "sh_chapter",
    "t0": 15.4,
    "t1": 17.4,
-   "num": "PHẦN 2",
-   "title": "Làm *ngay hôm nay*"
+   "grp": "sh_chapter_2",
+   "grp_name": "Chương PHẦN 2",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Trang giấy",
+    "w": 720,
+    "h": 1280,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      }
+     }
+    ]
+   },
+   "xpl": "sh_chapter"
   },
   {
-   "type": "sh_cta",
+   "t0": 15.4,
+   "t1": 17.4,
+   "grp": "sh_chapter_2",
+   "grp_name": "Chương PHẦN 2",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 15.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "02",
+     "x": 360,
+     "y": 590.7,
+     "size": 380,
+     "lh": 1,
+     "weight": 400,
+     "color": "rgba(209,63,52,0.13)",
+     "font": "'DM Serif Display','Playfair Display',Georgia,serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 15.4,
+   "t1": 17.4,
+   "grp": "sh_chapter_2",
+   "grp_name": "Chương PHẦN 2",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 15.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "PHẦN 2",
+     "x": 360,
+     "y": 540.3,
+     "size": 24,
+     "lh": 1.5,
+     "weight": 700,
+     "color": "@primary",
+     "font": "@font",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 15.4,
+   "t1": 17.4,
+   "grp": "sh_chapter_2",
+   "grp_name": "Chương PHẦN 2",
+   "type": "celem",
+   "card": {
+    "x": 300,
+    "y": 574.3,
+    "w": 120,
+    "h": 2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch",
+    "w": 120,
+    "h": 2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 2,
+      "fill": "#262626",
+      "opacity": 0.7,
+      "in": "grow_x",
+      "dur": 0.5
+     }
+    ]
+   },
+   "anim_delay": 0.35,
+   "xpl": "sh_chapter"
+  },
+  {
+   "t0": 15.4,
+   "t1": 17.4,
+   "grp": "sh_chapter_2",
+   "grp_name": "Chương PHẦN 2",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 15.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Làm ngay hôm nay",
+     "x": 360,
+     "y": 638,
+     "w": 620,
+     "align": "center",
+     "size": 62,
+     "lh": 1.28,
+     "weight": 600,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "sh_chapter"
+  },
+  {
    "t0": 17.8,
    "t1": 20.2,
-   "keep": true
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 707,
+    "w": 600,
+    "h": 278
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ kêu gọi",
+    "w": 600,
+    "h": 278,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 278,
+      "r": 22,
+      "fill": {
+       "from": "#f7f2e9",
+       "to": "#ebe1d4",
+       "angle": 180
+      },
+      "shadow": {
+       "x": 0,
+       "y": 22,
+       "blur": 44,
+       "color": "rgba(29,18,8,.34)"
+      }
+     }
+    ]
+   },
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "NẾU VIDEO CÓ ÍCH VỚI BẠN",
+     "x": 360,
+     "y": 750.5,
+     "size": 18,
+     "lh": 1.5,
+     "weight": 700,
+     "color": "@accent",
+     "font": "@font",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Lưu lại & chia sẻ cho người cần nhé",
+     "x": 360,
+     "y": 824,
+     "w": 528,
+     "align": "center",
+     "size": 40,
+     "lh": 1.3,
+     "weight": 600,
+     "color": "@dark",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 96,
+    "y": 898,
+    "w": 256,
+    "h": 59
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút 1",
+    "w": 256,
+    "h": 59,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 59,
+      "fill": "#D13F34"
+     }
+    ]
+   },
+   "anim_delay": 0.35,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "sticker",
+   "src": "🔖",
+   "t": 17.8,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "x": 171.8,
+   "y": 927.5,
+   "size": 28,
+   "anim_delay": 0.5,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Lưu lại",
+     "x": 198.8,
+     "y": 927.5,
+     "align": "left",
+     "size": 24,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F4EDE2",
+     "font": "@font",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 368,
+    "y": 898,
+    "w": 256,
+    "h": 59
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút 2",
+    "w": 256,
+    "h": 59,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 59,
+      "fill": "#D13F34"
+     }
+    ]
+   },
+   "anim_delay": 0.67,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "sticker",
+   "src": "📤",
+   "t": 17.8,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "x": 443.8,
+   "y": 927.5,
+   "size": 28,
+   "anim_delay": 0.82,
+   "xpl": "sh_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "sh_cta_1",
+   "grp_name": "Kêu gọi",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Chia sẻ",
+     "x": 470.8,
+     "y": 927.5,
+     "align": "left",
+     "size": 24,
+     "lh": 1.3,
+     "weight": 700,
+     "color": "#F4EDE2",
+     "font": "@font",
+     "anim_delay": 0.82
+    }
+   ],
+   "xpl": "sh_cta"
   }
  ]
 }

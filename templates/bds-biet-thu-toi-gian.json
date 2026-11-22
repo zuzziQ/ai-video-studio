@@ -466,22 +466,122 @@
    "t0": 14.4,
    "t1": 17.6,
    "dip": false,
-   "items": [
+   "items": [],
+   "grp": "luxury_labels_1",
+   "grp_name": "Nhãn hai bên",
+   "xpl": "luxury_labels"
+  },
+  {
+   "t0": 14.4,
+   "t1": 17.6,
+   "grp": "luxury_labels_1",
+   "grp_name": "Nhãn hai bên",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
     {
+     "t": 14.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "hồ bơi",
      "x": 60,
-     "y": 680,
-     "l1": "hồ bơi",
-     "l2": "riêng",
-     "t": 14.7
-    },
-    {
-     "x": 660,
-     "y": 680,
-     "l1": "bến du thuyền",
-     "l2": "nội khu",
-     "t": 15.4
+     "align": "left",
+     "y": 699.6,
+     "size": 40,
+     "lh": 0.98,
+     "weight": 800,
+     "color": "#F5F5F5",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.3
     }
-   ]
+   ],
+   "xpl": "luxury_labels"
+  },
+  {
+   "t0": 14.4,
+   "t1": 17.6,
+   "grp": "luxury_labels_1",
+   "grp_name": "Nhãn hai bên",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 14.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "riêng",
+     "x": 60,
+     "align": "left",
+     "y": 734.9,
+     "size": 28,
+     "lh": 0.98,
+     "weight": 500,
+     "color": "rgba(245,245,245,.9)",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "luxury_labels"
+  },
+  {
+   "t0": 14.4,
+   "t1": 17.6,
+   "grp": "luxury_labels_1",
+   "grp_name": "Nhãn hai bên",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 14.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "bến du thuyền",
+     "x": 660,
+     "align": "right",
+     "y": 699.6,
+     "size": 40,
+     "lh": 0.98,
+     "weight": 800,
+     "color": "#F5F5F5",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1
+    }
+   ],
+   "xpl": "luxury_labels"
+  },
+  {
+   "t0": 14.4,
+   "t1": 17.6,
+   "grp": "luxury_labels_1",
+   "grp_name": "Nhãn hai bên",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 14.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "nội khu",
+     "x": 660,
+     "align": "right",
+     "y": 734.9,
+     "size": 28,
+     "lh": 0.98,
+     "weight": 500,
+     "color": "rgba(245,245,245,.9)",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.05
+    }
+   ],
+   "xpl": "luxury_labels"
   }
  ]
 }
