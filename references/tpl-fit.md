@@ -9,8 +9,10 @@ HyperFrames…), ảnh là ảnh mẫu trong `examples/media`, thời điểm l�
    Mẫu có `"fit": false` thì bỏ qua bước này.
 2. `POST /api/tplfit {claude=true, images=true, model}` → job `tplfit` (`studio/routes/27_tplfit.mjs`):
    - dự án chưa có phụ đề → tự tạo lời thoại (whisper small, cùng hàm `transcribe()` của `25_transcribe.mjs`);
-   - snapshot vào `.studio/history/*_tplfit.json`, rồi `fitProject()` sửa `timeline.json` tại chỗ (+ `.bak`).
-3. Studio `reload()`; một ⌘Z hoàn tác cả mẫu lẫn phần bám lời thoại. Tab **Dự án** có nút **Bám lời thoại** để chạy lại.
+   - snapshot vào `.studio/history/*_tplfit.json`, rồi `fitProject(…, { onEarly })` chạy hai pha (S31 M225): canh giờ tự động ghi
+     `timeline.json` (+ `.bak`) rồi `job.unlocked = true` (khay việc tải lại dự án và mở sửa timeline); Claude, ảnh, từ khoá phụ đề
+     chạy không khoá và trả `job.out.patch` thay vì ghi đĩa.
+3. Studio gộp bản vá vào scene còn y như lúc canh giờ (`27_tplfit.core.js` `merge`: dấu vân tay; scene đã sửa giữ bản người dùng, nhóm `grp` gộp hoặc bỏ nguyên khối, không đổi `grp` / `grp_name` / `xpl`) rồi lưu; ⌘Z hoàn tác phần gộp. Tab **Dự án** có nút **Bám lời thoại** để chạy lại.
 4. Tự lái (`autopilot.mjs`, bot Telegram, thư mục theo dõi): hồ sơ có `template` → áp mẫu rồi `fitProject()` luôn.
 
 ## `fitProject(dir, {claude, model, images, dry, say})`

@@ -76,8 +76,10 @@
     return { phase: 'err', tone: 'err', line: card.result?.text || stepLine(j) || 'Chưa xong', pct: pct(j), canStop: false };
   }
   // Khoá sửa timeline khi còn thẻ đang chạy mà đặt lock (AI dựng, áp gợi ý QC): xuất video không khoá (server render bản đã lưu).
-  const locked = cards => cards.some(c => c.lock && (c.phase || phaseOf(c.job?.state)) === 'run');
-  const lockTitle = cards => (cards.find(c => c.lock && (c.phase || phaseOf(c.job?.state)) === 'run') || {}).title || '';
+  // S31 M225: việc tự nhả khoá giữa chừng (job.unlocked, vd. Bám lời thoại sau bước canh giờ) thì phần sau không khoá nữa.
+  const holds = c => c.lock && !c.job?.unlocked && (c.phase || phaseOf(c.job?.state)) === 'run';
+  const locked = cards => cards.some(holds);
+  const lockTitle = cards => (cards.find(holds) || {}).title || '';
   // Việc thứ hai khi đang có việc → toast thay hộp lỗi
   const busyMessage = name => `Đang chạy: ${name || 'một việc khác'} (bấm chuông việc nền)`;
   const exportNote = 'Đang xuất bản lúc bấm Xuất: sửa tiếp sẽ vào lần xuất sau';

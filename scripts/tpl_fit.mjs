@@ -15,6 +15,9 @@ import { loadProject, callClaude, parseJson } from './ai_edit.mjs';
 import { sentences, search as stockSearch, fetchMedia } from './ai_broll.mjs';
 import { keywordsOf, queriesOf, rankImages, slotOrientation, mediaHashes, fileHash, dropMedia } from './fit_images.mjs';
 import { readScript, scriptMarks, scriptPrompt } from './script_doc.mjs';
+import { createRequire } from 'node:module';
+
+const TplFitCore = createRequire(import.meta.url)('../studio/features/27_tplfit.core.js'); // S31 M225: dấu vân tay scene cho bản vá
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const r2 = v => Math.round(v * 100) / 100;
@@ -122,8 +125,12 @@ const NUM = /\d+(?:[.,]\d+)?\s*(?:%|tỷ|triệu|nghìn|k|đ|m²|năm|ngày|gi�
 const FRAME = (s, dur) => s.keep || s.t1 - s.t0 >= dur * .4;
 function mine(s) { return (s._tpl || s._recipe) && !s._orig && !s._auto; }
 
-// onProc / cancelled: from a Studio job, so 'Dừng' stops the model call and does not fall back to the automatic fit
-export async function fitProject(src, { claude = false, model = 'sonnet', images = true, dry = false, say = () => {}, onProc, cancelled = () => false } = {}) {
+// onProc / cancelled: from a Studio job, so 'Dừng' stops the model call and does not fall back to the automatic fit.
+// S31 M225 onEarly (Studio, route 27_tplfit): chạy hai pha để không khoá timeline suốt lúc Claude viết chữ / tìm ảnh. Pha 1 canh giờ
+// (tự động, không Claude) rồi ghi timeline.json và gọi onEarly() (route nhả khoá). Pha 2 làm như cũ trên bản trong bộ nhớ nhưng KHÔNG
+// ghi timeline.json / captions nữa: sum.patch = { scenes: [{ k, fp, scene }], hl: [{ c, w, word }] } để trình duyệt gộp vào scene
+// còn y như pha 1 (studio/features/27_tplfit.core.js merge). Không có onEarly (autopilot, CLI) thì ghi một lần lúc xong như trước.
+export async function fitProject(src, { claude = false, model = 'sonnet', images = true, dry = false, say = () => {}, onProc, cancelled = () => false, onEarly = null } = {}) {
   const { dir, tlFile, tl, caps } = loadProject(src);
   if (!caps.length) throw new Error('Dự án chưa có lời thoại (phụ đề) — cần tạo lời thoại trước.');
   const dur = tl.duration, sents = sentences(caps);
@@ -137,6 +144,18 @@ export async function fitProject(src, { claude = false, model = 'sonnet', images
   if (!scenes.length) { say(1, 'Không có cảnh mẫu cần bám lời thoại'); return sum; }
   const info = scenes.map((s, i) => ({ i, s, fixed: FRAME(s, dur), texts: textSlots(s), imgs: images ? imageSlots(s, samples) : [] })).filter(x => !x.fixed || x.texts.length || x.imgs.length);
   const wordT = (c, w) => { const cap = caps[+c]; if (!cap) return null; const ws = cap.words; return (ws[Math.min(ws.length - 1, Math.max(0, +w || 0))] || {}).s ?? cap.t0; };
+
+  // 0. (S31 M225) pha 1: canh giờ tự động trên một bản sao, ghi đĩa, nhả khoá. Chỉ dời t0/t1 (nhóm grp chung một ánh xạ, fitTimes).
+  let fpA = null;
+  if (onEarly && !dry) {
+    const tlA = JSON.parse(JSON.stringify(tl)), scA = (tlA.scenes || []).filter(mine).sort((a, b) => a.t0 - b.t0);
+    say(.05, 'Canh thời điểm từng cảnh theo câu nói');
+    fitTimes(scA, info.map(x => ({ ...x, s: scA[x.i] })), { starts: sents.map(s => s.t0), dur, wordT });
+    fs.copyFileSync(tlFile, tlFile + '.bak');
+    fs.writeFileSync(tlFile, JSON.stringify(tlA, null, 1));
+    fpA = tlA.scenes.map(TplFitCore.fp);
+    await onEarly();
+  }
 
   // 1. ask Claude (optional) ------------------------------------------------------------
   let plan = null;
@@ -293,13 +312,17 @@ Chỉ trả về DUY NHẤT một object JSON:
   }
 
   // 5. caption keywords --------------------------------------------------------------------
+  const newHl = []; // S31 M225: chỉ từ pha 2 mới nhấn (từ người dùng vừa bỏ nhấn không bị nhấn lại)
   for (const h of Array.isArray(plan?.hl) ? plan.hl : []) {
     const c = caps[+h.c]; if (!c) continue;
-    for (const w of (Array.isArray(h.w) ? h.w : [h.w]).slice(0, 2)) if (c.words[+w]) { c.words[+w].hl = true; sum.hl++; }
+    for (const w of (Array.isArray(h.w) ? h.w : [h.w]).slice(0, 2)) if (c.words[+w]) { if (!c.words[+w].hl) newHl.push({ c: +h.c, w: +w, word: c.words[+w].w }); c.words[+w].hl = true; sum.hl++; }
   }
 
   for (const s of scenes) s._fit = true;
-  if (!dry) {
+  if (fpA) {
+    // pha 2 không ghi đĩa: bản vá cho trình duyệt (người dùng có thể đang sửa timeline)
+    sum.patch = { scenes: scenes.map(s => { const k = tl.scenes.indexOf(s); return { k, fp: fpA[k], scene: s }; }), hl: newHl };
+  } else if (!dry) {
     fs.copyFileSync(tlFile, tlFile + '.bak');
     if (sum.hl) { const capFile = typeof tl.captions === 'string' ? tl.captions : 'work/captions.json'; fs.mkdirSync(path.dirname(path.join(dir, capFile)), { recursive: true }); fs.writeFileSync(path.join(dir, capFile), JSON.stringify(caps, null, 1)); tl.captions = capFile; }
     fs.writeFileSync(tlFile, JSON.stringify(tl, null, 1));
