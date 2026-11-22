@@ -1,6 +1,7 @@
 // "Bám lời thoại" (scripts/tpl_fit.mjs, references/tpl-fit.md): run right after a template is applied in the Studio.
 //   POST /api/tplfit {claude=true, images=true, model} → job "tplfit": creates captions first when the project has none
 //        (whisper large-v3-turbo, same as 25_transcribe), then rewrites the template's scenes from the speech. job.out = summary.
+//        S31 M225: timeline chỉ khoá tới khi canh giờ xong (job.unlocked = true); chữ / ảnh trả về job.out.patch, trình duyệt gộp.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -25,7 +26,9 @@ export default ctx => async (req, res, p) => {
     const { fitProject } = await import(pathToFileURL(path.join(ctx.SKILL, 'scripts/tpl_fit.mjs')).href);
     const k0 = made ? .6 : 0;
     const sum = await fitProject(ctx.project.tlFile, { claude: b.claude !== false, model: b.model || 'sonnet', images: b.images !== false,
-      say: (pr, s) => { job.progress = k0 + (1 - k0) * pr; job.step = s; }, onProc: p => { job.proc = p; }, cancelled: () => !!job.cancelled });
+      say: (pr, s) => { job.progress = k0 + (1 - k0) * pr; job.step = s; }, onProc: p => { job.proc = p; }, cancelled: () => !!job.cancelled,
+      // S31 M225: canh giờ đã ghi timeline.json → nhả khoá (05_jobs tải lại dự án rồi mở sửa); chữ Claude / ảnh về sau trong job.out.patch
+      onEarly: () => { job.unlocked = true; } });
     job.out = { ...sum, transcribed: made };
     job.step = sum.fit ? `Xong: ${sum.texts} chữ, ${sum.images} ảnh theo lời thoại` : 'Không có cảnh mẫu cần bám lời thoại — áp một mẫu trước';
   }, {});

@@ -174,6 +174,13 @@
     S.modal(`<h3><i class="ti ti-file-text"></i> Log</h3><p>${esc(J.stepLine(j) || '')}</p><pre>${esc(lines.join('\n') || '(log trống)')}</pre><div class="actions"><button onclick="closeModal()">Đóng</button></div>`);
   }
 
+  // S31 M225: server nhả khoá giữa chừng (job.unlocked: phần đầu đã ghi timeline.json) → tải lại dự án TRƯỚC rồi mới mở khoá, để sửa
+  // của người dùng không bị lần tải lại này xoá. onUnlock riêng của tính năng thay tải lại mặc định. Tải lại lỗi → còn khoá, lượt sau thử lại.
+  // → true (vừa mở), false (lỗi, giữ khoá), null (không có gì để làm)
+  async function unlockOnce(c, j, o) {
+    if (!j?.unlocked || !c.lock || c.unl) return null;
+    try { await (o.onUnlock ? o.onUnlock(j) : S.TL && S.reload()); c.unl = true; return true; } catch (e) { console.error(e); return false; }
+  }
   // Theo dõi một việc server đã nhận (gọi sau khi POST trả ok). → Promise<{ok, job}> khi việc dừng (done / error / cancelled)
   function track(o = {}) {
     const c = { id: 'j' + (++seq), kind: o.kind || 'job', title: o.title || 'Việc nền', lock: !!o.lock, note: o.note || '', phase: 'run', job: { state: 'running', step: 'Bắt đầu', progress: 0, log: '' }, acts: [], result: null };
@@ -182,7 +189,15 @@
     return new Promise(done => {
       const tick = async () => {
         let j = null; try { j = await S.api('/api/job'); } catch { /* mất kết nối thoáng qua: thử lại */ }
-        if (!j || j.state === 'running') { if (j) { c.job = j; patch(c); paintBell(); } return setTimeout(tick, 700); }
+        if (!j || j.state === 'running') {
+          // S31 M225: server nhả khoá giữa chừng (job.unlocked: phần đầu đã ghi timeline.json) → tải lại dự án TRƯỚC rồi mới mở khoá,
+          // để sửa của người dùng không bị lần tải lại này xoá. onUnlock riêng của tính năng thay cho tải lại mặc định.
+          const unl = await unlockOnce(c, j, o);
+          if (j) { c.job = unl === false ? { ...j, unlocked: false } : j; patch(c); paintBell(); }
+          if (unl) syncLock();
+          return setTimeout(tick, 700);
+        }
+        await unlockOnce(c, j, o); // nhả khoá rồi xong ngay giữa hai lượt hỏi
         c.job = j; c.phase = J.phaseOf(j.state); syncLock(); // mở khoá trước onDone: onDone còn gọi saveNow()
         let res = null;
         try {

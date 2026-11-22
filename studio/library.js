@@ -269,11 +269,14 @@ function explodeRecipe(TL, tpl) {
 async function applyTemplate(tpl) {
   // S31 M216: việc nền khoá timeline (Bám lời thoại của mẫu trước, AI dựng…) → nói rõ vì sao chưa áp, mở khay việc, không chỉ toast ngắn
   const J = window.Studio?.jobs;
-  if (J?.locked()) {
+  // S31 M225: Bám lời thoại của mẫu trước đã nhả khoá nhưng còn chờ Claude: áp mẫu mới thì chữ của lượt đó không vào được, và lượt mới
+  // không chạy được (server một việc một lúc) → cũng chặn, nói rõ.
+  const fitting = J?.cards?.().some(c => c.kind === 'tplfit' && (c.phase || '') === 'run');
+  if (J?.locked() || fitting) {
     const run = J.running() || 'một việc nền';
     J.show();
     modal(`<h3><i class="ti ti-lock"></i> Chưa áp được mẫu “${esc(tpl.name || tpl.id)}”</h3>
-      <p>Đang chạy <b>${esc(run)}</b>. Việc này ghi lại timeline lúc xong (Bám lời thoại thường mất 1–3 phút) nên Studio tạm khoá sửa timeline, áp mẫu mới bây giờ sẽ bị ghi đè.</p>
+      <p>Đang chạy <b>${esc(run)}</b>. ${J.locked() ? 'Việc này đang ghi lại timeline nên Studio tạm khoá sửa timeline, áp mẫu mới bây giờ sẽ bị ghi đè.' : 'Claude đang viết chữ cho mẫu trước (timeline vẫn sửa được). Áp mẫu mới bây giờ thì mẫu mới không bám lời thoại được.'}</p>
       <p class="muted">Theo dõi hoặc bấm Dừng ở khay việc (đã mở). Xong thì bấm “Dùng mẫu” lại.</p>
       <div class="actions"><button class="primary" onclick="closeModal()">OK</button></div>`);
     return;

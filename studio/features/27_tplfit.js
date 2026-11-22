@@ -10,7 +10,9 @@
   css.textContent = `.tf-p { margin: 0 0 var(--space-2); } .tf-el { font-size: var(--text-2xs); margin-top: var(--space-1); }`;
   document.head.appendChild(css);
   let busy = false;
-  // S26 M186: chạy nền trong khay việc, không hộp chờ giữa màn hình. Server ghi lại timeline.json lúc xong → khoá sửa timeline tới khi xong.
+  // S26 M186: chạy nền trong khay việc, không hộp chờ giữa màn hình. S31 M225: chỉ khoá tới khi server canh giờ xong (vài giây, job.unlocked:
+  // 05_jobs tải lại dự án rồi mở sửa). Chữ Claude + ảnh về sau trong job.out.patch: gộp vào timeline đang mở, chỉ scene người dùng chưa
+  // sửa (TplFitCore.merge, nhóm grp gộp nguyên khối), rồi lưu. Server cũ không có bản vá thì tải lại từ đĩa như trước.
   // Xong thì thẻ ghi tóm tắt; còn lưu ý (Claude lỗi, thiếu key ảnh, chỗ lời thoại không nhắc tới) thì nút "Xem chi tiết" mở hộp.
   S.fitTemplate = async (tpl, o = {}) => {
     if (busy) return;
@@ -23,9 +25,24 @@
     return t;
   };
   const fail = j => ({ text: `${j.step || 'Chưa làm mẫu khớp lời thoại được'}. Mẫu đã được áp dụng nhưng chữ và ảnh vẫn là nội dung mẫu: kiểm tra video có tiếng nói rồi bấm “Bám lời thoại” ở tab Dự án để thử lại.` });
+  // → số scene bỏ vì người dùng đã sửa trong lúc Claude chạy
+  function applyPatch(x) {
+    if (!x.patch) return S.reload().then(() => 0);
+    const C = window.TplFitCore, tl = S.TL;
+    if (!C || !tl) return Promise.resolve(0);
+    // thử trên bản sao: không có gì để gộp thì không đẩy bước hoàn tác, không đánh dấu chưa lưu
+    const sc = JSON.parse(JSON.stringify(tl.scenes, (k, v) => (k === 'cid' ? undefined : v))), cap = JSON.parse(JSON.stringify(S.CAP || [], (k, v) => (k === 'cid' ? undefined : v)));
+    const r = C.merge(sc, cap, x.patch);
+    if (!r.applied && !r.hl) return Promise.resolve(r.skipped);
+    S.pushUndo();
+    C.merge(tl.scenes, S.CAP, x.patch);
+    S.changed(true);
+    return Promise.resolve(S.saveNow()).then(() => r.skipped);
+  }
   async function done(j) {
-    await S.reload();
     const x = j.out || {}, miss = [...new Set(x.missing || [])];
+    const kept = await applyPatch(x);
+    if (kept) miss.unshift(`${kept} cảnh bạn đã sửa trong lúc chạy: giữ bản của bạn, không thay chữ / ảnh`);
     const tr = x.transcribed ? `Đã tạo lời thoại (${x.transcribed.words} từ). ` : '';
     // nothing from a template on the timeline: say so instead of "khớp: 0 chữ, 0 ảnh, 0 cảnh" (no model call happened)
     if (!x.fit) return { text: `${tr}Chưa có cảnh mẫu để bám lời thoại: chọn một mẫu ở panel Mẫu rồi bấm “Dùng mẫu”, mẫu sẽ tự bám lời thoại.`, toast: 'Chưa có cảnh mẫu để bám lời thoại' };
