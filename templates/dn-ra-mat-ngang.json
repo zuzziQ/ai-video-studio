@@ -1,5 +1,6 @@
 {
  "id": "dn-ra-mat-ngang",
+ "v": 2,
  "name": "Ra mắt sản phẩm (ngang)",
  "category": "doanhnghiep",
  "aspect": "16:9",
@@ -42,15 +43,116 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "headline-slam",
    "t0": 0,
    "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền tiêu đề",
+    "w": 1280,
+    "h": 720,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "fill": "#101216"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "text": "Sản phẩm mới đã có mặt",
-    "accent_word_index": 1
-   }
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 0.88,
+     "weight": 900,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "Sản",
+     "x": 366.1,
+     "y": 360,
+     "size": 52.6,
+     "color": "#F7F8FA",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 0.88,
+     "weight": 900,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "phẩm",
+     "x": 511.8,
+     "y": 360,
+     "size": 52.6,
+     "color": "#B895FF",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.6,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 0.88,
+     "weight": 900,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "mới đã có mặt",
+     "x": 785.7,
+     "y": 360,
+     "size": 52.6,
+     "color": "#F7F8FA",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",

@@ -45,17 +45,149 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "titlecard-lockup",
    "t0": 0,
    "t1": 3.4,
-   "y": 640,
+   "grp": "hf_2",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền thẻ tiêu đề",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#F6F7FA"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.4,
+   "grp": "hf_2",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "wordmark": "SẢN PHẨM MỚI",
-    "label": "RA MẮT HÔM NAY",
-    "kicker": "GIỚI THIỆU"
-   }
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": "GIỚI THIỆU",
+     "x": 360,
+     "y": 579.5,
+     "size": 10.5,
+     "color": "#696B6F",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.4,
+   "grp": "hf_2",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "SẢN PHẨM MỚI",
+     "x": 360,
+     "y": 631,
+     "size": 64.6,
+     "color": "#14161B",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.4,
+   "grp": "hf_2",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "celem",
+   "card": {
+    "x": 237.6,
+    "y": 679.4,
+    "w": 244.8,
+    "h": 1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch kẻ",
+    "w": 244.8,
+    "h": 1,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 244.8,
+      "h": 1,
+      "fill": "#7662a4",
+      "opacity": 0.6
+     }
+    ]
+   },
+   "anim_delay": 0.5,
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.4,
+   "grp": "hf_2",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "lh": 1.4,
+     "weight": 600,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": "RA MẮT HÔM NAY",
+     "x": 360,
+     "y": 699.5,
+     "size": 8.9,
+     "color": "#696B6F",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",

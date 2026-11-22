@@ -482,21 +482,610 @@
    "xpl": "rv_callout"
   },
   {
-   "type": "rv_proscons",
    "t0": 3.2,
    "t1": 7,
-   "x": 360,
-   "y": 470,
-   "size": 100,
-   "pros": [
-    "Ưu điểm thứ nhất",
-    "Ưu điểm thứ hai",
-    "Ưu điểm thứ ba"
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 35,
+    "y": 352.8,
+    "w": 650,
+    "h": 234.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thẻ ưu nhược",
+    "w": 650,
+    "h": 234.4,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 650,
+      "h": 234.4,
+      "r": 28,
+      "fill": {
+       "from": "rgba(14,14,16,0.95)",
+       "to": "rgba(14,14,16,0.9)",
+       "angle": 180
+      },
+      "stroke": "rgba(255,255,255,.09)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 26,
+       "blur": 60,
+       "color": "rgba(0,0,0,.55)"
+      }
+     },
+     {
+      "k": "rect",
+      "x": 324.3,
+      "y": 27.5,
+      "w": 1.5,
+      "h": 179.4,
+      "fill": "rgba(255,255,255,.12)"
+     }
+    ]
+   },
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 62.5,
+    "y": 380.3,
+    "w": 169,
+    "h": 43.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Viên ưu điểm",
+    "w": 169,
+    "h": 43.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 43.6,
+      "fill": "rgba(0,224,138,0.14)",
+      "stroke": "rgba(0,224,138,0.6)",
+      "sw": 1.5
+     },
+     {
+      "k": "round",
+      "x": 9.5,
+      "y": 8.8,
+      "w": 26,
+      "h": 26,
+      "r": 13,
+      "fill": "#00E08A"
+     },
+     {
+      "k": "text",
+      "x": 9.5,
+      "y": 8.8,
+      "w": 26,
+      "h": 26,
+      "text": "✓",
+      "font": "Montserrat",
+      "size": 17,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     },
+     {
+      "k": "text",
+      "x": 42,
+      "y": 0,
+      "w": 139,
+      "h": 43.6,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#00E08A",
+      "lh": 1.3,
+      "ls": 0.9,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "ƯU ĐIỂM",
+   "hideCaptions": false,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 62.5,
+    "y": 439.9,
+    "w": 30,
+    "h": 30
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ưu 1",
+    "w": 30,
+    "h": 30,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "r": 15,
+      "fill": "#00E08A",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 12,
+       "color": "rgba(0,0,0,.25)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 18.6,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 0.4,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "Ưu điểm thứ nhất",
+     "x": 102.5,
+     "y": 453.5,
+     "align": "left",
+     "size": 23,
+     "lh": 1.36,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.35
+    }
    ],
-   "cons": [
-    "Nhược điểm 1",
-    "Nhược điểm 2"
-   ]
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 62.5,
+    "y": 485.2,
+    "w": 30,
+    "h": 30
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ưu 2",
+    "w": 30,
+    "h": 30,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "r": 15,
+      "fill": "#00E08A",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 12,
+       "color": "rgba(0,0,0,.25)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 18.6,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 0.7,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "Ưu điểm thứ hai",
+     "x": 102.5,
+     "y": 498.8,
+     "align": "left",
+     "size": 23,
+     "lh": 1.36,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.65
+    }
+   ],
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 62.5,
+    "y": 530.4,
+    "w": 30,
+    "h": 30
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ưu 3",
+    "w": 30,
+    "h": 30,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "r": 15,
+      "fill": "#00E08A",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 12,
+       "color": "rgba(0,0,0,.25)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 18.6,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✓",
+   "hideCaptions": false,
+   "anim_delay": 1,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "Ưu điểm thứ ba",
+     "x": 102.5,
+     "y": 544.1,
+     "align": "left",
+     "size": 23,
+     "lh": 1.36,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.95
+    }
+   ],
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 382.8,
+    "y": 380.3,
+    "w": 219.8,
+    "h": 43.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Viên nhược điểm",
+    "w": 219.8,
+    "h": 43.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 219.8,
+      "h": 43.6,
+      "fill": "rgba(255,77,77,0.14)",
+      "stroke": "rgba(255,77,77,0.6)",
+      "sw": 1.5
+     },
+     {
+      "k": "round",
+      "x": 9.5,
+      "y": 8.8,
+      "w": 26,
+      "h": 26,
+      "r": 13,
+      "fill": "#FF4D4D"
+     },
+     {
+      "k": "text",
+      "x": 9.5,
+      "y": 8.8,
+      "w": 26,
+      "h": 26,
+      "text": "✕",
+      "font": "Montserrat",
+      "size": 17,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     },
+     {
+      "k": "text",
+      "x": 42,
+      "y": 0,
+      "w": 189.8,
+      "h": 43.6,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 22,
+      "weight": 900,
+      "color": "#FF4D4D",
+      "lh": 1.3,
+      "ls": 0.9,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "NHƯỢC ĐIỂM",
+   "hideCaptions": false,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 382.8,
+    "y": 439.9,
+    "w": 30,
+    "h": 30
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhược 1",
+    "w": 30,
+    "h": 30,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "r": 15,
+      "fill": "#FF4D4D",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 12,
+       "color": "rgba(0,0,0,.25)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 18.6,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✕",
+   "hideCaptions": false,
+   "anim_delay": 1.3,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Nhược điểm 1",
+     "x": 422.8,
+     "y": 453.5,
+     "align": "left",
+     "size": 23,
+     "lh": 1.36,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 1.25
+    }
+   ],
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "celem",
+   "card": {
+    "x": 382.8,
+    "y": 485.2,
+    "w": 30,
+    "h": 30
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhược 2",
+    "w": 30,
+    "h": 30,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "r": 15,
+      "fill": "#FF4D4D",
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 12,
+       "color": "rgba(0,0,0,.25)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 30,
+      "h": 30,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 18.6,
+      "weight": 900,
+      "color": "#0B0B0C",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "✕",
+   "hideCaptions": false,
+   "anim_delay": 1.6,
+   "xpl": "rv_proscons"
+  },
+  {
+   "t0": 3.2,
+   "t1": 7,
+   "grp": "rv_proscons_1",
+   "grp_name": "Ưu / Nhược",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 3.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "Nhược điểm 2",
+     "x": 422.8,
+     "y": 498.8,
+     "align": "left",
+     "size": 23,
+     "lh": 1.36,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 1.55
+    }
+   ],
+   "xpl": "rv_proscons"
   },
   {
    "t0": 7.2,
@@ -1201,8 +1790,68 @@
    "y": 378,
    "size": 88,
    "score": 8.6,
-   "label": "Rất đáng tiền",
-   "keep": true
+   "label": "                         ",
+   "keep": true,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.6",
+   "title": "                        ",
+   "xpl": "rv_score"
+  },
+  {
+   "t0": 16.4,
+   "t1": 20.2,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.6",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ĐIỂM ĐÁNH GIÁ",
+     "x": 273.9,
+     "y": 210.6,
+     "align": "left",
+     "size": 18.5,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "#00E08A",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "rv_score"
+  },
+  {
+   "t0": 16.4,
+   "t1": 20.2,
+   "grp": "rv_score_1",
+   "grp_name": "Điểm 8.6",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Rất đáng tiền",
+     "x": 360,
+     "y": 534.3,
+     "size": 24.6,
+     "lh": 1.3,
+     "weight": 900,
+     "color": "#0B0B0C",
+     "font": "'Montserrat','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.15
+    }
+   ],
+   "xpl": "rv_score"
   },
   {
    "t0": 18.2,

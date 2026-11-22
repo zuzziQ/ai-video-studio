@@ -1,5 +1,6 @@
 {
  "id": "rv-trang-san-pham",
+ "v": 2,
  "name": "Trang sản phẩm nét mảnh",
  "category": "review",
  "aspect": "9:16",
@@ -35,19 +36,153 @@
   {
    "type": "ex_pp_hook",
    "t0": 0,
-   "t1": 3.0,
-   "name": "Tên sản phẩm (ví dụ)",
-   "sub": "Thương hiệu · 2026",
+   "t1": 3,
+   "name": " ",
+   "sub": "                                        ",
    "icon": "book",
+   "lines": [],
+   "grp": "ex_pp_hook_1",
+   "grp_name": "Tên sản phẩm (ví dụ)",
+   "xpl": "ex_pp_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "ex_pp_hook_1",
+   "grp_name": "Tên sản phẩm (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
    "lines": [
-    "Một thói quen",
-    "đổi cách tôi",
-    "*dùng điện thoại*"
-   ]
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Tên sản phẩm (ví dụ)",
+     "x": 360,
+     "y": 191.2,
+     "size": 32,
+     "lh": 1.2,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "anim_delay": 0.1,
+   "xpl": "ex_pp_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "ex_pp_hook_1",
+   "grp_name": "Tên sản phẩm (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Thương hiệu · 2026",
+     "x": 367,
+     "y": 230.4,
+     "size": 20,
+     "lh": 1.2,
+     "weight": 500,
+     "color": "#BDBDBD",
+     "font": "'Inter','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "anim_delay": 0.15,
+   "xpl": "ex_pp_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "ex_pp_hook_1",
+   "grp_name": "Tên sản phẩm (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Một thói quen",
+     "x": 360,
+     "y": 326.5,
+     "size": 52,
+     "lh": 1.08,
+     "weight": 800,
+     "color": "#0F0E0E",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "ex_pp_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "ex_pp_hook_1",
+   "grp_name": "Tên sản phẩm (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "đổi cách tôi",
+     "x": 360,
+     "y": 382.6,
+     "size": 52,
+     "lh": 1.08,
+     "weight": 800,
+     "color": "#0F0E0E",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.17
+    }
+   ],
+   "xpl": "ex_pp_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "ex_pp_hook_1",
+   "grp_name": "Tên sản phẩm (ví dụ)",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "dùng điện thoại",
+     "x": 360,
+     "y": 447.5,
+     "size": 70,
+     "lh": 1.05,
+     "weight": 600,
+     "color": "#0F0E0E",
+     "font": "'Playfair Display','DM Serif Display',serif",
+     "anim_delay": 0.29
+    }
+   ],
+   "xpl": "ex_pp_hook"
   },
   {
    "type": "ex_pp_page",
-   "t0": 3.0,
+   "t0": 3,
    "t1": 6.8,
    "art": "phone",
    "title": "Điện thoại",
@@ -56,7 +191,7 @@
   },
   {
    "type": "ex_pp_split",
-   "t0": 9.0,
+   "t0": 9,
    "t1": 12.6,
    "ui": {
     "kind": "alert",

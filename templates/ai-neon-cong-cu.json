@@ -1,5 +1,6 @@
 {
  "id": "ai-neon-cong-cu",
+ "v": 2,
  "name": "Công cụ AI neon",
  "category": "ai",
  "aspect": "9:16",
@@ -26,38 +27,267 @@
  },
  "scenes": [
   {
-   "type": "neon_logochip",
-   "t0": 7.0,
+   "t0": 7,
    "t1": 9.4,
+   "grp": "neon_logochip_1",
+   "grp_name": "Chip logo",
+   "type": "celem",
+   "card": {
+    "x": 190,
+    "y": 950,
+    "w": 120,
+    "h": 120
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip",
+    "w": 120,
+    "h": 120,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 120,
+      "r": 30,
+      "fill": "#0E0A18",
+      "stroke": "rgba(179,136,255,0.5)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 34,
+       "color": "rgba(179,136,255,0.35)"
+      }
+     }
+    ]
+   },
+   "xpl": "neon_logochip"
+  },
+  {
+   "t0": 7,
+   "t1": 9.4,
+   "grp": "neon_logochip_1",
+   "grp_name": "Chip logo",
+   "type": "icon",
    "icon": "si:openai",
-   "label": "Công cụ 1",
    "x": 250,
    "y": 1010,
-   "size": 120,
-   "color": "#B388FF"
+   "size": 67,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "anim_delay": 0.05,
+   "xpl": "neon_logochip"
   },
   {
-   "type": "neon_logochip",
+   "t0": 7,
+   "t1": 9.4,
+   "grp": "neon_logochip_1",
+   "grp_name": "Chip logo",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 7,
+     "style": "clean",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Công cụ 1",
+     "x": 250,
+     "y": 1104.2,
+     "size": 31,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "neon_logochip"
+  },
+  {
    "t0": 7.6,
    "t1": 9.4,
-   "icon": "si:googlegemini",
-   "label": "Công cụ 2",
-   "x": 470,
-   "y": 1010,
-   "size": 120,
-   "color": "#FFBCFF"
+   "grp": "neon_logochip_2",
+   "grp_name": "Chip logo",
+   "type": "celem",
+   "card": {
+    "x": 410,
+    "y": 950,
+    "w": 120,
+    "h": 120
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chip",
+    "w": 120,
+    "h": 120,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 120,
+      "r": 30,
+      "fill": "#0E0A18",
+      "stroke": "rgba(255,188,255,0.5)",
+      "sw": 1.5,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 34,
+       "color": "rgba(255,188,255,0.35)"
+      }
+     }
+    ]
+   },
+   "xpl": "neon_logochip"
   },
   {
-   "type": "neon_counter",
+   "t0": 7.6,
+   "t1": 9.4,
+   "grp": "neon_logochip_2",
+   "grp_name": "Chip logo",
+   "type": "icon",
+   "icon": "si:googlegemini",
+   "x": 470,
+   "y": 1010,
+   "size": 67,
+   "color": "#FFFFFF",
+   "anim": "pop",
+   "anim_delay": 0.05,
+   "xpl": "neon_logochip"
+  },
+  {
+   "t0": 7.6,
+   "t1": 9.4,
+   "grp": "neon_logochip_2",
+   "grp_name": "Chip logo",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 7.6,
+     "style": "clean",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Công cụ 2",
+     "x": 470,
+     "y": 1104.2,
+     "size": 31,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "neon_logochip"
+  },
+  {
    "t0": 14.86,
    "t1": 16.54,
-   "from": 0,
-   "to": 10,
-   "unit": "X NHANH HƠN",
-   "icon": "up",
-   "x": 360,
-   "y": 220,
-   "size": 80
+   "grp": "neon_counter_1",
+   "grp_name": "Số đếm neon",
+   "type": "celem",
+   "card": {
+    "x": 312,
+    "y": 143,
+    "w": 96,
+    "h": 96
+   },
+   "spec": {
+    "v": 1,
+    "name": "Icon số đếm",
+    "w": 96,
+    "h": 96,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "line",
+      "x": 2.9,
+      "y": 53.3,
+      "w": 44,
+      "h": 8.6,
+      "sw": 8.6,
+      "stroke": "#FFFFFF",
+      "rot": -49.4
+     },
+     {
+      "k": "line",
+      "x": 29.5,
+      "y": 47.5,
+      "w": 33.2,
+      "h": 8.6,
+      "sw": 8.6,
+      "stroke": "#FFFFFF",
+      "rot": 38.7
+     },
+     {
+      "k": "line",
+      "x": 42.5,
+      "y": 37,
+      "w": 55.1,
+      "h": 8.6,
+      "sw": 8.6,
+      "stroke": "#FFFFFF",
+      "rot": -51.7
+     },
+     {
+      "k": "line",
+      "x": 59,
+      "y": 18.7,
+      "w": 29.8,
+      "h": 8.6,
+      "sw": 8.6,
+      "stroke": "#FFFFFF",
+      "rot": 0
+     },
+     {
+      "k": "line",
+      "x": 69.6,
+      "y": 29.3,
+      "w": 29.8,
+      "h": 8.6,
+      "sw": 8.6,
+      "stroke": "#FFFFFF",
+      "rot": 90
+     }
+    ]
+   },
+   "xpl": "neon_counter"
+  },
+  {
+   "t0": 14.86,
+   "t1": 16.54,
+   "grp": "neon_counter_1",
+   "grp_name": "Số đếm neon",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 14.86,
+     "style": "clean",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "10 X NHANH HƠN",
+     "x": 360,
+     "y": 269,
+     "size": 56,
+     "lh": 1,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "count": 1.4,
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "neon_counter"
   }
  ]
 }

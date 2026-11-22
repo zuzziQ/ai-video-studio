@@ -1,5 +1,6 @@
 {
  "id": "cs-phim-tai-lieu",
+ "v": 2,
  "name": "Phim tài liệu chữ động",
  "category": "chiase",
  "aspect": "9:16",
@@ -41,7 +42,7 @@
   },
   {
    "type": "print_kdoc_turn",
-   "t0": 5.0,
+   "t0": 5,
    "t1": 6.5,
    "words": [
     {
@@ -57,7 +58,7 @@
   },
   {
    "type": "print_kdoc_print",
-   "t0": 8.0,
+   "t0": 8,
    "t1": 10.6,
    "src": "media/facade.jpg",
    "label": "Ngôi nhà cũ",
@@ -76,8 +77,69 @@
    "type": "print_kdoc_type",
    "t0": 16.6,
    "t1": 19.6,
-   "text": "Thời gian là thứ duy nhất không mua lại được.",
-   "by": "Câu nói (ví dụ)"
+   "text": " ",
+   "by": "",
+   "grp": "print_kdoc_type_1",
+   "grp_name": "Trích dẫn đánh máy",
+   "xpl": "print_kdoc_type"
+  },
+  {
+   "t0": 16.6,
+   "t1": 19.6,
+   "grp": "print_kdoc_type_1",
+   "grp_name": "Trích dẫn đánh máy",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 16.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "Thời gian là thứ duy nhất không mua lại được.",
+     "x": 60,
+     "y": 476.6,
+     "w": 600,
+     "align": "left",
+     "size": 46,
+     "lh": 1.4,
+     "weight": 600,
+     "color": "#111111",
+     "font": "'JetBrains Mono',monospace",
+     "stagger": 0.033,
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "print_kdoc_type"
+  },
+  {
+   "t0": 16.6,
+   "t1": 19.6,
+   "grp": "print_kdoc_type_1",
+   "grp_name": "Trích dẫn đánh máy",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 16.6,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Câu nói (ví dụ)",
+     "x": 60,
+     "y": 637.8,
+     "align": "left",
+     "size": 38,
+     "lh": 1.2,
+     "weight": 600,
+     "color": "#D63A2F",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 1.7
+    }
+   ],
+   "xpl": "print_kdoc_type"
   }
  ]
 }

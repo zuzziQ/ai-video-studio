@@ -1,5 +1,6 @@
 {
  "id": "dn-demo-phan-mem",
+ "v": 2,
  "name": "Demo phần mềm / app",
  "category": "doanhnghiep",
  "aspect": "9:16",
@@ -39,15 +40,131 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "typed-prompt",
    "t0": 0,
    "t1": 3.2,
-   "y": 640,
+   "grp": "hf_1",
+   "grp_name": "Gõ lệnh",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền gõ lệnh",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#F6F7FA"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.2,
+   "grp": "hf_1",
+   "grp_name": "Gõ lệnh",
+   "type": "celem",
+   "card": {
+    "x": 64.9,
+    "y": 603.6,
+    "w": 590.3,
+    "h": 72.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ô nhập",
+    "w": 590.3,
+    "h": 72.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 590.3,
+      "h": 72.8,
+      "r": 9.7,
+      "fill": "#FBF9FF",
+      "stroke": "rgba(223,228,236,.72)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 12.149999999999999,
+       "blur": 36.45,
+       "color": "rgba(20,22,27,.06)"
+      }
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.2,
+   "grp": "hf_1",
+   "grp_name": "Gõ lệnh",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "text": "Quản lý bán hàng chỉ trong 1 app"
-   }
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.45,
+     "weight": 600,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": ">",
+     "x": 93.6,
+     "y": 636.1,
+     "size": 25,
+     "color": "#C5A3FF",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3.2,
+   "grp": "hf_1",
+   "grp_name": "Gõ lệnh",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "lh": 1.17,
+     "weight": 500,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": "Quản lý bán hàng chỉ trong 1 app",
+     "x": 112.1,
+     "y": 636.1,
+     "align": "left",
+     "size": 25,
+     "color": "#14161B",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",
@@ -74,15 +191,304 @@
    "hideCaptions": true
   },
   {
-   "type": "hf",
-   "block": "store-badge-lockup",
    "t0": 17.2,
    "t1": 20.2,
-   "y": 640,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền tải app",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#0B0F19"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "headline": "Tải app miễn phí"
-   }
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "lh": 1,
+     "weight": 750,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "Tải app miễn phí",
+     "x": 360,
+     "y": 582.4,
+     "size": 50.6,
+     "color": "#F7F9FC",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "celem",
+   "card": {
+    "x": 83.6,
+    "y": 635.9,
+    "w": 271.5,
+    "h": 87
+   },
+   "spec": {
+    "v": 1,
+    "name": "Huy hiệu App Store",
+    "w": 271.5,
+    "h": 87,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 271.5,
+      "h": 87,
+      "r": 38.9,
+      "fill": "#151C29",
+      "stroke": "#3B4659",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 6.074999999999999,
+       "blur": 15.375,
+       "color": "rgba(8,11,19,.7)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 19.9,
+      "y": 22.5,
+      "w": 42.4,
+      "h": 42.4,
+      "r": 7,
+      "fill": "#2A2C54",
+      "stroke": "rgba(247,249,252,.28)",
+      "sw": 1
+     },
+     {
+      "k": "text",
+      "x": 19.9,
+      "y": 22.5,
+      "w": 42.4,
+      "h": 42.4,
+      "text": "A",
+      "font": "Inter",
+      "size": 21,
+      "weight": 800,
+      "color": "#F7F9FC",
+      "lh": 1
+     }
+    ]
+   },
+   "anim_delay": 0.45,
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "Download on the",
+     "x": 151.1,
+     "y": 666.4,
+     "align": "left",
+     "size": 10.7,
+     "color": "#AAB4C5",
+     "anim_delay": 0.55
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 720,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "App Store",
+     "x": 151.1,
+     "y": 686.3,
+     "align": "left",
+     "size": 23.5,
+     "color": "#F7F9FC",
+     "anim_delay": 0.55
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "celem",
+   "card": {
+    "x": 364.9,
+    "y": 635.9,
+    "w": 271.5,
+    "h": 87
+   },
+   "spec": {
+    "v": 1,
+    "name": "Huy hiệu Google Play",
+    "w": 271.5,
+    "h": 87,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 271.5,
+      "h": 87,
+      "r": 38.9,
+      "fill": "#151C29",
+      "stroke": "#3B4659",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 6.074999999999999,
+       "blur": 15.375,
+       "color": "rgba(8,11,19,.7)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 19.9,
+      "y": 22.5,
+      "w": 42.4,
+      "h": 42.4,
+      "r": 7,
+      "fill": "#2A2C54",
+      "stroke": "rgba(247,249,252,.28)",
+      "sw": 1
+     },
+     {
+      "k": "text",
+      "x": 19.9,
+      "y": 22.5,
+      "w": 42.4,
+      "h": 42.4,
+      "text": "▶",
+      "font": "Inter",
+      "size": 17.3,
+      "weight": 800,
+      "color": "#F7F9FC",
+      "lh": 1
+     }
+    ]
+   },
+   "anim_delay": 0.6,
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "GET IT ON",
+     "x": 432.4,
+     "y": 666.4,
+     "align": "left",
+     "size": 10.7,
+     "color": "#AAB4C5",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Tải app",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 720,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "Google Play",
+     "x": 432.4,
+     "y": 686.3,
+     "align": "left",
+     "size": 23.5,
+     "color": "#F7F9FC",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "hf"
   }
  ]
 }

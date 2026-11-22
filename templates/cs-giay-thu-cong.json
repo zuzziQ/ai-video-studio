@@ -1,5 +1,6 @@
 {
  "id": "cs-giay-thu-cong",
+ "v": 2,
  "name": "Giấy thủ công",
  "category": "chiase",
  "aspect": "9:16",
@@ -27,8 +28,8 @@
   "1 từ khoá cho chữ trồi"
  ],
  "preview": {
-  "from": 0.0,
-  "to": 6.0,
+  "from": 0,
+  "to": 6,
   "still": 1.6
  },
  "scenes": [
@@ -36,7 +37,7 @@
    "type": "print_paper_sheet",
    "t0": 0,
    "t1": 3.3,
-   "title": "Thành phố đông người",
+   "title": " ",
    "head": "Sống giữa đám đông (ví dụ)",
    "body": [
     "Thành phố ngày càng đông đúc,",
@@ -47,11 +48,43 @@
     1
    ],
    "mark_at": 1.6,
-   "turn_out": true
+   "turn_out": true,
+   "grp": "print_paper_sheet_1",
+   "grp_name": "Thành phố đông người",
+   "xpl": "print_paper_sheet"
+  },
+  {
+   "t0": 0,
+   "t1": 2.72,
+   "grp": "print_paper_sheet_1",
+   "grp_name": "Thành phố đông người",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Thành phố đông người",
+     "x": 49.2,
+     "y": 184.7,
+     "w": 573,
+     "align": "left",
+     "size": 77.7,
+     "lh": 1.02,
+     "weight": 700,
+     "color": "#FDFCFB",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "print_paper_sheet"
   },
   {
    "type": "print_paper_card",
-   "t0": 6.0,
+   "t0": 6,
    "t1": 8.6,
    "icon": "🏙️",
    "label": "Hà Nội, 2026 (ví dụ)",
@@ -77,7 +110,7 @@
   {
    "type": "print_paper_sheet",
    "t0": 16.4,
-   "t1": 19.0,
+   "t1": 19,
    "title": "",
    "head": "Trang giấy mới (ví dụ)",
    "paper": "letter",

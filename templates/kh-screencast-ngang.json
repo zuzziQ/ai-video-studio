@@ -1,5 +1,6 @@
 {
  "id": "kh-screencast-ngang",
+ "v": 2,
  "name": "Hướng dẫn phần mềm ngang",
  "category": "khoahoc",
  "aspect": "16:9",
@@ -31,7 +32,7 @@
   "bg": "aurora",
   "focus": [
    {
-    "t": 0.0,
+    "t": 0,
     "x": 400,
     "y": 250,
     "s": 1
@@ -52,13 +53,13 @@
     "t": 4.117,
     "x": 261,
     "y": 201,
-    "s": 1.0
+    "s": 1
    },
    {
     "t": 6.25,
     "x": 469,
     "y": 250,
-    "s": 1.0
+    "s": 1
    },
    {
     "t": 6.65,
@@ -99,7 +100,7 @@
  "scenes": [
   {
    "type": "sc_callout",
-   "t0": 1.0,
+   "t0": 1,
    "t1": 2.6,
    "num": 1,
    "text": "Mở menu",
@@ -124,7 +125,7 @@
   {
    "type": "sc_highlight",
    "t0": 5.2,
-   "t1": 7.0,
+   "t1": 7,
    "rect": {
     "x": 655,
     "y": 9,
@@ -135,11 +136,211 @@
    "screen": "scr"
   },
   {
-   "type": "sc_keys",
    "t0": 7.4,
    "t1": 9.4,
-   "keys": "⌘ + S",
-   "label": "Lưu nhanh"
+   "grp": "sc_keys_1",
+   "grp_name": "Phím ⌘ + S",
+   "type": "celem",
+   "card": {
+    "x": 521.5,
+    "y": 444.5,
+    "w": 237.1,
+    "h": 108
+   },
+   "spec": {
+    "v": 1,
+    "name": "Khay phím",
+    "w": 237.1,
+    "h": 108,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 237.1,
+      "h": 108,
+      "r": 26,
+      "fill": "rgba(10,12,20,.55)"
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "sc_keys"
+  },
+  {
+   "t0": 7.4,
+   "t1": 9.4,
+   "grp": "sc_keys_1",
+   "grp_name": "Phím ⌘ + S",
+   "type": "celem",
+   "card": {
+    "x": 543.5,
+    "y": 460.5,
+    "w": 76,
+    "h": 76
+   },
+   "spec": {
+    "v": 1,
+    "name": "Phím ⌘",
+    "w": 76,
+    "h": 76,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 76,
+      "h": 76,
+      "r": 16,
+      "fill": {
+       "from": "#3A3D4A",
+       "to": "#22242C",
+       "angle": 180
+      },
+      "stroke": "rgba(255,255,255,.12)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 0,
+       "color": "#0E0F14"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 76,
+      "h": 76,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 38,
+      "weight": 700,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "⌘",
+   "hideCaptions": false,
+   "anim_delay": 0.1,
+   "xpl": "sc_keys"
+  },
+  {
+   "t0": 7.4,
+   "t1": 9.4,
+   "grp": "sc_keys_1",
+   "grp_name": "Phím ⌘ + S",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 7.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "+",
+     "x": 640,
+     "y": 498.5,
+     "size": 34,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "rgba(255,255,255,.8)",
+     "font": "Inter",
+     "anim_delay": 0.24
+    }
+   ],
+   "xpl": "sc_keys"
+  },
+  {
+   "t0": 7.4,
+   "t1": 9.4,
+   "grp": "sc_keys_1",
+   "grp_name": "Phím ⌘ + S",
+   "type": "celem",
+   "card": {
+    "x": 660.5,
+    "y": 460.5,
+    "w": 76,
+    "h": 76
+   },
+   "spec": {
+    "v": 1,
+    "name": "Phím S",
+    "w": 76,
+    "h": 76,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 76,
+      "h": 76,
+      "r": 16,
+      "fill": {
+       "from": "#3A3D4A",
+       "to": "#22242C",
+       "angle": 180
+      },
+      "stroke": "rgba(255,255,255,.12)",
+      "sw": 1,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 0,
+       "color": "#0E0F14"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 76,
+      "h": 76,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 38,
+      "weight": 700,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "S",
+   "hideCaptions": false,
+   "anim_delay": 0.24,
+   "xpl": "sc_keys"
+  },
+  {
+   "t0": 7.4,
+   "t1": 9.4,
+   "grp": "sc_keys_1",
+   "grp_name": "Phím ⌘ + S",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 7.4,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Lưu nhanh",
+     "x": 640,
+     "y": 581,
+     "size": 24,
+     "lh": 1.21,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "Inter",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "sc_keys"
   }
  ]
 }

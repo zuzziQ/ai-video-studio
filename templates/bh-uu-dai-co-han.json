@@ -1,5 +1,6 @@
 {
  "id": "bh-uu-dai-co-han",
+ "v": 2,
  "name": "Ưu đãi có hạn",
  "category": "banhang",
  "aspect": "9:16",
@@ -44,13 +45,116 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "headline-slam",
    "t0": 0,
    "t1": 3,
-   "y": 640,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "celem",
+   "card": {
+    "x": -180,
+    "y": 336.3,
+    "w": 1080,
+    "h": 607.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền tiêu đề",
+    "w": 1080,
+    "h": 607.5,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 1080,
+      "h": 607.5,
+      "fill": "#101216"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "text",
    "hideCaptions": true,
-   "size": 150
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 0.88,
+     "weight": 900,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "Giảm giá",
+     "x": 195,
+     "y": 640,
+     "size": 48.8,
+     "color": "#F7F8FA",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 0.88,
+     "weight": 900,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "sốc",
+     "x": 362.7,
+     "y": 640,
+     "size": 48.8,
+     "color": "#B895FF",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Tiêu đề đập",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 0.88,
+     "weight": 900,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "hôm nay",
+     "x": 527.7,
+     "y": 640,
+     "size": 48.8,
+     "color": "#F7F8FA",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",
@@ -69,24 +173,209 @@
    "hideCaptions": true
   },
   {
-   "type": "hf",
-   "block": "success-check",
    "t0": 12.8,
    "t1": 16.6,
-   "y": 1010,
-   "hideCaptions": true
+   "grp": "hf_2",
+   "grp_name": "Dấu tích",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 807.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền dấu tích",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#F7F7F8"
+     }
+    ]
+   },
+   "xpl": "hf"
   },
   {
-   "type": "hf",
-   "block": "cta-close",
+   "t0": 12.8,
+   "t1": 16.6,
+   "grp": "hf_2",
+   "grp_name": "Dấu tích",
+   "type": "celem",
+   "card": {
+    "x": 344.6,
+    "y": 994.6,
+    "w": 30.8,
+    "h": 30.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Đĩa dấu tích",
+    "w": 30.8,
+    "h": 30.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 30.8,
+      "h": 30.8,
+      "r": 15.4,
+      "fill": "#DCFCE7",
+      "shadow": {
+       "x": 0,
+       "y": 9,
+       "blur": 30,
+       "color": "rgba(22,163,74,.18)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 5.3,
+      "y": 5.3,
+      "w": 20.3,
+      "h": 20.3,
+      "r": 10.1,
+      "fill": "rgba(0,0,0,0)",
+      "stroke": "#16A34A",
+      "sw": 1.9,
+      "opacity": 0.3
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "hf"
+  },
+  {
+   "t0": 12.8,
+   "t1": 16.6,
+   "grp": "hf_2",
+   "grp_name": "Dấu tích",
+   "type": "icon",
+   "icon": "check",
+   "x": 360.2,
+   "y": 1010.2,
+   "size": 14,
+   "color": "#16A34A",
+   "sw": 3.2,
+   "anim": "pop",
+   "anim_delay": 0.35,
+   "xpl": "hf"
+  },
+  {
    "t0": 17,
    "t1": 20.2,
-   "y": 640,
+   "grp": "hf_3",
+   "grp_name": "CTA kết",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền CTA",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#FAF8F3",
+      "stroke": "#E2DCCD",
+      "sw": 1
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "hf_3",
+   "grp_name": "CTA kết",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "action_line": "Chỉ hôm nay thôi",
-    "button_label": "Mua ngay"
-   }
+   "lines": [
+    {
+     "t": 17,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "lh": 1.02,
+     "weight": 600,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Chỉ hôm nay thôi",
+     "x": 360,
+     "y": 601.9,
+     "size": 72.8,
+     "color": "#191713",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "hf_3",
+   "grp_name": "CTA kết",
+   "type": "celem",
+   "card": {
+    "x": 269.6,
+    "y": 667.4,
+    "w": 180.9,
+    "h": 47.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút CTA",
+    "w": 180.9,
+    "h": 47.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 180.9,
+      "h": 47.8,
+      "fill": "#6D3AE0"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 180.9,
+      "h": 47.8,
+      "text": "{text}",
+      "font": "Georgia",
+      "size": 24.3,
+      "weight": 600,
+      "color": "#FAF8F3",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "Mua ngay",
+   "hideCaptions": true,
+   "anim_delay": 0.7,
+   "xpl": "hf"
   }
  ]
 }

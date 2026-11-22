@@ -1,5 +1,6 @@
 {
  "id": "cs-toi-gian-sang-trong",
+ "v": 2,
  "name": "Tối giản sang trọng",
  "category": "chiase",
  "aspect": "9:16",
@@ -31,29 +32,283 @@
  },
  "scenes": [
   {
-   "type": "luxury_callout",
    "t0": 6.6,
    "t1": 9.05,
-   "icon": "warn",
-   "l1": "ít hơn",
-   "l2": "nhưng tốt hơn",
-   "l1_at": 0.55,
-   "l2_at": 1.1
+   "grp": "luxury_callout_1",
+   "grp_name": "Hộp chú thích",
+   "type": "celem",
+   "card": {
+    "x": 220,
+    "y": 690.5,
+    "w": 280,
+    "h": 99
+   },
+   "spec": {
+    "v": 1,
+    "name": "Hộp chú thích",
+    "w": 280,
+    "h": 99,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 99,
+      "r": 18,
+      "fill": "rgba(0,0,0,.22)",
+      "stroke": "rgba(255,255,255,.78)",
+      "sw": 2
+     }
+    ]
+   },
+   "hideCaptions": true,
+   "xpl": "luxury_callout"
   },
   {
-   "type": "luxury_diamonds",
+   "t0": 6.6,
+   "t1": 9.05,
+   "grp": "luxury_callout_1",
+   "grp_name": "Hộp chú thích",
+   "type": "sticker",
+   "src": "⚠️",
+   "t": 6.6,
+   "x": 270,
+   "y": 740,
+   "size": 52,
+   "outline": 0,
+   "bob": false,
+   "from": "pop",
+   "xpl": "luxury_callout"
+  },
+  {
+   "t0": 6.6,
+   "t1": 9.05,
+   "grp": "luxury_callout_1",
+   "grp_name": "Hộp chú thích",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ít hơn",
+     "x": 318,
+     "y": 725.5,
+     "align": "left",
+     "size": 38,
+     "lh": 1,
+     "weight": 800,
+     "color": "#F5F5F5",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.55
+    }
+   ],
+   "xpl": "luxury_callout"
+  },
+  {
+   "t0": 6.6,
+   "t1": 9.05,
+   "grp": "luxury_callout_1",
+   "grp_name": "Hộp chú thích",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "nhưng tốt hơn",
+     "x": 318,
+     "y": 761.5,
+     "align": "left",
+     "size": 24,
+     "lh": 1,
+     "weight": 500,
+     "color": "rgba(245,245,245,.9)",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.1
+    }
+   ],
+   "xpl": "luxury_callout"
+  },
+  {
    "t0": 12.85,
    "t1": 14.8,
-   "items": [
+   "grp": "luxury_diamonds_1",
+   "grp_name": "Hình thoi",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền mực",
+    "w": 720,
+    "h": 1280,
+    "in": "none",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": "#0C0B0B"
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "xpl": "luxury_diamonds"
+  },
+  {
+   "t0": 12.85,
+   "t1": 14.8,
+   "grp": "luxury_diamonds_1",
+   "grp_name": "Hình thoi",
+   "type": "celem",
+   "card": {
+    "x": 151.6,
+    "y": 487.8,
+    "w": 144.4,
+    "h": 144.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Hình thoi 1",
+    "w": 144.4,
+    "h": 144.4,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 144.4,
+      "h": 144.4,
+      "rot": 45,
+      "fill": "rgba(168,32,58,0.22)",
+      "stroke": "#A8203A",
+      "sw": 2,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 22,
+       "color": "rgba(168,32,58,0.45)"
+      }
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "anim_delay": 0.07,
+   "xpl": "luxury_diamonds"
+  },
+  {
+   "t0": 12.85,
+   "t1": 14.8,
+   "grp": "luxury_diamonds_1",
+   "grp_name": "Hình thoi",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
     {
+     "t": 12.85,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
      "text": "tập trung",
-     "t": 12.92
-    },
-    {
-     "text": "bền vững",
-     "t": 13.64
+     "x": 223.8,
+     "y": 560,
+     "w": 149,
+     "size": 27.9,
+     "lh": 1.05,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.07
     }
-   ]
+   ],
+   "xpl": "luxury_diamonds"
+  },
+  {
+   "t0": 12.85,
+   "t1": 14.8,
+   "grp": "luxury_diamonds_1",
+   "grp_name": "Hình thoi",
+   "type": "celem",
+   "card": {
+    "x": 424,
+    "y": 487.8,
+    "w": 144.4,
+    "h": 144.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Hình thoi 2",
+    "w": 144.4,
+    "h": 144.4,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 144.4,
+      "h": 144.4,
+      "rot": 45,
+      "fill": "rgba(168,32,58,0.22)",
+      "stroke": "#A8203A",
+      "sw": 2,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 22,
+       "color": "rgba(168,32,58,0.45)"
+      }
+     }
+    ]
+   },
+   "hideCaptions": false,
+   "anim_delay": 0.79,
+   "xpl": "luxury_diamonds"
+  },
+  {
+   "t0": 12.85,
+   "t1": 14.8,
+   "grp": "luxury_diamonds_1",
+   "grp_name": "Hình thoi",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 12.85,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "bền vững",
+     "x": 496.2,
+     "y": 560,
+     "w": 149,
+     "size": 27.9,
+     "lh": 1.05,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.79
+    }
+   ],
+   "xpl": "luxury_diamonds"
   },
   {
    "type": "luxury_cutout",

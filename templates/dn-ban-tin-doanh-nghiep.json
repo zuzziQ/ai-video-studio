@@ -1,5 +1,6 @@
 {
  "id": "dn-ban-tin-doanh-nghiep",
+ "v": 2,
  "name": "Bản tin doanh nghiệp",
  "category": "doanhnghiep",
  "aspect": "9:16",
@@ -38,11 +39,139 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "lower-third-bild",
    "t0": 0.3,
    "t1": 7.6,
-   "hideCaptions": true
+   "grp": "hf_1",
+   "grp_name": "Lower third",
+   "type": "celem",
+   "card": {
+    "x": 132.3,
+    "y": 915,
+    "w": 307.6,
+    "h": 101
+   },
+   "spec": {
+    "v": 1,
+    "name": "Hộp dòng chính",
+    "w": 307.6,
+    "h": 101,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 9.9,
+      "y": 9.9,
+      "w": 297.7,
+      "h": 91.1,
+      "fill": "#DD0000"
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 297.7,
+      "h": 91.1,
+      "fill": "#FFFFFF"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.3,
+   "t1": 7.6,
+   "grp": "hf_1",
+   "grp_name": "Lower third",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "lh": 1.05,
+     "weight": 800,
+     "font": "'Barlow Condensed','Oswald','Be Vietnam Pro',sans-serif",
+     "text": "TIN NÓNG",
+     "x": 150.5,
+     "y": 961.4,
+     "align": "left",
+     "size": 72.6,
+     "color": "#212529",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.3,
+   "t1": 7.6,
+   "grp": "hf_1",
+   "grp_name": "Lower third",
+   "type": "celem",
+   "card": {
+    "x": 132.3,
+    "y": 1022.7,
+    "w": 481.8,
+    "h": 59.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Hộp dòng phụ",
+    "w": 481.8,
+    "h": 59.2,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 6.6,
+      "y": 6.6,
+      "w": 475.2,
+      "h": 52.6,
+      "fill": "#FFFFFF"
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 475.2,
+      "h": 52.6,
+      "fill": "#DD0000"
+     }
+    ]
+   },
+   "anim_delay": 0.25,
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.3,
+   "t1": 7.6,
+   "grp": "hf_1",
+   "grp_name": "Lower third",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.3,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "lh": 1.1,
+     "weight": 700,
+     "font": "'Barlow Condensed','Oswald','Be Vietnam Pro',sans-serif",
+     "text": "KHAI TRƯƠNG CHI NHÁNH MỚI",
+     "x": 147.1,
+     "y": 1049.9,
+     "align": "left",
+     "size": 39.6,
+     "color": "#FFFFFF",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",

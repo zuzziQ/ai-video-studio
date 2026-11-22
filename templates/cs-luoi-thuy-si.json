@@ -1,5 +1,6 @@
 {
  "id": "cs-luoi-thuy-si",
+ "v": 2,
  "name": "Lưới Thuỵ Sĩ",
  "category": "chiase",
  "aspect": "9:16",
@@ -43,7 +44,7 @@
      "num": 1
     },
     {
-     "t": 10.0,
+     "t": 10,
      "num": 2
     },
     {
@@ -57,8 +58,93 @@
    "t0": 2.3,
    "t1": 4.7,
    "num": 1,
-   "text": "Bỏ bớt thứ không cần (ví dụ)",
-   "note": "Chương một"
+   "text": " ",
+   "note": "",
+   "grp": "print_swiss_numeral_1",
+   "grp_name": "Chương 1",
+   "xpl": "print_swiss_numeral"
+  },
+  {
+   "t0": 2.3,
+   "t1": 4.7,
+   "grp": "print_swiss_numeral_1",
+   "grp_name": "Chương 1",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Bỏ bớt thứ không cần (ví dụ)",
+     "x": 48,
+     "y": 208.6,
+     "w": 600,
+     "align": "left",
+     "size": 66,
+     "lh": 1.04,
+     "weight": 700,
+     "color": "#111111",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "print_swiss_numeral"
+  },
+  {
+   "t0": 2.3,
+   "t1": 4.7,
+   "grp": "print_swiss_numeral_1",
+   "grp_name": "Chương 1",
+   "type": "celem",
+   "card": {
+    "x": 48,
+    "y": 1072,
+    "w": 600,
+    "h": 47.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Ghi chú chương",
+    "w": 600,
+    "h": 47.2,
+    "in": "none",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 2,
+      "fill": "#111111",
+      "in": "grow_x",
+      "dur": 0.3
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 12,
+      "w": 600,
+      "h": 35.2,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 32,
+      "weight": 500,
+      "color": "#111111",
+      "lh": 1.1,
+      "align": "left",
+      "in": "slide_u",
+      "delay": 0.1,
+      "dur": 0.3
+     }
+    ]
+   },
+   "text": "Chương một",
+   "hideCaptions": true,
+   "anim_delay": 0.5,
+   "xpl": "print_swiss_numeral"
   },
   {
    "type": "print_swiss_rows",
@@ -77,7 +163,7 @@
   {
    "type": "print_swiss_cells",
    "t0": 12.6,
-   "t1": 15.0,
+   "t1": 15,
    "text": "Một ngày có 24 giờ",
    "cols": 6,
    "rows": 4,

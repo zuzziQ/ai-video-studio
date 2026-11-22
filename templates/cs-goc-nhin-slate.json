@@ -1,5 +1,6 @@
 {
  "id": "cs-goc-nhin-slate",
+ "v": 2,
  "name": "Góc nhìn trên lưới",
  "category": "chiase",
  "aspect": "9:16",
@@ -64,29 +65,59 @@
      "id": "cong-nghe-moi--neural--ember"
     }
    },
+   "lines": [],
+   "grp": "media_card_1",
+   "grp_name": "Thẻ media",
+   "xpl": "media_card"
+  },
+  {
+   "t0": 0.6,
+   "t1": 5.1,
+   "grp": "media_card_1",
+   "grp_name": "Thẻ media",
+   "type": "text",
+   "hideCaptions": false,
    "lines": [
     {
-     "text": "góc nhìn của mình",
      "t": 0.6,
      "style": "clean",
-     "font": "var(--sans)",
      "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "góc nhìn của mình",
+     "font": "var(--sans)",
      "weight": 700,
      "size": 24,
-     "y": 292
-    },
+     "y": 292,
+     "x": 360
+    }
+   ],
+   "xpl": "media_card"
+  },
+  {
+   "t0": 0.6,
+   "t1": 5.1,
+   "grp": "media_card_1",
+   "grp_name": "Thẻ media",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
     {
-     "text": "ĐIỀU ÍT AI NÓI",
-     "t": 1.1,
+     "t": 0.6,
      "style": "grad_blue",
-     "font": "var(--sans)",
      "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "ĐIỀU ÍT AI NÓI",
+     "font": "var(--sans)",
      "weight": 900,
      "size": 58,
      "y": 336,
-     "anim": "pop"
+     "x": 360,
+     "anim_delay": 0.5
     }
-   ]
+   ],
+   "xpl": "media_card"
   },
   {
    "type": "frame_grid",
@@ -111,17 +142,68 @@
    ]
   },
   {
-   "type": "led_text",
    "t0": 6.6,
    "t1": 9.1,
-   "text": "SỰ THẬT",
-   "y": 398,
-   "size": 74
+   "grp": "led_text_1",
+   "grp_name": "Chữ LED",
+   "type": "celem",
+   "card": {
+    "x": 146.9,
+    "y": 352.1,
+    "w": 426.2,
+    "h": 91.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Bảng LED",
+    "w": 426.2,
+    "h": 91.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 426.2,
+      "h": 91.8,
+      "r": 6,
+      "fill": "rgba(12,10,9,.72)"
+     }
+    ]
+   },
+   "xpl": "led_text"
+  },
+  {
+   "t0": 6.6,
+   "t1": 9.1,
+   "grp": "led_text_1",
+   "grp_name": "Chữ LED",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "SỰ THẬT",
+     "x": 360,
+     "y": 398,
+     "size": 74,
+     "lh": 1,
+     "weight": 900,
+     "color": "rgba(255,138,30,0.8)",
+     "font": "Montserrat",
+     "anim_delay": 0.02
+    }
+   ],
+   "xpl": "led_text"
   },
   {
    "type": "frame_grid",
    "t0": 11.1,
-   "t1": 18.0,
+   "t1": 18,
    "blur": [
     {
      "t": 11.1,
@@ -148,7 +230,7 @@
   {
    "type": "diagram",
    "t0": 11.1,
-   "t1": 18.0,
+   "t1": 18,
    "nodes": [
     {
      "id": "a",
@@ -193,10 +275,108 @@
   },
   {
    "type": "title_card",
-   "t0": 18.0,
+   "t0": 18,
    "t1": 20.2,
-   "question": "Bạn nghĩ sao?",
-   "keep": true
+   "question": "",
+   "keep": true,
+   "grp": "title_card_1",
+   "grp_name": "Thẻ kết",
+   "title": [
+    {
+     "text": "SKI",
+     "color": "transparent"
+    },
+    {
+     "text": "LL AI EDIT VIDEO",
+     "color": "transparent",
+     "italic": true
+    }
+   ],
+   "xpl": "title_card"
+  },
+  {
+   "t0": 18,
+   "t1": 20.2,
+   "grp": "title_card_1",
+   "grp_name": "Thẻ kết",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 18,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "SKI",
+     "x": 8.5,
+     "y": 590.5,
+     "align": "left",
+     "size": 50,
+     "lh": 1.22,
+     "weight": 900,
+     "color": "#fff",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "title_card"
+  },
+  {
+   "t0": 18,
+   "t1": 20.2,
+   "grp": "title_card_1",
+   "grp_name": "Thẻ kết",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 18,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "LL AI EDIT VIDEO",
+     "x": 119.5,
+     "y": 590.5,
+     "align": "left",
+     "size": 50,
+     "lh": 1.22,
+     "weight": 900,
+     "color": "#FF7A2E",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "title_card"
+  },
+  {
+   "t0": 18,
+   "t1": 20.2,
+   "grp": "title_card_1",
+   "grp_name": "Thẻ kết",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 18,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Bạn nghĩ sao?",
+     "x": 360,
+     "y": 798.1,
+     "size": 36,
+     "lh": 1.33,
+     "weight": 500,
+     "color": "#FFFFFF",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "title_card"
   }
  ]
 }

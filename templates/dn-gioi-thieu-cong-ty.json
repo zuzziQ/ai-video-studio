@@ -1,5 +1,6 @@
 {
  "id": "dn-gioi-thieu-cong-ty",
+ "v": 2,
  "name": "Giới thiệu công ty",
  "category": "doanhnghiep",
  "aspect": "9:16",
@@ -44,17 +45,149 @@
  ],
  "scenes": [
   {
-   "type": "hf",
-   "block": "titlecard-lockup",
    "t0": 0,
    "t1": 3,
-   "y": 640,
+   "grp": "hf_1",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền thẻ tiêu đề",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#F6F7FA"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "wordmark": "CÔNG TY ABC",
-    "label": "ĐỒNG HÀNH CÙNG DOANH NGHIỆP VIỆT",
-    "kicker": "XIN CHÀO"
-   }
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": "XIN CHÀO",
+     "x": 360,
+     "y": 576.6,
+     "size": 10.5,
+     "color": "#696B6F",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "CÔNG TY ABC",
+     "x": 360,
+     "y": 631,
+     "size": 70.5,
+     "color": "#14161B",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "celem",
+   "card": {
+    "x": 237.6,
+    "y": 682.3,
+    "w": 244.8,
+    "h": 1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch kẻ",
+    "w": 244.8,
+    "h": 1,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 244.8,
+      "h": 1,
+      "fill": "#7662a4",
+      "opacity": 0.6
+     }
+    ]
+   },
+   "anim_delay": 0.5,
+   "xpl": "hf"
+  },
+  {
+   "t0": 0,
+   "t1": 3,
+   "grp": "hf_1",
+   "grp_name": "Thẻ tiêu đề",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": true,
+     "anim": "fade",
+     "lh": 1.4,
+     "weight": 600,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": "ĐỒNG HÀNH CÙNG DOANH NGHIỆP VIỆT",
+     "x": 360,
+     "y": 702.4,
+     "size": 8.9,
+     "color": "#696B6F",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",
@@ -83,17 +216,143 @@
    "hideCaptions": true
   },
   {
-   "type": "hf",
-   "block": "logo-brand-close",
    "t0": 17.8,
    "t1": 20.2,
-   "y": 640,
+   "grp": "hf_2",
+   "grp_name": "Logo kết",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền logo",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#EEE6D9"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Logo kết",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "wordmark": "CÔNG TY ABC",
-    "tagline": "Chất lượng tạo niềm tin",
-    "url": "congtyabc.vn"
-   }
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "lh": 1.04,
+     "weight": 600,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "CÔNG TY ABC",
+     "x": 349.1,
+     "y": 607.3,
+     "size": 72.9,
+     "color": "#202725",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Logo kết",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 1.04,
+     "weight": 600,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": ".",
+     "x": 623.9,
+     "y": 607.3,
+     "size": 72.9,
+     "color": "#8A6549",
+     "anim_delay": 0.9
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Logo kết",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.3,
+     "weight": 500,
+     "font": "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif",
+     "text": "Chất lượng tạo niềm tin",
+     "x": 360,
+     "y": 668.5,
+     "size": 21.9,
+     "color": "#202725",
+     "anim_delay": 1.2
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "Logo kết",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 500,
+     "font": "ui-monospace,'SF Mono',Menlo,Consolas,monospace",
+     "text": "congtyabc.vn",
+     "x": 360,
+     "y": 704.2,
+     "size": 13,
+     "color": "#6C746F",
+     "anim_delay": 1.6
+    }
+   ],
+   "xpl": "hf"
   }
  ]
 }

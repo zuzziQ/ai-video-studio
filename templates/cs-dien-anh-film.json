@@ -1,5 +1,6 @@
 {
  "id": "cs-dien-anh-film",
+ "v": 2,
  "name": "Điện ảnh film vàng",
  "category": "chiase",
  "aspect": "9:16",
@@ -44,23 +45,288 @@
    "type": "cine_letterbox",
    "t0": 0,
    "t1": 20.2,
-   "ratio": 2.0,
+   "ratio": 2,
    "grade": "warm"
   },
   {
    "type": "cine_title",
    "t0": 0.2,
    "t1": 2.8,
-   "kicker": "CHƯƠNG I",
-   "title": "Một ngày bình thường",
-   "sub": "Câu chuyện mẫu"
+   "kicker": "",
+   "title": " ",
+   "sub": "",
+   "grp": "cine_title_1",
+   "grp_name": "Một ngày bình thường",
+   "xpl": "cine_title"
   },
   {
-   "type": "cine_location",
+   "t0": 0.2,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Một ngày bình thường",
+   "type": "celem",
+   "card": {
+    "x": 186.9,
+    "y": 439.2,
+    "w": 346.3,
+    "h": 2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch chương",
+    "w": 346.3,
+    "h": 2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 70,
+      "h": 1,
+      "fill": "@accent",
+      "opacity": 0.9,
+      "in": "grow_x",
+      "dur": 0.9
+     },
+     {
+      "k": "rect",
+      "x": 276.3,
+      "y": 0,
+      "w": 70,
+      "h": 1,
+      "fill": "@accent",
+      "opacity": 0.9,
+      "in": "grow_x",
+      "dur": 0.9
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "cine_title"
+  },
+  {
+   "t0": 0.2,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Một ngày bình thường",
+   "type": "celem",
+   "card": {
+    "x": 259.4,
+    "y": 428.5,
+    "w": 210.3,
+    "h": 23.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chương",
+    "w": 210.3,
+    "h": 23.4,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 210.3,
+      "h": 23.4,
+      "text": "{text}",
+      "font": "@font",
+      "size": 18,
+      "weight": 500,
+      "color": "@accent",
+      "ls": 9,
+      "lh": 1.3,
+      "align": "center",
+      "upper": false,
+      "italic": false
+     }
+    ]
+   },
+   "text": "CHƯƠNG I",
+   "hideCaptions": true,
+   "xpl": "cine_title"
+  },
+  {
+   "t0": 0.2,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Một ngày bình thường",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Một ngày bình thường",
+     "x": 360,
+     "y": 554.4,
+     "w": 620,
+     "size": 70,
+     "lh": 1.15,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "cine_title"
+  },
+  {
+   "t0": 0.2,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Một ngày bình thường",
+   "type": "celem",
+   "card": {
+    "x": 50,
+    "y": 652.9,
+    "w": 620,
+    "h": 28.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng phụ",
+    "w": 620,
+    "h": 28.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 28.6,
+      "text": "{text}",
+      "font": "@font",
+      "size": 22,
+      "weight": 400,
+      "color": "rgba(242,238,230,.75)",
+      "ls": 2.6,
+      "lh": 1.3,
+      "align": "center",
+      "upper": false,
+      "italic": false
+     }
+    ]
+   },
+   "text": "Câu chuyện mẫu",
+   "hideCaptions": true,
+   "xpl": "cine_title"
+  },
+  {
    "t0": 5,
    "t1": 8.4,
-   "place": "Đà Lạt, Việt Nam (ví dụ)",
-   "time": "05:40 · sáng sớm"
+   "grp": "cine_location_1",
+   "grp_name": "Đà Lạt, Việt Nam (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 40,
+    "y": 935.4,
+    "w": 2,
+    "h": 60.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch địa danh",
+    "w": 2,
+    "h": 60.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 60.6,
+      "fill": "@accent",
+      "in": "slide_u",
+      "dur": 0.6
+     }
+    ]
+   },
+   "xpl": "cine_location"
+  },
+  {
+   "t0": 5,
+   "t1": 8.4,
+   "grp": "cine_location_1",
+   "grp_name": "Đà Lạt, Việt Nam (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 58,
+    "y": 935.4,
+    "w": 584.5,
+    "h": 31.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Địa danh",
+    "w": 584.5,
+    "h": 31.2,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 584.5,
+      "h": 31.2,
+      "text": "{text}",
+      "font": "@font",
+      "size": 24,
+      "weight": 600,
+      "color": "#F2EEE6",
+      "ls": 7.7,
+      "lh": 1.3,
+      "align": "left",
+      "upper": true,
+      "italic": false,
+      "shadow": {
+       "x": 0,
+       "y": 2,
+       "blur": 12,
+       "color": "rgba(0,0,0,0.75)"
+      }
+     }
+    ]
+   },
+   "text": "Đà Lạt, Việt Nam (ví dụ)",
+   "hideCaptions": false,
+   "anim_delay": 0.25,
+   "xpl": "cine_location"
+  },
+  {
+   "t0": 5,
+   "t1": 8.4,
+   "grp": "cine_location_1",
+   "grp_name": "Đà Lạt, Việt Nam (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "05:40 · sáng sớm",
+     "x": 58,
+     "y": 984.3,
+     "align": "left",
+     "size": 18,
+     "lh": 1.3,
+     "weight": 400,
+     "color": "rgba(242,238,230,.8)",
+     "font": "'Space Mono','Courier New',monospace",
+     "stagger": 0.063,
+     "anim_delay": 0.8
+    }
+   ],
+   "xpl": "cine_location"
   },
   {
    "type": "cine_flash",
@@ -72,15 +338,147 @@
    "type": "cine_quote",
    "t0": 12,
    "t1": 15.6,
-   "text": "Có những ngày bình thường, sau này nhìn lại mới thấy là đẹp nhất.",
-   "author": "Nhật ký (ví dụ)"
+   "text": "",
+   "author": "",
+   "grp": "cine_quote_1",
+   "grp_name": "Trích dẫn",
+   "y": 457.3,
+   "xpl": "cine_quote"
   },
   {
-   "type": "cine_type",
+   "t0": 12,
+   "t1": 15.6,
+   "grp": "cine_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 12,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Có những ngày bình thường, sau này nhìn lại mới thấy là đẹp nhất.",
+     "x": 360,
+     "y": 569.7,
+     "w": 600,
+     "size": 44,
+     "lh": 1.4,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "cine_quote"
+  },
+  {
+   "t0": 12,
+   "t1": 15.6,
+   "grp": "cine_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 688.1,
+    "w": 600,
+    "h": 24.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Tác giả",
+    "w": 600,
+    "h": 24.7,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 24.7,
+      "text": "{text}",
+      "font": "@font",
+      "size": 19,
+      "weight": 500,
+      "color": "@accent",
+      "ls": 5.7,
+      "lh": 1.3,
+      "align": "center",
+      "upper": true,
+      "italic": false
+     }
+    ]
+   },
+   "text": "— Nhật ký (ví dụ)",
+   "hideCaptions": true,
+   "anim_delay": 4.15,
+   "xpl": "cine_quote"
+  },
+  {
    "t0": 17.6,
    "t1": 20.2,
-   "text": "Còn tiếp…",
-   "keep": true
+   "grp": "cine_type_1",
+   "grp_name": "Còn tiếp…",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "Còn tiếp…",
+     "x": 348.7,
+     "y": 190,
+     "align": "center",
+     "size": 36,
+     "lh": 1.2,
+     "weight": 400,
+     "color": "#F2EEE6",
+     "font": "'Space Mono','Courier New',monospace",
+     "stagger": 0.083,
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "cine_type"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "cine_type_1",
+   "grp_name": "Còn tiếp…",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 448.7,
+    "y": 170.2,
+    "w": 19.8,
+    "h": 37.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Con trỏ",
+    "w": 19.8,
+    "h": 37.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 19.8,
+      "h": 37.8,
+      "fill": "#F2EEE6",
+      "opacity": 0.9
+     }
+    ]
+   },
+   "anim_delay": 0.95,
+   "xpl": "cine_type"
   }
  ]
 }

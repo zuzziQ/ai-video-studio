@@ -1,5 +1,6 @@
 {
  "id": "tt-phong-su-truyen-hinh",
+ "v": 2,
  "name": "Phóng sự truyền hình",
  "category": "tintuc",
  "aspect": "9:16",
@@ -49,22 +50,179 @@
    "t0": 2.3,
    "t1": 5.6,
    "cut": true,
-   "title": "Trong bản tin này (ví dụ)",
-   "mono": "MỘT CHỦ ĐỀ · BA Ý",
+   "title": "",
+   "mono": "",
    "items": [
     {
-     "text": "Mất nhiều giờ",
+     "text": "",
      "tc": "00:06"
     },
     {
-     "text": "Công cụ AI",
+     "text": "",
      "tc": "00:10"
     },
     {
-     "text": "Kéo thả là xong",
+     "text": "",
      "tc": "00:15"
     }
-   ]
+   ],
+   "grp": "bc_pkg_rundown_1",
+   "grp_name": "Rundown",
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 2.3,
+   "t1": 5.6,
+   "grp": "bc_pkg_rundown_1",
+   "grp_name": "Rundown",
+   "type": "celem",
+   "card": {
+    "x": 40,
+    "y": 373,
+    "w": 283.4,
+    "h": 29
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng mono",
+    "w": 283.4,
+    "h": 29,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 283.4,
+      "h": 29,
+      "text": "{text}",
+      "font": "JetBrains Mono",
+      "size": 22,
+      "weight": 600,
+      "color": "#8A909A",
+      "ls": 3,
+      "lh": 1.3,
+      "upper": true,
+      "align": "left"
+     }
+    ]
+   },
+   "text": "MỘT CHỦ ĐỀ · BA Ý",
+   "hideCaptions": false,
+   "anim_delay": 0.5,
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 2.3,
+   "t1": 5.6,
+   "grp": "bc_pkg_rundown_1",
+   "grp_name": "Rundown",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 2.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_up",
+     "text": "Trong bản tin này (ví dụ)",
+     "x": 40,
+     "y": 437.2,
+     "align": "left",
+     "size": 42,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 2.3,
+   "t1": 5.6,
+   "grp": "bc_pkg_rundown_1",
+   "grp_name": "Rundown",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 2.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Mất nhiều giờ",
+     "x": 142,
+     "y": 598,
+     "align": "left",
+     "size": 34,
+     "lh": 1.25,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 2.3,
+   "t1": 5.6,
+   "grp": "bc_pkg_rundown_1",
+   "grp_name": "Rundown",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 2.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Công cụ AI",
+     "x": 142,
+     "y": 682,
+     "align": "left",
+     "size": 34,
+     "lh": 1.25,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.92
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 2.3,
+   "t1": 5.6,
+   "grp": "bc_pkg_rundown_1",
+   "grp_name": "Rundown",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 2.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Kéo thả là xong",
+     "x": 142,
+     "y": 766,
+     "align": "left",
+     "size": 34,
+     "lh": 1.25,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.14
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
   },
   {
    "type": "bc_pkg_flap",
@@ -111,7 +269,7 @@
   {
    "type": "bc_pkg_strap",
    "t0": 1.9,
-   "t1": 17.0,
+   "t1": 17,
    "items": [
     {
      "t": 1.9,
@@ -142,25 +300,117 @@
   },
   {
    "type": "bc_pkg_rundown",
-   "t0": 17.0,
+   "t0": 17,
    "t1": 20.2,
    "keep": true,
    "cut": true,
    "recap": true,
    "items": [
     {
-     "text": "Mất nhiều giờ",
+     "text": "",
      "t": 17.8
     },
     {
-     "text": "Công cụ AI",
+     "text": "",
      "t": 18.4
     },
     {
-     "text": "Kéo thả là xong",
-     "t": 19.0
+     "text": "",
+     "t": 19
     }
-   ]
+   ],
+   "grp": "bc_pkg_rundown_2",
+   "grp_name": "Tóm tắt",
+   "title": "",
+   "mono": "",
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "bc_pkg_rundown_2",
+   "grp_name": "Tóm tắt",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Mất nhiều giờ",
+     "x": 142,
+     "y": 598,
+     "align": "left",
+     "size": 34,
+     "lh": 1.25,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.7
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "bc_pkg_rundown_2",
+   "grp_name": "Tóm tắt",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Công cụ AI",
+     "x": 142,
+     "y": 682,
+     "align": "left",
+     "size": 34,
+     "lh": 1.25,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.92
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
+  },
+  {
+   "t0": 17,
+   "t1": 20.2,
+   "grp": "bc_pkg_rundown_2",
+   "grp_name": "Tóm tắt",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Kéo thả là xong",
+     "x": 142,
+     "y": 766,
+     "align": "left",
+     "size": 34,
+     "lh": 1.25,
+     "weight": 800,
+     "color": "#F4F1E8",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.14
+    }
+   ],
+   "xpl": "bc_pkg_rundown"
   }
  ]
 }

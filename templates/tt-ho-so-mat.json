@@ -1,5 +1,6 @@
 {
  "id": "tt-ho-so-mat",
+ "v": 2,
  "name": "Hồ sơ mật",
  "category": "tintuc",
  "aspect": "9:16",
@@ -36,9 +37,120 @@
    "type": "print_dossier_page",
    "t0": 0,
    "t1": 2.4,
-   "title": "Hồ sơ: thức khuya (ví dụ)",
-   "exhibit": "HỒ SƠ MẬT",
-   "icon": "🗂️"
+   "title": " ",
+   "exhibit": "",
+   "icon": "🗂️",
+   "grp": "print_dossier_page_1",
+   "grp_name": "Hồ sơ: thức khuya (ví dụ)",
+   "label": "",
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "print_dossier_page_1",
+   "grp_name": "Hồ sơ: thức khuya (ví dụ)",
+   "type": "celem",
+   "card": {
+    "x": 53,
+    "y": 122,
+    "w": 178.4,
+    "h": 39.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn tang vật",
+    "w": 178.4,
+    "h": 39.5,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 178.4,
+      "h": 39.5,
+      "r": 6.5,
+      "fill": "#1D2340"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 178.4,
+      "h": 39.5,
+      "text": "{text}",
+      "font": "JetBrains Mono",
+      "size": 26,
+      "weight": 800,
+      "color": "#FFF4E2",
+      "lh": 1.1,
+      "ls": 1
+     }
+    ]
+   },
+   "text": "HỒ SƠ MẬT",
+   "hideCaptions": false,
+   "anim_delay": 0.05,
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "print_dossier_page_1",
+   "grp_name": "Hồ sơ: thức khuya (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "drop",
+     "text": "Hồ sơ: thức khuya (ví dụ)",
+     "x": 58.1,
+     "y": 268.9,
+     "w": 614,
+     "align": "left",
+     "size": 92,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "#FF5A87",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 0,
+   "t1": 2.4,
+   "grp": "print_dossier_page_1",
+   "grp_name": "Hồ sơ: thức khuya (ví dụ)",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "drop",
+     "text": "Hồ sơ: thức khuya (ví dụ)",
+     "x": 53,
+     "y": 263.8,
+     "w": 614,
+     "align": "left",
+     "size": 92,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "#1D2340",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "print_dossier_page"
   },
   {
    "type": "print_dossier_frame",
@@ -63,7 +175,7 @@
   },
   {
    "type": "print_dossier_suspect",
-   "t0": 5.0,
+   "t0": 5,
    "t1": 7.8,
    "icon": "📱",
    "name": "NGHI PHẠM",
@@ -74,13 +186,183 @@
    "type": "print_dossier_page",
    "t0": 9.6,
    "t1": 12.8,
-   "title": "Tang vật",
-   "exhibit": "TANG VẬT 01",
+   "title": " ",
+   "exhibit": "",
    "num": "02",
    "icon": "⏰",
-   "label": "Ghi chú: 2 giờ sáng vẫn lướt (ví dụ)",
+   "label": "",
    "stamp": "ĐÁNG NGỜ",
-   "stamp_at": 2.3
+   "stamp_at": 2.3,
+   "grp": "print_dossier_page_2",
+   "grp_name": "Tang vật",
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 9.6,
+   "t1": 12.8,
+   "grp": "print_dossier_page_2",
+   "grp_name": "Tang vật",
+   "type": "celem",
+   "card": {
+    "x": 53,
+    "y": 122,
+    "w": 211.6,
+    "h": 39.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn tang vật",
+    "w": 211.6,
+    "h": 39.5,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 211.6,
+      "h": 39.5,
+      "r": 6.5,
+      "fill": "#1D2340"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 211.6,
+      "h": 39.5,
+      "text": "{text}",
+      "font": "JetBrains Mono",
+      "size": 26,
+      "weight": 800,
+      "color": "#FFF4E2",
+      "lh": 1.1,
+      "ls": 1
+     }
+    ]
+   },
+   "text": "TANG VẬT 01",
+   "hideCaptions": false,
+   "anim_delay": 0.05,
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 9.6,
+   "t1": 12.8,
+   "grp": "print_dossier_page_2",
+   "grp_name": "Tang vật",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 9.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "drop",
+     "text": "Tang vật",
+     "x": 58.1,
+     "y": 222,
+     "w": 614,
+     "align": "left",
+     "size": 92,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "#FF5A87",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 9.6,
+   "t1": 12.8,
+   "grp": "print_dossier_page_2",
+   "grp_name": "Tang vật",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 9.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "drop",
+     "text": "Tang vật",
+     "x": 53,
+     "y": 216.9,
+     "w": 614,
+     "align": "left",
+     "size": 92,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "#1D2340",
+     "font": "'Playfair Display',Georgia,serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "print_dossier_page"
+  },
+  {
+   "t0": 9.6,
+   "t1": 12.8,
+   "grp": "print_dossier_page_2",
+   "grp_name": "Tang vật",
+   "type": "celem",
+   "card": {
+    "x": 53,
+    "y": 880,
+    "w": 621,
+    "h": 115
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn ghi chú",
+    "w": 621,
+    "h": 115,
+    "in": "none",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 7,
+      "y": 7,
+      "w": 614,
+      "h": 108,
+      "fill": "#1D2340"
+     },
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 614,
+      "h": 108,
+      "fill": "#FFF4E2",
+      "stroke": "#1D2340",
+      "sw": 3
+     },
+     {
+      "k": "text",
+      "x": 21,
+      "y": 15,
+      "w": 572,
+      "h": 78,
+      "text": "{text}",
+      "font": "JetBrains Mono",
+      "size": 30,
+      "weight": 800,
+      "color": "#1D2340",
+      "lh": 1.3,
+      "align": "left",
+      "in": "wipe",
+      "dur": 1.4
+     }
+    ]
+   },
+   "text": "Ghi chú: 2 giờ sáng vẫn lướt (ví dụ)",
+   "hideCaptions": false,
+   "anim_delay": 0.75,
+   "xpl": "print_dossier_page"
   },
   {
    "type": "print_dossier_board",
@@ -104,7 +386,7 @@
   },
   {
    "type": "print_dossier_stamp",
-   "t0": 18.0,
+   "t0": 18,
    "t1": 20.2,
    "text": "ĐÃ ĐÓNG HỒ SƠ",
    "keep": true

@@ -1,5 +1,6 @@
 {
  "id": "ai-clean-os",
+ "v": 2,
  "name": "Clean OS điện thoại",
  "category": "ai",
  "aspect": "9:16",
@@ -79,8 +80,8 @@
   },
   {
    "type": "ex_os_toggle",
-   "t0": 11.0,
-   "t1": 14.0,
+   "t0": 11,
+   "t1": 14,
    "title": "cài đặt",
    "rows": [
     {
@@ -106,7 +107,7 @@
   {
    "type": "ex_os_select",
    "t0": 14.8,
-   "t1": 17.0,
+   "t1": 17,
    "text": "làm thủ công",
    "mode": "reject",
    "reject_at": 1.3
@@ -115,7 +116,58 @@
    "type": "ex_os_pen",
    "t0": 17.6,
    "t1": 20.2,
-   "text": "tự do"
+   "text": "       ",
+   "grp": "ex_os_pen_1",
+   "grp_name": "Chữ ký tự do",
+   "xpl": "ex_os_pen"
+  },
+  {
+   "t0": 17.6,
+   "t1": 20.2,
+   "grp": "ex_os_pen_1",
+   "grp_name": "Chữ ký tự do",
+   "type": "celem",
+   "card": {
+    "x": 242.9,
+    "y": 806.3,
+    "w": 234.2,
+    "h": 117
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ ký",
+    "w": 234.2,
+    "h": 117,
+    "in": "none",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 234.2,
+      "h": 117,
+      "text": "{text}",
+      "font": "Pacifico",
+      "size": 78,
+      "weight": 400,
+      "color": "@primary",
+      "lh": 1.5,
+      "rot": -4,
+      "shadow": {
+       "x": 0,
+       "y": 4,
+       "blur": 24,
+       "color": "rgba(0,0,0,.35)"
+      },
+      "in": "wipe",
+      "delay": 0.4,
+      "dur": 1.1
+     }
+    ]
+   },
+   "text": "tự do",
+   "hideCaptions": true,
+   "xpl": "ex_os_pen"
   }
  ]
 }

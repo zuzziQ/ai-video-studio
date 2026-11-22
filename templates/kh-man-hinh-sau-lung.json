@@ -1,5 +1,6 @@
 {
  "id": "kh-man-hinh-sau-lung",
+ "v": 2,
  "name": "Màn hình sau lưng",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -42,10 +43,118 @@
     "doc",
     "spark"
    ],
-   "lines": [
-    "hướng dẫn dựng video bằng AI",
-    "trong 3 phút (ví dụ)"
-   ]
+   "lines": [],
+   "grp": "ex_stan_hook_1",
+   "grp_name": "hướng dẫn dựng video bằng AI",
+   "xpl": "ex_stan_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 2.8,
+   "grp": "ex_stan_hook_1",
+   "grp_name": "hướng dẫn dựng video bằng AI",
+   "type": "celem",
+   "card": {
+    "x": 80.1,
+    "y": 238,
+    "w": 559.9,
+    "h": 55.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng 1",
+    "w": 559.9,
+    "h": 55.6,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 559.9,
+      "h": 55.6,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 4,
+       "blur": 14,
+       "color": "rgba(0,0,0,.18)"
+      }
+     },
+     {
+      "k": "text",
+      "x": -20,
+      "y": 0,
+      "w": 599.9,
+      "h": 55.6,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 40,
+      "weight": 700,
+      "color": "#000000",
+      "lh": 1.2,
+      "ls": -1
+     }
+    ]
+   },
+   "text": "hướng dẫn dựng video bằng AI",
+   "hideCaptions": false,
+   "anim_delay": 0.3,
+   "xpl": "ex_stan_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 2.8,
+   "grp": "ex_stan_hook_1",
+   "grp_name": "hướng dẫn dựng video bằng AI",
+   "type": "celem",
+   "card": {
+    "x": 208,
+    "y": 295.6,
+    "w": 304,
+    "h": 44.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng 2",
+    "w": 304,
+    "h": 44.5,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 44.5,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 4,
+       "blur": 14,
+       "color": "rgba(0,0,0,.18)"
+      }
+     },
+     {
+      "k": "text",
+      "x": -20,
+      "y": 0,
+      "w": 344,
+      "h": 44.5,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 32,
+      "weight": 700,
+      "color": "#000000",
+      "lh": 1.2,
+      "ls": -0.8
+     }
+    ]
+   },
+   "text": "trong 3 phút (ví dụ)",
+   "hideCaptions": false,
+   "anim_delay": 0.45,
+   "xpl": "ex_stan_hook"
   },
   {
    "type": "ex_stan_diagram",
@@ -81,7 +190,7 @@
     "heading": "Tạo video trong vài phút",
     "prompt": "kéo thả video vào đây",
     "button": "Bắt đầu",
-    "click_t": 8.0
+    "click_t": 8
    }
   },
   {
@@ -89,11 +198,68 @@
    "t0": 7.2,
    "t1": 9.4,
    "num": 1,
-   "text": "Kéo thả video vào công cụ",
+   "text": "                                                          ",
    "icons": [
     "video",
     "folder"
-   ]
+   ],
+   "grp": "ex_stan_step_1",
+   "grp_name": "[Bước 1] Kéo thả video vào công cụ",
+   "label": "               ",
+   "xpl": "ex_stan_step"
+  },
+  {
+   "t0": 7.2,
+   "t1": 9.4,
+   "grp": "ex_stan_step_1",
+   "grp_name": "[Bước 1] Kéo thả video vào công cụ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 7.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Bước 1",
+     "x": 360,
+     "y": 892.8,
+     "size": 30,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "ex_stan_step"
+  },
+  {
+   "t0": 7.2,
+   "t1": 9.4,
+   "grp": "ex_stan_step_1",
+   "grp_name": "[Bước 1] Kéo thả video vào công cụ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 7.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Kéo thả video vào công cụ",
+     "x": 360,
+     "y": 943.8,
+     "size": 36,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#000000",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "ex_stan_step"
   },
   {
    "type": "ex_stan_screen",
@@ -112,30 +278,306 @@
   },
   {
    "type": "ex_stan_step",
-   "t0": 11.0,
+   "t0": 11,
    "t1": 13.2,
    "num": 2,
-   "text": "Chọn hiệu ứng",
+   "text": "                               ",
    "icons": [
     "spark"
-   ]
+   ],
+   "grp": "ex_stan_step_2",
+   "grp_name": "[Bước 2] Chọn hiệu ứng",
+   "label": "               ",
+   "xpl": "ex_stan_step"
+  },
+  {
+   "t0": 11,
+   "t1": 13.2,
+   "grp": "ex_stan_step_2",
+   "grp_name": "[Bước 2] Chọn hiệu ứng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Bước 2",
+     "x": 360,
+     "y": 892.8,
+     "size": 30,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "ex_stan_step"
+  },
+  {
+   "t0": 11,
+   "t1": 13.2,
+   "grp": "ex_stan_step_2",
+   "grp_name": "[Bước 2] Chọn hiệu ứng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Chọn hiệu ứng",
+     "x": 360,
+     "y": 943.8,
+     "size": 36,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#000000",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "ex_stan_step"
   },
   {
    "type": "ex_stan_step",
    "t0": 14.6,
    "t1": 16.8,
    "num": 3,
-   "text": "Xuất video và đăng",
+   "text": "                                           ",
    "icons": [
     "play"
-   ]
+   ],
+   "grp": "ex_stan_step_3",
+   "grp_name": "[Bước 3] Xuất video và đăng",
+   "label": "               ",
+   "xpl": "ex_stan_step"
   },
   {
-   "type": "ex_stan_cta",
+   "t0": 14.6,
+   "t1": 16.8,
+   "grp": "ex_stan_step_3",
+   "grp_name": "[Bước 3] Xuất video và đăng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 14.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "Bước 3",
+     "x": 360,
+     "y": 892.8,
+     "size": 30,
+     "lh": 1.2,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "ex_stan_step"
+  },
+  {
+   "t0": 14.6,
+   "t1": 16.8,
+   "grp": "ex_stan_step_3",
+   "grp_name": "[Bước 3] Xuất video và đăng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 14.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Xuất video và đăng",
+     "x": 360,
+     "y": 943.8,
+     "size": 36,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#000000",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "ex_stan_step"
+  },
+  {
    "t0": 17.2,
    "t1": 20.2,
-   "keyword": "kịch bản",
-   "gift": "bộ mẫu miễn phí (ví dụ)"
+   "grp": "ex_stan_cta_1",
+   "grp_name": "Bình luận kịch bản",
+   "type": "celem",
+   "card": {
+    "x": 189.8,
+    "y": 874.8,
+    "w": 340.3,
+    "h": 38.9
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn CTA",
+    "w": 340.3,
+    "h": 38.9,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 340.3,
+      "h": 38.9,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 4,
+       "blur": 14,
+       "color": "rgba(0,0,0,.18)"
+      }
+     },
+     {
+      "k": "text",
+      "x": -20,
+      "y": 0,
+      "w": 380.3,
+      "h": 38.9,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 28,
+      "weight": 600,
+      "color": "#000000",
+      "lh": 1.2,
+      "ls": -0.7
+     }
+    ]
+   },
+   "text": "bình luận từ khoá để nhận",
+   "hideCaptions": true,
+   "xpl": "ex_stan_cta"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "ex_stan_cta_1",
+   "grp_name": "Bình luận kịch bản",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 925.7,
+    "w": 600,
+    "h": 78
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh bình luận",
+    "w": 600,
+    "h": 78,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 78,
+      "fill": "#FFFFFF",
+      "shadow": {
+       "x": 0,
+       "y": 10,
+       "blur": 30,
+       "color": "rgba(0,0,0,.3)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 16,
+      "y": 16,
+      "w": 46,
+      "h": 46,
+      "r": 10.6,
+      "fill": {
+       "from": "#B4B4B8",
+       "to": "#8E8E93",
+       "angle": 160
+      }
+     },
+     {
+      "k": "round",
+      "x": 534,
+      "y": 12,
+      "w": 54,
+      "h": 54,
+      "r": 27,
+      "fill": "@primary"
+     }
+    ]
+   },
+   "anim_delay": 0.05,
+   "xpl": "ex_stan_cta"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "ex_stan_cta_1",
+   "grp_name": "Bình luận kịch bản",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "«kịch bản»",
+     "x": 136,
+     "y": 964.7,
+     "align": "left",
+     "size": 28,
+     "lh": 1.2,
+     "weight": 700,
+     "color": "#111111",
+     "font": "'Inter','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "anim_dur": 0.6,
+   "anim_delay": 0.45,
+   "xpl": "ex_stan_cta"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "ex_stan_cta_1",
+   "grp_name": "Bình luận kịch bản",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "→ bộ mẫu miễn phí (ví dụ)",
+     "x": 360,
+     "y": 1030.1,
+     "size": 24,
+     "lh": 1.2,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "ex_stan_cta"
   }
  ]
 }

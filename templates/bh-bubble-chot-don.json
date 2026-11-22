@@ -1,5 +1,6 @@
 {
  "id": "bh-bubble-chot-don",
+ "v": 2,
  "name": "Bubble chốt đơn",
  "category": "banhang",
  "aspect": "9:16",
@@ -47,59 +48,122 @@
      ]
     }
    },
+   "lines": [],
+   "grp": "hook_card_1",
+   "grp_name": "Thẻ mở đầu",
+   "xpl": "hook_card"
+  },
+  {
+   "t0": 0,
+   "t1": 1.8,
+   "grp": "hook_card_1",
+   "grp_name": "Thẻ mở đầu",
+   "type": "text",
+   "hideCaptions": true,
    "lines": [
     {
-     "text": "DEAL HỜI",
      "t": 0,
      "style": "white",
+     "italic": true,
+     "upper": false,
+     "anim": "slide_l",
+     "text": "DEAL HỜI",
      "size": 46,
      "y": 548,
-     "anim": "slide_l"
-    },
+     "x": 360
+    }
+   ],
+   "xpl": "hook_card"
+  },
+  {
+   "t0": 0,
+   "t1": 1.8,
+   "grp": "hook_card_1",
+   "grp_name": "Thẻ mở đầu",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
     {
-     "text": "CHỈ HÔM NAY",
-     "t": 0.5,
+     "t": 0,
      "style": "yellow",
+     "italic": true,
+     "upper": false,
+     "anim": "fly",
+     "text": "CHỈ HÔM NAY",
      "size": 46,
      "y": 602,
-     "anim": "fly",
-     "from_y": 712
+     "from_y": 712,
+     "x": 360,
+     "anim_delay": 0.5
     }
-   ]
+   ],
+   "xpl": "hook_card"
   },
   {
    "type": "spotlight",
    "t0": 1.8,
-   "t1": 4.0,
-   "lines": [
-    {
-     "text": "GIẢM 50%",
-     "t": 1.9,
-     "style": "yellow",
-     "size": 84,
-     "y": 685,
-     "anim": "tumble"
-    },
-    {
-     "text": "ĐƠN ĐẦU TIÊN",
-     "t": 2.3,
-     "style": "white",
-     "size": 50,
-     "y": 610,
-     "anim": "slide_r"
-    }
-   ],
+   "t1": 4,
+   "lines": [],
    "sticker": {
     "src": "media/serum.png",
     "t": 2.5,
     "from": "left",
     "size": 300,
     "y": 960
-   }
+   },
+   "grp": "spotlight_1",
+   "grp_name": "Spotlight",
+   "xpl": "spotlight"
+  },
+  {
+   "t0": 1.8,
+   "t1": 4,
+   "grp": "spotlight_1",
+   "grp_name": "Spotlight",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 1.8,
+     "style": "yellow",
+     "italic": true,
+     "upper": false,
+     "anim": "tumble",
+     "text": "GIẢM 50%",
+     "size": 84,
+     "y": 685,
+     "x": 360,
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "spotlight"
+  },
+  {
+   "t0": 1.8,
+   "t1": 4,
+   "grp": "spotlight_1",
+   "grp_name": "Spotlight",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 1.8,
+     "style": "white",
+     "italic": true,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "ĐƠN ĐẦU TIÊN",
+     "size": 50,
+     "y": 610,
+     "x": 360,
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "spotlight"
   },
   {
    "type": "sticker",
-   "t0": 6.0,
+   "t0": 6,
    "t1": 8.2,
    "src": "🎁",
    "from": "pop",
@@ -108,7 +172,7 @@
   },
   {
    "type": "text",
-   "t0": 6.0,
+   "t0": 6,
    "t1": 8.2,
    "lines": [
     {
@@ -123,43 +187,127 @@
   },
   {
    "type": "spotlight",
-   "t0": 11.0,
+   "t0": 11,
    "t1": 13.2,
-   "lines": [
-    {
-     "text": "SẮP HẾT",
-     "t": 11.1,
-     "style": "yellow",
-     "size": 84,
-     "y": 685,
-     "anim": "tumble"
-    },
-    {
-     "text": "SỐ LƯỢNG CÓ HẠN",
-     "t": 11.45,
-     "style": "white",
-     "size": 46,
-     "y": 610,
-     "anim": "slide_r"
-    }
-   ],
+   "lines": [],
    "sticker": {
     "src": "⏰",
     "t": 11.6,
     "from": "up",
     "y": 960
-   }
+   },
+   "grp": "spotlight_2",
+   "grp_name": "Spotlight",
+   "xpl": "spotlight"
+  },
+  {
+   "t0": 11,
+   "t1": 13.2,
+   "grp": "spotlight_2",
+   "grp_name": "Spotlight",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11,
+     "style": "yellow",
+     "italic": true,
+     "upper": false,
+     "anim": "tumble",
+     "text": "SẮP HẾT",
+     "size": 84,
+     "y": 685,
+     "x": 360,
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "spotlight"
+  },
+  {
+   "t0": 11,
+   "t1": 13.2,
+   "grp": "spotlight_2",
+   "grp_name": "Spotlight",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11,
+     "style": "white",
+     "italic": true,
+     "upper": false,
+     "anim": "slide_r",
+     "text": "SỐ LƯỢNG CÓ HẠN",
+     "size": 46,
+     "y": 610,
+     "x": 360,
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "spotlight"
   },
   {
    "type": "follow_cta",
    "t0": 17.2,
    "t1": 20.2,
    "keep": true,
-   "label": "Follow",
-   "keyword": {
-    "text": "MUA",
-    "t": 18.4
-   }
+   "label": " ",
+   "keyword": null,
+   "grp": "follow_cta_1",
+   "grp_name": "Nút Follow",
+   "xpl": "follow_cta"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "follow_cta_1",
+   "grp_name": "Nút Follow",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Follow",
+     "x": 394,
+     "y": 858,
+     "size": 40,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "var(--ui)",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "follow_cta"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "follow_cta_1",
+   "grp_name": "Nút Follow",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "neon",
+     "italic": true,
+     "upper": false,
+     "anim": "pop",
+     "size": 110,
+     "y": 1015,
+     "x": 360,
+     "text": "MUA",
+     "anim_delay": 1.2
+    }
+   ],
+   "xpl": "follow_cta"
   }
  ]
 }

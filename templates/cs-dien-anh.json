@@ -1,5 +1,6 @@
 {
  "id": "cs-dien-anh",
+ "v": 2,
  "name": "Điện ảnh kể chuyện",
  "category": "chiase",
  "aspect": "9:16",
@@ -41,16 +42,281 @@
    "type": "cine_title",
    "t0": 0.1,
    "t1": 2.8,
-   "kicker": "CHƯƠNG I",
-   "title": "Những ngày cũ",
-   "sub": "Một câu chuyện có thật"
+   "kicker": "",
+   "title": " ",
+   "sub": "",
+   "grp": "cine_title_1",
+   "grp_name": "Những ngày cũ",
+   "xpl": "cine_title"
   },
   {
-   "type": "cine_location",
+   "t0": 0.1,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Những ngày cũ",
+   "type": "celem",
+   "card": {
+    "x": 186.9,
+    "y": 474.5,
+    "w": 346.3,
+    "h": 2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch chương",
+    "w": 346.3,
+    "h": 2,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 70,
+      "h": 1,
+      "fill": "#E9C77B",
+      "opacity": 0.9,
+      "in": "grow_x",
+      "dur": 0.9
+     },
+     {
+      "k": "rect",
+      "x": 276.3,
+      "y": 0,
+      "w": 70,
+      "h": 1,
+      "fill": "#E9C77B",
+      "opacity": 0.9,
+      "in": "grow_x",
+      "dur": 0.9
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "cine_title"
+  },
+  {
+   "t0": 0.1,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Những ngày cũ",
+   "type": "celem",
+   "card": {
+    "x": 259.4,
+    "y": 463.8,
+    "w": 210.3,
+    "h": 23.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chương",
+    "w": 210.3,
+    "h": 23.4,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 210.3,
+      "h": 23.4,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 18,
+      "weight": 500,
+      "color": "#E9C77B",
+      "ls": 9,
+      "lh": 1.3,
+      "align": "center",
+      "upper": false,
+      "italic": false
+     }
+    ]
+   },
+   "text": "CHƯƠNG I",
+   "hideCaptions": true,
+   "xpl": "cine_title"
+  },
+  {
+   "t0": 0.1,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Những ngày cũ",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.1,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Những ngày cũ",
+     "x": 360,
+     "y": 549.4,
+     "w": 620,
+     "size": 70,
+     "lh": 1.15,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "cine_title"
+  },
+  {
+   "t0": 0.1,
+   "t1": 2.8,
+   "grp": "cine_title_1",
+   "grp_name": "Những ngày cũ",
+   "type": "celem",
+   "card": {
+    "x": 50,
+    "y": 607.7,
+    "w": 620,
+    "h": 28.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng phụ",
+    "w": 620,
+    "h": 28.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 620,
+      "h": 28.6,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 22,
+      "weight": 400,
+      "color": "rgba(242,238,230,.75)",
+      "ls": 2.6,
+      "lh": 1.3,
+      "align": "center",
+      "upper": false,
+      "italic": false
+     }
+    ]
+   },
+   "text": "Một câu chuyện có thật",
+   "hideCaptions": true,
+   "xpl": "cine_title"
+  },
+  {
    "t0": 0.8,
    "t1": 4.6,
-   "place": "Tên địa danh",
-   "time": "06:42 · ngày tháng năm"
+   "grp": "cine_location_1",
+   "grp_name": "Tên địa danh",
+   "type": "celem",
+   "card": {
+    "x": 40,
+    "y": 895.4,
+    "w": 2,
+    "h": 60.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch địa danh",
+    "w": 2,
+    "h": 60.6,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 60.6,
+      "fill": "#E9C77B",
+      "in": "slide_u",
+      "dur": 0.6
+     }
+    ]
+   },
+   "xpl": "cine_location"
+  },
+  {
+   "t0": 0.8,
+   "t1": 4.6,
+   "grp": "cine_location_1",
+   "grp_name": "Tên địa danh",
+   "type": "celem",
+   "card": {
+    "x": 58,
+    "y": 895.4,
+    "w": 302.2,
+    "h": 31.2
+   },
+   "spec": {
+    "v": 1,
+    "name": "Địa danh",
+    "w": 302.2,
+    "h": 31.2,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 302.2,
+      "h": 31.2,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 24,
+      "weight": 600,
+      "color": "#F2EEE6",
+      "ls": 7.7,
+      "lh": 1.3,
+      "align": "left",
+      "upper": true,
+      "italic": false,
+      "shadow": {
+       "x": 0,
+       "y": 2,
+       "blur": 12,
+       "color": "rgba(0,0,0,0.75)"
+      }
+     }
+    ]
+   },
+   "text": "Tên địa danh",
+   "hideCaptions": false,
+   "anim_delay": 0.25,
+   "xpl": "cine_location"
+  },
+  {
+   "t0": 0.8,
+   "t1": 4.6,
+   "grp": "cine_location_1",
+   "grp_name": "Tên địa danh",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "06:42 · ngày tháng năm",
+     "x": 58,
+     "y": 944.3,
+     "align": "left",
+     "size": 18,
+     "lh": 1.3,
+     "weight": 400,
+     "color": "rgba(242,238,230,.8)",
+     "font": "'Space Mono','Courier New',monospace",
+     "stagger": 0.063,
+     "anim_delay": 0.8
+    }
+   ],
+   "xpl": "cine_location"
   },
   {
    "type": "cine_flash",
@@ -59,18 +325,149 @@
    "color": "warm"
   },
   {
-   "type": "cine_type",
-   "t0": 5.0,
+   "t0": 5,
    "t1": 8.4,
-   "text": "Năm ấy, mình chỉ có…"
+   "grp": "cine_type_1",
+   "grp_name": "Năm ấy, mình chỉ có…",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 5,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "type",
+     "text": "Năm ấy, mình chỉ có…",
+     "x": 348.7,
+     "y": 220,
+     "align": "center",
+     "size": 36,
+     "lh": 1.2,
+     "weight": 400,
+     "color": "#F2EEE6",
+     "font": "'Space Mono','Courier New',monospace",
+     "stagger": 0.083,
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "cine_type"
+  },
+  {
+   "t0": 5,
+   "t1": 8.4,
+   "grp": "cine_type_1",
+   "grp_name": "Năm ấy, mình chỉ có…",
+   "type": "celem",
+   "card": {
+    "x": 567.5,
+    "y": 200.2,
+    "w": 19.8,
+    "h": 37.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Con trỏ",
+    "w": 19.8,
+    "h": 37.8,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 19.8,
+      "h": 37.8,
+      "fill": "#F2EEE6",
+      "opacity": 0.9
+     }
+    ]
+   },
+   "anim_delay": 1.867,
+   "xpl": "cine_type"
   },
   {
    "type": "cine_quote",
    "t0": 9.1,
    "t1": 12.4,
-   "text": "Có những ngày bình thường, sau này nhìn lại mới thấy là đẹp nhất.",
-   "author": "Nhật ký",
-   "wps": 4
+   "text": "",
+   "author": "",
+   "wps": 4,
+   "grp": "cine_quote_1",
+   "grp_name": "Trích dẫn",
+   "y": 452.3,
+   "xpl": "cine_quote"
+  },
+  {
+   "t0": 9.1,
+   "t1": 12.4,
+   "grp": "cine_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 9.1,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Có những ngày bình thường, sau này nhìn lại mới thấy là đẹp nhất.",
+     "x": 360,
+     "y": 564.7,
+     "w": 600,
+     "size": 44,
+     "lh": 1.4,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.45
+    }
+   ],
+   "xpl": "cine_quote"
+  },
+  {
+   "t0": 9.1,
+   "t1": 12.4,
+   "grp": "cine_quote_1",
+   "grp_name": "Trích dẫn",
+   "type": "celem",
+   "card": {
+    "x": 60,
+    "y": 683.1,
+    "w": 600,
+    "h": 24.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Tác giả",
+    "w": 600,
+    "h": 24.7,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 600,
+      "h": 24.7,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 19,
+      "weight": 500,
+      "color": "#E9C77B",
+      "ls": 5.7,
+      "lh": 1.3,
+      "align": "center",
+      "upper": true,
+      "italic": false
+     }
+    ]
+   },
+   "text": "— Nhật ký",
+   "hideCaptions": true,
+   "anim_delay": 4.15,
+   "xpl": "cine_quote"
   },
   {
    "type": "cine_slowmo",
@@ -86,21 +483,263 @@
    "side": "right"
   },
   {
-   "type": "cine_credits",
    "t0": 16.2,
    "t1": 20.2,
-   "title": "Hết",
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 720,
+    "h": 1280
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền credits",
+    "w": 720,
+    "h": 1280,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 1280,
+      "fill": "#050505"
+     }
+    ]
+   },
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "text",
+   "hideCaptions": false,
    "lines": [
     {
-     "role": "Kể chuyện",
-     "name": "Tên của bạn"
-    },
-    {
-     "role": "Dựng phim",
-     "name": "AI Video Studio"
+     "t": 16.2,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Hết",
+     "x": 360,
+     "y": 402.2,
+     "size": 52,
+     "lh": 1.2,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.15
     }
    ],
-   "thanks": "Cảm ơn bạn đã xem"
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "celem",
+   "card": {
+    "x": 330,
+    "y": 451.4,
+    "w": 60,
+    "h": 1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vạch credits",
+    "w": 60,
+    "h": 1,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 60,
+      "h": 1,
+      "fill": "#E9C77B"
+     }
+    ]
+   },
+   "anim_delay": 0.15,
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "celem",
+   "card": {
+    "x": 20,
+    "y": 512,
+    "w": 327,
+    "h": 22.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vai 1",
+    "w": 327,
+    "h": 22.1,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 327,
+      "h": 22.1,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 17,
+      "weight": 500,
+      "color": "rgba(242,238,230,.62)",
+      "ls": 4.4,
+      "lh": 1.3,
+      "align": "right",
+      "upper": true,
+      "italic": false
+     }
+    ]
+   },
+   "text": "Kể chuyện",
+   "hideCaptions": false,
+   "anim_delay": 0.5,
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Tên của bạn",
+     "x": 373,
+     "y": 521,
+     "align": "left",
+     "size": 30,
+     "lh": 1.3,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "celem",
+   "card": {
+    "x": 20,
+    "y": 586,
+    "w": 327,
+    "h": 22.1
+   },
+   "spec": {
+    "v": 1,
+    "name": "Vai 2",
+    "w": 327,
+    "h": 22.1,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 327,
+      "h": 22.1,
+      "text": "{text}",
+      "font": "Be Vietnam Pro",
+      "size": 17,
+      "weight": 500,
+      "color": "rgba(242,238,230,.62)",
+      "ls": 4.4,
+      "lh": 1.3,
+      "align": "right",
+      "upper": true,
+      "italic": false
+     }
+    ]
+   },
+   "text": "Dựng phim",
+   "hideCaptions": false,
+   "anim_delay": 0.78,
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "AI Video Studio",
+     "x": 373,
+     "y": 595,
+     "align": "left",
+     "size": 30,
+     "lh": 1.3,
+     "weight": 500,
+     "color": "#F2EEE6",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 0.78
+    }
+   ],
+   "xpl": "cine_credits"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "cine_credits_1",
+   "grp_name": "Hết",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 16.2,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "Cảm ơn bạn đã xem",
+     "x": 360,
+     "y": 753.4,
+     "size": 24,
+     "lh": 1.3,
+     "weight": 400,
+     "color": "#E9C77B",
+     "font": "'Playfair Display','DM Serif Display',Georgia,serif",
+     "anim_delay": 1.16
+    }
+   ],
+   "xpl": "cine_credits"
   }
  ]
 }

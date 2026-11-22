@@ -63,17 +63,90 @@
    "t1": 13.2
   },
   {
-   "type": "hf",
-   "block": "count-up",
    "t0": 13.6,
    "t1": 16.8,
-   "y": 1010,
+   "grp": "hf_2",
+   "grp_name": "Đếm số",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 807.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền đếm số",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#0B0C0E"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 13.6,
+   "t1": 16.8,
+   "grp": "hf_2",
+   "grp_name": "Đếm số",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "end": 500,
-    "prefix": "",
-    "suffix": "+"
-   }
+   "lines": [
+    {
+     "t": 13.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "500",
+     "x": 329.4,
+     "y": 1008.3,
+     "size": 137.7,
+     "color": "#C5A3FF",
+     "count": 1.2,
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 13.6,
+   "t1": 16.8,
+   "grp": "hf_2",
+   "grp_name": "Đếm số",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 13.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "+",
+     "x": 470.6,
+     "y": 1034,
+     "size": 75.7,
+     "color": "#d1b5ff",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "t0": 17.2,

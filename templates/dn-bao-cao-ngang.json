@@ -1,5 +1,6 @@
 {
  "id": "dn-bao-cao-ngang",
+ "v": 2,
  "name": "Báo cáo quý (ngang)",
  "category": "doanhnghiep",
  "aspect": "16:9",
@@ -33,16 +34,117 @@
  "fx": [],
  "scenes": [
   {
-   "type": "hf",
-   "block": "count-up",
    "t0": 0.2,
    "t1": 3.4,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền đếm số",
+    "w": 1280,
+    "h": 720,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "fill": "#0B0C0E"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.2,
+   "t1": 3.4,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "end": 245,
-    "prefix": "+",
-    "suffix": "%"
-   }
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "+",
+     "x": 378.9,
+     "y": 354,
+     "size": 134.6,
+     "color": "#d1b5ff",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.2,
+   "t1": 3.4,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "245",
+     "x": 629.9,
+     "y": 357,
+     "size": 244.8,
+     "color": "#C5A3FF",
+     "count": 1.2,
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 0.2,
+   "t1": 3.4,
+   "grp": "hf_1",
+   "grp_name": "Đếm số",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 0.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "Inter,system-ui,sans-serif",
+     "text": "%",
+     "x": 891,
+     "y": 402.7,
+     "size": 134.6,
+     "color": "#d1b5ff",
+     "anim_delay": 0.15
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",

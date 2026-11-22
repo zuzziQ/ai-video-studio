@@ -1,5 +1,6 @@
 {
  "id": "kh-bo-the-buoc",
+ "v": 2,
  "name": "Bộ thẻ từng bước",
  "category": "khoahoc",
  "aspect": "9:16",
@@ -40,30 +41,244 @@
    "t0": 2.6,
    "t1": 4.8,
    "look": "navy",
-   "text": "Dựng video mất *cả buổi?*",
-   "stagger": 0.24
+   "text": "",
+   "stagger": 0.24,
+   "grp": "ex_deck_card_1",
+   "grp_name": "Dựng video mất cả buổi?",
+   "sub": "",
+   "xpl": "ex_deck_card"
+  },
+  {
+   "t0": 2.6,
+   "t1": 4.8,
+   "grp": "ex_deck_card_1",
+   "grp_name": "Dựng video mất cả buổi?",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Dựng video mất cả buổi?",
+     "x": 360,
+     "y": 640,
+     "w": 652,
+     "size": 64,
+     "lh": 1.1,
+     "weight": 600,
+     "color": "#FAE9D4",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "ex_deck_card"
   },
   {
    "type": "ex_deck_title",
-   "t0": 6.0,
+   "t0": 6,
    "t1": 8.2,
-   "small": "ba bước để",
-   "big": "LÀM NHANH",
-   "sub": "video ngắn (ví dụ)"
+   "small": " ",
+   "big": " ",
+   "sub": "",
+   "grp": "ex_deck_title_1",
+   "grp_name": "LÀM NHANH",
+   "big_t": 6.79,
+   "xpl": "ex_deck_title"
+  },
+  {
+   "t0": 6,
+   "t1": 8.2,
+   "grp": "ex_deck_title_1",
+   "grp_name": "LÀM NHANH",
+   "type": "celem",
+   "card": {
+    "x": 208.7,
+    "y": 550,
+    "w": 302.5,
+    "h": 48.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dòng nhỏ",
+    "w": 302.5,
+    "h": 48.4,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 302.5,
+      "h": 48.4,
+      "text": "{text}",
+      "font": "Playfair Display",
+      "size": 44,
+      "weight": 500,
+      "color": "#FAE9D4",
+      "lh": 1.1,
+      "ls": 4,
+      "upper": true
+     }
+    ]
+   },
+   "text": "ba bước để",
+   "hideCaptions": true,
+   "anim_delay": 0.15,
+   "xpl": "ex_deck_title"
+  },
+  {
+   "t0": 6,
+   "t1": 8.2,
+   "grp": "ex_deck_title_1",
+   "grp_name": "LÀM NHANH",
+   "type": "celem",
+   "card": {
+    "x": 10,
+    "y": 612.4,
+    "w": 700,
+    "h": 116.6
+   },
+   "spec": {
+    "v": 1,
+    "name": "Chữ lớn",
+    "w": 700,
+    "h": 116.6,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 700,
+      "h": 116.6,
+      "text": "{text}",
+      "font": "Playfair Display",
+      "size": 111,
+      "weight": 600,
+      "color": "#FFFFFF",
+      "lh": 1,
+      "ls": -8.9,
+      "shadow": {
+       "x": 2,
+       "y": 0,
+       "blur": 0,
+       "color": "rgba(58,91,255,.7)"
+      }
+     }
+    ]
+   },
+   "text": "LÀM NHANH",
+   "hideCaptions": true,
+   "anim_delay": 0.79,
+   "xpl": "ex_deck_title"
+  },
+  {
+   "t0": 6,
+   "t1": 8.2,
+   "grp": "ex_deck_title_1",
+   "grp_name": "LÀM NHANH",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "video ngắn (ví dụ)",
+     "x": 360,
+     "y": 769.4,
+     "size": 34,
+     "lh": 1.2,
+     "weight": 500,
+     "color": "rgba(250,233,212,.85)",
+     "font": "'Playfair Display','DM Serif Display',serif",
+     "anim_delay": 1.19
+    }
+   ],
+   "xpl": "ex_deck_title"
   },
   {
    "type": "ex_deck_numeral",
-   "t0": 9.0,
+   "t0": 9,
    "t1": 10.8,
    "num": 1,
-   "text": "Quay *một lần*"
+   "text": "",
+   "grp": "ex_deck_numeral_1",
+   "grp_name": "Bước 1 Quay một lần",
+   "label": "",
+   "xpl": "ex_deck_numeral"
+  },
+  {
+   "t0": 9,
+   "t1": 10.8,
+   "grp": "ex_deck_numeral_1",
+   "grp_name": "Bước 1 Quay một lần",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Quay một lần",
+     "x": 360,
+     "y": 640,
+     "w": 660,
+     "size": 70,
+     "lh": 1.1,
+     "weight": 600,
+     "color": "#FCFEFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "ex_deck_numeral"
   },
   {
    "type": "ex_deck_numeral",
    "t0": 11.6,
    "t1": 13.4,
    "num": 2,
-   "text": "Để AI [cắt] lỗi"
+   "text": "",
+   "grp": "ex_deck_numeral_2",
+   "grp_name": "Bước 2 Để AI cắt lỗi",
+   "label": "",
+   "xpl": "ex_deck_numeral"
+  },
+  {
+   "t0": 11.6,
+   "t1": 13.4,
+   "grp": "ex_deck_numeral_2",
+   "grp_name": "Bước 2 Để AI cắt lỗi",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 11.6,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Để AI cắt lỗi",
+     "x": 360,
+     "y": 640,
+     "w": 660,
+     "size": 70,
+     "lh": 1.1,
+     "weight": 600,
+     "color": "#0E1828",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "ex_deck_numeral"
   },
   {
    "type": "ex_deck_counter",
@@ -80,9 +295,41 @@
   {
    "type": "ex_deck_numeral",
    "t0": 16.2,
-   "t1": 18.0,
+   "t1": 18,
    "num": 3,
-   "text": "Đăng *mỗi ngày*"
+   "text": "",
+   "grp": "ex_deck_numeral_3",
+   "grp_name": "Bước 3 Đăng mỗi ngày",
+   "label": "",
+   "xpl": "ex_deck_numeral"
+  },
+  {
+   "t0": 16.2,
+   "t1": 18,
+   "grp": "ex_deck_numeral_3",
+   "grp_name": "Bước 3 Đăng mỗi ngày",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 16.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Đăng mỗi ngày",
+     "x": 360,
+     "y": 640,
+     "w": 660,
+     "size": 70,
+     "lh": 1.1,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "ex_deck_numeral"
   },
   {
    "type": "ex_deck_behind",

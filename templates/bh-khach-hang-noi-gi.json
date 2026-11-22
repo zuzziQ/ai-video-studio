@@ -1,5 +1,6 @@
 {
  "id": "bh-khach-hang-noi-gi",
+ "v": 2,
  "name": "Khách hàng nói gì",
  "category": "banhang",
  "aspect": "9:16",
@@ -50,12 +51,379 @@
    "hideCaptions": true
   },
   {
-   "type": "hf",
-   "block": "social-proof-card",
    "t0": 8.8,
    "t1": 12.8,
-   "y": 1010,
-   "hideCaptions": true
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 807.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền thẻ chứng thực",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#111614"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "celem",
+   "card": {
+    "x": 161.3,
+    "y": 866.8,
+    "w": 164.3,
+    "h": 286.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Điện thoại",
+    "w": 164.3,
+    "h": 286.5,
+    "in": "slide_u",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 164.3,
+      "h": 286.5,
+      "r": 24,
+      "fill": "#3A3D42",
+      "shadow": {
+       "x": 0,
+       "y": 12.75,
+       "blur": 30,
+       "color": "rgba(0,0,0,.55)"
+      }
+     },
+     {
+      "k": "round",
+      "x": 5.3,
+      "y": 5.3,
+      "w": 153.8,
+      "h": 276,
+      "r": 19.5,
+      "fill": "#F9F2E7"
+     },
+     {
+      "k": "round",
+      "x": 30.8,
+      "y": 139.5,
+      "w": 18.4,
+      "h": 18.4,
+      "r": 9.2,
+      "fill": "#185450"
+     },
+     {
+      "k": "round",
+      "x": 71.3,
+      "y": 139.5,
+      "w": 18.4,
+      "h": 18.4,
+      "r": 9.2,
+      "fill": "#185450"
+     },
+     {
+      "k": "round",
+      "x": 113.3,
+      "y": 139.5,
+      "w": 18.4,
+      "h": 18.4,
+      "r": 9.2,
+      "fill": "#185450"
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.15,
+     "weight": 700,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Thương hiệu",
+     "x": 243.4,
+     "y": 945.3,
+     "size": 13.8,
+     "color": "#17332E",
+     "anim_delay": 0.2
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1,
+     "weight": 600,
+     "font": "system-ui,sans-serif",
+     "text": "★★★★★",
+     "x": 243.4,
+     "y": 968.8,
+     "size": 10.1,
+     "color": "#F5B942",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.15,
+     "weight": 700,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "12.000+ khách hàng",
+     "x": 243.2,
+     "y": 988.3,
+     "size": 6.5,
+     "color": "#185450",
+     "anim_delay": 0.5
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.35,
+     "weight": 400,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Nhanh",
+     "x": 201.2,
+     "y": 1032.7,
+     "size": 5.2,
+     "color": "#205048",
+     "anim_delay": 0.65
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.35,
+     "weight": 400,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "giao trong 2h",
+     "x": 201.2,
+     "y": 1039.7,
+     "size": 5.2,
+     "color": "#205048",
+     "anim_delay": 0.65
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.35,
+     "weight": 400,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Chuẩn",
+     "x": 241.7,
+     "y": 1032.7,
+     "size": 5.2,
+     "color": "#205048",
+     "anim_delay": 0.75
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.35,
+     "weight": 400,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "chính hãng",
+     "x": 241.7,
+     "y": 1039.7,
+     "size": 5.2,
+     "color": "#205048",
+     "anim_delay": 0.75
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.35,
+     "weight": 400,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Yên tâm",
+     "x": 283.7,
+     "y": 1032.7,
+     "size": 5.2,
+     "color": "#205048",
+     "anim_delay": 0.85
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "lh": 1.35,
+     "weight": 400,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "đổi trả 30 ngày",
+     "x": 283.7,
+     "y": 1039.7,
+     "size": 5.2,
+     "color": "#205048",
+     "anim_delay": 0.85
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 8.8,
+   "t1": 12.8,
+   "grp": "hf_1",
+   "grp_name": "Thẻ chứng thực",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 8.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "lh": 1.15,
+     "weight": 700,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Dùng thử miễn phí",
+     "x": 243.2,
+     "y": 1072.3,
+     "size": 7.1,
+     "color": "#0D3B2B",
+     "anim_delay": 1
+    }
+   ],
+   "xpl": "hf"
   },
   {
    "type": "hf",
@@ -66,12 +434,111 @@
    "hideCaptions": true
   },
   {
-   "type": "hf",
-   "block": "cta-close",
    "t0": 17.2,
    "t1": 20.2,
-   "y": 640,
-   "hideCaptions": true
+   "grp": "hf_2",
+   "grp_name": "CTA kết",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền CTA",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#FAF8F3",
+      "stroke": "#E2DCCD",
+      "sw": 1
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "CTA kết",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "lh": 1.02,
+     "weight": 600,
+     "font": "Georgia,'Times New Roman',serif",
+     "text": "Đặt hàng ngay",
+     "x": 360,
+     "y": 601.9,
+     "size": 89.6,
+     "color": "#191713",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_2",
+   "grp_name": "CTA kết",
+   "type": "celem",
+   "card": {
+    "x": 269.6,
+    "y": 676,
+    "w": 180.9,
+    "h": 47.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút CTA",
+    "w": 180.9,
+    "h": 47.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 180.9,
+      "h": 47.8,
+      "fill": "#6D3AE0"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 180.9,
+      "h": 47.8,
+      "text": "{text}",
+      "font": "Georgia",
+      "size": 24.3,
+      "weight": 600,
+      "color": "#FAF8F3",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "Mua ngay",
+   "hideCaptions": true,
+   "anim_delay": 0.7,
+   "xpl": "hf"
   }
  ]
 }

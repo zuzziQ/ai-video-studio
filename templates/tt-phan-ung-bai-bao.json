@@ -1,5 +1,6 @@
 {
  "id": "tt-phan-ung-bai-bao",
+ "v": 2,
  "name": "Phản ứng bài báo",
  "category": "tintuc",
  "aspect": "9:16",
@@ -22,8 +23,8 @@
   "ảnh nền"
  ],
  "preview": {
-  "from": 4.0,
-  "to": 10.0,
+  "from": 4,
+  "to": 10,
   "still": 7.8
  },
  "scenes": [
@@ -65,7 +66,7 @@
      "s": 1
     },
     {
-     "t": 4.0,
+     "t": 4,
      "x": 50,
      "y": 33,
      "s": 1.08
@@ -87,12 +88,12 @@
   {
    "type": "gs_tweet",
    "t0": 6.2,
-   "t1": 11.0,
-   "name": "Tài khoản mẫu",
-   "handle": "@taikhoan.mau",
-   "time": "2 giờ",
+   "t1": 11,
+   "name": " ",
+   "handle": " ",
+   "time": "",
    "avatar": "media/gs_avatar.jpg",
-   "text": "Nội dung bài đăng mẫu — thay bằng ảnh chụp bài đăng thật và ghi nguồn.",
+   "text": " \n ",
    "stats": {
     "replies": 120,
     "reposts": 340,
@@ -102,7 +103,143 @@
    "like_t": 7.6,
    "x": 360,
    "y": 360,
-   "size": 100
+   "size": 100,
+   "grp": "gs_tweet_1",
+   "grp_name": "Bài đăng",
+   "verified": false,
+   "text_size": 26,
+   "xpl": "gs_tweet"
+  },
+  {
+   "t0": 6.2,
+   "t1": 11,
+   "grp": "gs_tweet_1",
+   "grp_name": "Bài đăng",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Tài khoản mẫu",
+     "x": 140,
+     "y": 282.4,
+     "align": "left",
+     "size": 21,
+     "lh": 1.3,
+     "weight": 800,
+     "color": "#0F1419",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "gs_tweet"
+  },
+  {
+   "t0": 6.2,
+   "t1": 11,
+   "grp": "gs_tweet_1",
+   "grp_name": "Bài đăng",
+   "type": "celem",
+   "card": {
+    "x": 309.8,
+    "y": 272.4,
+    "w": 20,
+    "h": 20
+   },
+   "spec": {
+    "v": 1,
+    "name": "Dấu xác minh",
+    "w": 20,
+    "h": 20,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 20,
+      "h": 20,
+      "r": 10,
+      "fill": "#1D9BF0"
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 20,
+      "h": 20,
+      "text": "✓",
+      "font": "Be Vietnam Pro",
+      "size": 13,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1
+     }
+    ]
+   },
+   "anim_delay": 0.1,
+   "xpl": "gs_tweet"
+  },
+  {
+   "t0": 6.2,
+   "t1": 11,
+   "grp": "gs_tweet_1",
+   "grp_name": "Bài đăng",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "@taikhoan.mau · 2 giờ",
+     "x": 140,
+     "y": 306.5,
+     "align": "left",
+     "size": 16,
+     "lh": 1.3,
+     "weight": 500,
+     "color": "#5B6670",
+     "font": "'Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.1
+    }
+   ],
+   "xpl": "gs_tweet"
+  },
+  {
+   "t0": 6.2,
+   "t1": 11,
+   "grp": "gs_tweet_1",
+   "grp_name": "Bài đăng",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 6.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "Nội dung bài đăng mẫu — thay bằng ảnh chụp bài đăng thật và ghi nguồn.",
+     "x": 74,
+     "y": 371.5,
+     "w": 572,
+     "align": "left",
+     "size": 26,
+     "lh": 1.45,
+     "weight": 500,
+     "color": "#0F1419",
+     "font": "'Be Vietnam Pro',system-ui,sans-serif",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "gs_tweet"
   },
   {
    "type": "gs_pointer",
@@ -113,8 +250,67 @@
    "y": 362,
    "w": 560,
    "h": 90,
-   "label": "CHÚ Ý",
-   "label_y": 168
+   "label": "",
+   "label_y": 168,
+   "grp": "gs_pointer_1",
+   "grp_name": "Chỉ CHÚ Ý",
+   "xpl": "gs_pointer"
+  },
+  {
+   "t0": 8.4,
+   "t1": 10.8,
+   "grp": "gs_pointer_1",
+   "grp_name": "Chỉ CHÚ Ý",
+   "type": "celem",
+   "card": {
+    "x": 301.1,
+    "y": 168,
+    "w": 117.8,
+    "h": 41.8
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nhãn CHÚ Ý",
+    "w": 117.8,
+    "h": 41.8,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "round",
+      "x": 0,
+      "y": 0,
+      "w": 117.8,
+      "h": 41.8,
+      "r": 10,
+      "fill": "#FF3B30",
+      "rot": -3,
+      "shadow": {
+       "x": 0,
+       "y": 6,
+       "blur": 0,
+       "color": "rgba(0,0,0,.35)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 117.8,
+      "h": 41.8,
+      "text": "{text}",
+      "font": "Montserrat",
+      "size": 26,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.3,
+      "rot": -3
+     }
+    ]
+   },
+   "text": "CHÚ Ý",
+   "hideCaptions": false,
+   "anim_delay": 0.35,
+   "xpl": "gs_pointer"
   },
   {
    "type": "gs_screen",
