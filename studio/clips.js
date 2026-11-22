@@ -84,7 +84,9 @@ function remapAll(f, cut) {
     c.t0 = r2(Math.min(a, b, c.words[0].s)); c.t1 = r2(Math.max(a, b, c.words[c.words.length - 1].e));
     return c.t1 - c.t0 > .04;
   });
-  TL.scenes = (TL.scenes || []).filter(s => {
+  // S31 M228: nhóm element (grp) là một đơn vị: xoá cả nhóm chỉ khi mọi phần trọn trong cut, còn lại cả nhóm theo hộp thời gian của nhóm
+  if (typeof GroupCore === 'object') TL.scenes = GroupCore.remapTimes(TL.scenes || [], f, cut, mapScene);
+  else TL.scenes = (TL.scenes || []).filter(s => {
     if (cut && s.t0 >= cut[0] - 1e-3 && s.t1 <= cut[1] + 1e-3) return false;
     mapScene(s, f); return s.t1 - s.t0 > .04;
   });
@@ -260,7 +262,17 @@ function moveClip(i, j) {
     }
   }
   CAP = caps.sort((a, b) => a.t0 - b.t0);
+  // S31 M228: nhóm element (grp) đi nguyên khối theo clip chứa phần lớn thời lượng của nhóm (hoà: clip trước), cùng một độ lệch
+  const G = typeof GroupCore === 'object' ? GroupCore.groupsOf(TL.scenes) : {};
+  for (const ss of Object.values(G)) {
+    const share = L0.map(k => ss.reduce((a, s) => a + Math.max(0, Math.min(s.t1, k.t1) - Math.max(s.t0, k.t0)), 0));
+    const n = share.indexOf(Math.max(...share));
+    if (n < 0 || !(share[n] > 0)) continue;
+    const d = Math.max(-Math.min(...ss.map(s => s.t0)), newOf.get(L0[n].c).t0 - L0[n].t0);
+    if (Math.abs(d) > 1e-4) for (const s of ss) mapScene(s, t => t + d);
+  }
   for (const s of TL.scenes || []) {
+    if (s.grp && G[s.grp]) continue;
     const a = idxAt(s.t0), b = idxAt(Math.max(s.t0, s.t1 - 1e-3));
     if (a >= 0 && a === b) { const d = f(s.t0) - s.t0; if (Math.abs(d) > 1e-4) mapScene(s, t => t + d); }
   }

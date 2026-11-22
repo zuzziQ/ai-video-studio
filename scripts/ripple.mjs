@@ -12,6 +12,7 @@ const SpeedMap = createRequire(import.meta.url)('../engine/speed.js'); // S29 M2
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FX = createRequire(import.meta.url)('../engine/fx_registry.js'); // S28 M202: clips.js đọc TRANS_TYPES / FILTERS từ window.FX
+const GroupCore = createRequire(import.meta.url)('../studio/features/88_group.core.js'); // S31 M228: remapAll dời / xoá nhóm grp nguyên khối
 const CUT_SRC = `
 function cutRanges(ranges) {
   if (!TL.clips?.length) migrateClips();
@@ -41,7 +42,7 @@ function cutOne(a, b) {
 
 export function rippleCut(tl, caps, ranges, frames) {
   const src = fs.readFileSync(path.join(SKILL, 'studio/clips.js'), 'utf8');
-  const c = vm.createContext({ SpeedMap, TL: JSON.parse(JSON.stringify(tl)), CAP: JSON.parse(JSON.stringify(caps)), META: { frames }, FX, console });
+  const c = vm.createContext({ SpeedMap, TL: JSON.parse(JSON.stringify(tl)), CAP: JSON.parse(JSON.stringify(caps)), META: { frames }, FX, GroupCore, console });
   vm.runInContext(src + '\n' + CUT_SRC, c, { filename: 'clips.js' });
   c.__R = JSON.parse(JSON.stringify(ranges));
   const r = vm.runInContext('cutRanges(__R)', c);

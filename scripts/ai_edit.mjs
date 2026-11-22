@@ -520,14 +520,19 @@ export function applyPlan(tl, caps, plan) {
   const merged = !!plan.script, key = x => `${x._sheet}|${x.xpl || x.type || x.name}`;
   // S31 M224: nhóm theo kịch bản có một phần sửa tay = cả nhóm sửa tay (giữ cả nhóm, không thêm nhóm mới cùng đoạn cùng loại gốc)
   const ed = s => s._orig || (Array.isArray(s.lines) && s.lines.some(l => l && l._orig)); // chữ sửa / kéo tại chỗ ghi _orig lên dòng
-  const og = new Set(merged ? (tl.scenes || []).filter(s => s._sheet != null && s.grp && ed(s)).map(s => s.grp) : []);
-  const orig = s => s._orig || (s._sheet != null && s.grp && og.has(s.grp));
+  // S31 M228: cùng luật cho nhóm graphic AI (_ai) khi dựng lại không kèm kịch bản; nhóm có phần sửa tay không thêm lại cùng đoạn cùng xpl
+  const og = new Set((tl.scenes || []).filter(s => s.grp && (s._ai || s._sheet != null) && (merged || s._sheet == null) && ed(s)).map(s => s.grp));
+  const orig = s => s._orig || (s.grp && og.has(s.grp));
+  const boxes = ss => { const b = {}; for (const s of ss) if (s.grp && s.xpl) { const o = b[s.grp] || (b[s.grp] = { x: s.xpl, t0: s.t0, t1: s.t1 }); o.t0 = Math.min(o.t0, s.t0); o.t1 = Math.max(o.t1, s.t1); } return b; };
+  const ogB = Object.values(boxes((tl.scenes || []).filter(s => s._sheet == null && og.has(s.grp))));
+  const dupG = add => { const b = boxes(add.filter(s => s._sheet == null)); return s => s._sheet == null && b[s.grp] && ogB.some(o => o.x === b[s.grp].x && o.t0 < b[s.grp].t1 && b[s.grp].t0 < o.t1); };
   const mine = s => starter || ((s._ai || s._recipe) && !orig(s) && (merged || s._sheet == null));
   const mineS = new Set(merged ? (tl.scenes || []).filter(s => s._sheet != null && orig(s)).map(key) : []);
   const mineX = new Set(merged ? (tl.audio?.sfx || []).filter(x => x._sheet != null && x._orig).map(key) : []);
   tl.pack = plan.pack; tl.caption_style = plan.caption_style || undefined;
   if (plan.hook) tl.title = plan.hook;
-  const kept = (tl.scenes || []).filter(s => !mine(s)), add = JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s)));
+  const kept = (tl.scenes || []).filter(s => !mine(s)), add0 = JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s)));
+  const dup = dupG(add0), add = add0.filter(s => !dup(s));
   GroupCore.remapGroups(add, kept); // S31 M224: bản sao kế hoạch không trỏ vào nhóm đang có (áp lại, dựng lại)
   tl.scenes = [...kept, ...add];
   tl.audio = tl.audio || {};
