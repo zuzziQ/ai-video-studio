@@ -26,19 +26,36 @@
   };
   const fail = j => ({ text: `${j.step || 'Chưa làm mẫu khớp lời thoại được'}. Mẫu đã được áp dụng nhưng chữ và ảnh vẫn là nội dung mẫu: kiểm tra video có tiếng nói rồi bấm “Bám lời thoại” ở tab Dự án để thử lại.` });
   // → số scene bỏ vì người dùng đã sửa trong lúc Claude chạy
-  function applyPatch(x) {
+  // S31 M225: nhận bản vá trước (POST /api/tplfit/claim) để server không gộp lần nữa. Server đã gộp vì nhận muộn (tab ẩn lâu): gộp
+  // giống hệt trong bộ nhớ rồi lấy mốc lưu mới, nếu trang đang ở đúng bản trước lúc server ghi; khác thì tải lại từ đĩa.
+  async function applyPatch(x) {
     if (!x.patch) return S.reload().then(() => 0);
+    let c = { merge: 'client' };
+    if (x.patchId) try { c = await S.api('/api/tplfit/claim', { id: x.patchId }); } catch { /* server cũ / mất kết nối: tự gộp */ }
+    if (c.merge === 'other' || c.merge === 'stale') return S.reload().then(() => 0);
+    const M = S.META;
+    if (c.merge === 'server') {
+      if (!M || typeof c.pre !== 'number' || Math.abs((M.saved || 0) - c.pre) > 1) return S.reload().then(() => c.skipped || 0);
+      if (c.applied || c.hl) M.saved = c.saved;
+    }
     const C = window.TplFitCore, tl = S.TL;
-    if (!C || !tl) return Promise.resolve(0);
+    if (!C || !tl) return 0;
     // thử trên bản sao: không có gì để gộp thì không đẩy bước hoàn tác, không đánh dấu chưa lưu
     const sc = JSON.parse(JSON.stringify(tl.scenes, (k, v) => (k === 'cid' ? undefined : v))), cap = JSON.parse(JSON.stringify(S.CAP || [], (k, v) => (k === 'cid' ? undefined : v)));
     const r = C.merge(sc, cap, x.patch);
-    if (!r.applied && !r.hl) return Promise.resolve(r.skipped);
+    if (!r.applied && !r.hl) return r.skipped;
     S.pushUndo();
     C.merge(tl.scenes, S.CAP, x.patch);
     S.changed(true);
-    return Promise.resolve(S.saveNow()).then(() => r.skipped);
+    await S.saveNow();
+    return r.skipped;
   }
+  // S31 M225: tab đóng giữa lúc Claude viết chữ thì server đã tự gộp; lần mở dự án sau báo một lần
+  S.onReady(async () => {
+    let n = null; try { n = await S.api('/api/tplfit/merged'); } catch { return; }
+    // chờ toast lúc khởi động (toast mới xoá toast cũ) qua rồi mới báo
+    if (n?.applied || n?.hl) setTimeout(() => S.toast(`Bám lời thoại đã xong sau khi bạn đóng tab: ${n.applied} cảnh nhận chữ Claude${n.skipped ? `, ${n.skipped} cảnh bạn đã sửa giữ nguyên` : ''} (quay lại bản trước: menu Lịch sử)`), 1500);
+  });
   async function done(j) {
     const x = j.out || {}, miss = [...new Set(x.missing || [])];
     const kept = await applyPatch(x);
