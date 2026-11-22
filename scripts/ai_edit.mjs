@@ -425,14 +425,18 @@ export function validate(raw, { tl, caps, cat, lib, o, script }) {
     ...(script ? { script: { marks: marks.length, missing: miss.map(m => ({ kind: m.kind, text: m.text, t0: m.t0 })) } } : {}) };
 }
 
-// S31 M223: graphic AI đặt (_ai, không theo kịch bản) là module có bộ chuyển (engine/explode.js) → nhóm element, tên nhóm dễ đọc
-// (grp_name của bộ chuyển), mỗi phần giữ _ai; id nhóm không trùng nhóm đang có trên timeline. Loại chưa có bộ chuyển, lớp nền
-// (_base) và cảnh theo kịch bản (_sheet: báo cáo kịch bản đếm theo cảnh) giữ như cũ. Chạy sau shortenCuts (cuts trỏ vào scene
-// module) và trước placePlan (QC né mặt dời cả nhóm). Trả số graphic đã rã.
+// S31 M223: graphic AI đặt (_ai) là module có bộ chuyển (engine/explode.js) → nhóm element, tên nhóm dễ đọc
+// (grp_name của bộ chuyển), mỗi phần giữ _ai; id nhóm không trùng nhóm đang có trên timeline. Loại chưa có bộ chuyển và lớp nền
+// (_base) giữ như cũ. Chạy sau shortenCuts (cuts trỏ vào scene module) và trước placePlan (QC né mặt dời cả nhóm). Trả số graphic đã rã.
+// S31 M224: cảnh theo kịch bản (_sheet) cũng rã; mỗi phần giữ _sheet + _script (ghi chú trên khối, báo cáo "theo kịch bản" đếm theo
+// _script.id, dời theo đoạn khi căn lại giọng). Cảnh mà bộ chuyển chỉ ra một phần (vd media_card không chữ: module giữ, C44) không
+// thành nhóm một phần, giữ module như cũ. Dựng lại: applyPlan thay cả nhóm, nhóm có một phần sửa tay giữ cả nhóm.
+const XKEEP = ['_recipe', '_tpl', '_ai', '_auto', '_sheet', '_script', '_qc']; // cờ máy mỗi phần rã mang theo (KEEP của GroupCore + _script)
 export function explodePlan(plan, tl) {
   if (!plan || !Array.isArray(plan.scenes)) return 0;
   const [W, H] = designOf(tl), used = (tl.scenes || []).map(s => s && s.grp).filter(Boolean);
-  const r = GroupCore.explodeAll(plan.scenes, EXPLODE, { W, H, brand: tl.brand || {}, used }, s => s._ai && s._sheet == null);
+  const brand = tl.brand || {}, parts = s => { try { return EXPLODE.explode(s, { W, H, brand }).elements.length; } catch { return 0; } };
+  const r = GroupCore.explodeAll(plan.scenes, EXPLODE, { W, H, brand, used }, s => s._ai && (s._sheet == null || parts(s) > 1), XKEEP);
   if (r.n) plan.scenes = r.scenes;
   return r.n;
 }
@@ -513,13 +517,19 @@ export function musicLabel(music) {
 // Bản client: studio/features/20_ai.js applyPlan (cùng luật; scripts/tests/s27_m194.test.mjs so hai bản).
 export function applyPlan(tl, caps, plan) {
   const starter = !!tl._starter; delete tl._starter; // never-opened "Video mới" project: its starter scenes are placeholders
-  const merged = !!plan.script, key = x => `${x._sheet}|${x.type || x.name}`;
-  const mine = s => starter || ((s._ai || s._recipe) && !s._orig && (merged || s._sheet == null));
-  const mineS = new Set(merged ? (tl.scenes || []).filter(s => s._sheet != null && s._orig).map(key) : []);
+  const merged = !!plan.script, key = x => `${x._sheet}|${x.xpl || x.type || x.name}`;
+  // S31 M224: nhóm theo kịch bản có một phần sửa tay = cả nhóm sửa tay (giữ cả nhóm, không thêm nhóm mới cùng đoạn cùng loại gốc)
+  const ed = s => s._orig || (Array.isArray(s.lines) && s.lines.some(l => l && l._orig)); // chữ sửa / kéo tại chỗ ghi _orig lên dòng
+  const og = new Set(merged ? (tl.scenes || []).filter(s => s._sheet != null && s.grp && ed(s)).map(s => s.grp) : []);
+  const orig = s => s._orig || (s._sheet != null && s.grp && og.has(s.grp));
+  const mine = s => starter || ((s._ai || s._recipe) && !orig(s) && (merged || s._sheet == null));
+  const mineS = new Set(merged ? (tl.scenes || []).filter(s => s._sheet != null && orig(s)).map(key) : []);
   const mineX = new Set(merged ? (tl.audio?.sfx || []).filter(x => x._sheet != null && x._orig).map(key) : []);
   tl.pack = plan.pack; tl.caption_style = plan.caption_style || undefined;
   if (plan.hook) tl.title = plan.hook;
-  tl.scenes = [...(tl.scenes || []).filter(s => !mine(s)), ...plan.scenes.filter(s => s._sheet == null || !mineS.has(key(s)))];
+  const kept = (tl.scenes || []).filter(s => !mine(s)), add = JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s)));
+  GroupCore.remapGroups(add, kept); // S31 M224: bản sao kế hoạch không trỏ vào nhóm đang có (áp lại, dựng lại)
+  tl.scenes = [...kept, ...add];
   tl.audio = tl.audio || {};
   // plan.music null (thói quen "không nhạc", M134): bỏ nhạc _ai cũ, không thêm nhạc mới
   // S26 M182: nhạc người dùng đã chọn / chỉnh (isUserMusic) được giữ và thắng nhạc AI; chỉ nhạc _ai/_auto hoặc nhạc khởi đầu chưa ai đụng bị thay
