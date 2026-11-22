@@ -16,6 +16,7 @@ import { sentences, search as stockSearch, fetchMedia } from './ai_broll.mjs';
 import { keywordsOf, queriesOf, rankImages, slotOrientation, mediaHashes, fileHash, dropMedia } from './fit_images.mjs';
 import { readScript, scriptMarks, scriptPrompt } from './script_doc.mjs';
 import { createRequire } from 'node:module';
+import { rmSync } from './fs_rm.mjs';
 
 const TplFitCore = createRequire(import.meta.url)('../studio/features/27_tplfit.core.js'); // S31 M225: dấu vân tay scene cho bản vá
 
@@ -387,6 +388,60 @@ function shift(s, t0, t1, a0 = s.t0, a1 = s.t1) {
   const m0 = r2(t0 + (s.t0 - a0) * k), m1 = r2(t0 + (s.t1 - a0) * k);
   walk(s);
   s.t0 = m0; s.t1 = m1;
+}
+
+// ---------- S31 M225: gộp bản vá pha 2 trên server khi không trình duyệt nào nhận (đóng tab giữa chừng) ----------
+// Route 27_tplfit gắn job.patch = { id, state: 'wait', tlFile, dir } khi pha 2 xong. Trình duyệt đang theo dõi gọi claimPatch trước
+// khi gộp trong bộ nhớ; hết thời gian chờ mà chưa ai nhận thì settlePatch gộp vào đĩa. Chỉ một bên gộp (state đổi một lần).
+export const MERGE_NOTE = '.studio/tplfit-merged.json';
+const writeAtomic = (f, data) => { const t = `${f}.${process.pid}.tmp`; fs.writeFileSync(t, data); fs.renameSync(t, f); };
+
+// Đọc → gộp → ghi đồng bộ (không await ở giữa): trong tiến trình Studio không request lưu nào chen vào được, nên không đè bản người
+// dùng vừa lưu. Chỉ scene còn đúng dấu vân tay pha 1 (TplFitCore.merge), nhóm grp nguyên khối. → { applied, skipped, hl, pre, saved }
+export function mergeOnDisk(tlFile, patch) {
+  const { dir, tl, caps } = loadProject(tlFile);
+  const pre = fs.statSync(tlFile).mtimeMs;
+  const r = TplFitCore.merge(tl.scenes, caps, patch);
+  if (r.applied || r.hl) {
+    fs.copyFileSync(tlFile, tlFile + '.bak');
+    if (r.hl && typeof tl.captions === 'string') writeAtomic(path.join(dir, tl.captions), JSON.stringify(caps, null, 1));
+    writeAtomic(tlFile, JSON.stringify(tl, null, 1));
+  }
+  return { ...r, pre, saved: fs.statSync(tlFile).mtimeMs };
+}
+
+// Hết giờ chờ: chưa ai nhận thì server gộp, để ghi chú cho lần mở dự án sau (takeMergeNote). Gọi lại nhiều lần không sao.
+export function settlePatch(job) {
+  const p = job?.patch;
+  if (!p || p.state !== 'wait') return null;
+  p.state = 'server';
+  // ghi lỗi (vd. EBUSY lúc đổi tên trên Windows): trả về 'wait' để route thử lại / tab nhận muộn vẫn tự gộp được
+  try { p.res = mergeOnDisk(p.tlFile, job.out?.patch); } catch (e) { p.state = 'wait'; p.tries = (p.tries || 0) + 1; return { error: e.message }; }
+  if (p.res.applied || p.res.hl) {
+    const f = path.join(p.dir, MERGE_NOTE);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    writeAtomic(f, JSON.stringify({ at: Date.now(), applied: p.res.applied, skipped: p.res.skipped, hl: p.res.hl }));
+  }
+  return p.res;
+}
+
+// Trình duyệt nhận bản vá. → { merge: 'client' } tự gộp · 'server' đã gộp trên đĩa (kèm pre / saved: mtime trước / sau) ·
+// 'other' tab khác đã nhận · 'stale' không phải job này, hoặc tab đang mở dự án khác (dir) thì không nhận thay.
+export function claimPatch(job, id, dir) {
+  const p = job?.patch, k = d => path.resolve(String(d)).toLowerCase();
+  if (!p || id == null || String(id) !== p.id) return { merge: 'stale' };
+  if (dir != null && k(dir) !== k(p.dir)) return { merge: 'stale' };
+  if (p.state === 'wait') { p.state = 'client'; return { merge: 'client' }; }
+  if (p.state === 'server') { rmSync(path.join(p.dir, MERGE_NOTE), { force: true }); return { merge: 'server', ...p.res }; }
+  return { merge: 'other' };
+}
+
+// Lần mở dự án sau: đọc rồi xoá ghi chú (báo một lần). → { at, applied, skipped, hl } | null
+export function takeMergeNote(dir) {
+  const f = path.join(dir, MERGE_NOTE);
+  let n = null; try { n = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; }
+  rmSync(f, { force: true });
+  return n;
 }
 
 // ---------- CLI ----------
