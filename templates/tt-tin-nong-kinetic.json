@@ -1,5 +1,6 @@
 {
  "id": "tt-tin-nong-kinetic",
+ "v": 2,
  "name": "Tin nóng dồn dập",
  "category": "tintuc",
  "aspect": "9:16",
@@ -28,7 +29,7 @@
  "preview": {
   "from": 0,
   "to": 6,
-  "still": 3.0
+  "still": 3
  },
  "fx": [
   {
@@ -40,7 +41,7 @@
    "type": "whip"
   },
   {
-   "t": 10.0,
+   "t": 10,
    "type": "glitch"
   },
   {
@@ -50,12 +51,96 @@
  ],
  "scenes": [
   {
-   "type": "kinetic_hook",
    "t0": 0,
    "t1": 2.2,
-   "text": "Chuyện gì",
-   "text2": "vừa xảy ra?",
-   "upper": true
+   "grp": "kinetic_hook_1",
+   "grp_name": "Tiêu đề hook",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "CHUYỆN GÌ",
+     "x": 360,
+     "y": 251.7,
+     "size": 92,
+     "lh": 1.02,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "kinetic_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 2.2,
+   "grp": "kinetic_hook_1",
+   "grp_name": "Tiêu đề hook",
+   "type": "celem",
+   "card": {
+    "x": 193.7,
+    "y": 312.6,
+    "w": 332.6,
+    "h": 70.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh đỏ",
+    "w": 332.6,
+    "h": 70.7,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 332.6,
+      "h": 70.7,
+      "fill": "@primary",
+      "rot": -2,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 0,
+       "color": "rgba(0,0,0,.55)"
+      }
+     }
+    ]
+   },
+   "anim_delay": 0.3,
+   "xpl": "kinetic_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 2.2,
+   "grp": "kinetic_hook_1",
+   "grp_name": "Tiêu đề hook",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "VỪA XẢY RA?",
+     "x": 360,
+     "y": 350,
+     "size": 57.04,
+     "lh": 1.1,
+     "weight": 400,
+     "color": "#FFFFFF",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "kinetic_hook"
   },
   {
    "type": "kinetic_broll",
@@ -71,36 +156,160 @@
      "BREAKING"
     ]
    },
-   "keyword": "tin nóng",
-   "sub": "vừa cập nhật",
+   "keyword": "",
+   "sub": "",
    "kw_t": 2.86,
-   "kw_y": 980
+   "kw_y": 980,
+   "grp": "kinetic_broll_1",
+   "grp_name": "B-roll tin nóng",
+   "xpl": "kinetic_broll"
+  },
+  {
+   "t0": 2.2,
+   "t1": 3.66,
+   "grp": "kinetic_broll_1",
+   "grp_name": "B-roll tin nóng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.2,
+     "style": "white",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "vừa cập nhật",
+     "x": 360,
+     "y": 910,
+     "size": 34,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.61
+    }
+   ],
+   "xpl": "kinetic_broll"
+  },
+  {
+   "t0": 2.2,
+   "t1": 3.66,
+   "grp": "kinetic_broll_1",
+   "grp_name": "B-roll tin nóng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.2,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "TIN NÓNG",
+     "x": 360,
+     "y": 1017.1,
+     "size": 110,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.66
+    }
+   ],
+   "xpl": "kinetic_broll"
   },
   {
    "type": "kinetic_words",
    "t0": 3.66,
    "t1": 5.2,
    "bg": "arc",
-   "words": [
+   "words": [],
+   "grp": "kinetic_words_1",
+   "grp_name": "Chữ xếp tầng",
+   "xpl": "kinetic_words"
+  },
+  {
+   "t0": 3.66,
+   "t1": 5.2,
+   "grp": "kinetic_words_1",
+   "grp_name": "Chữ xếp tầng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
     {
+     "t": 3.66,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
      "text": "và điều",
-     "t": 3.68,
-     "tier": "s",
-     "align": "left"
-    },
-    {
-     "text": "bất ngờ",
-     "t": 4.28,
-     "tier": "l",
-     "hl": true
-    },
-    {
-     "text": "là",
-     "t": 4.84,
-     "tier": "s",
-     "align": "right"
+     "x": 158.2,
+     "y": 554,
+     "align": "left",
+     "size": 52,
+     "lh": 1.02,
+     "weight": 500,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.02
     }
-   ]
+   ],
+   "xpl": "kinetic_words"
+  },
+  {
+   "t0": 3.66,
+   "t1": 5.2,
+   "grp": "kinetic_words_1",
+   "grp_name": "Chữ xếp tầng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 3.66,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "bất ngờ",
+     "x": 163.4,
+     "y": 633.6,
+     "align": "left",
+     "size": 104,
+     "lh": 1.02,
+     "weight": 900,
+     "color": "@accent",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.62
+    }
+   ],
+   "xpl": "kinetic_words"
+  },
+  {
+   "t0": 3.66,
+   "t1": 5.2,
+   "grp": "kinetic_words_1",
+   "grp_name": "Chữ xếp tầng",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 3.66,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "là",
+     "x": 509.8,
+     "y": 713.2,
+     "align": "left",
+     "size": 52,
+     "lh": 1.02,
+     "weight": 500,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 1.18
+    }
+   ],
+   "xpl": "kinetic_words"
   },
   {
    "type": "kinetic_broll",
@@ -110,17 +319,78 @@
    "broll": {
     "id": "ai--neural--ember"
    },
-   "keyword": "chi tiết",
-   "kw_t": 7.2
+   "keyword": "",
+   "kw_t": 7.2,
+   "grp": "kinetic_broll_2",
+   "grp_name": "B-roll chi tiết",
+   "sub": "",
+   "xpl": "kinetic_broll"
+  },
+  {
+   "t0": 6.6,
+   "t1": 8.58,
+   "grp": "kinetic_broll_2",
+   "grp_name": "B-roll chi tiết",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 6.6,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "CHI TIẾT",
+     "x": 360,
+     "y": 550,
+     "size": 110,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.6
+    }
+   ],
+   "xpl": "kinetic_broll"
   },
   {
    "type": "kinetic_zoomcut",
-   "t0": 10.0,
+   "t0": 10,
    "t1": 11.1,
-   "word": "ĐÁNG CHÚ Ý",
+   "word": "",
    "word_t": 10.3,
    "scale": 1.5,
-   "grade": "red"
+   "grade": "red",
+   "grp": "kinetic_zoomcut_1",
+   "grp_name": "Zoom-cut",
+   "xpl": "kinetic_zoomcut"
+  },
+  {
+   "t0": 10,
+   "t1": 11.1,
+   "grp": "kinetic_zoomcut_1",
+   "grp_name": "Zoom-cut",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 10,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "ĐÁNG CHÚ Ý",
+     "x": 360,
+     "y": 998.4,
+     "size": 132,
+     "lh": 1,
+     "weight": 400,
+     "color": "#FFFFFF",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.3
+    }
+   ],
+   "xpl": "kinetic_zoomcut"
   },
   {
    "type": "kinetic_portrait",
@@ -141,18 +411,218 @@
    "type": "kinetic_slam",
    "t0": 15.3,
    "t1": 16.54,
-   "text": "3",
-   "top": "điểm chính",
-   "bottom": "bạn cần biết"
+   "text": "",
+   "top": "",
+   "bottom": "",
+   "grp": "kinetic_slam_1",
+   "grp_name": "Số lớn",
+   "xpl": "kinetic_slam"
   },
   {
-   "type": "kinetic_cta",
+   "t0": 15.3,
+   "t1": 16.54,
+   "grp": "kinetic_slam_1",
+   "grp_name": "Số lớn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 15.3,
+     "style": "white",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ĐIỂM CHÍNH",
+     "x": 360,
+     "y": 392.7,
+     "size": 46,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.12
+    }
+   ],
+   "xpl": "kinetic_slam"
+  },
+  {
+   "t0": 15.3,
+   "t1": 16.54,
+   "grp": "kinetic_slam_1",
+   "grp_name": "Số lớn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 15.3,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "3",
+     "x": 360,
+     "y": 599.6,
+     "size": 360,
+     "lh": 0.95,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "kinetic_slam"
+  },
+  {
+   "t0": 15.3,
+   "t1": 16.54,
+   "grp": "kinetic_slam_1",
+   "grp_name": "Số lớn",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 15.3,
+     "style": "white",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "BẠN CẦN BIẾT",
+     "x": 360,
+     "y": 810.5,
+     "size": 46,
+     "weight": 800,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.32
+    }
+   ],
+   "xpl": "kinetic_slam"
+  },
+  {
    "t0": 18.3,
    "t1": 20.2,
-   "text": "Follow để cập nhật",
-   "tap_t": 19.3,
-   "handle": "@kenh.tin",
-   "keep": true
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 18.3,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "FOLLOW ĐỂ CẬP NHẬT",
+     "x": 360,
+     "y": 1007.6,
+     "size": 70,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 18.3,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 221.8,
+    "y": 1064.6,
+    "w": 276.4,
+    "h": 86.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút",
+    "w": 276.4,
+    "h": 86.4,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 276.4,
+      "h": 86.4,
+      "fill": "@primary",
+      "stroke": "#FFFFFF",
+      "sw": 3,
+      "shadow": {
+       "x": 0,
+       "y": 10,
+       "blur": 0,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 276.4,
+      "h": 86.4,
+      "text": "{text}",
+      "font": "Inter Tight",
+      "size": 40,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.2
+     }
+    ]
+   },
+   "text": "＋ FOLLOW",
+   "hideCaptions": false,
+   "anim_delay": 0.15,
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 18.3,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 18.3,
+     "style": "white",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "@kenh.tin",
+     "x": 360,
+     "y": 1185.2,
+     "size": 28,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Inter','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 18.3,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "sticker",
+   "src": "👆",
+   "t": 18.3,
+   "x": 538,
+   "y": 1176,
+   "size": 96,
+   "outline": 0,
+   "bob": false,
+   "from": "up",
+   "anim_delay": 0.7,
+   "xpl": "kinetic_cta"
   },
   {
    "type": "kinetic_progress",

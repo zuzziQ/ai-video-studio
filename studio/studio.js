@@ -132,6 +132,7 @@ function changed(inspector = false) {
   if (T > TL.duration) { T = TL.duration; $('#time').textContent = fmt(T); }
   build();
   if (sel) sel = compOf(sel.obj) || null;
+  if (ingrp && (!sel || gidOf(sel) !== ingrp)) ingrp = null; // S31 M221: timeline thay (áp mẫu, ⌘Z) → ra khỏi nhóm cũ (mẫu mới có thể trùng id g1)
   multi = sel && sel.kind !== 'clip' ? multi.map(m => compOf(m.obj)).filter(m => m && m !== sel) : [];
   needInit = true; draw(); renderList(); renderTimeline();
   if (inspector) renderInspector();

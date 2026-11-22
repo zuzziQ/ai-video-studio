@@ -1,5 +1,6 @@
 {
  "id": "cs-danh-sach-seoul",
+ "v": 2,
  "name": "Danh sách kiểu Seoul",
  "category": "chiase",
  "aspect": "9:16",
@@ -39,7 +40,7 @@
    "src": "aroll",
    "line": "5 điều ở Đà Lạt (ví dụ)",
    "big": "bất ngờ",
-   "big_at": 1.0,
+   "big_at": 1,
    "stickers": [
     {
      "emoji": "👀",
@@ -75,33 +76,169 @@
    "every": 1.4
   },
   {
-   "type": "mt_seoul_word",
    "t0": 2.8,
-   "t1": 4.0,
-   "text": "sương mù",
-   "family": "serif",
-   "sub": "mỗi sáng sớm",
-   "y": 600
+   "t1": 4,
+   "grp": "mt_seoul_word_1",
+   "grp_name": "Chữ sương mù",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.8,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "sương mù",
+     "x": 562.4,
+     "y": 581.3,
+     "align": "right",
+     "size": 110,
+     "lh": 1.14,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Playfair Display',Georgia,serif"
+    }
+   ],
+   "xpl": "mt_seoul_word"
   },
   {
-   "type": "mt_seoul_word",
+   "t0": 2.8,
+   "t1": 4,
+   "grp": "mt_seoul_word_1",
+   "grp_name": "Chữ sương mù",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 2.8,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "mỗi sáng sớm",
+     "x": 562.4,
+     "y": 662.7,
+     "align": "right",
+     "size": 34,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "mt_seoul_word"
+  },
+  {
    "t0": 4.3,
    "t1": 5.5,
-   "text": "không",
-   "family": "sans",
-   "caps": true,
-   "sub": "kẹt xe",
-   "y": 600
+   "grp": "mt_seoul_word_2",
+   "grp_name": "Chữ KHÔNG",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 4.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "KHÔNG",
+     "x": 558.9,
+     "y": 581.3,
+     "align": "right",
+     "size": 117,
+     "lh": 1.14,
+     "weight": 900,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "mt_seoul_word"
   },
   {
-   "type": "mt_seoul_word",
+   "t0": 4.3,
+   "t1": 5.5,
+   "grp": "mt_seoul_word_2",
+   "grp_name": "Chữ KHÔNG",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 4.3,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "kẹt xe",
+     "x": 558.9,
+     "y": 666.7,
+     "align": "right",
+     "size": 34,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.25
+    }
+   ],
+   "xpl": "mt_seoul_word"
+  },
+  {
    "t0": 5.9,
    "t1": 7.1,
-   "text": "cà phê",
-   "family": "serif",
-   "sub": "ở mọi góc phố",
-   "sub_pos": "below-left",
-   "y": 600
+   "grp": "mt_seoul_word_3",
+   "grp_name": "Chữ cà phê",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 5.9,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "cà phê",
+     "x": 169.6,
+     "y": 581.3,
+     "align": "left",
+     "size": 138,
+     "lh": 1.14,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Playfair Display',Georgia,serif"
+    }
+   ],
+   "xpl": "mt_seoul_word"
+  },
+  {
+   "t0": 5.9,
+   "t1": 7.1,
+   "grp": "mt_seoul_word_3",
+   "grp_name": "Chữ cà phê",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 5.9,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "ở mọi góc phố",
+     "x": 169.6,
+     "y": 678.7,
+     "align": "left",
+     "size": 34,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "mt_seoul_word"
   },
   {
    "type": "mt_seoul_flash",
@@ -112,7 +249,7 @@
   {
    "type": "mt_seoul_shots",
    "t0": 8.8,
-   "t1": 14.0,
+   "t1": 14,
    "shots": [
     {
      "src": "media/top_halong.jpg"
@@ -131,7 +268,7 @@
   },
   {
    "type": "mt_seoul_list",
-   "t0": 9.0,
+   "t0": 9,
    "t1": 11.7,
    "variant": "highlight",
    "items": [
@@ -150,24 +287,70 @@
    "stagger": 0.6
   },
   {
-   "type": "mt_seoul_word",
    "t0": 12.1,
    "t1": 13.4,
-   "text": "chậm lại",
-   "family": "serif",
-   "sub": "một nhịp",
-   "y": 600
+   "grp": "mt_seoul_word_4",
+   "grp_name": "Chữ chậm lại",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 12.1,
+     "style": "dark",
+     "italic": true,
+     "upper": false,
+     "anim": "fade",
+     "text": "chậm lại",
+     "x": 562.4,
+     "y": 581.3,
+     "align": "right",
+     "size": 110,
+     "lh": 1.14,
+     "weight": 600,
+     "color": "#FFFFFF",
+     "font": "'Playfair Display',Georgia,serif"
+    }
+   ],
+   "xpl": "mt_seoul_word"
+  },
+  {
+   "t0": 12.1,
+   "t1": 13.4,
+   "grp": "mt_seoul_word_4",
+   "grp_name": "Chữ chậm lại",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 12.1,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "một nhịp",
+     "x": 562.4,
+     "y": 662.7,
+     "align": "right",
+     "size": 34,
+     "lh": 1.15,
+     "weight": 700,
+     "color": "#FFFFFF",
+     "font": "'Inter Tight','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.35
+    }
+   ],
+   "xpl": "mt_seoul_word"
   },
   {
    "type": "mt_seoul_collage",
-   "t0": 14.0,
+   "t0": 14,
    "t1": 17.6,
    "mode": "photo",
    "src": "media/top_sapa.jpg",
    "line": "và điều cuối cùng",
    "big": "con người",
    "glitch": false,
-   "big_at": 1.0,
+   "big_at": 1,
    "stickers": [
     {
      "emoji": "🥰",

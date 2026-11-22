@@ -1,5 +1,6 @@
 {
  "id": "dn-ra-mat-san-pham",
+ "v": 2,
  "name": "Ra mắt sản phẩm mới",
  "category": "doanhnghiep",
  "aspect": "9:16",
@@ -71,17 +72,160 @@
    "t1": 14.6
   },
   {
-   "type": "hf",
-   "block": "cta-lockup",
    "t0": 16.2,
    "t1": 20.2,
-   "y": 640,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 437.5,
+    "w": 720,
+    "h": 405
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền CTA",
+    "w": 720,
+    "h": 405,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 720,
+      "h": 405,
+      "fill": "#0B0C0E"
+     },
+     {
+      "k": "round",
+      "x": 97.5,
+      "y": -15,
+      "w": 525,
+      "h": 386.3,
+      "r": 262.5,
+      "fill": "#15181D",
+      "opacity": 0.9,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 97.5,
+       "color": "#15181D"
+      }
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "action_line": "Đặt trước hôm nay",
-    "button_label": "Nhận ưu đãi ra mắt",
-    "microcopy": "Số lượng có hạn"
-   }
+   "lines": [
+    {
+     "t": 16.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Đặt trước hôm nay",
+     "x": 360,
+     "y": 581.8,
+     "w": 619,
+     "size": 56.7,
+     "lh": 1.02,
+     "weight": 760,
+     "color": "#F8FAFC",
+     "font": "Inter,system-ui,sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "celem",
+   "card": {
+    "x": 181.6,
+    "y": 637,
+    "w": 356.8,
+    "h": 53.5
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút CTA",
+    "w": 356.8,
+    "h": 53.5,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 356.8,
+      "h": 53.5,
+      "fill": "#A78BFA",
+      "shadow": {
+       "x": 0,
+       "y": 8.91,
+       "blur": 24.299999999999997,
+       "color": "rgba(167,139,250,0.28)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 356.8,
+      "h": 53.5,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 27.5,
+      "weight": 700,
+      "color": "#07110D",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "Nhận ưu đãi ra mắt",
+   "hideCaptions": true,
+   "anim_delay": 0.56,
+   "xpl": "hf"
+  },
+  {
+   "t0": 16.2,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 16.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Số lượng có hạn",
+     "x": 360,
+     "y": 716.5,
+     "w": 547,
+     "size": 17,
+     "lh": 1.25,
+     "weight": 500,
+     "color": "#AEB7C5",
+     "font": "Inter,system-ui,sans-serif",
+     "anim_delay": 1.18
+    }
+   ],
+   "xpl": "hf"
   }
  ]
 }

@@ -1,5 +1,6 @@
 {
  "id": "bh-don-hang-ngang",
+ "v": 2,
  "name": "Livestream chốt đơn (ngang)",
  "category": "banhang",
  "aspect": "16:9",
@@ -36,7 +37,9 @@
   {
    "type": "hf",
    "block": "notification-stack",
-   "on_vertical": {"size": 175},
+   "on_vertical": {
+    "size": 175
+   },
    "t0": 0.2,
    "t1": 4.4,
    "hideCaptions": true
@@ -54,16 +57,160 @@
    "t1": 17
   },
   {
-   "type": "hf",
-   "block": "cta-lockup",
    "t0": 17.2,
    "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "celem",
+   "card": {
+    "x": 0,
+    "y": 0,
+    "w": 1280,
+    "h": 720
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nền CTA",
+    "w": 1280,
+    "h": 720,
+    "in": "fade",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "fill": "#0B0C0E"
+     },
+     {
+      "k": "round",
+      "x": 173.3,
+      "y": -26.7,
+      "w": 933.3,
+      "h": 686.7,
+      "r": 466.7,
+      "fill": "#15181D",
+      "opacity": 0.9,
+      "shadow": {
+       "x": 0,
+       "y": 0,
+       "blur": 173.3333333333333,
+       "color": "#15181D"
+      }
+     }
+    ]
+   },
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "text",
    "hideCaptions": true,
-   "vars": {
-    "action_line": "Chốt đơn ngay",
-    "button_label": "Đặt hàng",
-    "microcopy": "Freeship hôm nay"
-   }
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Chốt đơn ngay",
+     "x": 640,
+     "y": 256.5,
+     "w": 1101,
+     "size": 100.8,
+     "lh": 1.02,
+     "weight": 760,
+     "color": "#F8FAFC",
+     "font": "Inter,system-ui,sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "celem",
+   "card": {
+    "x": 422.4,
+    "y": 354.7,
+    "w": 435.2,
+    "h": 95
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút CTA",
+    "w": 435.2,
+    "h": 95,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 435.2,
+      "h": 95,
+      "fill": "#A78BFA",
+      "shadow": {
+       "x": 0,
+       "y": 15.839999999999995,
+       "blur": 43.19999999999999,
+       "color": "rgba(167,139,250,0.28)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 435.2,
+      "h": 95,
+      "text": "{text}",
+      "font": "Inter",
+      "size": 49,
+      "weight": 700,
+      "color": "#07110D",
+      "lh": 1
+     }
+    ]
+   },
+   "text": "Đặt hàng",
+   "hideCaptions": true,
+   "anim_delay": 0.56,
+   "xpl": "hf"
+  },
+  {
+   "t0": 17.2,
+   "t1": 20.2,
+   "grp": "hf_1",
+   "grp_name": "CTA kết video",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 17.2,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "slide_u",
+     "text": "Freeship hôm nay",
+     "x": 640,
+     "y": 496,
+     "w": 973,
+     "size": 30.2,
+     "lh": 1.25,
+     "weight": 500,
+     "color": "#AEB7C5",
+     "font": "Inter,system-ui,sans-serif",
+     "anim_delay": 1.18
+    }
+   ],
+   "xpl": "hf"
   }
  ]
 }

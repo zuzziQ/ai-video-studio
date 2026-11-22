@@ -1,5 +1,6 @@
 {
  "id": "khac-meme-vui-nhon",
+ "v": 2,
  "name": "Meme vui nhộn",
  "category": "khac",
  "aspect": "9:16",
@@ -44,11 +45,96 @@
  ],
  "scenes": [
   {
-   "type": "kinetic_hook",
    "t0": 0,
    "t1": 2.2,
-   "text": "SỰ THẬT",
-   "text2": "PHŨ PHÀNG"
+   "grp": "kinetic_hook_1",
+   "grp_name": "Tiêu đề hook",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "SỰ THẬT",
+     "x": 360,
+     "y": 251.7,
+     "size": 92,
+     "lh": 1.02,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "kinetic_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 2.2,
+   "grp": "kinetic_hook_1",
+   "grp_name": "Tiêu đề hook",
+   "type": "celem",
+   "card": {
+    "x": 219.9,
+    "y": 312.6,
+    "w": 280.1,
+    "h": 70.7
+   },
+   "spec": {
+    "v": 1,
+    "name": "Thanh đỏ",
+    "w": 280.1,
+    "h": 70.7,
+    "in": "wipe",
+    "layers": [
+     {
+      "k": "rect",
+      "x": 0,
+      "y": 0,
+      "w": 280.1,
+      "h": 70.7,
+      "fill": "@primary",
+      "rot": -2,
+      "shadow": {
+       "x": 0,
+       "y": 8,
+       "blur": 0,
+       "color": "rgba(0,0,0,.55)"
+      }
+     }
+    ]
+   },
+   "anim_delay": 0.3,
+   "xpl": "kinetic_hook"
+  },
+  {
+   "t0": 0,
+   "t1": 2.2,
+   "grp": "kinetic_hook_1",
+   "grp_name": "Tiêu đề hook",
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 0,
+     "style": "dark",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "PHŨ PHÀNG",
+     "x": 360,
+     "y": 350,
+     "size": 57.04,
+     "lh": 1.1,
+     "weight": 400,
+     "color": "#FFFFFF",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.4
+    }
+   ],
+   "xpl": "kinetic_hook"
   },
   {
    "type": "kinetic_emoji",
@@ -58,14 +144,64 @@
     "😂",
     "💀",
     "🤡"
-   ]
+   ],
+   "grp": "kinetic_emoji_1",
+   "grp_name": "Emoji 😂",
+   "main": false,
+   "xpl": "kinetic_emoji"
+  },
+  {
+   "t0": 2.2,
+   "t1": 3.6,
+   "grp": "kinetic_emoji_1",
+   "grp_name": "Emoji 😂",
+   "type": "sticker",
+   "src": "😂",
+   "t": 2.2,
+   "x": 532.8,
+   "y": 384,
+   "size": 150,
+   "outline": 0,
+   "bob": true,
+   "from": "pop",
+   "xpl": "kinetic_emoji"
   },
   {
    "type": "kinetic_zoomcut",
    "t0": 9.6,
    "t1": 10.6,
-   "word": "TOANG!",
-   "grade": "bw"
+   "word": "",
+   "grade": "bw",
+   "grp": "kinetic_zoomcut_1",
+   "grp_name": "Zoom-cut",
+   "xpl": "kinetic_zoomcut"
+  },
+  {
+   "t0": 9.6,
+   "t1": 10.6,
+   "grp": "kinetic_zoomcut_1",
+   "grp_name": "Zoom-cut",
+   "type": "text",
+   "hideCaptions": true,
+   "lines": [
+    {
+     "t": 9.6,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "pop",
+     "text": "TOANG!",
+     "x": 360,
+     "y": 998.4,
+     "size": 150,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif",
+     "anim_delay": 0.05
+    }
+   ],
+   "xpl": "kinetic_zoomcut"
   },
   {
    "type": "kinetic_emoji",
@@ -75,14 +211,128 @@
     "😭",
     "🔥",
     "👀"
-   ]
+   ],
+   "grp": "kinetic_emoji_2",
+   "grp_name": "Emoji 😭",
+   "main": false,
+   "xpl": "kinetic_emoji"
   },
   {
-   "type": "kinetic_cta",
+   "t0": 14.8,
+   "t1": 16.2,
+   "grp": "kinetic_emoji_2",
+   "grp_name": "Emoji 😭",
+   "type": "sticker",
+   "src": "😭",
+   "t": 14.8,
+   "x": 532.8,
+   "y": 384,
+   "size": 150,
+   "outline": 0,
+   "bob": true,
+   "from": "pop",
+   "xpl": "kinetic_emoji"
+  },
+  {
    "t0": 17.8,
    "t1": 20.2,
-   "text": "Tag đứa bạn",
-   "keep": true
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "text",
+   "hideCaptions": false,
+   "lines": [
+    {
+     "t": 17.8,
+     "style": "ink",
+     "italic": false,
+     "upper": false,
+     "anim": "fade",
+     "text": "TAG ĐỨA BẠN",
+     "x": 360,
+     "y": 1033.8,
+     "size": 70,
+     "lh": 1,
+     "weight": 400,
+     "color": "@accent",
+     "font": "'Anton','Oswald','Be Vietnam Pro',sans-serif"
+    }
+   ],
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "celem",
+   "card": {
+    "x": 221.8,
+    "y": 1090.8,
+    "w": 276.4,
+    "h": 86.4
+   },
+   "spec": {
+    "v": 1,
+    "name": "Nút",
+    "w": 276.4,
+    "h": 86.4,
+    "in": "pop",
+    "layers": [
+     {
+      "k": "pill",
+      "x": 0,
+      "y": 0,
+      "w": 276.4,
+      "h": 86.4,
+      "fill": "@primary",
+      "stroke": "#FFFFFF",
+      "sw": 3,
+      "shadow": {
+       "x": 0,
+       "y": 10,
+       "blur": 0,
+       "color": "rgba(0,0,0,.45)"
+      }
+     },
+     {
+      "k": "text",
+      "x": 0,
+      "y": 0,
+      "w": 276.4,
+      "h": 86.4,
+      "text": "{text}",
+      "font": "Inter Tight",
+      "size": 40,
+      "weight": 900,
+      "color": "#FFFFFF",
+      "lh": 1.2
+     }
+    ]
+   },
+   "text": "＋ FOLLOW",
+   "hideCaptions": false,
+   "anim_delay": 0.15,
+   "xpl": "kinetic_cta"
+  },
+  {
+   "t0": 17.8,
+   "t1": 20.2,
+   "grp": "kinetic_cta_1",
+   "grp_name": "CTA Follow",
+   "keep": true,
+   "type": "sticker",
+   "src": "👆",
+   "t": 17.8,
+   "x": 538,
+   "y": 1176,
+   "size": 96,
+   "outline": 0,
+   "bob": false,
+   "from": "up",
+   "anim_delay": 0.8,
+   "xpl": "kinetic_cta"
   }
  ]
 }

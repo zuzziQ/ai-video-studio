@@ -151,7 +151,7 @@
   ],
   "preview": "previews/bds-ban-tin-bds.mp4",
   "thumb": "previews/bds-ban-tin-bds.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "bds-biet-thu-toi-gian",
@@ -374,7 +374,7 @@
   ],
   "preview": "previews/bh-don-hang-ngang.mp4",
   "thumb": "previews/bh-don-hang-ngang.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "bh-flash-sale-coupon",
@@ -440,7 +440,7 @@
   ],
   "preview": "previews/bh-kinetic-cta.mp4",
   "thumb": "previews/bh-kinetic-cta.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "bh-livestream-ngang",
@@ -504,7 +504,7 @@
   ],
   "preview": "previews/bh-tap-chi-pop.mp4",
   "thumb": "previews/bh-tap-chi-pop.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "bh-truoc-sau-so-sanh",
@@ -526,7 +526,7 @@
   ],
   "preview": "previews/bh-truoc-sau-so-sanh.mp4",
   "thumb": "previews/bh-truoc-sau-so-sanh.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "bh-uu-dai-co-han",
@@ -568,7 +568,7 @@
   ],
   "preview": "previews/cs-chu-dong-vang.mp4",
   "thumb": "previews/cs-chu-dong-vang.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "cs-danh-sach-seoul",
@@ -591,7 +591,7 @@
   ],
   "preview": "previews/cs-danh-sach-seoul.mp4",
   "thumb": "previews/cs-danh-sach-seoul.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "cs-dien-anh-film",
@@ -1116,7 +1116,7 @@
   ],
   "preview": "previews/dn-ra-mat-san-pham.mp4",
   "thumb": "previews/dn-ra-mat-san-pham.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "dn-ra-mat-tim",
@@ -1181,7 +1181,7 @@
   ],
   "preview": "previews/dn-su-kien-hoi-thao.mp4",
   "thumb": "previews/dn-su-kien-hoi-thao.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "dn-tuyen-dung",
@@ -1203,7 +1203,7 @@
   ],
   "preview": "previews/dn-tuyen-dung.mp4",
   "thumb": "previews/dn-tuyen-dung.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "kh-bai-giang-xanh",
@@ -1481,7 +1481,7 @@
   ],
   "preview": "previews/khac-meme-vui-nhon.mp4",
   "thumb": "previews/khac-meme-vui-nhon.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "khac-podcast-2-nguoi-doc",
@@ -1572,7 +1572,7 @@
   ],
   "preview": "previews/khac-podcast-result.mp4",
   "thumb": "previews/khac-podcast-result.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "khac-podcast-studio-vang",
@@ -1683,7 +1683,7 @@
   ],
   "preview": "previews/rv-review-nhanh-kinetic.mp4",
   "thumb": "previews/rv-review-nhanh-kinetic.jpg",
-  "v": 1
+  "v": 2
  },
  {
   "id": "rv-so-sanh-a-b",
@@ -1933,6 +1933,6 @@
   ],
   "preview": "previews/tt-tin-nong-kinetic.mp4",
   "thumb": "previews/tt-tin-nong-kinetic.jpg",
-  "v": 1
+  "v": 2
  }
 ]
