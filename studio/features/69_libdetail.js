@@ -144,6 +144,8 @@
       s.t0 = o.t0; s.t1 = o.t1; // giữ thời gian; cùng loại cảnh (hoặc cùng là khối HF) thì giữ cả vị trí, cỡ
       if (s.type === o.type) for (const k of ['x', 'y', 'size']) if (o[k] != null) s[k] = o[k];
       if (o.added) s.added = true;
+      // S31 M227: cảnh thay vào giữ nhóm của cảnh cũ (grp / grp_name), không thì nhóm mất một phần và chọn cả nhóm bỏ sót nó
+      for (const k of ['grp', 'grp_name']) { if (o[k] != null) s[k] = o[k]; else delete s[k]; }
       S.TL.scenes[i] = s; S.changed();
       S.select(S.compOf(s) || S.compOf(s.lines?.[0]));
     } else {

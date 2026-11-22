@@ -29,13 +29,13 @@ const NONTEXT = new Set(['type', 'id', 'style', 'anim', 'from', 'to', 'icon', 'i
   'glow', 'glow2', 'frame', 'media', 'trans', 'template', 'pal', 'block', 'fit', 'grade', 'side', 'font', 'theme', 'preset', 'hl', 'variant',
   'speaker_pos', 'seq', 'corner', 'screen', 'layout', 'better', 'win', 'tier', 'verdict', 'avatar', 'tiles', 'images', 'image', 'logo', 'emoji',
   'emojis', 'burst', 'e', 'role', 'src', 'url', 'clock', 'coord', 'broll', 'cid', 'note', '_orig', '_tpl', '_recipe', '_auto', '_ai', 'placeholder',
-  'grp', 'grp_name', 'xpl']); // S31 M223: id / tên nhóm, loại gốc của phần rã: Claude viết lại thì nhóm vỡ (id khác nhau giữa các phần)
+  'grp', 'grp_name', 'xpl', 'spec', 'fill', 'stroke', 'name', 'k', 'card']); // S31 M223: id / tên nhóm, loại gốc của phần rã: Claude viết lại thì nhóm vỡ (id khác nhau giữa các phần)
 const EMOJI_KEYS = new Set(['icon', 'emoji', 'e', 'burst', 'src', 'logo']);
 const isEmoji = v => typeof v === 'string' && v.length <= 8 && /\p{Extended_Pictographic}/u.test(v) && !/\p{L}/u.test(v);
 const IMG_KEYS = new Set(['image', 'media', 'bg', 'before', 'after', 'tiles', 'images', 'avatar', 'src']);
 const isImg = v => typeof v === 'string' && /^media\/[^%]+\.(?:jpe?g|png|webp)$/i.test(v);
 const isText = v => typeof v === 'string' && /\p{L}/u.test(v) && !/^(#|si:|var\(|https?:|media\/|broll\/|assets\/)/.test(v) && !/\.(jpe?g|png|webp|mp4|svg)$/i.test(v)
-  && !/^[a-z_]{1,8}$/.test(v);
+  && !/^[a-z_]{1,8}$/.test(v) && !/^@[a-z]/.test(v) && !/\{[a-z_]+\}/.test(v); // S31 M227: @primary / @accent, chỗ giữ {text}
 
 let HF = null;
 function hfCatalog() {
@@ -59,6 +59,15 @@ export function textSlots(s) {
       const cur = s.texts?.[t.i] ?? b.vit?.[t.i] ?? t.def;
       if (cur && isText(String(cur))) out.push({ path: ['texts', String(t.i)], ex: String(cur) });
     }
+    return out;
+  }
+  // S31 M227: celem (spec khai báo) chỉ có ô s.text và chữ thật trong lớp text (không phải chỗ giữ '{text}'): Claude không đụng
+  // màu, khoá k, tên… của spec, nếu không spec trượt CELEM.check hoặc lớp chữ mất liên kết với s.text
+  if (s.type === 'celem') {
+    if (isText(s.text)) out.push({ path: ['text'], ex: s.text });
+    (Array.isArray(s.spec?.layers) ? s.spec.layers : []).forEach((L, i) => {
+      if (L && L.k === 'text' && isText(L.text)) out.push({ path: ['spec', 'layers', i, 'text'], ex: L.text });
+    });
     return out;
   }
   const walk = (o, p) => {
@@ -244,6 +253,7 @@ Chỉ trả về DUY NHẤT một object JSON:
     let ws = wordsFrom(s.t0);
     if (ws.length < 6) ws = caps.flatMap(c => c.words.map(w => w.w)).slice(-40);
     const mk = [...(forced.get(i) || [])];
+    const spec0 = s.type === 'celem' ? JSON.stringify(s.spec) : null; // S31 M227: spec hỏng sau khi viết chữ thì trả lại
     for (const t of texts) {
       let v = given[key(t.path)];
       if (!t.emoji && mk.length) { v = mk.shift(); sum.script++; } // S17 M123: chữ của dấu kịch bản thắng chữ Claude / tự động
@@ -266,6 +276,7 @@ Chỉ trả về DUY NHẤT một object JSON:
       else setP(s, t.path, v);
       sum.texts++;
     }
+    if (spec0 != null && !TplFitCore.celemOk(s)) { s.spec = JSON.parse(spec0); sum.missing.push('element riêng: chữ mới làm hỏng spec, giữ chữ mẫu'); }
     for (const m of mk) sum.missing.push(`dấu kịch bản “${String(m).slice(0, 40)}” (cảnh mẫu hết ô chữ)`); // S17 M123
   }
 

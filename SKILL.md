@@ -35,6 +35,7 @@ Gồm 3 lớp:
 | Gói Ads Manager Meta/TikTok để tải lên tay: tên file theo mã bản, `ads_mapping.csv` (chữ, CTA, trang đích + UTM), kiểm spec, loại bản bị QC chặn (`scripts/ads_pack.mjs`) | `references/ads-pack.md` |
 | Nhập CSV kết quả Meta/TikTok Ads Manager, lift theo hook/góc/khán giả/kết cấu/bố cục/thời lượng/giọng/nhạc, lô kế tiếp có trọng số + hook mới (`scripts/ads_results.mjs`, `variants.mjs --learn`) | `references/ads-results.md` |
 | Nhạc CC0 tuỳ chọn: 13 bài người soạn đã đối chiếu nhãn CC0 với trang nguồn, tải theo yêu cầu, kiểm sha1 (`scripts/music_cc0.py list|fetch|path`, `assets/music/cc0/catalog.json`) | `references/music-cc0.md` |
+| Mẫu bản 2 (`v: 2`): scene là element của kho (`text`, `shape`, `photo`, `celem`, `icon`, `sticker`) gom thành nhóm `grp` / `grp_name`, phần rã mang `xpl` = module gốc; bộ chuyển `engine/explode.js` + `engine/explode/*.js`, nút **Rã thành element** ở Thuộc tính; recipe (`library.js` `explodeRecipe`, `autopilot`, `batch.mjs` `explodeRecipeTl`) và AI dựng giúp rã qua `GroupCore.explodeAll`; mọi đường áp mẫu đổi id nhóm. celem = element Claude tạo từ ảnh (`engine/celem.js`, một spec nhiều lớp, cổng `CELEM.check`; Bám lời thoại chỉ viết `s.text`) | `references/templates.md` mục "Mẫu bản 2" |
 | Viết thêm tính năng cho Studio: `studio/routes/*.mjs` + `studio/features/*.js` (đối tượng `Studio`) | `references/studio.md` |
 
 ## Chọn gói theo nội dung

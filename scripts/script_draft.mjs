@@ -14,6 +14,7 @@ import { rmSync } from './fs_rm.mjs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import { AVS_HOME, captionsFrom, estimateTimes, fold, parseScript, MAX_TEXT, WPS, WPS_MIN, WPS_MAX, clampWps } from './script_doc.mjs';
 export { estimateTimes, retimeDraft, WPS, WPS_MIN, WPS_MAX, clampWps } from './script_doc.mjs';
 import { DEFAULT_DUCK, DEFAULT_MUSIC_GAIN } from './audio_defaults.mjs';
@@ -126,21 +127,23 @@ export function shotList(segments, sheet = null, { title = '' } = {}) {
  * Timeline phương án → mẫu người dùng (templates/user/<id>.json, như POST /api/templates/save) mang brand_id (M189).
  * Bỏ cờ nội bộ của AI dựng (_ai, _placed…), giữ ghi chú kịch bản (_script) để thẻ mẫu đọc lại "Kịch bản: …".
  */
-const DROP = new Set(['_ai', '_orig', '_planned', '_qc', '__qi', '_was']);
-const clean = o => Array.isArray(o) ? o.map(clean) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => !DROP.has(k)).map(([k, v]) => [k, clean(v)])) : o;
+// S31 M227: cùng lõi với "Lưu thành mẫu" (studio/features/90_tplsave.core.js): bỏ thêm _sheet / _auto / cid / _fit, giữ grp / grp_name /
+// xpl; mẫu chỉ có element → v: 2. _script giữ (thẻ mẫu đọc "Kịch bản: …"), _recipe / _tpl / note không có ở bản nháp.
+const SaveCore = createRequire(import.meta.url)('../studio/features/90_tplsave.core.js');
+const DROP = new Set(SaveCore.MACHINE.filter(k => k !== '_script'));
 export function toTemplate(tl, { name, brand = '', variant = null, shots = null, text = '' } = {}) {
   const aspect = tl.width > tl.height ? '16:9' : tl.width === tl.height ? '1:1' : '9:16';
   const mood = (tl.audio?.music || []).find(m => !m.hidden)?.mood || 'tech';
-  return {
+  return SaveCore.finish({
     name: String(name || 'Mẫu từ kịch bản').trim().slice(0, 80), category: 'kich-ban', aspect, pack: tl.pack || 'slate',
     desc: `Dựng sẵn từ kịch bản trước khi quay${variant ? ` · ${variant.name}` : ''}.`, tags: ['kịch bản', 'dựng sẵn'],
     title: tl.title || '', music: mood, use_recipe: false, base_dur: tl.duration,
     needs: (shots?.items || []).map(x => `${x.frame}: ${x.say.slice(0, 60)}`).slice(0, 12),
     ...(brand ? { brand_id: brand } : {}),
     ...(tl.caption_style ? { caption_style: tl.caption_style } : {}),
-    fx: clean(tl.fx || []), scenes: clean((tl.scenes || []).filter(s => !s.hidden)),
+    fx: tl.fx || [], scenes: (tl.scenes || []).filter(s => !s.hidden),
     script: { text: String(text || '').slice(0, MAX_TEXT), wps: tl.draft?.wps || WPS },
-  };
+  }, DROP);
 }
 const slug = s => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'mau';
 /** Ghi mẫu vào `dir` (templates/user) với id không trùng (cả mẫu có sẵn ở `builtin`); trả id. */
