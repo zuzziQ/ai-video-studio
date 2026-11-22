@@ -234,6 +234,11 @@ function drawOverlay() {
   }
   ov.innerHTML = h; applyDyn(ov);
   for (const el of ov.querySelectorAll('[data-drot]')) el.style.rotate = el.dataset.drot + 'deg'; // S23 M160 (PR 174): khung xoay quanh tâm
+  // S32 M232: khung tràn mép preview (nhóm đầy khung, khung cắt) → tay nắm dời vào trong để còn bấm được
+  for (const el of ov.querySelectorAll('.selbox:not([data-drot])')) {
+    const d = el.dataset, dd = window.StageCore?.handleInset({ l: +d.dl, t: +d.dt, w: +d.dw, h: +d.dh }, DW * K, DH * K) || {};
+    for (const [h, v] of Object.entries(dd)) { const i = el.querySelector(`:scope > i[data-h="${h}"]`); if (i) i.style.translate = `${v.dx}px ${v.dy}px`; }
+  }
   for (const f of window.Studio?._ov || []) f(); // S20 M140: thanh nổi theo khung chọn (66_canvas_cmds.js)
 }
 function pick(px, py) {

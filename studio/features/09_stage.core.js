@@ -204,6 +204,21 @@
     const d = rotNorm(rot);
     return { l: r.x * K - pad, t: r.y * K - pad, w: r.w * K + pad * 2, h: r.h * K + pad * 2, rot: d };
   }
+  // S32 M232: khung chọn tràn mép preview (nhóm đầy khung, khung cắt video chính) thì tay nắm nằm ngoài #stagebox, bị cắt, không
+  // bấm được. f = khung {l, t, w, h} (px màn, chưa xoay), W × H = cỡ preview (px màn), m = khoảng cách tối thiểu từ tâm tay nắm tới
+  // mép. Trả {h: {dx, dy}} độ dời của từng tay nắm (nw ne sw se n s e w) để tâm của nó vào trong preview; chỉ tay nắm cần dời.
+  // Kéo góc phóng theo tỉ lệ khoảng cách tới tâm, kéo cạnh theo độ dời chuột, nên bấm ở chỗ đã dời vẫn ra cùng phép tính.
+  function handleInset(f, W, H, m = 7) {
+    const r = f.l + f.w, b = f.t + f.h, mx = f.l + f.w / 2, my = f.t + f.h / 2;
+    const at = { nw: [f.l, f.t], ne: [r, f.t], sw: [f.l, b], se: [r, b], n: [mx, f.t], s: [mx, b], e: [r, my], w: [f.l, my] };
+    const cl = (v, hi) => Math.min(Math.max(v, m), Math.max(m, hi - m));
+    const out = {};
+    for (const [h, [x, y]] of Object.entries(at)) {
+      const dx = Math.round(cl(x, W) - x), dy = Math.round(cl(y, H) - y);
+      if (dx || dy) out[h] = { dx, dy };
+    }
+    return out;
+  }
   // Kéo cạnh của element đã xoay: đổi độ dời trên màn (dx, dy) sang hệ trục của element (xoay ngược rot độ).
   function unrotate(dx, dy, rot) {
     const a = -(rotNorm(rot) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
@@ -215,7 +230,7 @@
   function releaseLost(e) { return !!e && e.buttons === 0; }
 
   const T = { GEO, CARD_DEF, WH_DEF, NATIVE_ROT, ALIGN, TEXT_SCENES, geoOf, canResize, cardOf, boxOf, setBox, resizeEdge, guideLines, snapMove, snapEdge, union, alignDeltas, coverFrac, faceBox, quickCheck, panCrop, zoomCrop, rotNorm, canRotate,
-    rotFromDrag, canEditText, editStyle, revealDelta, posPatch, selFrame, unrotate, releaseLost };
+    rotFromDrag, canEditText, editStyle, revealDelta, posPatch, selFrame, handleInset, unrotate, releaseLost };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.StageCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
