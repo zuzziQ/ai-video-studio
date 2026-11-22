@@ -122,6 +122,7 @@ Chữ trắng trên nút chính navy-600 11,1:1, hover navy-700 14,3:1; chữ ca
 10. Timecode, số đo dùng `--font-mono` (`.ui-mono`), số trong bảng căn phải.
 11. **Không `style="..."` trong markup.** Giá trị theo dữ liệu (vị trí, cỡ, ảnh nền, bộ lọc, màu swatch) đặt bằng thuộc tính `data-d*` và `applyDyn()` của `studio.js` (xem `references/studio.md`); màu là dữ liệu video (mẫu chữ, swatch, mặc định brand kit) giữ nguyên với ghi chú `design-token-ok`.
 12. **Cỡ chữ** chỉ theo thang `--text-*`; cỡ px còn lại trong CSS là cỡ icon (`.ti`) hoặc emoji, không phải chữ. Khoảng cách theo `--space-*` (lưới 4, thêm 2/6 cho điều khiển dày), bo góc `--radius-*`, chuyển động `--duration-*` + `--ease-*` (riêng đồng hồ 3 giây của thẻ tác giả là thời gian, không phải chuyển động). `studio.css` đặt `small` = `--text-2xs` cho cả trang (mặc định trình duyệt cho 10px), nên `<small>` của tính năng cũng ≥ 11px trừ khi tính năng tự đặt cỡ khác.
+13. **Thuộc tính (Inspector)** (S32 `M230`): mỗi mục gập là một thẻ (`.isec`: viền `--color-line-strong`, bo `--radius-card`), đầu mục `--h-lg` nền `--color-surface-muted`, chữ `--text-sm` 600; tiêu đề con trong thẻ (`.sh`) `--text-2xs` viết hoa `--color-fg-muted`, không trùng đầu mục. Thẻ chứa ô đang focus: viền `--color-accent-text` (`:focus-within`). Ô nhập và select ≥ `--h-md`, chip / nút nhỏ ≥ `--h-sm`, vùng bấm thanh trượt `--h-sm` + núm 16px, focus bằng vòng quanh núm. Nhãn ô `--text-xs` `--color-fg-muted`.
 
 ## 6. Vùng bố cục (S23 nghiệm thu `M166`, S24 nghiệm thu `M175`)
 

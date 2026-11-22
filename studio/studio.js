@@ -446,19 +446,19 @@ function inspTabs(c) {
   const o = c.obj;
   if (c.kind === 'clip') return clipTabs(c);
   if (c.tabs) return c.tabs(c); // feature components bring their own inspector tabs
-  if (c.kind === 'line') return [['basic', 'Cơ bản', textBlock(o, true)], ['anim', 'Hoạt ảnh', animBlock(c)], ['pos', 'Vị trí', posBlock(c) + timeBlock(c)]];
+  if (c.kind === 'line') return [['basic', 'Cơ bản', textBlock(o, true)], ['anim', 'Hoạt ảnh', animBlock(c)], ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
   if (c.kind === 'cap') return [['basic', 'Cơ bản', sect('Nội dung', `<textarea data-f="captext" rows="2" class="big">${esc(capText(o))}</textarea>
       <div class="help">*từ* = từ khoá nổi bật · dấu / = xuống dòng. ${tip('Bấm một từ bên dưới để bật/tắt nổi bật, Shift+bấm để xuống dòng sau từ đó.')}</div>
       <div class="wchips">${o.words.map((w, i) => `<span data-w="${i}" class="${w.hl ? 'hl' : ''} ${w.br ? 'br' : ''}">${esc(w.w)}</span>`).join('')}</div>`, 'ti-badge-cc') +
     sect('Chữ', `<div class="row"><div><span class="lbl">Font</span><select data-f="font">${fontOpt(o.font || '')}</select></div>
       <div><span class="lbl">Độ đậm</span><select data-f="weight">${opt([['', 'Mặc định'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900']], o.weight || '')}</select></div></div>
       ${colorBlock(o.color)}<div class="acts"><button data-act="capall"><i class="ti ti-copy-check"></i> Áp dụng font/cỡ/màu/vị trí cho mọi phụ đề</button></div>`, 'ti-typography')],
-    ['pos', 'Vị trí', posBlock(c) + timeBlock(c)]];
+    ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
   if (c.kind === 'node') return [['basic', 'Cơ bản', sect('Nút sơ đồ', `<div class="row"><div><span class="lbl">Loại</span><select data-f="nkind">${opt(Object.keys(NODE_SIZE).map(k => [k, k]), o.kind)}</select></div>
       <div><span class="lbl">Icon</span><input data-f="icon" value="${esc(o.icon || '')}" placeholder="si:openai / 🚀"></div></div>
       <span class="lbl">Nội dung</span><input data-f="text" value="${esc(o.text || '')}">
       ${o.keys ? `<div class="help">Nút này di chuyển theo ${o.keys.length} mốc; kéo trên khung hình sẽ sửa mốc đang hiệu lực (${fmt(activeKey(o).t)}).</div>` : ''}`, 'ti-hierarchy')],
-    ['pos', 'Vị trí', posBlock(c) + timeBlock(c)]];
+    ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
   if (c.kind === 'badge') return [['basic', 'Cơ bản', sect('Huy hiệu', `<span class="lbl">Icon (si:slug, emoji, ảnh)</span><input data-f="icon" value="${esc(o.icon || 'si:claude')}"><span class="lbl">Màu nền</span><input type="color" data-f="bg" value="${o.bg || '#D97757'}">`) + posBlock(c)]]; // design-token-ok: default badge colour of the video
   if (c.kind === 'sfx') return [['basic', 'Cơ bản', sect('Hiệu ứng âm thanh', `<span class="lbl">Tiếng</span><div class="row"><select data-f="sfxname">${opt(LIB.sfx.map(f => [f.replace(/\.\w+$/, ''), f.replace(/\.\w+$/, '')]), o.name)}</select><button data-act="audition" class="fixed"><i class="ti ti-player-play-filled"></i></button></div>
     <span class="lbl">Âm lượng (dB)</span>${num('gain', o.gain ?? -12, 1)}`, 'ti-bell') + timeBlock(c)]];
@@ -476,10 +476,10 @@ function inspTabs(c) {
       ? Studio.mediaField({ attr: 'data-f="pmedia"', value: cur, kinds: ['image', 'video'], title: 'Chọn ảnh hoặc clip', empty: '— Chọn từ Media —', clear: false })
       : `<select data-f="pmedia">${opt([['', typeof cur === 'object' && cur ? 'Video đã chọn' : '— Chọn từ Media —'], ...list.map(m => [m.path, m.name])], typeof cur === 'string' ? cur : '')}</select><div class="help">Nhập ảnh/video mới ở mục Media bên trái.</div>`, 'ti-photo'); }
   if (o.type === 'frame_grid') basic += sect('Khung video', `<span class="lbl">Làm mờ video (px)</span>${num('blur', typeof o.blur === 'number' ? o.blur : Array.isArray(o.blur) ? o.blur[o.blur.length - 1].v : 0)}<span class="lbl">Vào cảnh</span><select data-f="enter">${opt([['cut', 'Cắt'], ['blur', 'Mờ dần'], ['zoom', 'Phóng to']], o.enter || 'cut')}</select>`);
-  basic += timeBlock(c);
-  return [['basic', 'Cơ bản', basic], ...(Studio.animTab && ['photo', 'broll'].includes(o.type) ? [['anim', 'Hoạt ảnh', Studio.animTab(c)]] : []), // S28 M204
+  const onlyTime = !basic; basic += timeBlock(c); // S32 M230: cảnh không có ô nội dung (icon, hình…): "Cơ bản" chỉ có giờ → mục Thời gian
+  return [onlyTime ? ['time', 'Thời gian', basic] : ['basic', 'Cơ bản', basic], ...(Studio.animTab && ['photo', 'broll'].includes(o.type) ? [['anim', 'Hoạt ảnh', Studio.animTab(c)]] : []), // S28 M204
     ...(Studio.colorPanel && ['photo', 'broll'].includes(o.type) ? [['color', 'Màu', Studio.colorPanel(o, null, 'scene')]] : []), // S29 M208
-    ['pos', 'Vị trí', posBlock(c) || sect('', `<div class="help">Thành phần này không kéo thả được trên preview. ${tip('Sửa vị trí trong tab Nâng cao (JSON).')}</div>`)],
+    ['pos', 'Vị trí & cỡ', posBlock(c) || sect('', `<div class="help">Thành phần này không kéo thả được trên preview. ${tip('Sửa vị trí trong tab Nâng cao (JSON).')}</div>`)],
     ['json', 'Nâng cao', sect('Tham số đầy đủ (JSON)', `<textarea class="code" data-f="json">${esc(JSON.stringify(o, (k, v) => (k === 'cid' || k === '_orig' || k === 'lines' || k === 'nodes' ? undefined : v), 1))}</textarea>
       <div class="acts"><button data-act="json" class="primary"><i class="ti ti-check"></i> Áp dụng JSON</button></div>`, 'ti-code')]];
 }
@@ -552,6 +552,10 @@ function sectSpy() {
   const k = SECT.pin || SectCore.active(tops, sectLine(), sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);
   for (const b of bar.children) {
     const on = b.dataset.secgo === k; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'true' : 'false');
+    if (on) { // S32 M230: dải mục một hàng: chip đang thấy luôn nằm trong dải (chỉ cuộn ngang dải, không đụng #right)
+      const br = bar.getBoundingClientRect(), r = b.getBoundingClientRect();
+      if (r.left < br.left) bar.scrollLeft -= br.left - r.left + 8; else if (r.right > br.right) bar.scrollLeft += r.right - br.right + 8;
+    }
   }
 }
 $('#right')?.addEventListener('scroll', sectSpy, { passive: true });
@@ -580,7 +584,9 @@ function renderInspector() {
   const sp = SC?.split ? SC.split(all, uiLevel() === 'basic') : { main: all, more: [] };
   if (SECT.go && sp.more.some(s => s.key === SECT.go)) SECT.more = true; // mở mục ẩn từ chỗ khác (chuyển cảnh, dải mục): mở luôn phần thêm
   const secs = SECT.more ? [...sp.main, ...sp.more] : sp.main, nMore = sp.more.length;
-  const open = secs.map((s, i) => (SC ? SC.isOpen(st, kind, s.key, i === 0) : true));
+  const dflt = SC?.defaults ? SC.defaults(secs) : new Set(secs.slice(0, 1).map(s => s.key)); // S32 M230: mục chính + Vị trí mở sẵn
+  const open = secs.map(s => (SC ? SC.isOpen(st, kind, s.key, dflt.has(s.key)) : true)), anyOpen = open.some(Boolean);
+  SECT.keys = secs.map(s => s.key);
   const moreBtn = nMore ? `<button class="isec-more" data-act="secmore" aria-expanded="${!!SECT.more}"><i class="ti ${SECT.more ? 'ti-chevron-up' : 'ti-dots-circle-horizontal'}"></i><span>${SECT.more ? 'Ẩn bớt thuộc tính' : `Thêm thuộc tính (${nMore})`}</span></button>` : '';
   const clip = c.kind === 'clip', ic = (act, on, icn, tip) => `<button class="icon ${on ? 'on' : ''}" data-act="${act}" aria-pressed="${on}" title="${tip}" aria-label="${tip}"><i class="ti ${icn}"></i></button>`;
   el.innerHTML = `<div class="itop"><div class="ihead"><span class="iic"><i class="ti ${KIND_IC[c.kind]}"></i></span><div class="it"><h3>${esc(c.kind === 'line' && c.scene.type === 'text' ? (o.text || 'Chữ thêm') : c.label)}</h3>
@@ -588,8 +594,8 @@ function renderInspector() {
       <div class="ihbtn">${clip ? '' : ic('lock', !!o.locked, o.locked ? 'ti-lock' : 'ti-lock-open', o.locked ? 'Mở khoá (⌥⇧L)' : 'Khoá (⌥⇧L)') + ic('hide', !!o.hidden, o.hidden ? 'ti-eye-off' : 'ti-eye', o.hidden ? 'Hiện' : 'Ẩn')}
       <button class="icon" data-act="more" title="Lệnh khác" aria-label="Lệnh khác" aria-haspopup="menu"><i class="ti ti-dots"></i></button>
       <button class="icon" data-act="desel" title="Bỏ chọn (Esc)" aria-label="Bỏ chọn"><i class="ti ti-x"></i></button></div></div>
-    ${secs.length > 1 ? `<nav class="isecbar" aria-label="Mục thuộc tính">${secs.map((s, i) => `<button data-secgo="${esc(s.key)}" class="${open[i] ? 'open' : ''}">${esc(s.label)}</button>`).join('')}</nav>` : ''}</div>
-    <div class="ibody">${askRow(c)}${Studio._itop.map(f => f(c) || '').join('')}${multi.length && !clip ? alignBlock() : ''}${secs.map((s, i) => `<div class="isec ${open[i] ? 'open' : ''}" data-sec="${esc(s.key)}">
+    ${secs.length > 1 ? `<div class="isecnav"><button class="icon isecall" data-act="secall" aria-label="${anyOpen ? 'Gập hết các mục' : 'Mở hết các mục'}" title="${anyOpen ? 'Gập hết các mục' : 'Mở hết các mục'}"><i class="ti ${anyOpen ? 'ti-chevrons-up' : 'ti-chevrons-down'}"></i></button><nav class="isecbar" aria-label="Mục thuộc tính">${secs.map((s, i) => `<button data-secgo="${esc(s.key)}" class="${open[i] ? 'open' : ''}">${esc(s.label)}</button>`).join('')}</nav></div>` : ''}</div>
+    <div class="ibody">${askRow(c)}${Studio._itop.map(f => f(c) || '').join('')}${multi.length && !clip ? alignBlock() : ''}${secs.map((s, i) => `${s.adv && !secs[i - 1]?.adv ? '<div class="isec-grp" role="separator">Nâng cao</div>' : ''}<div class="isec ${open[i] ? 'open' : ''}" data-sec="${esc(s.key)}">
       <button class="isec-h" data-sect="${esc(s.key)}" aria-expanded="${open[i]}"><i class="ti ${s.icon}"></i><span>${esc(s.label)}</span><i class="ti ti-chevron-down car"></i></button>
       ${open[i] ? `<div class="isec-b">${s.html}</div>` : ''}</div>`).join('')}${moreBtn}${clip ? '' : actions(c) + noteBlock(o)}</div>`;
   requestAnimationFrame(sectAfter);
@@ -814,6 +820,11 @@ $('#insp').addEventListener('click', async e => {
   const a = b.dataset.act;
   if (a === 'seek') setTime(c.t0);
   if (a === 'desel') select(null);
+  if (a === 'secall') { // S32 M230: Gập hết / Mở hết, nhớ theo loại như bấm từng mục
+    const on = !$('#insp .isec.open'); SECT.state = SectCore.setAll(sectState(), sectKind(sel), SECT.keys || [], on); SECT.pin = 0;
+    try { localStorage.setItem('avs.isec', JSON.stringify(SECT.state)); } catch { /* chế độ riêng tư */ }
+    return renderInspector();
+  }
   if (a === 'secmore') { SECT.more = !SECT.more; renderInspector(); return; } // S22 M151: "Thêm thuộc tính" ở Cơ bản
   if (a === 'lock') toggleLock();
   if (a === 'more') { const r = b.getBoundingClientRect(); Studio.cmdMenu?.(r.right - 200, r.bottom + 4); }

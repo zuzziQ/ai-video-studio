@@ -13,6 +13,16 @@
     trk: 'ti-adjustments-alt', knobs: 'ti-adjustments-horizontal', speed: 'ti-brand-speedtest', color: 'ti-color-filter', audio: 'ti-volume', trans: 'ti-transition-right',
   };
   const iconOf = k => ICON[String(k).replace(/-\d+$/, '')] || 'ti-point';
+  // S32 M230: thứ tự cố định theo nhóm (chủ repo duyệt 2026-11-22). Trước đây mục theo thứ tự đăng ký (lõi rồi tính năng), nên
+  // mục chính của icon / hình / celem / ảnh nằm cuối, sau Keyframe / Mặt nạ / Nâng cao. Khoá lạ (mục chính do tính năng thêm:
+  // elicon, elphoto, shape, celem, elbox, hf…) xếp ngay sau Cơ bản. Cùng hạng thì giữ thứ tự đăng ký.
+  const MAIN_RANK = 20, ADV_RANK = 80;
+  const RANK = {
+    knobs: 0, basic: 10, alts: 25, pos: 30, anim: 40, trans: 45, color: 50, bake: 55, reframe: 57, fx: 58, trk: 59,
+    time: 60, speed: 62, audio: 64, fade: 66, beats: 68, kf: 80, kfclip: 81, mask: 85, json: 90,
+  };
+  const rankOf = k => { const b = String(k).replace(/-\d+$/, ''); return b in RANK ? RANK[b] : MAIN_RANK; };
+  ICON.time = 'ti-clock'; ICON.bake = 'ti-adjustments'; ICON.celem = 'ti-components'; ICON.elicon = 'ti-icons'; ICON.elphoto = 'ti-photo'; ICON.elbox = 'ti-text-size'; ICON.kfclip = 'ti-timeline-event'; ICON.beats = 'ti-wave-square';
 
   // Danh sách tab → danh sách mục theo đúng thứ tự (lõi trước, tính năng sau). Bỏ phần tử hỏng; khoá trùng được hậu tố -2, -3
   // (trước M146 tab trùng khoá không mở được; nay mỗi mục đều hiện).
@@ -22,11 +32,27 @@
       if (!Array.isArray(t) || t[0] == null || t[0] === '') continue;
       const base = String(t[0]); seen[base] = (seen[base] || 0) + 1;
       const key = seen[base] > 1 ? `${base}-${seen[base]}` : base;
-      out.push({ key, label: String(t[1] ?? base), html: t[2] == null ? '' : String(t[2]), icon: iconOf(key), pro: PRO.includes(base) });
+      const rank = FIRST.includes(base) ? -1 : rankOf(base);
+      out.push({ key, label: String(t[1] ?? base), html: t[2] == null ? '' : String(t[2]), icon: iconOf(key), pro: PRO.includes(base), rank, adv: rank >= ADV_RANK, i: out.length });
     }
-    const first = s => FIRST.includes(s.key);
-    const res = [...out.filter(first), ...out.filter(s => !first(s))];
-    return res; // S24 M172: bỏ luật "Hỏi Claude là mục thứ hai" của M149 — Thuộc tính không còn mục đó
+    // S24 M172: bỏ luật "Hỏi Claude là mục thứ hai" của M149. S32 M230: xếp theo hạng nhóm (sort ổn định theo thứ tự đăng ký)
+    return out.sort((a, b) => a.rank - b.rank || a.i - b.i);
+  }
+  // S32 M230: mục mở sẵn khi chưa bấm gập / mở lần nào (chủ repo chọn "mục chính + Vị trí"): mục chính đầu tiên (Cơ bản hoặc mục
+  // chính của tính năng) và Vị trí & cỡ; không có mục chính thì mục đầu không phải Núm. Núm và mục khác gập.
+  function defaults(secs) {
+    const list = (secs || []).filter(s => !FIRST.includes(s.key));
+    const main = list.find(s => s.rank === RANK.basic || s.rank === MAIN_RANK) || list[0];
+    const keys = new Set(main ? [main.key] : []);
+    if (list.some(s => s.key === 'pos')) keys.add('pos');
+    if (!keys.size && secs?.length) keys.add(secs[0].key);
+    return keys;
+  }
+  // Gập hết khi có mục đang mở, không thì mở hết: trạng thái mới cho mọi khoá của loại này.
+  function setAll(state, kind, keys, open) {
+    let s = state || {};
+    for (const k of keys || []) s = setOpen(s, kind, k, open);
+    return s;
   }
   // Mục thấy được theo chế độ giao diện (trước S22). S22 M151: studio.js dùng split — ở Cơ bản mục ngoài Núm / mục
   // chính (LevelCore.splitSections) thu sau "Thêm thuộc tính", kể cả Keyframe / Mặt nạ / Nâng cao, nên không mục nào mất hẳn.
@@ -37,7 +63,7 @@
   function parse(str) {
     try { const v = JSON.parse(str || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; }
   }
-  // Chưa từng bấm: chỉ mục đầu (trong số mục thấy được) mở sẵn.
+  // Chưa từng bấm: dùng dflt (S32 M230: SectCore.defaults; trước đó chỉ mục đầu).
   const isOpen = (state, kind, key, first) => (typeof state?.[kind]?.[key] === 'boolean' ? state[kind][key] : !!first);
   function setOpen(state, kind, key, open) {
     const s = { ...(state || {}) }; s[kind] = { ...(s[kind] || {}), [key]: !!open }; return s;
@@ -53,7 +79,7 @@
     return k;
   }
 
-  const T = { PRO, FIRST, ICON, iconOf, normalize, visible, split, parse, isOpen, setOpen, active };
+  const T = { PRO, FIRST, ICON, RANK, MAIN_RANK, ADV_RANK, iconOf, rankOf, normalize, defaults, setAll, visible, split, parse, isOpen, setOpen, active };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.SectCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
