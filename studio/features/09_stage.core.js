@@ -209,9 +209,13 @@
     const a = -(rotNorm(rot) * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
     return { dx: dx * c - dy * s, dy: dx * s + dy * c };
   }
+  // Kéo trên preview mà mouseup không tới window (nhả ngoài cửa sổ, mất focus, mouseup giả không nổi bọt): mousemove tới với
+  // buttons = 0 nghĩa là nút đã nhả. studio.js kết thúc kéo như mouseup thay vì dời element theo chuột rê (S31 M229).
+  // Trình duyệt không có buttons (undefined) thì coi như còn giữ.
+  function releaseLost(e) { return !!e && e.buttons === 0; }
 
   const T = { GEO, CARD_DEF, WH_DEF, NATIVE_ROT, ALIGN, TEXT_SCENES, geoOf, canResize, cardOf, boxOf, setBox, resizeEdge, guideLines, snapMove, snapEdge, union, alignDeltas, coverFrac, faceBox, quickCheck, panCrop, zoomCrop, rotNorm, canRotate,
-    rotFromDrag, canEditText, editStyle, revealDelta, posPatch, selFrame, unrotate };
+    rotFromDrag, canEditText, editStyle, revealDelta, posPatch, selFrame, unrotate, releaseLost };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.StageCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
