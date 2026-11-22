@@ -782,7 +782,19 @@
     return { ok: true, elements: r.elements, missing: r.missing || [] };
   }
 
-  const api = { explode, has, types: Object.keys(CONV) };
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  // S31 M222: bộ chuyển thêm theo gói ở engine/explode/<nhóm>.js gọi add({ loại: fn }) với các hàm dựng chung H (không ghi đè loại đã có).
+  // Node: nạp hết file trong engine/explode/ ngay sau khi xuất api; trình duyệt: studio/index.html nạp từng file sau explode.js.
+  const H = { SANS, ANTON, KIN, SERIF, NORMAL, r1, len, hex, rgba, mix, isLight, clean, tokC, tokF, base, text, box, rnd, delay, isImg,
+    fitN, fitPx, upper, scaler, words, glass, reFit, rvPal, rvK, rvCard, rvTier, f1s, logoEls, nwPal, nwLogo, MT };
+  function add(map) {
+    for (const [k, fn] of Object.entries(map || {})) if (typeof fn === 'function' && !Object.prototype.hasOwnProperty.call(CONV, k)) CONV[k] = fn;
+    api.types = Object.keys(CONV);
+  }
+  const api = { explode, has, add, H, types: Object.keys(CONV) };
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+    const fs = require('fs'), pth = require('path'), dir = pth.join(__dirname, 'explode');
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) require(pth.join(dir, f));
+  }
   if (root) root.EXPLODE = api;
 })(typeof window !== 'undefined' ? window : null);
