@@ -95,6 +95,7 @@ const compByCid = cid => comps.find(c => c.obj.cid === cid);
 // S31 M216: nhóm element = trường grp / grp_name trên scene (lõi features/88_group.core.js, engine không đổi). Bấm một phần = cả nhóm
 // (sel + multi = mọi phần); ingrp = nhóm đang "vào trong" (bấm đúp), khi đó chọn từng phần như element lẻ. Esc ra ngoài nhóm.
 let ingrp = null;
+let cycUndo = null; // lượt bấm lặp chọn lớp dưới gần nhất { from, to, grp, at }: bấm đúp hoàn lại
 const GC = () => window.GroupCore;
 const gidOf = c => GC()?.gidOf(c) || null;
 const grpSel = () => { const g = gidOf(sel); return g && g !== ingrp ? g : null; };
@@ -1173,8 +1174,9 @@ window.addEventListener('mouseup', () => {
   if (d?.dup && !d.moved) { restore(undoStack.pop()); sel = compByCid(d.dup[0]) || null; multi = d.dup.slice(1).map(compByCid).filter(Boolean); renderList(); renderTimeline(); renderInspector(); drawOverlay(); return; } // ⌥ bấm không kéo: bỏ bản sao
   if (d?.marq) { marq = null; renderList(); renderTimeline(); renderInspector(); drawOverlay(); return; }
   if (d && !d.moved && d.cyc) { // S20 M142: bấm (không kéo) lại đúng element đang chọn → lớp kế tiếp bên dưới tại điểm đó
-    const nx = Layers.nextBelow(pickAll(d.cyc.px, d.cyc.py), sel);
-    if (nx && nx !== sel) { select(nx); revealOnTimeline(nx); }
+    const stack = GC() ? GC().cycleStack(pickAll(d.cyc.px, d.cyc.py), ingrp) : pickAll(d.cyc.px, d.cyc.py); // trong nhóm: chỉ phần của nhóm
+    const nx = Layers.nextBelow(stack, sel);
+    if (nx && nx !== sel) { cycUndo = { from: sel, to: nx, grp: ingrp, at: Date.now() }; select(nx); revealOnTimeline(nx); }
     return;
   }
   if (!d?.moved) return;
@@ -1219,6 +1221,9 @@ function revealOnTimeline(c) {
 // S20 M139: bấm đúp chữ trên preview → gõ ngay tại chỗ (ô gõ đè đúng hộp, cùng font / cỡ / màu). Enter hoặc bấm ra ngoài = xong,
 // Esc = huỷ; một bước hoàn tác. Phụ đề và element khác: đưa con trỏ vào ô chữ của inspector như trước.
 $('#overlay').addEventListener('dblclick', e => {
+  // cú bấm đầu của bấm đúp vào element đang chọn đã chạy bấm lặp chọn lớp dưới: hoàn lại (cả nhóm đang ở trong) rồi mới xử lý bấm đúp
+  if (cycUndo && sel === cycUndo.to && Date.now() - cycUndo.at < 800) { ingrp = cycUndo.grp; select(cycUndo.from); }
+  cycUndo = null;
   const box = $('#stagebox').getBoundingClientRect(), c = pick((e.clientX - box.left) / K, (e.clientY - box.top) / K) || sel;
   const G = grpSel(); if (G && c && gidOf(c) === G) { ingrp = G; select(c); return toast('Đang sửa trong nhóm · Esc để ra ngoài nhóm'); } // S31 M216: bấm đúp = vào trong nhóm
   if (c && StageCore.canEditText(c.kind, c.obj) && !TRK[c.track]?.lock && !c.obj.locked) { if (c !== sel) select(c); return startInlineEdit(c); }

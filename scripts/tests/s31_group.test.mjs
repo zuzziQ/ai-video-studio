@@ -122,3 +122,26 @@ test('layerTree: bảng Lớp gom phần tử cùng nhóm dưới một dòng nh
   assert.deepEqual(tree[0].items, [f.comps[3], f.comps[2], f.comps[1]]);
   assert.equal(tree[1].c, f.comps[4]);
 });
+
+test('cycleStack: bấm lặp trong nhóm chỉ đi qua phần của nhóm, không rơi xuống letterbox phủ khung (cs-dien-anh)', () => {
+  const L = createRequire(import.meta.url)('../../studio/features/67_layers.core.js');
+  const lb = { kind: 'scene', scene: { type: 'cine_letterbox' } };
+  const txt = { kind: 'line', scene: { type: 'text', grp: 'g1' } }, rule = { kind: 'scene', scene: { type: 'celem', grp: 'g1' } };
+  const other = { kind: 'scene', scene: { type: 'celem', grp: 'g2' } };
+  // chỉ một phần của nhóm dưới con trỏ: bấm lại giữ nguyên chữ
+  assert.equal(L.nextBelow(G.cycleStack([txt, lb], 'g1'), txt), txt);
+  // hai phần: đi vòng trong nhóm, bỏ nhóm khác và letterbox
+  assert.deepEqual(G.cycleStack([txt, other, rule, lb], 'g1'), [txt, rule]);
+  assert.equal(L.nextBelow(G.cycleStack([txt, other, rule, lb], 'g1'), txt), rule);
+  // ngoài nhóm: cả chồng như cũ (M142)
+  assert.deepEqual(G.cycleStack([txt, lb], null), [txt, lb]);
+  assert.deepEqual(G.cycleStack(undefined, 'g1'), []);
+});
+
+test('studio.js: bấm lặp dùng cycleStack theo nhóm đang ở trong, bấm đúp hoàn lại lượt bấm lặp của cú bấm đầu', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  assert.match(src, /cycleStack\(pickAll\(d\.cyc\.px, d\.cyc\.py\), ingrp\)/);
+  const dbl = src.slice(src.indexOf("$('#overlay').addEventListener('dblclick'"));
+  assert.match(dbl.slice(0, 400), /cycUndo && sel === cycUndo\.to[^\n]*ingrp = cycUndo\.grp; select\(cycUndo\.from\)/);
+});
