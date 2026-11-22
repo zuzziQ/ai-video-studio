@@ -24,7 +24,8 @@ const fold = s => String(s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').r
 const NONTEXT = new Set(['type', 'id', 'style', 'anim', 'from', 'to', 'icon', 'icons', 'enter', 'color', 'align', 'mode', 'bg', 'kind', 'gradient',
   'glow', 'glow2', 'frame', 'media', 'trans', 'template', 'pal', 'block', 'fit', 'grade', 'side', 'font', 'theme', 'preset', 'hl', 'variant',
   'speaker_pos', 'seq', 'corner', 'screen', 'layout', 'better', 'win', 'tier', 'verdict', 'avatar', 'tiles', 'images', 'image', 'logo', 'emoji',
-  'emojis', 'burst', 'e', 'role', 'src', 'url', 'clock', 'coord', 'broll', 'cid', 'note', '_orig', '_tpl', '_recipe', '_auto', '_ai', 'placeholder']);
+  'emojis', 'burst', 'e', 'role', 'src', 'url', 'clock', 'coord', 'broll', 'cid', 'note', '_orig', '_tpl', '_recipe', '_auto', '_ai', 'placeholder',
+  'grp', 'grp_name', 'xpl']); // S31 M223: id / tên nhóm, loại gốc của phần rã: Claude viết lại thì nhóm vỡ (id khác nhau giữa các phần)
 const EMOJI_KEYS = new Set(['icon', 'emoji', 'e', 'burst', 'src', 'logo']);
 const isEmoji = v => typeof v === 'string' && v.length <= 8 && /\p{Extended_Pictographic}/u.test(v) && !/\p{L}/u.test(v);
 const IMG_KEYS = new Set(['image', 'media', 'bg', 'before', 'after', 'tiles', 'images', 'avatar', 'src']);

@@ -26,6 +26,7 @@ import { burnBand, burnIssues } from './burnin.mjs'; // S13 M110: phụ đề m�
 import { readScript, scriptMarks, markMissing, gateScript } from './script_doc.mjs'; // S17 M123: kịch bản có sẵn
 import { moodOf, sfxOf } from './script_build.mjs'; // S27 M194: dấu dựng (MOOD, SFX) ánh xạ về catalog
 const TC = createRequire(import.meta.url)('../studio/features/21_transcript.core.js');
+const GC = createRequire(import.meta.url)('../studio/features/88_group.core.js'); // S31 M223: nhóm element (grp) dời như một đơn vị
 
 export const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PY = pyBin(SKILL);
@@ -41,6 +42,7 @@ const trackOf = s => (s.type === 'text' ? 'add' : LAYOUT.has(s.type) ? 'scene' :
 // Decorative types that are meant to bleed past the frame edge (big background words, text orbiting the head…).
 const BLEED = new Set(['orbit', 'mega', 'slam_bg', 'mosaic_wall', 'kinetic', 'light_leak', 'flash_ring', 'iris', 'ticker', 'marquee']);
 const WEIGHT = { high: 15, med: 7, low: 3 };
+const PLACE_KINDS = new Set(['text_offcanvas', 'face_cover', 'caption_overlap', 'text_unsafe']);
 // S13 · M106: a card-like graphic (b-roll card, callout, badge, bubble…) with no text, picture, b-roll or chat in it is an empty
 // frame on screen. Style fields (colours, fonts, ids, animation) and timing are not content.
 const CARD = /card|callout|badge|bubble|quote|stat|chip|panel|note|box/;
@@ -365,11 +367,22 @@ export function staticIssues(tl, caps, dir) {
   const over = sc.filter(({ s }) => !isBase(s, tl));
   // same-layer overlap
   const byTrack = {};
-  for (const o of over) (byTrack[trackOf(o.s)] = byTrack[trackOf(o.s)] || []).push(o);
+  // S31 M223: the parts of a group are one entry (time box of the group, first part's index), so a scene over any part is found
+  const gEnt = {};
+  for (const o of over) {
+    if (o.s.grp && over.filter(x => x.s.grp === o.s.grp).length > 1) {
+      const k = trackOf(o.s) + '|' + o.s.grp, e = gEnt[k];
+      if (e) { e.s.t0 = Math.min(e.s.t0, o.s.t0); e.s.t1 = Math.max(e.s.t1, o.s.t1); continue; }
+      gEnt[k] = { i: o.i, s: { ...o.s, t0: o.s.t0, t1: o.s.t1 } };
+      (byTrack[trackOf(o.s)] = byTrack[trackOf(o.s)] || []).push(gEnt[k]); continue;
+    }
+    (byTrack[trackOf(o.s)] = byTrack[trackOf(o.s)] || []).push(o);
+  }
   for (const list of Object.values(byTrack)) {
     list.sort((a, b) => a.s.t0 - b.s.t0);
     for (let k = 1; k < list.length; k++) {
       const a = list[k - 1], b = list[k], ov = a.s.t1 - b.s.t0;
+      if (a.s.grp && a.s.grp === b.s.grp) continue; // S31 M223: parts of one group overlap by design
       if (ov > .25 && b.s.t0 < a.s.t1) out.push({ t: r2(b.s.t0), kind: 'overlap', severity: 'med', target: `s${a.i}`, other: `s${b.i}`, msg: `“${sceneLabel(a.s)}” và “${sceneLabel(b.s)}” chồng nhau ${ov.toFixed(1)}s trên cùng một lớp` });
     }
   }
@@ -387,7 +400,8 @@ export function staticIssues(tl, caps, dir) {
     if (cut) out.push({ t: r2(s.t0), kind: 'text_cut', severity: 'med', target: `s${i}`, msg: `“${sceneLabel(s)}”: chữ “${cut.slice(0, 40)}” bị cắt giữa chừng: viết lại cho trọn ý` });
   }
   // too dense: > 3 overlay starts inside 4 s
-  const starts = over.map(o => o.s.t0).sort((a, b) => a - b);
+  const g0 = {}; for (const { s } of over) if (s.grp) g0[s.grp] = Math.min(g0[s.grp] ?? Infinity, s.t0);
+  const starts = [...over.filter(o => !o.s.grp).map(o => o.s.t0), ...Object.values(g0)].sort((a, b) => a - b); // S31 M223: a group pops once
   for (let k = 0, last = -9; k < starts.length; k++) { const n = starts.filter(t => t >= starts[k] && t < starts[k] + 4).length; if (n > 3 && starts[k] - last > 4) { out.push({ t: r2(starts[k]), kind: 'dense', severity: 'low', target: null, msg: `${n} graphic bật lên trong 4 giây — hơi rối mắt` }); last = starts[k]; } }
   // captions
   caps.forEach((c, k) => { if (!c.hidden && (c.words || []).length > 5) out.push({ t: r2(c.t0), kind: 'caption_long', severity: c.words.length > 7 ? 'med' : 'low', target: `c${k}`, msg: `Phụ đề ${c.words.length} từ (“${capText(c).slice(0, 40)}”) — nên ≤ 4–5 từ/dòng` }); });
@@ -641,6 +655,21 @@ function kfMove(s, dx, dy, k = 1, anchor) {
   else { if (anchor) s.anchor = anchor.map(Math.round); s.kf = [{ t: s.t0, x: Math.round(dx), y: Math.round(dy), scale: Math.round(k * 1000) / 1000, ease: 'hold' }]; }
   mark(s);
 }
+// S31 M223: move / scale every part of a group by the same amount around the group's centre C (engine: translate is applied
+// outside the scale around each scene's anchor A, so a part keeping its own anchor gets (1 − k)·(C − A) more translation).
+// A part with no keyframe yet takes C as its anchor; one with its own motion keeps its anchor (default s.x / s.y, as the engine).
+// A part that already has keys (an earlier QC round's hold, its own motion): each key's translation t becomes k·t + d + (1 − k)·(C − A)
+// and its scale ×k, the exact composition of "scale the drawn part around C, then move" with the engine's transform.
+function groupMove(ss, dx, dy, k, C, DW, DH, ownKf) {
+  C = C || [DW / 2, DH / 2];
+  for (const m of ss) {
+    if (!m.kf?.length) { kfMove(m, dx, dy, k, C); continue; }
+    if (ownKf(m) && !m.anchor) m.anchor = [m.x ?? DW / 2, m.y ?? DH / 2];
+    const A = m.anchor || [m.x ?? DW / 2, m.y ?? DH / 2];
+    for (const key of m.kf) { key.x = r2(k * (key.x || 0) + dx + (1 - k) * (C[0] - A[0])); key.y = r2(k * (key.y || 0) + dy + (1 - k) * (C[1] - A[1])); key.scale = r2((key.scale ?? 1) * k * 1000) / 1000; }
+    mark(m);
+  }
+}
 // Font-size parameter of a scene (scaling it keeps the design editable in the Studio instead of a keyframe scale).
 const sizeKey = s => (typeof s.size === 'number' ? 'size' : s.type === 'text' && s.lines?.length && s.lines.every(L => typeof (L.size ?? 48) === 'number') ? 'lines' : null);
 function scaleSize(s, k) {
@@ -767,11 +796,26 @@ export function applyClaude(tl, caps, patches, P) {
     let ok = false;
     if (p.op === 'text' && s) ok = replaceStr(s, p.from, p.to) > 0 && !!mark(s);
     if (p.op === 'text' && !s && (c || p.target === 'caps')) ok = captionEdit(caps, p.from, p.to, { target: p.target }) > 0;
-    if (p.op === 'move' && s) { kfMove(s, p.dx, p.dy); ok = true; }
-    if (p.op === 'resize' && s) { const b = bbox(P.samples.flatMap(x => (x.m.scenes[p.target.slice(1)]?.els || []).concat(x.m.scenes[p.target.slice(1)]?.texts || []))); kfMove(s, 0, 0, p.scale, b ? [b.x + b.w / 2, b.y + b.h / 2] : undefined); ok = true; }
-    if (p.op === 'retime' && s) { const d = p.t0 - s.t0; for (const L of s.lines || []) if (typeof L.t === 'number') L.t = r2(L.t + d); s.t0 = p.t0; s.t1 = p.t1; mark(s); ok = true; }
-    if (p.op === 'shorten' && s) { s.t1 = p.t1; mark(s); ok = true; }
-    if (p.op === 'delete' && s) { s.hidden = true; mark(s); ok = true; }
+    // S31 M223: move / resize / retime / shorten / delete on one part of a group applies to the whole group (one unit)
+    const idx = s ? GC.unitOf(tl.scenes, +p.target.slice(1)) : [], ss = idx.map(i => tl.scenes[i]);
+    if (s && ['move', 'resize', 'retime', 'shorten', 'delete'].includes(p.op) && ss.some(x => x._orig && x !== s)) continue; // a part the user edited keeps the group still
+    if (p.op === 'move' && s) { for (const x of ss) kfMove(x, p.dx, p.dy); ok = true; }
+    if (p.op === 'resize' && s) {
+      const b = bbox(P.samples.flatMap(x => idx.flatMap(i => (x.m.scenes[i]?.els || []).concat(x.m.scenes[i]?.texts || [])))), C = b ? [b.x + b.w / 2, b.y + b.h / 2] : undefined;
+      if (ss.length > 1 && C) { const [DW, DH] = designOf(tl); groupMove(ss, 0, 0, p.scale, C, DW, DH, () => false); } else kfMove(s, 0, 0, p.scale, C);
+      ok = true;
+    }
+    if (p.op === 'retime' && s) {
+      // one linear map of the group's time box: the target's new t0 / t1 set the map, every part keeps its offsets in proportion
+      const sp = GC.span(ss), a0 = r2(sp.t0 + p.t0 - s.t0), a1 = r2(sp.t1 + p.t1 - s.t1), k = sp.t1 > sp.t0 ? (a1 - a0) / (sp.t1 - sp.t0) : 1;
+      const map = t => r2(a0 + (t - sp.t0) * k);
+      if (ss.length > 1 && a1 - a0 < .3) continue; // would squash the group: skip the patch rather than move one part
+      if (ss.length > 1) for (const x of ss) { for (const L of x.lines || []) if (typeof L.t === 'number') L.t = map(L.t); x.t0 = map(x.t0); x.t1 = map(x.t1); mark(x); }
+      else { const d = p.t0 - s.t0; for (const L of s.lines || []) if (typeof L.t === 'number') L.t = r2(L.t + d); s.t0 = p.t0; s.t1 = p.t1; mark(s); }
+      ok = true;
+    }
+    if (p.op === 'shorten' && s) { const d = p.t1 - s.t1; for (const x of ss) { x.t1 = x === s ? p.t1 : r2(Math.max(x.t0 + .3, x.t1 + d)); mark(x); } ok = true; }
+    if (p.op === 'delete' && s) { for (const x of ss) { x.hidden = true; mark(x); } ok = true; }
     if (p.op === 'caption_style') { tl.caption_style = p.value; tl._qc_caption_style = true; ok = true; }
     if (p.op === 'gain') { for (const m of tl.audio.music || []) { m.gain = r2((m.gain ?? -20) + p.db); mark(m); } ok = true; }
     if (p.op === 'hook') {
@@ -787,16 +831,23 @@ export function applyClaude(tl, caps, patches, P) {
 export function applyDeterministic(tl, caps, issues, P, touched) {
   const [DW, DH] = designOf(tl), fixed = new Set(), M = { x: 20, y: 24, w: DW - 40, h: DH - 48 };
   const sceneRects = i => P.samples.filter(s => s.m.scenes[i]).map(s => ({ t: s.t, face: s.face, cap: s.m.cap ? bbox(s.m.cap.texts) : null, rects: [...s.m.scenes[i].els, ...s.m.scenes[i].texts] }));
-  // 1. per-scene placement (text off canvas, face covered, caption covered) — one solve per scene
-  const byScene = {};
-  for (const is of issues) if (['text_offcanvas', 'face_cover', 'caption_overlap', 'text_unsafe'].includes(is.kind) && /^s\d+$/.test(is.target || '')) (byScene[is.target] = byScene[is.target] || []).push(is);
-  for (const [id, list] of Object.entries(byScene)) {
-    const i = +id.slice(1), s = tl.scenes[i];
-    if (!s || touched.has(id) || s._orig) continue;
+  // 1. per-unit placement (text off canvas, face covered, caption covered) — one solve per scene, or per group:
+  // S31 M223: an issue on one part of a group (grp, ≥ 2 visible parts, GroupCore.unitOf) is an issue of the whole group: B is the
+  // box of every part, every part gets the same dx / dy / k (scaled around the group's centre) and hideCaptions, so the card
+  // stays whole; one part the user edited (_orig) or Claude touched keeps the whole group where it is.
+  const byUnit = {};
+  for (const is of issues) if (PLACE_KINDS.has(is.kind) && /^s\d+$/.test(is.target || '')) {
+    const u = GC.unitOf(tl.scenes, +is.target.slice(1)), key = u.length > 1 ? 'g:' + tl.scenes[u[0]].grp : is.target;
+    (byUnit[key] = byUnit[key] || { idx: u, list: [] }).list.push(is);
+  }
+  for (const { idx, list } of Object.values(byUnit)) {
+    const ss = idx.map(i => tl.scenes[i]), s = ss[0], grp = idx.length > 1;
+    if (ss.some(x => !x || x._orig) || idx.some(i => touched.has('s' + i))) continue;
+    const t0 = Math.min(...ss.map(x => x.t0)), t1 = Math.max(...ss.map(x => x.t1));
     // S13 · M106: a scene with its own motion (keyframes QC did not add) moves as a whole: every key shifts by the same amount,
-    // so the path keeps its shape; B below is the box of the whole path (every sample of the scene)
-    const ownKf = s.kf?.length && !(s.kf.length === 1 && s._qc && s.kf[0].ease === 'hold');
-    const R = sceneRects(i), B = bbox(R.flatMap(r => r.rects).filter(r => r.s == null || r.s.length >= 1));
+    // so the path keeps its shape; B below is the box of the whole path (every sample of the scene / of every part)
+    const ownKf = x => x.kf?.length && !(x.kf.length === 1 && x._qc && x.kf[0].ease === 'hold');
+    const R = idx.flatMap(sceneRects), B = bbox(R.flatMap(r => r.rects).filter(r => r.s == null || r.s.length >= 1));
     if (!B) continue;
     const avoid = [];
     // S13 · M104: whatever the issue, never move a graphic onto the speaking face or the captions (a fix for one used to cause the other)
@@ -805,35 +856,44 @@ export function applyDeterministic(tl, caps, issues, P, touched) {
     if (capA) avoid.push(capA);
     // don't push it onto the base layer's own small furniture (logo badge, progress pill…)
     const seen = new Set();
-    for (const smp of P.samples.filter(x => x.m.scenes[i])) for (const [j, o] of Object.entries(smp.m.scenes)) if (tl.scenes[j] && isBase(tl.scenes[j], tl))
+    for (const smp of P.samples.filter(x => idx.some(i => x.m.scenes[i]))) for (const [j, o] of Object.entries(smp.m.scenes)) if (!idx.includes(+j) && tl.scenes[j] && isBase(tl.scenes[j], tl))
       for (const r of o.els) { const k = [r.x, r.y, r.w, r.h].map(Math.round).join(','); if (r.w * r.h < DW * DH * .12 && !seen.has(k)) { seen.add(k); avoid.push(r); } }
     // text outside the platform safe zone → place inside it; no room there → at least inside the frame
     let sol = (list.some(x => x.kind === 'text_unsafe') && solve(B, safeOf(tl), avoid)) || solve(B, M, avoid), hideCap = false;
     // S13 · M106: a big card over the face with no room between face and captions (vertical selfie): a short one (≤ 3.6 s) may
     // sit on the captions, which it hides while it is on screen (the card carries the words)
-    if (!sol && capA && s.t1 - s.t0 <= 3.6 && list.some(x => x.kind === 'face_cover')) { sol = solve(B, M, avoid.filter(a => a !== capA)); hideCap = !!sol; }
-    if (hideCap) { s.hideCaptions = true; mark(s); }
-    const minK = sizeKey(s) ? Math.min(1, 30 / Math.max(...(sizeKey(s) === 'size' ? [s.size] : s.lines.map(L => L.size || 48)))) : .55;
-    if ((!sol || (sol.k < Math.max(.55, minK) && !(sizeKey(s) && sol.k >= minK))) && list.some(x => x.kind === 'text_offcanvas')) {
-      // too long to shrink readably: reflow a plain one-line text graphic into a 2-line text at the same height
-      if (typeof s.text === 'string' && s.text.length > 6 && s.type !== 'text') {
+    if (!sol && capA && t1 - t0 <= 3.6 && list.some(x => x.kind === 'face_cover')) { sol = solve(B, M, avoid.filter(a => a !== capA)); hideCap = !!sol; }
+    if (hideCap) for (const x of ss) { x.hideCaptions = true; mark(x); }
+    const sk = !grp && sizeKey(s), minK = sk ? Math.min(1, 30 / Math.max(...(sk === 'size' ? [s.size] : s.lines.map(L => L.size || 48)))) : .55;
+    if ((!sol || (sol.k < Math.max(.55, minK) && !(sk && sol.k >= minK))) && list.some(x => x.kind === 'text_offcanvas')) {
+      // too long to shrink readably: reflow a plain one-line text graphic into a 2-line text at the same height (never a group part)
+      if (!grp && typeof s.text === 'string' && s.text.length > 6 && s.type !== 'text') {
         s.hidden = true; mark(s);
         tl.scenes.push(textScene(tl, s.t0, s.t1, s.text, clamp(B.y + B.h / 2 - 30, DH * .1, DH * .7), 'yellow', 'pop'));
         list.forEach(x => { x.fix = { op: 'reflow', text: s.text }; fixed.add(x); });
-      } else list.forEach(x => (x.note = 'chữ quá dài — cần viết ngắn lại'));
+      } else list.forEach(x => (x.note = grp ? 'nhóm quá to so với khung — thu nhỏ hoặc viết ngắn lại' : 'chữ quá dài — cần viết ngắn lại'));
       continue;
     }
-    if (sol && (sol.dx || sol.dy || sol.k !== 1)) { if (ownKf && !s.anchor) s.anchor = [s.x ?? DW / 2, s.y ?? DH / 2]; /* the engine's default: same picture, a scale stays put */ if (sol.k !== 1 && sizeKey(s)) { scaleSize(s, sol.k); kfMove(s, sol.dx, sol.dy, 1, sol.anchor); } else kfMove(s, sol.dx, sol.dy, sol.k, sol.anchor); list.forEach(x => { x.fix = { op: 'move', dx: sol.dx, dy: sol.dy, scale: sol.k }; fixed.add(x); }); }
-    else if (list.some(x => x.kind === 'caption_overlap') && s.t1 - s.t0 <= 3.5) { s.hideCaptions = true; mark(s); list.filter(x => x.kind === 'caption_overlap').forEach(x => { x.fix = { op: 'hide_captions' }; fixed.add(x); }); }
+    if (sol && (sol.dx || sol.dy || sol.k !== 1)) {
+      if (grp) groupMove(ss, sol.dx, sol.dy, sol.k, sol.anchor, DW, DH, ownKf);
+      else { if (ownKf(s) && !s.anchor) s.anchor = [s.x ?? DW / 2, s.y ?? DH / 2]; /* the engine's default: same picture, a scale stays put */ if (sol.k !== 1 && sk) { scaleSize(s, sol.k); kfMove(s, sol.dx, sol.dy, 1, sol.anchor); } else kfMove(s, sol.dx, sol.dy, sol.k, sol.anchor); }
+      list.forEach(x => { x.fix = { op: 'move', dx: sol.dx, dy: sol.dy, scale: sol.k, ...(grp ? { grp: s.grp } : {}) }; fixed.add(x); });
+    }
+    else if (list.some(x => x.kind === 'caption_overlap') && t1 - t0 <= 3.5) { for (const x of ss) { x.hideCaptions = true; mark(x); } list.filter(x => x.kind === 'caption_overlap').forEach(x => { x.fix = { op: 'hide_captions' }; fixed.add(x); }); }
   }
   // caption off canvas → captions back to the style default position (drop manual y), then smaller words via split
   for (const is of issues.filter(x => x.kind === 'text_offcanvas' && /^c\d+$/.test(x.target || ''))) { const c = caps[+is.target.slice(1)]; if (c && c.words.length > 3) { c._qc_split = true; is.fix = { op: 'split_caption' }; fixed.add(is); } }
   // 2. same-layer overlaps → trim the earlier scene
+  // S31 M223: a part of a group is cut / hidden with its whole group (every part ends where the cut is, a part that would start
+  // after it is hidden), never alone
   for (const is of issues.filter(x => x.kind === 'overlap')) {
-    const a = tl.scenes[+is.target.slice(1)], b = tl.scenes[+is.other.slice(1)];
-    if (!a || !b || touched.has(is.target) || a._orig) continue;
-    if (b.t0 - .05 - a.t0 >= .8) { a.t1 = r2(b.t0 - .05); mark(a); is.fix = { op: 'shorten', target: is.target, t1: a.t1 }; fixed.add(is); }
-    else if (!b._orig) { (a.t1 - a.t0 < b.t1 - b.t0 ? a : b).hidden = true; mark(a); mark(b); is.fix = { op: 'delete' }; fixed.add(is); }
+    const ia = +is.target.slice(1), ib = +is.other.slice(1), a = tl.scenes[ia], b = tl.scenes[ib];
+    if (!a || !b || a.hidden || b.hidden || touched.has(is.target) || a._orig) continue;
+    const ua = GC.unitOf(tl.scenes, ia).map(i => tl.scenes[i]), ub = GC.unitOf(tl.scenes, ib).map(i => tl.scenes[i]);
+    if (ua.some(x => x._orig)) continue;
+    const sa = GC.span(ua), sb = GC.span(ub), cut = r2(sb.t0 - .05);
+    if (cut - sa.t0 >= .8) { for (const x of ua) { if (x.t1 > cut) { if (x.t0 < cut - .3) x.t1 = cut; else x.hidden = true; mark(x); } } is.fix = { op: 'shorten', target: is.target, t1: cut }; fixed.add(is); }
+    else if (!ub.some(x => x._orig)) { for (const x of (sa.t1 - sa.t0 < sb.t1 - sb.t0 ? ua : ub)) x.hidden = true; ua.forEach(mark); ub.forEach(mark); is.fix = { op: 'delete' }; fixed.add(is); }
   }
   // 3. missing media → hide the scene / drop the sfx
   for (const is of issues.filter(x => x.kind === 'missing_media')) {

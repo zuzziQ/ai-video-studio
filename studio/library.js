@@ -253,6 +253,17 @@ function tplSceneMap(s, dur, base) {
   mapScene(s, t => t + d);
   return s;
 }
+// S31 M223: graphic của recipe (mẫu use_recipe: intro, graphic theo lời nói, CTA của gói) là module có bộ chuyển (engine/explode.js)
+// → nhóm element sửa được từng phần (GroupCore.explodeAll, mỗi phần giữ _recipe để áp mẫu sau thay đúng chúng). Chạy ở Studio, sau
+// win.applyTemplate của engine (dùng chung với bộ dựng ảnh preview mẫu, nên preview không đổi). Loại chưa có bộ chuyển giữ module.
+function explodeRecipe(TL, tpl) {
+  if (tpl.use_recipe === false || !window.EXPLODE || !window.GroupCore) return 0;
+  try {
+    const r = GroupCore.explodeAll(TL.scenes || [], window.EXPLODE, { W: DW, H: DH, brand: { ...(win?.BR ? win.BR() : {}), ...(TL.brand || {}) } }, s => s._recipe && !s._tpl);
+    if (r.n) TL.scenes = r.scenes;
+    return r.n;
+  } catch (e) { console.warn('explodeRecipe', e); return 0; }
+}
 // "Dùng mẫu": the engine's shared win.applyTemplate (engine/packs/core.js) so Studio and the preview builder agree;
 // the local version below is only a fallback for engines without it.
 async function applyTemplate(tpl) {
@@ -273,6 +284,7 @@ async function applyTemplate(tpl) {
   if (typeof win?.applyTemplate === 'function') {
     try {
       win.applyTemplate(TL, JSON.parse(JSON.stringify(tpl)), CAP, TL.title || '');
+      explodeRecipe(TL, tpl);
       fixDuration(); needInit = true; changed(true);
       // the template's text, photos and timing come from its sample video: fit them to this clip's speech (27_tplfit)
       if (window.Studio?.fitTemplate && tpl.fit !== false) return Studio.fitTemplate(tpl);
