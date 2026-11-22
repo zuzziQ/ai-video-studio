@@ -59,6 +59,8 @@
   async function done(j) {
     const x = j.out || {}, miss = [...new Set(x.missing || [])];
     const kept = await applyPatch(x);
+    // S32 M231: chữ đã về (độ dài mới) → graphic của mẫu né mặt và phụ đề (27_tplplace.js), sau khi thẻ này xong
+    if (x.fit && S.placeTemplate) setTimeout(() => S.placeTemplate(), 0);
     if (kept) miss.unshift(`${kept} cảnh bạn đã sửa trong lúc chạy: giữ bản của bạn, không thay chữ / ảnh`);
     const tr = x.transcribed ? `Đã tạo lời thoại (${x.transcribed.words} từ). ` : '';
     // nothing from a template on the timeline: say so instead of "khớp: 0 chữ, 0 ảnh, 0 cảnh" (no model call happened)

@@ -13,7 +13,12 @@ HyperFrames…), ảnh là ảnh mẫu trong `examples/media`, thời điểm l�
      `timeline.json` (+ `.bak`) rồi `job.unlocked = true` (khay việc tải lại dự án và mở sửa timeline); Claude, ảnh, từ khoá phụ đề
      chạy không khoá và trả `job.out.patch` thay vì ghi đĩa.
 3. Studio gộp bản vá vào scene còn y như lúc canh giờ (`27_tplfit.core.js` `merge`: dấu vân tay; scene đã sửa giữ bản người dùng, nhóm `grp` gộp hoặc bỏ nguyên khối, không đổi `grp` / `grp_name` / `xpl`) rồi lưu; ⌘Z hoàn tác phần gộp. Trình duyệt nhận bản vá trước (`POST /api/tplfit/claim {id: job.out.patchId}`); không ai nhận sau 10 s (tab đóng giữa pha 2) thì server tự gộp vào `timeline.json` bằng cùng `merge` (`tpl_fit.mjs` `settlePatch` / `mergeOnDisk`: đọc–gộp–ghi đồng bộ, chỉ một bên gộp) và để `.studio/tplfit-merged.json`; lần mở dự án sau Studio đọc `GET /api/tplfit/merged` (đọc rồi xoá) và báo toast. Tab nhận muộn sau khi server đã gộp thì gộp giống hệt trong bộ nhớ và lấy mốc lưu mới (khác mốc thì tải lại từ đĩa). Tab **Dự án** có nút **Bám lời thoại** để chạy lại.
-4. Tự lái (`autopilot.mjs`, bot Telegram, thư mục theo dõi): hồ sơ có `template` → áp mẫu rồi `fitProject()` luôn.
+4. Né mặt và phụ đề (S32 M231): gộp xong (hoặc ngay sau "Dùng mẫu" khi mẫu `"fit": false`) Studio gọi `Studio.placeTemplate()`
+   (`studio/features/27_tplplace.js`) → `POST /api/tplplace` → job `tplplace` (khoá timeline, snapshot `*_tplplace.json`) chạy
+   `scripts/place_auto.mjs --tpl`: bộ giải của QC (`placePlan`) dời graphic `_tpl` / `_recipe` chưa sửa (`_orig`) khỏi mặt đang nói,
+   phụ đề, mép khung; nhóm `grp` dời nguyên khối (một keyframe giữ chung). Thiết kế toàn khung (phần đục phủ ≥ 85 % khung, bố cục
+   `LAYOUT` theo `xpl`) không bị dời. Đo lại cả kho mẫu: `node scripts/cover_audit.mjs <dự án> [--fix] [--elements]`.
+5. Tự lái (`autopilot.mjs`, bot Telegram, thư mục theo dõi): hồ sơ có `template` → áp mẫu rồi `fitProject()` luôn.
 
 ## `fitProject(dir, {claude, model, images, dry, say})`
 Chỉ đụng cảnh của mẫu: `_tpl` / `_recipe`, chưa sửa tay (`_orig`), không phải b-roll tự động (`_auto`).

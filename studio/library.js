@@ -291,6 +291,7 @@ async function applyTemplate(tpl) {
       fixDuration(); needInit = true; changed(true);
       // the template's text, photos and timing come from its sample video: fit them to this clip's speech (27_tplfit)
       if (window.Studio?.fitTemplate && tpl.fit !== false) return Studio.fitTemplate(tpl);
+      window.Studio?.placeTemplate?.(); // S32 M231: không bám lời thoại thì né mặt / phụ đề ngay (Bám lời thoại tự gọi khi xong)
       return toast(`Đã áp dụng mẫu “${tpl.name || tpl.id}”` + (tpl.needs?.length ? ` · cần thay: ${tpl.needs.join(', ')}` : ''));
     } catch (e) { console.error(e); toast('Mẫu lỗi: ' + e.message); }
   }

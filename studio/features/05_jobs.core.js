@@ -99,7 +99,7 @@
   // Không có trong bảng = việc có màn theo dõi riêng (setup, perf-bench, batch, publish, frames, stylelab): khay không nhận.
   const KINDS = {
     export: ['Xuất video'], new: ['Tạo dự án mới'], ai: ['AI dựng giúp', 1], qc: ['Kiểm tra chất lượng', 1], qc_quick: ['Sửa vị trí graphic', 1],
-    variants: ['Tạo 3 phiên bản'], fillers: ['Dò lỗi nói'], transcribe: ['Tạo lời thoại', 1], tplfit: ['Mẫu khớp lời thoại', 1],
+    variants: ['Tạo 3 phiên bản'], fillers: ['Dò lỗi nói'], transcribe: ['Tạo lời thoại', 1], tplfit: ['Mẫu khớp lời thoại', 1], tplplace: ['Mẫu né mặt và phụ đề', 1],
     autofill: ['Tự thêm b-roll / âm thanh', 1], dub: ['Dịch & lồng tiếng', 1], mix: ['Trộn âm thanh'], reframe: ['Dò mặt'], segment: ['Tách nền'],
     sticker: ['Tạo sticker người'], broll_suggest: ['Claude gợi ý b-roll'], genimage: ['Tạo ảnh AI'], brolltag: ['Claude gắn thẻ thư viện'],
     'kho-migrate': ['Chuyển file cũ vào Kho'], highlights: ['Cắt clip từ video dài'], topic: ['Tạo video từ chủ đề'], 'longform-export': ['Xuất các clip'],
