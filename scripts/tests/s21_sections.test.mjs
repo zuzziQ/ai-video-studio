@@ -9,10 +9,10 @@ const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'
 
 test('tab cũ [key, label, html] thành mục theo đúng thứ tự, bỏ phần tử hỏng, khoá trùng có hậu tố', () => {
   const s = C.normalize([['basic', 'Cơ bản', '<a>'], null, ['', 'x', ''], ['pos', 'Vị trí', '<b>'], ['kf', 'Keyframe', '<k>'], ['basic', 'Cơ bản', '<c>']]);
-  assert.deepEqual(s.map(x => x.key), ['basic', 'pos', 'kf', 'basic-2']);
-  assert.equal(s[0].html, '<a>'); assert.equal(s[3].html, '<c>');
-  assert.equal(s[2].pro, true); assert.equal(s[0].pro, false);
-  assert.equal(s[1].icon, 'ti-arrows-move'); assert.equal(s[3].icon, 'ti-forms'); // hậu tố giữ icon
+  assert.deepEqual(s.map(x => x.key), ['basic', 'basic-2', 'pos', 'kf']); // S32 M230: xếp theo nhóm, hậu tố giữ hạng của khoá gốc
+  assert.equal(s[0].html, '<a>'); assert.equal(s[1].html, '<c>');
+  assert.equal(s[3].pro, true); assert.equal(s[0].pro, false);
+  assert.equal(s[2].icon, 'ti-arrows-move'); assert.equal(s[1].icon, 'ti-forms'); // hậu tố giữ icon
   assert.equal(C.iconOf('la'), 'ti-point');
 });
 

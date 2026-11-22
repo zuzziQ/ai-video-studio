@@ -132,8 +132,8 @@
 .clip .kfd { position:absolute; bottom:6px; left:var(--kf-x, 0); width:8px; height:8px; margin-left:-4px; background:rgb(var(--color-warning-text)); border:1px solid rgb(var(--color-black) / .6); transform:rotate(45deg); cursor:pointer; z-index:3; box-shadow:0 0 0 1px rgb(var(--color-white) / .25); }
 .clip .kfd:hover, .clip .kfd.on { background:rgb(var(--color-accent-text)); }
 #insp .haskf { position:relative; }
-#insp .slrow.haskf { padding-right:calc(var(--space-5) + var(--space-1)); }
-#insp .kfdia { position:absolute; right:0; top:50%; transform:translateY(-50%); width:var(--space-5); height:var(--space-5); min-width:0; padding:0; border:0; background:none; color:rgb(var(--color-fg-subtle)); }
+#insp .slrow.haskf { padding-right:calc(var(--space-6) + var(--space-1)); }
+#insp .kfdia { position:absolute; right:0; top:50%; transform:translateY(-50%); width:var(--space-6); height:var(--space-6); min-width:0; padding:0; border:0; background:none; color:rgb(var(--color-fg-subtle)); }
 #insp .kfdia.inl { position:static; transform:none; display:inline-flex; align-items:center; justify-content:center; vertical-align:middle; }
 #insp .kfdia .ti { font-size:var(--text-xs); }
 #insp .kfdia.has { color:rgb(var(--color-warning-text) / .7); }

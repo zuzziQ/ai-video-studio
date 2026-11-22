@@ -51,15 +51,15 @@ test('Thuộc tính Cơ bản: Núm + mục chính (S24 M172: không còn Hỏi 
     ['mask', 'Mặt nạ', ''], ['json', 'Nâng cao', ''], ['knobs', 'Núm', '']]);
   const b = L.splitSections(secs, 'basic');
   assert.deepEqual(b.main.map(s => s.key), ['knobs', 'basic']);
-  assert.deepEqual(b.more.map(s => s.key), ['anim', 'pos', 'kf', 'mask', 'json']); // không mục nào mất
+  assert.deepEqual(b.more.map(s => s.key), ['pos', 'anim', 'kf', 'mask', 'json']); // không mục nào mất (S32 M230: thứ tự theo nhóm)
   const p = L.splitSections(secs, 'pro');
   assert.equal(p.main.length, 7); assert.equal(p.more.length, 0);
   // không có mục 'basic' (clip, element của tính năng): mục đầu không phải Núm là mục chính
   const clip = L.splitSections(SC.normalize([['speed', 'Tốc độ', ''], ['color', 'Màu', ''], ['audio', 'Âm thanh', '']]), 'basic');
-  assert.deepEqual(clip.main.map(s => s.key), ['speed']); assert.deepEqual(clip.more.map(s => s.key), ['color', 'audio']);
+  assert.deepEqual(clip.main.map(s => s.key), ['color']); assert.deepEqual(clip.more.map(s => s.key), ['speed', 'audio']); // S32 M230: Màu xếp trước Tốc độ
   assert.deepEqual(L.splitSections([], 'basic'), { main: [], more: [] });
   // SectCore.split dùng lõi khi có, không có lõi thì như trước S22 (mục Pro vào phần thêm)
-  assert.deepEqual(SC.split(secs, true, L).more.map(s => s.key), ['anim', 'pos', 'kf', 'mask', 'json']);
+  assert.deepEqual(SC.split(secs, true, L).more.map(s => s.key), ['pos', 'anim', 'kf', 'mask', 'json']);
   assert.deepEqual(SC.split(secs, true, null).more.map(s => s.key), ['kf', 'mask', 'json']);
   assert.equal(SC.split(secs, false, L).more.length, 0);
 });

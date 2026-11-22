@@ -158,7 +158,7 @@ test('thứ tự mục: Núm đứng đầu; S24 M172 bỏ luật "Hỏi Claude 
   const { createRequire } = await import('node:module');
   const SC = createRequire(import.meta.url)('../../studio/features/68_sections.core.js');
   const keys = tabs => SC.normalize(tabs).map(s => s.key);
-  assert.deepEqual(keys([['basic', 'Cơ bản'], ['anim', 'Hoạt ảnh'], ['pos', 'Vị trí'], ['knobs', 'Núm']]), ['knobs', 'basic', 'anim', 'pos']);
-  assert.deepEqual(keys([['basic', 'Cơ bản'], ['pos', 'Vị trí'], ['kf', 'Keyframe'], ['ai', 'x']]), ['basic', 'pos', 'kf', 'ai']);
+  assert.deepEqual(keys([['basic', 'Cơ bản'], ['anim', 'Hoạt ảnh'], ['pos', 'Vị trí'], ['knobs', 'Núm']]), ['knobs', 'basic', 'pos', 'anim']); // S32 M230: thứ tự theo nhóm
+  assert.deepEqual(keys([['basic', 'Cơ bản'], ['pos', 'Vị trí'], ['kf', 'Keyframe'], ['ai', 'x']]), ['basic', 'ai', 'pos', 'kf']); // S32 M230: khoá lạ = mục chính của tính năng, ngay sau Cơ bản
   assert.equal(SC.SECOND, undefined);
 });
