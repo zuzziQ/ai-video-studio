@@ -17,6 +17,24 @@
     return h.toString(16).padStart(8, '0') + ':' + s.length;
   }
 
+  // S31 M227: celem sau khi gộp phải qua cổng CELEM.check (engine/celem.js) và giữ lớp chữ '{text}' nếu bản đang có có nó.
+  // Trình duyệt: CELEM ở cửa sổ engine (biến toàn cục win của studio.js); Node: require. Không có cổng thì chỉ kiểm hình dạng.
+  let NODE_CELEM;
+  function celemApi() {
+    if (root.CELEM) return root.CELEM;
+    try { if (typeof win !== 'undefined' && win && win.CELEM) return win.CELEM; } catch { /* không có studio.js */ } // eslint-disable-line no-undef
+    if (NODE_CELEM === undefined) { try { NODE_CELEM = typeof require === 'function' ? require('../../engine/celem.js') : null; } catch { NODE_CELEM = null; } }
+    return NODE_CELEM;
+  }
+  const hasT = sp => !!sp?.layers?.some?.(L => L && L.k === 'text' && String(L.text || '').includes('{text}'));
+  function celemOk(next, cur) {
+    if (!next || next.type !== 'celem') return true;
+    const C = celemApi(), sp = next.spec;
+    if (!sp || typeof sp !== 'object' || !Array.isArray(sp.layers)) return false;
+    if (C && !C.check(sp).ok) return false;
+    return !(cur && cur.type === 'celem' && hasT(cur.spec) && !hasT(sp));
+  }
+
   // patch = { scenes: [{ k, fp, scene }], hl: [{ c, w, word }] } (tpl_fit.mjs). Sửa tại chỗ scenes / caps.
   // → { applied, skipped, hl }: số scene đã gộp, số scene bỏ vì người dùng đã sửa, số từ khoá phụ đề đã nhấn.
   function merge(scenes, caps, patch) {
@@ -36,6 +54,7 @@
     for (const e of list) {
       const k = at.get(e);
       if (k == null || (gOf(e) && badG.has(gOf(e)))) { out.skipped++; continue; }
+      if (!celemOk(e.scene, scenes[k])) { out.skipped++; out.bad = (out.bad || 0) + 1; continue; } // S31 M227: spec hỏng → bỏ bản vá
       // sửa tại chỗ (giữ object: vùng chọn / inspector của studio.js vẫn trỏ đúng scene, cid giữ nguyên)
       const cur = scenes[k], next = JSON.parse(JSON.stringify(e.scene, strip));
       for (const g of GRP_KEYS) { if (g in cur) next[g] = cur[g]; else delete next[g]; }
@@ -51,7 +70,7 @@
     return out;
   }
 
-  const T = { fp, merge, GRP_KEYS };
+  const T = { fp, merge, celemOk, GRP_KEYS };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.TplFitCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

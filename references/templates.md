@@ -70,13 +70,18 @@ Hàm `window.applyTemplate(tl, tpl, captions, title)` ở cuối `engine/packs/c
 Scene của mẫu là element của kho (`text` một dòng, `shape`, `photo`, `celem`, `icon`, `sticker`) gom theo nhóm `grp` + `grp_name` (một thẻ = một
 nhóm), mỗi phần đã rã mang `xpl: "<module gốc>"`. Scene module chưa có bộ chuyển giữ nguyên, nên một mẫu có thể trộn module với nhóm element;
 phần động theo `C44` (vd. số slam của `top_number`, ảnh lắc 3D của `rv_product`) là một scene module trong nhóm. Chuyển mẫu bằng bộ chuyển
-`engine/explode.js` (18 loại, 71/505 scene của mẫu gốc: `top_*`, `kinetic_*`, `re_specs`, `re_price`, `re_title`, `re_agent`, `re_gallery`
-(mỗi ảnh một `photo`, đổi ảnh ở Thuộc tính của ảnh), `rv_product`, `rv_verdict`, `rv_callout`, `rv_coupon`, `rv_price_compare`, `rv_rating_bar`,
-khối HF `hf:cta-lockup`):
+`engine/explode.js` + bộ chuyển theo gói ở `engine/explode/<gói>.js` (đo 2026-11-22: 124 loại; 84/88 mẫu là bản 2; 254/505 scene của
+mẫu gốc đã rã, 251 scene còn module, gồm khung phủ và phần động theo `C44`; vd. `top_*`, `kinetic_*`, `re_*` (`re_gallery`: mỗi ảnh một `photo`,
+đổi ảnh ở Thuộc tính của ảnh), `rv_*`, `sh_*`, `course_*`, `luxury_*`, `news_*`, khối HF):
 
 ```bash
-node scripts/tpl_v2.mjs <id…|--all> [--write] [--report]   # mặc định chạy thử, không ghi
+node scripts/tpl_v2.mjs <id…|--all|--user> [--write] [--report]   # mặc định chạy thử, không ghi; --all gồm templates/user/, --user chỉ user
 ```
+
+Mẫu của gói người dùng (`u_*`, Style Lab) chưa có bộ chuyển: `tpl_v2` báo "giữ module" và không đổi mẫu. Style Lab sinh module mới cho
+gói `u_*`, nên recipe của nó cũng giữ module (cần viết bộ chuyển riêng cho từng gói: việc sau). Lưu thành mẫu (Studio, mẫu từ kịch bản)
+đi qua `studio/features/90_tplsave.core.js`: bỏ cờ máy (`_ai`, `_sheet`, `_script` (trừ mẫu kịch bản), `_qc`, `_auto`), giữ `grp` /
+`grp_name` / `xpl`, ghi `v: 2` khi mẫu có phần rã hoặc chỉ gồm element.
 
 Báo theo từng mẫu: số scene đã rã, scene module còn lại theo loại, mẫu nào đã rã hết; `--report` thêm phần lệch so với module và phần động
 giữ khối. `--write` ghi `v: 2`. Sau khi ghi: `node scripts/build_templates.mjs <footage> <id…>` (preview, ảnh bìa, `index.json`; kiểm mỗi nhóm

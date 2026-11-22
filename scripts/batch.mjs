@@ -28,6 +28,9 @@ import { projectFix, fixArgs, fixWords } from './dict.mjs';
 import { defaultEngine } from './tts_config.mjs';
 import { workspaceOfProject } from './workspace.mjs';
 import { deliverProject, fileName } from './kho_deliver.mjs';
+import { createRequire } from 'node:module';
+import { EXPLODE } from './explode_load.mjs'; // S31 M227: graphic recipe → nhóm element như Studio / autopilot
+const GroupCore = createRequire(import.meta.url)('../studio/features/88_group.core.js');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..');
@@ -114,7 +117,9 @@ export function loadSource(src) {
   if (!f) throw new Error(`không thấy template ${src.id || src.file}`);
   return { kind: 'template', file: f, doc: JSON.parse(fs.readFileSync(f, 'utf8')) };
 }
-const SKIPK = /^(type|mode|icon|icons|trans|transition|font|disp|kind|anim|style|align|shape|ease|fit|pos|side|dir|layout|variant|theme|preset|caption_style|pack|id|cid|mood|color|bg|tint|accent|primary|dark|light|frames|seq|cutouts|audio|voice|mix|si|emoji|unit|lang|easing|blend|template|palette|motion|sfx|name)$/;
+const SKIPK = /^(type|mode|icon|icons|trans|transition|font|disp|kind|anim|style|align|shape|ease|fit|pos|side|dir|layout|variant|theme|preset|caption_style|pack|id|cid|mood|color|bg|tint|accent|primary|dark|light|frames|seq|cutouts|audio|voice|mix|si|emoji|unit|lang|easing|blend|template|palette|motion|sfx|name|grp|grp_name|xpl|k|fill|stroke|from|to|in|out|weight|cap|join|block|pal|grade|enter|role|model|part|look|surface|zone|valign|paper|better|win|corner|speaker_pos|art)$/;
+// S31 M227: mẫu bản 2 (nhóm element, celem): khoá nhóm, khoá lớp celem, màu rgba()/hsl(), @primary/@accent, chỗ giữ {text} không phải ô chữ
+const NOTXT = v => /^(rgba?|hsla?)\(/i.test(v) || /^@[a-z]/.test(v) || /^\{[a-z_]+\}$/.test(v) || /^var\(/.test(v);
 const isMedia = s => /^media\//.test(s) || (IMG.test(s) || VID.test(s)) && !/\s/.test(s);
 export const FIELDS = [
   ['title', 'Tiêu đề (intro)'], ['file_name', 'Tên file xuất'], ['script', 'Lời đọc (giọng AI)'], ['video', 'Video người nói'],
@@ -130,6 +135,7 @@ export function targetsOf(doc) {
     if (typeof v === 'string') {
       if (isMedia(v)) return add('m:' + v, path.basename(v), 'media', v);
       if (key && SKIPK.test(key)) return;
+      if (NOTXT(v)) return;
       if (/\p{L}|\d/u.test(v) && !/^#[0-9a-f]{3,8}$/i.test(v) && !/^(si|ti|emoji):/.test(v) && !/\{\{/.test(v) && v.length < 200) add('t:' + v, v, 'text', v);
     } else if (Array.isArray(v)) v.forEach(x => walk(x, key));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!k.startsWith('_')) walk(x, k);
@@ -260,6 +266,17 @@ async function browser() {
   BROWSER = (await launchChrome(puppeteer, { executablePath: CHROME })).browser;
   return BROWSER;
 }
+// S31 M227: graphic của recipe (module có bộ chuyển) → nhóm element sửa được từng phần, như Studio (library.js explodeRecipe) và
+// autopilot. Phần mang _recipe; id nhóm không trùng id đang có (explodeAll), id trùng giữa các phần rã thì remapGroups. → số scene đã rã.
+export function explodeRecipeTl(tl, tpl) {
+  if (!tl || tpl?.use_recipe === false || !Array.isArray(tl.scenes)) return 0;
+  const [W, H] = tl.design || ((tl.height || 1920) > (tl.width || 1080) ? [720, 1280] : [1280, 720]);
+  try {
+    const r = GroupCore.explodeAll(tl.scenes, EXPLODE, { W, H, brand: tl.brand || {} }, s => s._recipe && !s._tpl);
+    if (r.n) tl.scenes = r.scenes;
+    return r.n;
+  } catch { return 0; }
+}
 // applyTemplate runs inside the engine page (same function Studio uses).
 async function applyInEngine(tl, tpl, captions, title, dir) {
   const page = await (await browser()).newPage();
@@ -362,6 +379,7 @@ export async function buildRow(job, i, { preview = false, dirOverride, log = () 
       if (caps.length) fs.writeFileSync(path.join(dir, 'work/captions.json'), JSON.stringify(caps, null, 1));
       log('áp template');
       tl = sub(await applyInEngine(tl, tpl, caps, title || tpl.title, dir), new Map()); // recipe scenes: texts only, media already swapped
+      explodeRecipeTl(tl, tpl);
       tl.captions = caps.length ? 'work/captions.json' : [];
       if (!caps.length) tl.caption_style = 'none';
       if (tl.clips) delete tl.aroll;

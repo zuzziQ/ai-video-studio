@@ -1,7 +1,7 @@
 // S31 M219: chuyển mẫu (templates/*.json) sang bản 2 (v: 2): mỗi scene module có bộ chuyển (engine/explode.js) thành một nhóm
 // element (grp + grp_name, mỗi phần mang xpl = loại module gốc). Scene chưa có bộ chuyển giữ nguyên, nên một mẫu có thể trộn
 // module với nhóm element. Mặc định chạy thử (không ghi); --write ghi file; --report in thêm phần lệch / phần động theo loại.
-//   node scripts/tpl_v2.mjs <id…|--all> [--write] [--report]
+//   node scripts/tpl_v2.mjs <id…|--all|--user> [--write] [--report]   (--all: templates/ + templates/user/; --user: chỉ user)
 // Thư viện: convertTemplate(tpl) → { tpl, exploded, left, dyn, missing, full } (không sửa tpl gốc);
 // groupAudit(tpl, appliedTl, dur) → [{ k: 'grp_skew', msg }]: nhóm có phần bị lệch thời gian sau applyTemplate
 // (scripts/fx_audit.mjs và scripts/tests/s31_tplv2.test.mjs dùng). Spec: references/templates.md mục "Mẫu bản 2".
@@ -66,26 +66,36 @@ export function groupAudit(tpl, tl, dur) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  const a = process.argv.slice(2), WRITE = a.includes('--write'), REPORT = a.includes('--report');
+  const a = process.argv.slice(2), WRITE = a.includes('--write'), REPORT = a.includes('--report'), USER = a.includes('--user');
   const ids = a.filter(x => !x.startsWith('--')), dir = path.join(ROOT, 'templates');
-  const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json').sort();
-  if (!ids.length && !a.includes('--all')) { console.error('usage: node scripts/tpl_v2.mjs <id…|--all> [--write] [--report]'); process.exit(1); }
-  const todo = a.includes('--all') ? files : ids.map(i => i.replace(/\.json$/, '') + '.json');
-  const miss = todo.filter(f => !files.includes(f));
+  // S31 M227: mẫu người dùng (templates/user/, gồm mẫu của gói style u_*): --all quét cả hai thư mục, --user chỉ thư mục user
+  const ls = d => { try { return fs.readdirSync(d).filter(f => f.endsWith('.json') && f !== 'index.json').sort().map(f => ({ f, d })); } catch { return []; } };
+  const files = [...(USER ? [] : ls(dir)), ...ls(path.join(dir, 'user'))];
+  if (!ids.length && !a.includes('--all') && !USER) { console.error('usage: node scripts/tpl_v2.mjs <id…|--all|--user> [--write] [--report]'); process.exit(1); }
+  const todo = ids.length ? ids.map(i => files.find(x => x.f === i.replace(/\.json$/, '') + '.json') || { f: i, miss: true }) : files;
+  const miss = todo.filter(x => x.miss).map(x => x.f);
   if (miss.length) { console.error('không có mẫu:', miss.join(', ')); process.exit(1); }
-  const tot = { tpl: 0, exploded: 0, full: 0, left: {}, written: 0 };
-  for (const f of todo) {
-    const t = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')), r = convertTemplate(t);
+  const tot = { tpl: 0, exploded: 0, full: 0, left: {}, written: 0, nox: {} };
+  for (const { f, d } of todo) {
+    let t; try { t = JSON.parse(fs.readFileSync(path.join(d, f), 'utf8')); } catch (e) { console.log(`${f.padEnd(30)} bỏ qua: JSON lỗi (${e.message.slice(0, 60)})`); continue; }
+    const r = convertTemplate(t);
+    if (d !== dir && /^u_/.test(String(t.pack || ''))) { // gói người dùng: chưa có bộ chuyển, module (scene riêng và recipe) giữ nguyên
+      for (const k of Object.keys(r.left)) inc(tot.nox, k, r.left[k]);
+      if (t.use_recipe !== false) inc(tot.nox, `recipe ${t.pack}`);
+    }
     tot.tpl++; tot.exploded += r.exploded; if (r.full) tot.full++;
     for (const [k, n] of Object.entries(r.left)) inc(tot.left, k, n);
     const lf = Object.entries(r.left).map(([k, n]) => `${k}×${n}`).join(', ');
-    console.log(`${t.id.padEnd(30)} rã ${String(r.exploded).padStart(2)}${!(t.scenes || []).length ? ' · không có scene riêng (chỉ recipe)' : r.full ? ' · đã rã hết' : ` · còn module: ${lf}`}${t.v === 2 ? ' · (đã là bản 2)' : ''}`);
+    console.log(`${String(t.id || f.replace(/\.json$/, '')).padEnd(30)}${d !== dir ? ' (user)' : ''} rã ${String(r.exploded).padStart(2)}${!(t.scenes || []).length ? ' · không có scene riêng (chỉ recipe)' : r.full ? ' · đã rã hết' : ` · còn module: ${lf}`}${t.v === 2 ? ' · (đã là bản 2)' : ''}`);
     if (REPORT) {
       for (const [k, v] of Object.entries(r.missing)) console.log(`   lệch ${k}: ${v.join('; ')}`);
       for (const [k, n] of Object.entries(r.dyn)) console.log(`   phần động giữ khối (C44): ${k}×${n}`);
     }
-    if (WRITE && r.tpl.v === 2 && JSON.stringify(r.tpl) !== JSON.stringify(t)) { fs.writeFileSync(path.join(dir, f), JSON.stringify(r.tpl, null, 1) + '\n'); tot.written++; }
+    if (WRITE && r.tpl.v === 2 && JSON.stringify(r.tpl) !== JSON.stringify(t)) { fs.writeFileSync(path.join(d, f), JSON.stringify(r.tpl, null, 1) + '\n'); tot.written++; }
   }
+  const nx = Object.entries(tot.nox).map(([k, n]) => `${k}×${n}`).join(', ');
+  if (nx) console.log(`
+mẫu của gói người dùng (u_*) giữ module (chưa có bộ chuyển, mẫu không đổi): ${nx}`);
   const lt = Object.entries(tot.left).sort((p, q) => q[1] - p[1]).slice(0, REPORT ? 1e9 : 15).map(([k, n]) => `${k}×${n}`).join(', ');
   console.log(`\n${tot.tpl} mẫu · rã ${tot.exploded} scene · ${tot.full} mẫu đã rã hết${lt ? ` · còn nhiều nhất: ${lt}${!REPORT && Object.keys(tot.left).length > 15 ? ` … (${Object.keys(tot.left).length} loại, --report để xem hết)` : ''}` : ''}${WRITE ? ` · đã ghi ${tot.written} file` : ' · chạy thử (thêm --write để ghi)'}`);
 }

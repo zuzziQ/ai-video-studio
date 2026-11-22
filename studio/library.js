@@ -329,11 +329,13 @@ async function saveAsTemplate() {
     <div class="actions"><button onclick="closeModal()">Huỷ</button><button class="primary" id="tsave">Lưu mẫu</button></div>`);
   $('#tsave').onclick = async () => {
     if (dirty && !await saveNow()) return;
-    const clean = s => JSON.parse(JSON.stringify(s, (k, v) => (k === 'cid' || k === '_orig' || k === '_recipe' || k === '_tpl' || k === 'note' ? undefined : v)));
-    const tpl = { name: $('#tname').value.trim() || 'Mẫu của tôi', category: $('#tcat').value, aspect: DW > DH ? '16:9' : '9:16', pack: TL.pack || '',
+    // S31 M227: bỏ cờ máy (_ai, _sheet, _script, _qc, _auto…), giữ nhóm grp / grp_name / xpl, mẫu chỉ có element → v: 2 (TplSaveCore)
+    const SC = window.TplSaveCore, clean = s => (SC ? SC.clean(s) : JSON.parse(JSON.stringify(s, (k, v) => (k === 'cid' || k === '_orig' || k === '_recipe' || k === '_tpl' || k === 'note' ? undefined : v))));
+    let tpl = { name: $('#tname').value.trim() || 'Mẫu của tôi', category: $('#tcat').value, aspect: DW > DH ? '16:9' : '9:16', pack: TL.pack || '',
       brand_id: $('#tbrand').value || undefined, desc: $('#tdesc').value.trim(), tags: $('#ttags').value.split(',').map(s => s.trim()).filter(Boolean),
       caption_style: TL.caption_style ?? '', music: TL.audio?.music?.[0]?.mood || '', brand: TL.brand || undefined,
       fx: (TL.fx || []).filter(f => !f._recipe).map(clean), scenes: (TL.scenes || []).filter(s => !s._recipe).map(clean), base_dur: TL.duration };
+    if (SC) tpl = SC.finish(tpl);
     modal(`<h3>Đang lưu mẫu…</h3><div class="muted">Render ảnh bìa</div><div class="bar bar--busy"><i></i></div>`);
     const r = await api('/api/templates/save', { tpl, t: +$('#tt')?.value || T });
     closeModal();
