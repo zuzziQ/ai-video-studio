@@ -55,7 +55,7 @@
     if (kind === 'polygon') p.sides = Math.round(cl(num(s.sides, 6), 3, 12));
     if (kind === 'star') { p.points = Math.round(cl(num(s.points, 5), 4, 12)); p.inner = cl(num(s.inner, .5), .2, .9); }
     if (kind === 'corners' && s.corner != null) p.corner = cl(num(s.corner, 0), 0, 2000);
-    if (kind === 'bubble') p.tail = TAILS.includes(s.tail) ? s.tail : 'bottom';
+    if (kind === 'bubble') { p.tail = TAILS.includes(s.tail) ? s.tail : 'bottom'; if (Number.isFinite(+s.tail_at) && s.tail_at !== '' && s.tail_at != null) p.tail_at = cl(+s.tail_at, 0, 1); }
     return p;
   }
   // ---- hình học thuần (S35 M242): dùng chung cho cảnh shape và lớp của celem; màu do bên gọi chuẩn hoá ----
@@ -68,9 +68,12 @@
     return c + n.map(f1).join(' ');
   }).join('');
   // Bong bóng: thân bo góc + đuôi tam giác dưới đáy trong hệ cục bộ A×B (A dọc cạnh, B vuông góc); map đổi về toạ độ thật.
-  function bubbleCmds(A, B, radius) {
-    const th = Math.min(B * .3, Math.max(10, B * .22)), bw = A, bh = B - th, r = Math.max(0, Math.min(radius, bw / 2, bh / 2));
-    const tb = Math.min(bw * .22, Math.max(12, th * 1.1)), xl = Math.max(r, Math.min(r + bw * .06, bw - r - tb));
+  // S39: độ sâu đuôi theo cạnh ngắn của hộp (đuôi trái / phải của bong bóng ngang không còn sâu theo bề ngang).
+  // at (0–1, tuỳ chọn) = vị trí mũi đuôi dọc cạnh tính theo u của hệ cục bộ; không có = sát góc như trước.
+  function bubbleCmds(A, B, radius, at) {
+    const th = Math.min(B * .3, Math.max(10, Math.min(A, B) * .22)), bw = A, bh = B - th, r = Math.max(0, Math.min(radius, bw / 2, bh / 2));
+    const tb = Math.min(bw * .22, Math.max(12, th * 1.1)), lo = r, hi = Math.max(r, bw - r - tb);
+    const xl = Number.isFinite(at) ? Math.max(lo, Math.min(at * bw, hi)) : Math.max(r, Math.min(r + bw * .06, bw - r - tb));
     return [['M', r, 0], ['L', bw - r, 0], ['Q', bw, 0, bw, r], ['L', bw, bh - r], ['Q', bw, bh, bw - r, bh], ['L', xl + tb, bh], ['L', xl, bh + th], ['L', xl, bh],
       ['L', r, bh], ['Q', 0, bh, 0, bh - r], ['L', 0, r], ['Q', 0, 0, r, 0], ['Z']];
   }
@@ -125,7 +128,10 @@
       body = `<polyline points="${pts(a)}" fill="none" stroke="${stroke}" stroke-width="${f1(lw)}"${dl} stroke-linecap="round" stroke-linejoin="round"/>`;
     } else if (kind === 'bubble') { // đuôi dưới dựng trực tiếp; đuôi trái / phải là bản chuyển vị (đổi x↔y) của đuôi dưới
       const tail = TAILS.includes(o.tail) ? o.tail : 'bottom', rad = num(o.radius, 28);
-      const A = tail === 'bottom' ? iw : ih, B = tail === 'bottom' ? ih : iw, cmds = bubbleCmds(A, B, rad);
+      const A = tail === 'bottom' ? iw : ih, B = tail === 'bottom' ? ih : iw;
+      // tail_at: mũi đuôi tính từ trái (đuôi dưới) / từ trên (đuôi trái, phải); hệ cục bộ của đuôi trái / phải chạy từ dưới lên
+      const ta = Number.isFinite(+o.tail_at) && o.tail_at !== '' && o.tail_at != null ? cl(+o.tail_at, 0, 1) : NaN;
+      const cmds = bubbleCmds(A, B, rad, Number.isNaN(ta) ? undefined : tail === 'bottom' ? ta : 1 - ta);
       const map = tail === 'bottom' ? (u, v) => [ix + u, iy + v] : tail === 'right' ? (u, v) => [ix + v, iy + A - u] : (u, v) => [ix + B - v, iy + A - u];
       body = `<path d="${pathD(cmds, map)}" fill="${fill}"${stj}/>`;
     } else if (kind === 'tag') { // nhãn vát góc trái + lỗ tròn (fill-rule evenodd)

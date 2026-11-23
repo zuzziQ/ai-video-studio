@@ -90,7 +90,7 @@ const SCHEMA = `Spec (JSON khai báo, KHÔNG phải mã; khoá lạ, CSS tự do
    {"k":"image","src":"@logo|@ph","fit":"contain|cover","r":<bo góc>, …} ("@logo" = logo của thương hiệu; "@ph" = ảnh giữ chỗ cho ảnh người, QR, ảnh sản phẩm: người dùng thay ảnh của mình),
    lớp HÌNH (S35 M243; cũng nhận fill (màu | chuyển màu), stroke, sw, dash, opacity, rot, shadow, in/delay/dur như lớp rect):
    {"k":"ellipse"} tròn / elip theo hộp w×h · {"k":"tri"} tam giác · {"k":"poly","sides":3–12} đa giác đều · {"k":"star","points":4–12,"inner":0.2–0.9} sao (huy hiệu răng cưa = nhiều cánh, inner cao) ·
-   {"k":"arrow"} mũi tên → · {"k":"arrow2"} mũi tên 2 đầu (hai loại này chỉ có nét: dùng "stroke", "sw") · {"k":"bubble","tail":"left|right|bottom","r":<bo góc>} bong bóng thoại ·
+   {"k":"arrow"} mũi tên → · {"k":"arrow2"} mũi tên 2 đầu (hai loại này chỉ có nét: dùng "stroke", "sw") · {"k":"bubble","tail":"left|right|bottom","tail_at":<0–1, mũi đuôi tính từ trái (đuôi dưới) hoặc từ trên (đuôi trái/phải)>,"r":<bo góc>} bong bóng thoại ·
    {"k":"bracket"} 4 góc khung (chỉ nét) · {"k":"marker"} dải bút dạ tô nổi chữ (đặt dưới lớp chữ) · {"k":"tag"} nhãn vát góc có lỗ tròn]}
 Ảnh ví dụ có hình tròn / tam giác / sao / mũi tên / bong bóng / góc khung / dải marker thì dùng ĐÚNG lớp đó, không xấp xỉ bằng hộp (rect / round).
 Màu: "#RRGGBB", "rgba(0,0,0,.4)", tên màu, "@primary" "@accent" "@dark" "@light" "@muted" (màu thương hiệu), "$tên".

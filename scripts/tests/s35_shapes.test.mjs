@@ -42,6 +42,16 @@ test('tham số hình: đa giác, sao, bong bóng, góc khung, marker, nét đ�
   const bd = t => SH.shapeSVG(P({ shape: 'bubble', tail: t }), 300, 160);
   assert.notEqual(bd('left'), bd('right')); assert.notEqual(bd('bottom'), bd('right'));
   assert.equal(P({ shape: 'bubble', tail: 'up' }).tail, 'bottom');
+  // S39 M258: đuôi trái / phải sâu theo cạnh ngắn (hộp 560×200 → 0,22·200 = 44 px), tail_at dời mũi đuôi
+  const xy = svg => svg.match(/ d="([^"]+)"/)[1].match(/-?[\d.]+/g).map(Number).reduce((a, v, i, s) => (i % 2 ? a : [...a, [v, s[i + 1]]]), []);
+  const L = xy(SH.shapeSVG(P({ shape: 'bubble', tail: 'left' }), 560, 200)), xs = [...new Set(L.map(p => p[0]))].sort((a, b) => a - b);
+  assert.equal(xs[0], 0, 'mũi đuôi chạm mép trái'); assert.ok(Math.abs(xs[1] - 44) < 1, `thân bắt đầu ở x≈44, được ${xs[1]}`);
+  const tipY = at => xy(SH.shapeSVG(P({ shape: 'bubble', tail: 'left', tail_at: at }), 560, 200)).find(p => p[0] === 0)[1];
+  assert.ok(tipY(.2) < tipY(.8), 'tail_at lớn = đuôi thấp hơn'); assert.ok(Math.abs(tipY(.5) - 100) < 2, `giữa cạnh: ${tipY(.5)}`);
+  const tipX = at => xy(SH.shapeSVG(P({ shape: 'bubble', tail: 'bottom', tail_at: at }), 400, 200)).reduce((m, p) => (p[1] > m[1] ? p : m))[0];
+  assert.ok(Math.abs(tipX(.5) - 200) < 2 && tipX(.9) > tipX(.5), `đuôi dưới: ${tipX(.5)} ${tipX(.9)}`);
+  assert.equal(P({ shape: 'bubble', tail_at: 3 }).tail_at, 1); assert.equal('tail_at' in P({ shape: 'bubble' }), false, 'không ghi khi không đặt');
+  assert.equal(SH.shapeSVG(P({ shape: 'bubble', tail: 'left' }), 300, 160), bd('left'), 'không tail_at = như cũ');
   assert.equal((SH.shapeSVG(P({ shape: 'corners' }), 200, 120).match(/M/g) || []).length, 4, '4 góc');
   assert.equal(P({ shape: 'marker' }).opacity, .85); assert.equal(P({ shape: 'marker', opacity: 1 }).opacity, 1);
   assert.match(SH.shapeSVG(P({ shape: 'rect', stroke_w: 6, dash: 'dash' }), 100, 60), /stroke-dasharray="12 13.2"/);

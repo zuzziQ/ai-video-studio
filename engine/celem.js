@@ -1,7 +1,7 @@
 // Element riêng (S27 M199, docs/plans/S27-element-claude.md): cảnh `celem` vẽ từ một spec JSON khai báo, không phải JS tự do.
 // Spec: { v: 1, name, w, h, vars?: {tên: màu | font}, in?, out?, dur?, layers: [lớp…] } — w×h là hộp gốc của spec; lớp đặt theo
 // toạ độ trong hộp đó và giãn theo s.card {x, y, w, h} (px thiết kế, góc trên trái), chữ / bo góc / viền giãn theo chiều cao.
-// Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · hình (S35 M243, SVG từ SHAPE.geomSVG của engine/shape.js): 'ellipse'|'tri'|'poly' (sides 3–12)|'star' (points 4–12, inner 0.2–0.9)|'arrow'|'arrow2'|'bubble' (tail left|right|bottom, r)|'bracket' (4 góc khung)|'marker'|'tag' · x y w h · fill (màu hoặc {from, to, angle}) · stroke · sw · dash · r (round) ·
+// Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · hình (S35 M243, SVG từ SHAPE.geomSVG của engine/shape.js): 'ellipse'|'tri'|'poly' (sides 3–12)|'star' (points 4–12, inner 0.2–0.9)|'arrow'|'arrow2'|'bubble' (tail left|right|bottom, tail_at 0–1 = mũi đuôi tính từ trái / trên, r)|'bracket' (4 góc khung)|'marker'|'tag' · x y w h · fill (màu hoặc {from, to, angle}) · stroke · sw · dash · r (round) ·
 //   opacity · rot · shadow {x, y, blur, color} · in / delay / dur (hoạt ảnh vào riêng của lớp) · chữ: text ('{text}' = s.text),
 //   font, size, weight, color, align, valign, ls, lh, upper, italic · ảnh: src '@logo' (logo thương hiệu) | '@ph' (ảnh giữ chỗ: ảnh người, QR,
 //   ảnh sản phẩm — người dùng thay bằng ảnh của mình sau khi rã, S37), fit, r (bo góc). Tối đa 20 lớp (S37, trước 12).
@@ -31,9 +31,9 @@
     text: 'text', font: 'font', size: ['n', 6, 600], weight: ['n', 100, 900], color: 'color', align: ['e', 'left', 'center', 'right'],
     valign: ['e', 'top', 'middle', 'bottom'], ls: ['n', -20, 60], lh: ['n', 0.7, 2.5], upper: 'bool', italic: 'bool',
     src: ['e', '@logo', '@ph'], fit: ['e', 'contain', 'cover'],
-    sides: ['n', 3, 12], points: ['n', 4, 12], inner: ['n', 0.2, 0.9], tail: ['e', 'left', 'right', 'bottom'],
+    sides: ['n', 3, 12], points: ['n', 4, 12], inner: ['n', 0.2, 0.9], tail: ['e', 'left', 'right', 'bottom'], tail_at: ['n', 0, 1],
   };
-  const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'], poly: ['sides'], star: ['points', 'inner'], bubble: ['tail'] };
+  const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'], poly: ['sides'], star: ['points', 'inner'], bubble: ['tail', 'tail_at'] };
   const SHADOW = { x: ['n', -100, 100], y: ['n', -100, 100], blur: ['n', 0, 120], color: 'color' };
   const GRAD = { from: 'color', to: 'color', angle: ['n', 0, 360] };
   // Chuỗi nào cũng không được mang mã: ngoặc kép (đóng style="…" của engine, dev-memory ai-video-studio-053), thẻ, url ngoài, JS.
@@ -241,7 +241,7 @@
       const so = STROKE_ONLY.has(L.k), sw = L.sw != null ? L.sw : so ? 6 : 0, grad = isObj(L.fill) ? { from: colorOf(L.fill.from, spec, B), to: colorOf(L.fill.to, spec, B), angle: L.fill.angle ?? 90 } : null;
       const fill = so ? 'none' : grad ? grad.from : L.fill != null ? colorOf(L.fill, spec, B) : L.k === 'marker' ? B.accent : 'transparent';
       const stroke = colorOf(L.stroke || (so && typeof L.fill === 'string' ? L.fill : ''), spec, B, so ? B.accent : '#FFFFFF');
-      const g = { fill, stroke, sw: sw * sm, dash: L.dash ? 'dash' : 'solid', radius: (L.r ?? (L.k === 'tag' ? 12 : 28)) * sm, sides: L.sides, points: L.points, inner: L.inner, tail: L.tail, grad: !so && grad ? grad : null, gid: `cel${++GC}` };
+      const g = { fill, stroke, sw: sw * sm, dash: L.dash ? 'dash' : 'solid', radius: (L.r ?? (L.k === 'tag' ? 12 : 28)) * sm, sides: L.sides, points: L.points, inner: L.inner, tail: L.tail, tail_at: L.tail_at, grad: !so && grad ? grad : null, gid: `cel${++GC}` };
       return `<div style="${st}${sh ? `filter:drop-shadow(${sh});` : ''}">${SHP.geomSVG(GEOM[L.k], w, h, g)}</div>`;
     }
     const rad = L.k === 'pill' ? '9999px' : L.k === 'round' ? `${f1((L.r ?? 24) * sm)}px` : '0';
