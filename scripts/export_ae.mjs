@@ -24,11 +24,11 @@ const probeCache = new Map();
 export function probe(abs) {
   if (probeCache.has(abs)) return probeCache.get(abs);
   let r = null;
-  const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height:format=duration', '-of', 'json', abs], { encoding: 'utf8' });
+  const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height,channels,sample_rate:format=duration', '-of', 'json', abs], { encoding: 'utf8' });
   if (p.status === 0) {
     try {
-      const j = JSON.parse(p.stdout), v = (j.streams || []).find(s => s.codec_type === 'video'), a = (j.streams || []).some(s => s.codec_type === 'audio');
-      r = { w: v?.width || 0, h: v?.height || 0, dur: +j.format?.duration || 0, hasVideo: !!v && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(abs), hasAudio: a };
+      const j = JSON.parse(p.stdout), v = (j.streams || []).find(s => s.codec_type === 'video'), as = (j.streams || []).find(s => s.codec_type === 'audio'), a = !!as;
+      r = { w: v?.width || 0, h: v?.height || 0, dur: +j.format?.duration || 0, hasVideo: !!v && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(abs), hasAudio: a, channels: as?.channels || 0, rate: +as?.sample_rate || 0 };
     } catch { r = null; }
   }
   probeCache.set(abs, r);
@@ -41,6 +41,13 @@ function ffmpeg(args, stdin) {
     p.on('error', bad); p.on('close', c => (c ? bad(new Error(`ffmpeg exit ${c}`)) : ok()));
     if (stdin) stdin(p.stdin);
   });
+}
+// tham số ffmpeg đưa audio của file về stereo 48 kHz (giữ hình, giữ đuôi file), hoặc null khi đã đúng / không có tiếng
+const A_CODEC = { '.mp3': ['libmp3lame', '-b:a', '320k'], '.wav': ['pcm_s16le'], '.flac': ['flac'], '.ogg': ['libvorbis', '-q:a', '8'] };
+export function audioNormArgs(file, info) {
+  if (!info?.hasAudio || (info.channels === 2 && info.rate === 48000)) return null;
+  const ext = path.extname(file).toLowerCase(), ac = A_CODEC[ext] || ['aac', '-b:a', '256k'];
+  return ['-map', '0', '-c:v', 'copy', '-c:a', ...ac, '-ac', '2', '-ar', '48000'];
 }
 export const hasProres = () => { const p = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' }); return p.status === 0 && /prores_ks/.test(p.stdout); };
 
@@ -72,7 +79,12 @@ export async function stageFootage(desc, env, outDir, log) {
     if (f.kind === 'seq') {
       log(`mã hoá chuỗi ảnh ${f.src} → ${f.file}`);
       await ffmpeg(['-framerate', String(f.fps || desc.fps), '-start_number', '1', '-i', env.abs(f.src), '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', dst]);
-    } else if (fs.existsSync(env.abs(f.src))) fs.copyFileSync(env.abs(f.src), dst);
+    } else if (fs.existsSync(env.abs(f.src))) {
+      // Premiere đòi số kênh của file khớp lúc tạo clip (mono → "different channel type"): audio đưa về stereo 48 kHz, hình giữ nguyên
+      const na = audioNormArgs(f.file, f.kind === 'image' ? null : probe(env.abs(f.src)));
+      if (na) { log(`chuẩn hoá audio ${f.file} → stereo 48 kHz`); await ffmpeg(['-i', env.abs(f.src), ...na, dst]); }
+      else fs.copyFileSync(env.abs(f.src), dst);
+    }
     else log(`thiếu file ${f.src}`);
   }
 }

@@ -86,7 +86,7 @@ export function buildXmeml(S) {
     seen.add(f.id);
     const dur = f.frames || Math.max(1, Math.round((f.dur || S.dur / S.fps) * S.fps));
     const v = f.audioOnly ? '' : `<video><samplecharacteristics>${R}<width>${f.w || S.w}</width><height>${f.h || S.h}</height><anamorphic>FALSE</anamorphic><pixelaspectratio>square</pixelaspectratio><fielddominance>none</fielddominance>${f.alpha ? '<alphatype>straight</alphatype>' : ''}</samplecharacteristics></video>`;
-    const a = withAudio || f.hasAudio ? '<audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>2</channelcount></audio>' : '';
+    const a = withAudio || f.hasAudio ? `<audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>${f.channels || 2}</channelcount></audio>` : '';
     return `<file id="${f.id}"><name>${esc(path.basename(f.rel))}</name><pathurl>${esc(pathurl(S.root, f.rel))}</pathurl>${R}<duration>${dur}</duration><media>${v}${a}</media></file>`;
   };
   let cid = 0;
@@ -113,6 +113,41 @@ export function buildXmeml(S) {
     `<audio><numOutputChannels>2</numOutputChannels><format><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics></format>${atracks}</audio></media></sequence>\n</xmeml>\n`;
 }
 
+// xmeml chỉ nhận đường dẫn tuyệt đối: chép gói sang máy / thư mục khác thì chạy relink để mọi <pathurl> trỏ assets/ của thư mục
+// hiện tại. Luật thay (JS ở đây, PowerShell / sh trong gói làm y hệt): phần trước "/assets/" của pathurl thay bằng URL thư mục gói.
+export const folderUrl = dir => pathurl(dir, '.').replace(/\/\.?$/, '');
+export const relinkXml = (xml, rootUrl) => xml.replace(/<pathurl>file:\/\/localhost\/[^<]*?\/assets\//g, `<pathurl>${rootUrl}/assets/`);
+const RELINK_PS1 = `# relink.ps1 - AI Video Studio: tro moi <pathurl> cua premiere.xml vao assets/ canh file nay (chay sau khi chep goi)
+$ErrorActionPreference = 'Stop'
+$xml = Join-Path $PSScriptRoot 'premiere.xml'
+$p = ($PSScriptRoot -replace '\\\\', '/')
+$enc = [System.Uri]::EscapeUriString($p).Replace('#', '%23').Replace('?', '%3F')
+if (-not $enc.StartsWith('/')) { $enc = '/' + $enc }
+$root = 'file://localhost' + $enc
+$utf8 = New-Object System.Text.UTF8Encoding $false
+$s = [System.IO.File]::ReadAllText($xml, $utf8)
+$n = ([regex]::Matches($s, '<pathurl>file://localhost/[^<]*?/assets/')).Count
+$s = [regex]::Replace($s, '<pathurl>file://localhost/[^<]*?/assets/', { param($m) '<pathurl>' + $root + '/assets/' })
+[System.IO.File]::WriteAllText($xml, $s, $utf8)
+Write-Host "relink: $n duong dan -> $root/assets/"
+`;
+const RELINK_CMD = '@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0relink.ps1"\r\npause\r\n';
+const RELINK_SH = `#!/bin/sh
+# relink.sh - AI Video Studio (macOS / Linux): tro moi <pathurl> cua premiere.xml vao assets/ canh file nay
+cd "$(dirname "$0")" || exit 1
+root="file://localhost$(pwd | sed -e 's/%/%25/g' -e 's/ /%20/g' -e 's/#/%23/g')"
+sed -i.bak -E "s#<pathurl>file://localhost/[^<]*/assets/#<pathurl>$root/assets/#g" premiere.xml && rm -f premiere.xml.bak
+echo "relink -> $root/assets/"
+`;
+export function writeRelink(outDir) {
+  fs.writeFileSync(path.join(outDir, 'relink.ps1'), RELINK_PS1.replace(/\n/g, '\r\n'));
+  fs.writeFileSync(path.join(outDir, 'relink.cmd'), RELINK_CMD);
+  fs.writeFileSync(path.join(outDir, 'relink.sh'), RELINK_SH, { mode: 0o755 });
+  const rd = path.join(outDir, 'README.txt'), note = '\nPremiere (premiere.xml)\n- File > Import > premiere.xml; phu de: import captions.srt.\n- Chep goi sang may / thu muc khac: chay relink.cmd (Windows) hoac relink.sh (macOS) truoc khi import,\n  vi XML FCP7 chi nhan duong dan tuyet doi. Neu van bao Missing media: Link Media > Locate mot file trong assets/,\n  bat "Relink others automatically".\n';
+  const cur = fs.existsSync(rd) ? fs.readFileSync(rd, 'utf8') : '';
+  if (!cur.includes('relink.cmd')) fs.writeFileSync(rd, cur + note);
+}
+
 export async function exportPremiere(tlPath, o = {}) {
   const log = o.log || (m => console.error(`[export_premiere] ${m}`));
   const tlAbs = path.resolve(tlPath), tlDir = path.dirname(tlAbs), tl = JSON.parse(fs.readFileSync(tlAbs, 'utf8'));
@@ -129,11 +164,12 @@ export async function exportPremiere(tlPath, o = {}) {
   else await renderBakes({ ...desc, bakes: units }, tl, tlDir, outDir, { png: o.png, log });
   const info = rel => {
     const abs = path.join(outDir, rel), p = fs.existsSync(abs) ? probe(abs) : null;
-    return p ? { w: p.w, h: p.h, dur: p.dur, hasAudio: p.hasAudio, audioOnly: !p.w } : {};
+    return p ? { w: p.w, h: p.h, dur: p.dur, hasAudio: p.hasAudio, audioOnly: !p.w, channels: p.channels || 0 } : {};
   };
   const S = sequenceFrom(desc, tl, units.map(u => (u.sequence ? { ...u } : u)), { info, root: outDir });
   fs.writeFileSync(path.join(outDir, 'premiere.xml'), buildXmeml(S));
   if (!fs.existsSync(path.join(outDir, 'captions.srt'))) fs.writeFileSync(path.join(outDir, 'captions.srt'), toSrt(captions));
+  writeRelink(outDir);
   const nClips = S.video.reduce((a, t) => a + t.length, 0) + S.audio.reduce((a, t) => a + t.items.length, 0);
   log(`xong → ${path.join(outDir, 'premiere.xml')} (${S.video.length} track hình, ${S.audio.length} track tiếng, ${nClips} clip, ${units.length} overlay${hasProres() && !o.png ? ' ProRes 4444' : ' PNG'})`);
   return { outDir, seq: S };
