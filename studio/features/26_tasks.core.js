@@ -8,6 +8,8 @@
   // 'open' = mở công cụ để bạn tự chỉnh. need: điều kiện để chọn được. claude: việc này đi qua một lượt AI dựng của Claude.
   const TASKS = [
     { id: 'cut', icon: 'ti-scissors', label: 'Cắt chỗ thừa', hint: 'Dò lỗi nói, từ đệm, khoảng lặng dài; bạn chọn chỗ cắt', kind: 'list', need: 'captions' },
+    // S41 M267: dự án mới có lời thoại nhưng phụ đề chưa hiện (caption_style 'none'): bật là một việc người dùng chọn, sau khi cắt
+    { id: 'subs', icon: 'ti-badge-cc', label: 'Thêm phụ đề lên video', hint: 'Hiện phụ đề từ lời thoại; đổi kiểu ở mục Chữ', kind: 'run', need: 'captions', off: 'subsOn' },
     { id: 'face', icon: 'ti-face-id', label: 'Cố định mặt', hint: 'Bám mặt người nói, giữ mặt trong khung khi đổi khổ', kind: 'run', need: 'video' },
     { id: 'look', icon: 'ti-adjustments', label: 'Tinh chỉnh hình', hint: 'Mở Bộ lọc: màu, sáng, tương phản', kind: 'open' },
     { id: 'aroll', icon: 'ti-user-square', label: 'A-roll theo kịch bản', hint: 'Tìm lời ngoài kịch bản để cắt, chọn lần quay tốt (take)', kind: 'list', need: 'script' },
@@ -17,12 +19,14 @@
     { id: 'caption', icon: 'ti-text-spellcheck', label: 'Sửa lỗi phụ đề', hint: 'Claude sửa chữ nhận dạng sai, giữ thời gian từng từ', kind: 'run', need: 'captions', claude: true },
   ];
   const byId = id => TASKS.find(t => t.id === id);
-  const WHY = { captions: 'Cần lời thoại trước (bước Nguồn)', script: 'Cần kịch bản (bước Nguồn → Kịch bản)', video: 'Dự án chưa có clip video', claude: 'Cần Claude Code trên máy' };
+  const WHY = { captions: 'Cần lời thoại trước (bước Nguồn)', script: 'Cần kịch bản (bước Nguồn → Kịch bản)', video: 'Dự án chưa có clip video', claude: 'Cần Claude Code trên máy',
+    subsOn: 'Phụ đề đang hiện trên video; đổi kiểu ở mục Chữ' };
 
-  // ctx = { captions: bool, script: bool, video: bool, claude: bool|null } → { ok, why }
+  // ctx = { captions: bool, script: bool, video: bool, claude: bool|null, subsOn: bool } → { ok, why }
   function avail(id, ctx = {}) {
     const t = byId(id); if (!t) return { ok: false, why: 'Không có việc này' };
     if (t.need && !ctx[t.need]) return { ok: false, why: WHY[t.need] };
+    if (t.off && ctx[t.off]) return { ok: false, why: WHY[t.off] }; // việc đã xong sẵn (phụ đề đang hiện)
     // claude === null: chưa kiểm xong, vẫn cho chọn (server từ chối thì báo lúc chạy)
     if (t.claude && ctx.claude === false) return { ok: false, why: WHY.claude };
     return { ok: true, why: '' };
@@ -31,7 +35,7 @@
   // Thứ tự chạy các việc đã chọn (mỗi bước một việc nền, lần lượt): cắt nhịp chỉ dò (bạn tự cắt) → bám mặt → một lượt Claude cho
   // graphic / phụ đề (nhạc đi kèm lượt đó khi có, để nhạc theo dấu MOOD của kịch bản) → B-roll → nhạc tự động khi không có lượt Claude
   // → A-roll (danh sách) → mở Bộ lọc cuối cùng (mở panel khác nên để sau mọi việc chạy nền).
-  // → [{ step: 'cut'|'face'|'claude'|'broll'|'music'|'aroll'|'look', parts?: ['graphic','caption','music'] }]
+  // → [{ step: 'cut'|'face'|'subs'|'claude'|'broll'|'music'|'aroll'|'look', parts?: ['graphic','caption','music'] }]
   function steps(sel) {
     const s = new Set((Array.isArray(sel) ? sel : [...(sel || [])]).filter(byId));
     const parts = ['graphic', 'caption'].filter(k => s.has(k));
@@ -39,6 +43,7 @@
     const out = [];
     if (s.has('cut')) out.push({ step: 'cut' });
     if (s.has('face')) out.push({ step: 'face' });
+    if (s.has('subs')) out.push({ step: 'subs' }); // trước lượt Claude: Sửa lỗi phụ đề / graphic thấy phụ đề đang hiện
     if (parts.length) out.push({ step: 'claude', parts });
     if (s.has('broll')) out.push({ step: 'broll' });
     if (s.has('music') && !parts.length) out.push({ step: 'music' });

@@ -83,7 +83,7 @@
       <p>Tự lái dựng cả dự án này trong nền theo mẫu của thương hiệu (cắt, phụ đề, graphic, b-roll, nhạc, kiểm tra), lưu bản trước mỗi bước. Lưu thay đổi trước khi gửi.</p></div>
       <button class="mini" data-bt-ap ${S.autopilotOpen && S.META?.dir ? '' : 'disabled'}>Tự lái</button></div>`;
   const ctx = () => ({ captions: (S.CAP || []).length > 0, script: !!P.script || !!S.aroll?.state?.script,
-    video: (S.TL?.clips || []).some(k => k.src && typeof k.src !== 'string'), claude: P.claude });
+    video: (S.TL?.clips || []).some(k => k.src && typeof k.src !== 'string'), claude: P.claude, subsOn: !!S.TL && S.TL.caption_style !== 'none' });
 
   function stLine(id) {
     const r = P.res[id]; if (!r) return '';
@@ -99,7 +99,7 @@
     const items = C.TASKS.map(t => {
       const a = C.avail(t.id, c), on = P.sel.has(t.id);
       // S34 M237: việc thiếu tài nguyên có nút tới chỗ bổ sung; B-roll đã chọn mà chưa có key video stock thì nói trước
-      const need = !a.ok && (t.claude && c.claude === false ? 'claude' : t.need), fx = need && FIX[need];
+      const need = !a.ok && (t.claude && c.claude === false ? 'claude' : t.need && !c[t.need] ? t.need : null), fx = need && FIX[need]; // M267: việc đã xong sẵn không có nút bổ sung
       const fix = fx ? ` <button class="wf-lnk bt-fix" data-bt-go="${fx[0]}">${esc(fx[1])}</button>` : '';
       const warn = on && t.id === 'broll' && P.keys && !P.keys.stockvid ? '<small class="bt-st"><i class="ti ti-info-circle"></i> Chưa có key video stock: chỉ chèn ảnh, chữ, graphic <button class="wf-lnk bt-fix" data-bt-go="aibroll">Thêm key</button></small>' : '';
       return `<label class="bt-it ${a.ok ? '' : 'is-off'}" title="${esc(a.ok ? t.hint : a.why)}"><input type="checkbox" data-bt="${t.id}" ${on ? 'checked' : ''} ${a.ok && !P.busy ? '' : 'disabled'}>
@@ -128,6 +128,13 @@
       if (!S.reframe?.runMain) return { face: err('Chưa có công cụ bám mặt') };
       const r = await S.reframe.runMain();
       return { face: r.error ? err(r.error) : ok(r.text) };
+    }
+    if (s.step === 'subs') { // S41 M267: bật phụ đề (kiểu đã nhớ lúc tạo dự án, không có thì slate), một bước hoàn tác
+      const TL = S.TL; if (!TL) return { subs: err('Chưa mở dự án') };
+      if (TL.caption_style !== 'none') return { subs: ok('Phụ đề đang hiện') };
+      S.pushUndo?.(); TL.caption_style = TL.caption_prev && TL.caption_prev !== 'none' ? TL.caption_prev : 'slate'; delete TL.caption_prev;
+      S.build?.(); S.changed?.(true);
+      return { subs: ok(`Đã hiện ${(S.CAP || []).length} dòng phụ đề: sửa chữ ở Lời thoại, đổi kiểu ở Chữ`, { go: 'words', goLabel: 'Sửa chữ' }) };
     }
     if (s.step === 'claude') {
       const r = S.ai?.runParts ? await S.ai.runParts({ only: C.onlyOf(s.parts), extra }) : { error: 'Chưa có AI dựng' };

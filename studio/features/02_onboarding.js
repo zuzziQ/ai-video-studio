@@ -152,6 +152,8 @@
   .onb-head.x { padding-right: 56px; }
   .onb-nv { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: var(--r); background: var(--bg1); border: 1px solid var(--line); font-size: 12px; color: var(--tx2); }
   .onb-nv .ti { font-size: 18px; color: var(--tx3); } .onb-nv b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); font-weight: 600; }
+  .onb-more { margin-top: 4px; } .onb-more > span { flex: 1; min-width: 0; } .onb-more b { flex: none; }
+  .onb-more small { display: block; margin-top: 2px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .onb-f select { width: 100%; height: 32px; font-size: 13px; }
   .onb-tour { position: fixed; z-index: 8500; box-sizing: border-box; width: 260px; padding: 12px; background: var(--bg2); border: 1px solid var(--acc-line); border-radius: var(--r); box-shadow: var(--shadow-overlay); font-size: 12px; color: var(--tx2); line-height: 1.5; }
   .onb-tour b { display: block; font-size: 13px; color: var(--tx); margin-bottom: 2px; } .onb-tour .ta { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
@@ -798,16 +800,17 @@
     document.addEventListener('keydown', homeKey, true);
     pollThumbs(); pollAp();
   }
-  // S41 M265: ô Dự án mới: thả / chọn một hay nhiều video. Nhiều video: bảng Ghép cảnh quay (M266, Studio.mergeTakes) nếu đã có.
+  // S41 M265: ô Dự án mới: thả / chọn một hay nhiều video.
+  // S41 M267: nhiều video → một dự án; hộp Dự án mới liệt kê đủ, video đầu tạo dự án, các video còn lại tự thêm vào dự án khi mở
+  // (Studio.mergeTakes.pend / takePending, không hỏi, không dựng). Dự án mở ở bước Chuẩn bị; ghép thứ tự ở Nguồn, phụ đề / cắt ở Dựng.
   function wireNew() {
     const dz = HOME.querySelector('#onb-new'), inp = dz.querySelector('input[type=file]');
     const take = files => {
       const vids = files.filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm|avi|mts)$/i.test(f.name));
       if (vids.length < files.length) toast(`Bỏ qua ${files.length - vids.length} tệp không phải video`);
       if (!vids.length) return;
-      if (vids.length > 1 && Studio.mergeTakes?.open) return Studio.mergeTakes.open(vids, { brand: SEL });
-      if (vids.length > 1) toast(`Dựng từ video đầu (${vids[0].name}). Thêm các video còn lại ở Media trong màn dựng.`);
-      openNewProj({ file: vids[0] });
+      if (vids.length > 1 && !Studio.mergeTakes?.pend) toast(`Tạo dự án từ ${vids[0].name}. Thêm các video còn lại ở bước Nguồn.`);
+      openNewProj({ file: vids[0], more: Studio.mergeTakes?.pend ? vids.slice(1) : [] });
     };
     dz.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); });
     dz.addEventListener('dragleave', () => dz.classList.remove('over'));
@@ -896,13 +899,14 @@
     if (PK.length && window.PackPick) return window.PackPick.defaultPack({ brand: bk, purpose: ST?.purpose, last, packs: PK });
     return bk?.pack || last || window.PackPick?.PURPOSE_PACK?.[ST?.purpose] || 'slate'; // khung xem trước chưa nạp engine: server kiểm gói
   }
-  async function openNewProj({ file = null } = {}) {
+  async function openNewProj({ file = null, more = [] } = {}) {
     closeNewProj();
     if (!BR.length) BR = await api('/api/brands').then(b => (Array.isArray(b) ? b : [])).catch(() => []);
-    NP = { file, brand: SEL, orient: { '16:9': 'horizontal', '9:16': 'vertical' }[ST?.aspect] || 'auto', path: '', vp: null, xhr: null, busy: false };
+    NP = { file, more, brand: SEL, orient: { '16:9': 'horizontal', '9:16': 'vertical' }[ST?.aspect] || 'auto', path: '', vp: null, xhr: null, busy: false };
     const box = sheet('onb-np', closeNewProj);
-    box.innerHTML = `<div class="onb-head x"><h2 id="onb-np-t">Dự án mới</h2><p>Chọn khổ và thương hiệu rồi vào thẳng màn dựng. Studio nhận giọng làm phụ đề nháp; cắt, nhạc, graphic bạn tự chọn sau.</p></div>${xBtn}
-      <div class="onb-body"><div class="onb-f"><label>Video</label>${file ? `<div class="onb-nv"><i class="ti ti-movie"></i><b title="${esc(file.name)}">${esc(file.name)}</b><span id="onb-np-up">Đang chép 0%</span></div>` : '<div id="onb-nvp"></div>'}</div>
+    const moreList = more.length ? `<div class="onb-nv onb-more"><i class="ti ti-stack-2"></i><span><b>+ ${more.length} video nữa</b> · thêm vào dự án khi mở, sắp thứ tự ở bước Nguồn<small title="${esc(more.map(f => f.name).join('\n'))}">${esc(more.map(f => f.name).join(' · '))}</small></span></div>` : '';
+    box.innerHTML = `<div class="onb-head x"><h2 id="onb-np-t">Dự án mới${more.length ? ` · ${more.length + 1} video` : ''}</h2><p>Chọn khổ và thương hiệu. Sau đó làm lần lượt: Chuẩn bị (sản phẩm) → Nguồn (kịch bản${more.length ? ', ghép cảnh quay' : ''}) → Dựng (phụ đề, cắt, nhạc, graphic). Studio không tự dựng.</p></div>${xBtn}
+      <div class="onb-body"><div class="onb-f"><label>Video</label>${file ? `<div class="onb-nv"><i class="ti ti-movie"></i><b title="${esc(file.name)}">${esc(file.name)}</b><span id="onb-np-up">Đang chép 0%</span></div>${moreList}` : '<div id="onb-nvp"></div>'}</div>
         <div class="onb-f"><label>Khổ hình${tip('Khổ soạn của dự án. Bản vuông 1:1 chọn thêm khi xuất.')}</label><div class="onb-seg">${ORIENTS.map(([v, l, s]) => `<button type="button" data-or="${v}" class="${v === NP.orient ? 'on' : ''}" aria-pressed="${v === NP.orient}">${l}<small>${s}</small></button>`).join('')}</div></div>
         <div class="onb-f"><label for="onb-np-br">Thương hiệu · Kho${tip('Logo, màu và lời kết của thương hiệu vào video; video và thành phẩm lưu trong Kho của nó.')}</label><select id="onb-np-br"><option value="">Không thương hiệu · Kho Chung</option>${BR.map(b => `<option value="${esc(b.id)}" ${b.id === NP.brand ? 'selected' : ''}>${esc(brName(b))}</option>`).join('')}</select></div>
         <p class="onb-err" id="onb-err"></p></div>
@@ -937,14 +941,18 @@
     const title = video.split(/[\\/]/).pop().replace(/\.\w+$/, '');
     const r = await api('/api/new', { video, pack: packFor(brand), title, orient, brand: brand || undefined, model: lsGet('newModel', 'large-v3-turbo'), manual: true }).catch(e => ({ ok: false, error: e.message }));
     if (!r.ok) { if (NP) { NP.busy = false; go.disabled = false; } return Studio.jobs?.refuse ? Studio.jobs.refuse(r) : err(r.error || 'Chưa tạo được dự án'); }
+    // S41 M267: các video còn lại cất lại (IndexedDB) tới khi dự án mới mở xong, rồi tự thêm vào media/ của nó
+    const more = NP.more || [];
+    if (more.length) await Studio.mergeTakes.pend(more).catch(() => toast(`Không giữ được ${more.length} video còn lại: thêm lại ở bước Nguồn`));
     const open = !!Studio.TL; closeNewProj();
     if (open) document.body.classList.add('np-busy'); // dự án cũ đã đóng phía server: che trình chỉnh sửa trong lúc tạo
     const b = BR.find(x => x.id === brand);
-    // khoá timeline khi còn dự án cũ mở (không tự lưu đè); xong thì mở dự án mới ở bước Dựng (01_workflow.js đọc OPEN_KEY một lần)
+    // khoá timeline khi còn dự án cũ mở (không tự lưu đè); xong thì mở dự án mới ở bước Chuẩn bị (01_workflow.js đọc OPEN_KEY một lần).
+    // S41 M267: đi lần lượt từng bước (chủ repo 2026-11-23), không nhảy thẳng tới Dựng
     Studio.jobs?.track({ kind: 'new', title: 'Tạo dự án mới', lock: open, note: b ? `Kho ${brName(b)}` : 'Kho Chung',
-      onDone: () => { try { sessionStorage.setItem(Studio.workflow?.OPEN_KEY || 'avs-open-step', 'build'); } catch { /* không có sessionStorage */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
+      onDone: () => { try { sessionStorage.setItem(Studio.workflow?.OPEN_KEY || 'avs-open-step', 'prep'); } catch { /* không có sessionStorage */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
       onFail: j => { document.body.classList.remove('np-busy'); return { text: j.step || 'Chưa tạo được dự án mới', acts: [{ label: 'Tải lại trang', icon: 'ti-refresh', on: () => location.reload() }] }; } });
-    toast('Đang tạo dự án: nhận giọng làm phụ đề nháp, xong tự mở màn dựng.');
+    toast(more.length ? `Đang tạo dự án từ video đầu; ${more.length} video còn lại tự thêm khi dự án mở.` : 'Đang tạo dự án: nhận giọng làm lời thoại, xong tự mở bước Chuẩn bị.');
   }
 
   // ---------- S41 M265: Thương hiệu mới: hộp nhỏ (tên, logo, 2 màu, font). Không ghi gì trước khi bấm Tạo ----------

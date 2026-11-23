@@ -124,7 +124,9 @@ async function build(d, ws, { src, model, pack, title, orient, lang, kit, manual
     width: orient === 'horizontal' ? 1920 : 1080, height: orient === 'horizontal' ? 1080 : 1920, fps: 30, duration: +(dur + 2.5).toFixed(2),
     pack, _starter: { pack, title, dur: +(dur + 2.5).toFixed(2), ...(titleFromFile(title, src) ? { title_auto: true } : {}), ...(manual ? { manual: true } : {}) },
     aroll: { frames: 'work/frames/%05d.jpg' }, face, ...(faceTr ? { face_track: faceTr } : {}),
-    caption_style: 'slate', captions: 'work/captions.json', ...(speech ? { speech } : {}),
+    // S41 M267: tự làm (manual) có lời thoại nhưng phụ đề chưa hiện trên video (caption_style 'none'); bước Dựng → "Thêm phụ đề lên
+    // video" (26_tasks) bật lại kiểu caption_prev. Phụ đề là một bước người dùng chọn, sau khi đã ghép / cắt xong.
+    caption_style: manual ? 'none' : 'slate', ...(manual ? { caption_prev: 'slate' } : {}), captions: 'work/captions.json', ...(speech ? { speech } : {}),
     scenes: [
       // slate's card / title positions are laid out for 720x1280; a 1280x720 design needs its own (else they spill off the bottom)
       // S16 M120: khung thẻ trên nền lưới chỉ thuộc gói slate; gói khác để a-roll tràn khung. Huy hiệu = logo thương hiệu (thêm ở dưới), không có thì không hiện

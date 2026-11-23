@@ -45,14 +45,18 @@ test('trang chủ: bộ chọn thương hiệu + Thương hiệu mới ở đầ
   assert.doesNotMatch(home, /class="bc"|brandCard/, 'thẻ thương hiệu lớn thành bộ chọn');
 });
 
-test('Dự án mới: nhiều video → Studio.mergeTakes nếu có; hộp khổ + thương hiệu; tạo xong mở bước Dựng', () => {
+test('Dự án mới: nhiều video → một hộp liệt kê đủ, còn lại cất chờ (M267); hộp khổ + thương hiệu; tạo xong mở bước Chuẩn bị', () => {
   const w = fn('function wireNew()', 'async function openDir(');
-  assert.match(w, /if \(vids\.length > 1 && Studio\.mergeTakes\?\.open\) return Studio\.mergeTakes\.open\(vids, \{ brand: SEL \}\);/);
+  assert.match(w, /openNewProj\(\{ file: vids\[0\], more: Studio\.mergeTakes\?\.pend \? vids\.slice\(1\) : \[\] \}\)/);
+  assert.doesNotMatch(w, /mergeTakes\.open/, 'không mở bảng Ghép / không dựng từ trang chủ');
   const np = fn('async function openNewProj(', '// ---------- S41 M265: Thương hiệu mới');
   assert.match(np, /data-or=/); assert.match(np, /id="onb-np-br"/); assert.match(np, /\$\{xBtn\}/);
   assert.match(np, /\/api\/pick\/upload\?brand=/);
   assert.match(np, /api\('\/api\/new', \{ video, pack: packFor\(brand\), title, orient,/);
-  assert.match(np, /sessionStorage\.setItem\(Studio\.workflow\?\.OPEN_KEY \|\| 'avs-open-step', 'build'\)/);
+  assert.match(np, /sessionStorage\.setItem\(Studio\.workflow\?\.OPEN_KEY \|\| 'avs-open-step', 'prep'\)/);
+  assert.match(np, /\+ \$\{more\.length\} video nữa/, 'hộp liệt kê các video còn lại');
+  assert.match(np, /await Studio\.mergeTakes\.pend\(more\)/);
+  assert.ok(np.indexOf('mergeTakes.pend(more)') < np.indexOf('closeNewProj();', np.indexOf('async function createProj')), 'cất trước khi đóng hộp (NP còn)');
   assert.match(np, /lock: open/, 'còn dự án cũ mở: khoá tự lưu trong lúc tạo');
 });
 
