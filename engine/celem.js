@@ -3,7 +3,8 @@
 // toạ độ trong hộp đó và giãn theo s.card {x, y, w, h} (px thiết kế, góc trên trái), chữ / bo góc / viền giãn theo chiều cao.
 // Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · hình (S35 M243, SVG từ SHAPE.geomSVG của engine/shape.js): 'ellipse'|'tri'|'poly' (sides 3–12)|'star' (points 4–12, inner 0.2–0.9)|'arrow'|'arrow2'|'bubble' (tail left|right|bottom, r)|'bracket' (4 góc khung)|'marker'|'tag' · x y w h · fill (màu hoặc {from, to, angle}) · stroke · sw · dash · r (round) ·
 //   opacity · rot · shadow {x, y, blur, color} · in / delay / dur (hoạt ảnh vào riêng của lớp) · chữ: text ('{text}' = s.text),
-//   font, size, weight, color, align, valign, ls, lh, upper, italic · ảnh: src '@logo' (logo thương hiệu), fit.
+//   font, size, weight, color, align, valign, ls, lh, upper, italic · ảnh: src '@logo' (logo thương hiệu) | '@ph' (ảnh giữ chỗ: ảnh người, QR,
+//   ảnh sản phẩm — người dùng thay bằng ảnh của mình sau khi rã, S37), fit, r (bo góc). Tối đa 20 lớp (S37, trước 12).
 // Màu: #hex, rgb()/hsl(), tên màu, '@primary|@accent|@dark|@light|@muted' (bộ thương hiệu), '$tên' (spec.vars).
 // Font: '@font' | '@disp' (bộ thương hiệu), tên họ font chỉ gồm chữ / số / khoảng trắng / '-', hoặc '$tên'.
 // check(raw) là cổng duy nhất: whitelist khoá ở mọi tầng, chặn ngoặc kép, '<', '>', url(, javascript:, expression(, @import, '\'.
@@ -17,7 +18,7 @@
   const ANIMS = ['none', 'fade', 'pop', 'slide_l', 'slide_r', 'slide_u', 'slide_d', 'drop', 'wipe', 'grow_x'];
   const OUTS = ['none', 'fade', 'pop', 'slide_l', 'slide_r', 'slide_u', 'slide_d'];
   const BRAND_COLORS = ['primary', 'accent', 'dark', 'light', 'muted'];
-  const MAX_LAYERS = 12, MAX_VARS = 8, MAX_TEXT = 200;
+  const MAX_LAYERS = 20, MAX_VARS = 8, MAX_TEXT = 200;
   // khoá cho phép theo tầng; [kiểu, min, max] cho số
   const TOP = { v: 'v', name: 'str40', w: ['n', 40, 2000], h: ['n', 20, 2000], vars: 'vars', in: 'anim', out: 'out', dur: ['n', 0.1, 2], layers: 'layers' };
   const LAYER = {
@@ -26,7 +27,7 @@
     shadow: 'shadow', in: 'anim', delay: ['n', 0, 3], dur: ['n', 0.1, 2],
     text: 'text', font: 'font', size: ['n', 6, 600], weight: ['n', 100, 900], color: 'color', align: ['e', 'left', 'center', 'right'],
     valign: ['e', 'top', 'middle', 'bottom'], ls: ['n', -20, 60], lh: ['n', 0.7, 2.5], upper: 'bool', italic: 'bool',
-    src: ['e', '@logo'], fit: ['e', 'contain', 'cover'],
+    src: ['e', '@logo', '@ph'], fit: ['e', 'contain', 'cover'],
     sides: ['n', 3, 12], points: ['n', 4, 12], inner: ['n', 0.2, 0.9], tail: ['e', 'left', 'right', 'bottom'],
   };
   const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'], poly: ['sides'], star: ['points', 'inner'], bubble: ['tail'] };
@@ -210,8 +211,11 @@
       return `<div style="${st}"><span>${body}</span></div>`;
     }
     if (L.k === 'image') {
+      const rr = L.r ? `border-radius:${f1(L.r * sm)}px;overflow:hidden;` : '';
+      // S37: ảnh giữ chỗ — khung xám có biểu tượng ảnh (như cảnh photo chưa có ảnh), rã ra thành element photo để thay ảnh
+      if (L.src === '@ph') return `<div style="${st}${rr}background:linear-gradient(135deg,#2b2f3a,#555b6e);display:flex;align-items:center;justify-content:center;font-size:${f1(Math.min(w, h) * 0.4)}px">🖼️</div>`;
       if (!B.logo || /^(javascript|vbscript):/i.test(B.logo)) return '';
-      return `<div style="${st}"><img src="${esc(B.logo)}" style="width:100%;height:100%;object-fit:${L.fit || 'contain'};display:block" alt=""></div>`;
+      return `<div style="${st}${rr}"><img src="${esc(B.logo)}" style="width:100%;height:100%;object-fit:${L.fit || 'contain'};display:block" alt=""></div>`;
     }
     if (L.k === 'line') {
       const t = f1(Math.max(1, (L.sw || 4) * sm)), c = colorOf(L.stroke || (typeof L.fill === 'string' ? L.fill : ''), spec, B, '#FFFFFF');

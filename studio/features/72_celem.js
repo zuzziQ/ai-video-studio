@@ -5,7 +5,7 @@
 // Engine: engine/celem.js (cổng kiểm spec chạy lại lúc vẽ). Tab Claude gọi Studio.celem.make (việc elem_create của 75_ask.core.js).
 (() => {
   const S = Studio, { $, esc, sect } = S;
-  const ST = { st: 'idle', run: 0, step: '', res: null, shots: [], shotErr: '', err: '', ask: '', cid: '', t0: 0, lib: null, libBrand: null, libErr: '', refs: [], sent: null, brandFirst: true, fromId: '' };
+  const ST = { st: 'idle', run: 0, step: '', res: null, shots: [], shotErr: '', err: '', ask: '', cid: '', t0: 0, lib: null, libBrand: null, libErr: '', refs: [], sent: null, brandFirst: false, fromId: '' };
   const ASKREFS = []; // ảnh đính vào câu hỏi ở tab Claude (dùng khi việc là dựng / sửa element riêng)
   const MAXR = 4;
   const r2 = v => Math.round(v * 100) / 100;

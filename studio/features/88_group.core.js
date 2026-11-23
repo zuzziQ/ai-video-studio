@@ -124,7 +124,7 @@
     const list = scenes || [], out = [], used = new Set([...list.map(s => s && s.grp), ...(used0 || [])].filter(Boolean));
     let n = 0;
     for (const s of list) {
-      const ok = s && X && !s.grp && !s.xpl && !s._base && !s.hidden && (!pick || pick(s)) && X.has(s);
+      const ok = s && X && !s.grp && !s.xpl && !s._base && !s.hidden && s.type !== 'celem' && (!pick || pick(s)) && X.has(s); // S37: celem chỉ rã bằng tay
       let r = null;
       if (ok) {
         let k = 1; while (used.has(`${s.type}_${k}`)) k++;

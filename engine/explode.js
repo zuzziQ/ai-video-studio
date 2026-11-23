@@ -772,7 +772,9 @@
     kinetic_zoomcut, kinetic_broll, kinetic_emoji, news_lowerthird, news_headline, mt_seoul_word, mt_result_card };
   // khoá bộ chuyển: loại module, hoặc 'hf:<block>' cho khối HyperFrames
   const keyOf = s => (s && s.type === 'hf' ? 'hf:' + (s.block || s.hf || '') : s && s.type);
-  const has = s => !!(s && typeof s === 'object' && Object.prototype.hasOwnProperty.call(CONV, keyOf(s)) && (s.type === 'hf' || !s.hf));
+  // S37: celem (element riêng, engine/explode/celem.js) chỉ rã khi có từ 2 lớp và chưa thuộc nhóm (dev-memory ai-video-studio-076)
+  const has = s => !!(s && typeof s === 'object' && Object.prototype.hasOwnProperty.call(CONV, keyOf(s)) && (s.type === 'hf' || !s.hf) &&
+    (s.type !== 'celem' || (!s.grp && Array.isArray(s.spec?.layers) && s.spec.layers.length >= 2)));
 
   function explode(scene, ctx = {}) {
     if (!has(scene)) return { ok: false, elements: [], missing: [`chưa có bộ chuyển cho ${keyOf(scene)}`] };

@@ -1,7 +1,8 @@
 // S27 M199: Claude dựng element riêng (spec khai báo, khối engine/celem.js; lõi scripts/elem_make.mjs, giao diện
 // studio/features/72_celem.js, thiết kế docs/plans/S27-element-claude.md). Chỉ gọi mô hình khi người dùng bấm / hỏi (C23).
 //   POST /api/elem/make        {ask, brand:{màu, font}, brand_id, frame:{w,h}, style?, text?, base?: spec đang sửa, refs?: ≤ 4 data URL ảnh ví dụ
-//                              (JPEG/PNG/WebP ≤ 1,5 MB), elem_id?: dùng lại ảnh ví dụ đã lưu, brand_first?: màu thương hiệu trước màu ảnh} → {ok, run}
+//                              (JPEG/PNG/WebP ≤ 1,5 MB), elem_id?: dùng lại ảnh ví dụ đã lưu, brand_first?: true = màu thương hiệu trước màu ảnh
+//                              (S37: mặc định false), refine?: false = bỏ vòng tự sửa (S37: có ảnh thì dựng thử rồi Claude sửa một lượt)} → {ok, run}
 //                              Có ảnh: chép ref_N vào thư mục tạm, Claude chạy cwd đó với --allowedTools Read (như Style Lab "Từ mô tả")
 //                              400 dữ liệu sai · 409 đang có một lượt khác
 //   GET  /api/elem/make        → {state: idle|running|done|error|cancelled, run, step, variants: [{name, why, text, spec}], warnings, provider, ms | error, kind}
@@ -22,7 +23,7 @@ import { AVS_HOME } from '../security.mjs';
 const brandIds = home => { try { return (JSON.parse(fs.readFileSync(path.join(home, 'brands.json'), 'utf8')).brands || []).map(b => b.id); } catch { return []; } };
 
 export default ctx => {
-  let M = null, L = null, A = null, P = null, seq = 0, cur = null;
+  let M = null, L = null, A = null, P = null, R = null, seq = 0, cur = null;
   const LAST = { rec: null };
   process.once('exit', () => { if (cur?.proc) killTree(cur.proc); });
   const imp = rel => import(pathToFileURL(path.join(ctx.SKILL || path.resolve(import.meta.dirname, '../..'), rel)).href);
@@ -42,14 +43,23 @@ export default ctx => {
     const prompt = A.assertCleanPrompt(M.makePrompt(input));
     let provider = 'claude';
     const t0 = Date.now(), ms = timeout();
-    const out = await L.askJSON(prompt, {
+    const opts = {
       shape: 'object', retries: 1, model: 'sonnet', task: dir ? 'vision' : 'text', cwd: dir || os.tmpdir(), ...(dir ? { args: ['--allowedTools', 'Read'] } : {}), timeout: ms, timeoutMsg: `AI quá ${Math.round(ms / 1000)} giây chưa trả lời. Thử lại sau.`,
       onProc: pr => { me.proc = pr; if (me.cancelled) killTree(pr); },
       onTick: s => { if (rec.state === 'running') { rec.step = `Claude đang dựng element… ${Math.round(s)} s`; rec.progress = Math.min(0.9, 0.1 + 0.8 * (1 - Math.exp(-s / 30))); } },
       onAttempt: n => { if (n) rec.step = 'Spec chưa hợp lệ, đang hỏi lại…'; },
       run: async (p, o) => { const r = await (ctx.celemRun || L.runLLM)(p, o); provider = r?.provider || 'claude'; return r; },
       validate: v => M.normMake(v, input),
-    });
+    };
+    let out = await L.askJSON(prompt, opts);
+    // S37: có ảnh ví dụ thì một vòng tự sửa — dựng thử các phương án bằng engine, Claude so với ảnh ví dụ rồi sửa spec
+    if (dir && input.refine !== false && !me.cancelled) {
+      R ??= await imp('scripts/elem_render.mjs');
+      rec.step = 'Đang dựng thử để so với ảnh ví dụ…';
+      out = await M.refineRound(input, out, { dir,
+        shoot: v => (ctx.celemShoot || R.renderSpecs)(v, { brand: input.brand, frame: input.frame }),
+        ask: p => { if (me.cancelled) throw new Error('cancelled'); rec.step = 'Claude đang so ảnh dựng thử với ảnh ví dụ…'; return L.askJSON(A.assertCleanPrompt(p), opts); } });
+    }
     return { ...out, provider, ms: Date.now() - t0, refs: input.files.length };
   }
 

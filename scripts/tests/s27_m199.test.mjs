@@ -39,7 +39,7 @@ test('check: chặn thuộc tính lạ ở mọi tầng', () => {
   assert.match(errs({ ...SPEC(), onclick: 1 }), /onclick: thuộc tính lạ/);
   const bad = SPEC(); bad.layers[0].k = 'iframe'; assert.match(errs(bad), /loại lớp lạ/);
   const an = SPEC(); an.in = 'explode'; assert.match(errs(an), /hoạt ảnh vào lạ/);
-  const many = SPEC(); many.layers = Array.from({ length: 13 }, () => ({ k: 'rect', fill: '#fff' })); assert.match(errs(many), /tối đa 12/);
+  const many = SPEC(); many.layers = Array.from({ length: 21 }, () => ({ k: 'rect', fill: '#fff' })); assert.match(errs(many), /tối đa 20/); // S37: 12 → 20 lớp
 });
 
 test('check: chặn url ngoài, data:, ngoặc kép trong màu / font, script', () => {
@@ -198,8 +198,8 @@ test('ảnh ví dụ: tên file do server đặt, chỉ nằm trong thư mục l
     for (const n of names) assert.equal(path.dirname(path.resolve(dir, n)), path.resolve(dir));
     const input = { ...M.checkMakeInput({ ask: 'box giá giống ảnh', brand: { primary: '#FF5A36' } }), files: names };
     const p = M.makePrompt(input);
-    assert.match(p, /Read các file ref_1\.jpg, ref_2\.png/); assert.match(p, /không chép logo, tên, chữ, watermark/); assert.match(p, /ưu tiên màu thương hiệu/);
-    assert.match(M.makePrompt({ ...input, brandFirst: false }), /lấy theo ảnh ví dụ/);
+    assert.match(p, /Read các file ref_1\.jpg, ref_2\.png/); assert.match(p, /không chép logo, tên, chữ, watermark/); assert.match(p, /lấy đúng mã #hex/); // S37: có ảnh thì mặc định lấy màu theo ảnh
+    assert.match(M.makePrompt({ ...input, brandFirst: true }), /ưu tiên màu thương hiệu/);
     assert.ok(!M.makePrompt({ ...input, files: [] }).includes('ẢNH VÍ DỤ'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
@@ -231,7 +231,7 @@ test('route: có ảnh thì Claude chạy trong thư mục tạm có ref_N với
       celemRun: async (p, o) => { seen = { cwd: o.cwd, args: o.args, files: fs.readdirSync(o.cwd), read: /Read các file ref_1\.jpg/.test(p) }; return { text: JSON.stringify({ variants: [{ name: 'A', spec: SPEC() }] }) }; } });
     const call = async (method, p, body) => { const res = {}; await h({ method, body }, res, p, new URL('http://x' + p)); return res; };
     assert.equal((await call('POST', '/api/elem/make', { ask: 'box', refs: ['data:image/gif;base64,R0lGODlh'] })).code, 400);
-    assert.equal((await call('POST', '/api/elem/make', { ask: 'box giống ảnh', refs: [durl('image/jpeg', JPG)] })).out.ok, true);
+    assert.equal((await call('POST', '/api/elem/make', { ask: 'box giống ảnh', refs: [durl('image/jpeg', JPG)], refine: false })).out.ok, true);
     let st; for (let i = 0; i < 50; i++) { st = (await call('GET', '/api/elem/make')).out; if (st.state !== 'running') break; await new Promise(f => setTimeout(f, 20)); }
     assert.equal(st.state, 'done', st.error); assert.equal(st.refs, 1);
     assert.deepEqual(seen.files, ['ref_1.jpg']); assert.deepEqual(seen.args, ['--allowedTools', 'Read']); assert.ok(seen.read);
