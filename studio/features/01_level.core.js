@@ -15,7 +15,7 @@
   const BASIC_RAIL = {
     prep: ['brands', 'wf-project'], // S24 M174: Cài đặt dự án (01_workflow.js) — cũ ở tab Dự án của cột phải
     source: ['wf-new', 'wf-script'], // S27 M201: Kịch bản ngay dưới Video nguồn
-    build: ['wf-aihelp', 'tpl', 'text', 'gfx', 'audio', 'audioplus'], // S35 M246: tab Graphic (nhóm Đồ hoạ) hiện ở Cơ bản
+    build: ['wf-aihelp', 'tpl', 'text', 'gfx', 'audio', 'audioplus'], // S35 M250: tab Graphic (nhóm Đồ hoạ) hiện ở Cơ bản
     check: ['wf-qc'],
     ship: ['wf-export', 'wf-publish'],
     settings: ['wf-mode', 'wf-engines'],
