@@ -59,7 +59,7 @@ test('centerAt: tâm element về điểm thả; card dùng góc trên trái', (
 
 test('nguồn kéo: library.js gắn draggable + MIME, hàm chèn nhận {t, x, y}; bấm vẫn gọi không tham số', () => {
   const L = read('studio/library.js');
-  for (const s of ['id="addtext" draggable="true"', 'data-tp="${i}" draggable="true"', 'data-st="${ch}" title="${ch}" draggable="true"', 'data-fx="${i}:${j}" draggable="true"'])
+  for (const s of ['id="addtext" draggable="true"', 'data-tp="${i}" draggable="true"', 'data-st="${ch}" title="${ch}" draggable="true"', 'data-fx="${r.i}:${r.j}" draggable="true"' /* S35 M239: panel Graphic */])
     assert.ok(L.includes(s), s);
   assert.match(L, /e\.dataTransfer\.setData\(DropCore\.MIME, DropCore\.encode\(\.\.\.it\)\)/);
   for (const f of ['function addText(preset, o = {})', 'function addSticker(ch, o = {})', 'async function addPackItem(i, j, o = {})', 'function insertMedia(m, o = {})'])

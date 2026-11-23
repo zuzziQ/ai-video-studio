@@ -56,9 +56,13 @@
   // ---------- Icon đơn ----------
   const sets = () => engine()?.ICONSET?.list() || [];
   const ico = (name, px, color = 'currentColor') => { try { return engine()?.ICONSET?.svg(name, px, color) || ''; } catch { return ''; } };
-  const grid = (attr, cur) => sets().map(s => `<span class="lbl">${esc(s.label)}</span><div class="elico">${s.names.map(n => { const v = `${s.id}:${n}`;
-    return `<button ${attr}="${esc(v)}" class="${cur === v || cur === n ? 'on' : ''}" title="${esc(n)}">${ico(v, 26)}<small>${esc(n)}</small></button>`; }).join('')}</div>`).join('')
-    || '<div class="help">Khung xem trước chưa tải xong bộ icon. Đợi một chút rồi mở lại.</div>';
+  // S35 M241: mỗi tên một lần, chia nhóm chức năng (engine ICONSET.groups); nút sáng khi o.icon cùng tên ('re:phone', 'pod:phone', 'phone')
+  const grid = (attr, cur) => {
+    const E = engine()?.ICONSET, gs = E?.groups ? E.groups(sets()) : [], cn = String(cur || '').replace(/^[a-z][a-z0-9_-]*:/, '');
+    return gs.map(g => `<span class="lbl">${esc(g.title)}</span><div class="elico">${g.items.map(it =>
+      `<button ${attr}="${esc(it.value)}" class="${cn === it.name ? 'on' : ''}" title="${esc(it.name)}">${ico(it.value, 26)}<small>${esc(it.name)}</small></button>`).join('')}</div>`).join('')
+      || '<div class="help">Khung xem trước chưa tải xong bộ icon. Đợi một chút rồi mở lại.</div>';
+  };
   function iconTab(o) {
     let h = sect('Icon', grid('data-elic', o.icon || ''), 'ti-icons') +
       sect('Màu và nét', `<div class="row"><input type="color" data-elc="color" value="${hex(o.color, WHITE)}" aria-label="Màu icon"></div>${tokRow('color', o.color)}
@@ -81,7 +85,7 @@
   }
   S.addIcon = addIcon;
   S.addPanel('icons', 'ti-icons', 'Icon', () => {
-    $('#libbody').innerHTML = `<div class="help">Bấm để chèn icon vào giữa khung tại playhead (3 giây). Icon lấy từ bộ của các gói, màu theo thương hiệu.</div><div id="elpanel">${grid('data-eladd', '')}</div>`;
+    $('#libbody').innerHTML = `<div class="help">Bấm để chèn icon vào giữa khung tại playhead (3 giây). Màu theo thương hiệu.</div><div id="elpanel">${grid('data-eladd', '')}</div>`;
   }, { step: 'build', level: 'basic' });
 
   // ---------- ghi trường ----------

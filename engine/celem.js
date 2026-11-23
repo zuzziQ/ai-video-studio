@@ -1,7 +1,7 @@
 // Element riêng (S27 M199, docs/plans/S27-element-claude.md): cảnh `celem` vẽ từ một spec JSON khai báo, không phải JS tự do.
 // Spec: { v: 1, name, w, h, vars?: {tên: màu | font}, in?, out?, dur?, layers: [lớp…] } — w×h là hộp gốc của spec; lớp đặt theo
 // toạ độ trong hộp đó và giãn theo s.card {x, y, w, h} (px thiết kế, góc trên trái), chữ / bo góc / viền giãn theo chiều cao.
-// Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · x y w h · fill (màu hoặc {from, to, angle}) · stroke · sw · dash · r (round) ·
+// Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · hình (S35 M243, SVG từ SHAPE.geomSVG của engine/shape.js): 'ellipse'|'tri'|'poly' (sides 3–12)|'star' (points 4–12, inner 0.2–0.9)|'arrow'|'arrow2'|'bubble' (tail left|right|bottom, r)|'bracket' (4 góc khung)|'marker'|'tag' · x y w h · fill (màu hoặc {from, to, angle}) · stroke · sw · dash · r (round) ·
 //   opacity · rot · shadow {x, y, blur, color} · in / delay / dur (hoạt ảnh vào riêng của lớp) · chữ: text ('{text}' = s.text),
 //   font, size, weight, color, align, valign, ls, lh, upper, italic · ảnh: src '@logo' (logo thương hiệu), fit.
 // Màu: #hex, rgb()/hsl(), tên màu, '@primary|@accent|@dark|@light|@muted' (bộ thương hiệu), '$tên' (spec.vars).
@@ -10,7 +10,10 @@
 // Engine gọi lại check lúc vẽ (timeline.json có thể bị sửa tay): spec hỏng thì vẽ khung nét đứt, không chèn gì của spec.
 // Chạy trong trình duyệt (MODULES.celem, window.CELEM) và Node (module.exports) cho scripts/elem_make.mjs và s27_m199.test.mjs.
 (function (root) {
-  const KINDS = ['rect', 'round', 'pill', 'line', 'text', 'image'];
+  const KINDS = ['rect', 'round', 'pill', 'line', 'text', 'image', 'ellipse', 'tri', 'poly', 'star', 'arrow', 'arrow2', 'bubble', 'bracket', 'marker', 'tag'];
+  // S35 M243: lớp hình → loại của SHAPE.geomSVG (không chép công thức hình học). Chỉ nét: arrow, arrow2, bracket.
+  const GEOM = { ellipse: 'circle', tri: 'triangle', poly: 'polygon', star: 'star', arrow: 'arrow', arrow2: 'arrow2', bubble: 'bubble', bracket: 'corners', marker: 'marker', tag: 'tag' };
+  const STROKE_ONLY = new Set(['arrow', 'arrow2', 'bracket']);
   const ANIMS = ['none', 'fade', 'pop', 'slide_l', 'slide_r', 'slide_u', 'slide_d', 'drop', 'wipe', 'grow_x'];
   const OUTS = ['none', 'fade', 'pop', 'slide_l', 'slide_r', 'slide_u', 'slide_d'];
   const BRAND_COLORS = ['primary', 'accent', 'dark', 'light', 'muted'];
@@ -24,8 +27,9 @@
     text: 'text', font: 'font', size: ['n', 6, 600], weight: ['n', 100, 900], color: 'color', align: ['e', 'left', 'center', 'right'],
     valign: ['e', 'top', 'middle', 'bottom'], ls: ['n', -20, 60], lh: ['n', 0.7, 2.5], upper: 'bool', italic: 'bool',
     src: ['e', '@logo'], fit: ['e', 'contain', 'cover'],
+    sides: ['n', 3, 12], points: ['n', 4, 12], inner: ['n', 0.2, 0.9], tail: ['e', 'left', 'right', 'bottom'],
   };
-  const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'] };
+  const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'], poly: ['sides'], star: ['points', 'inner'], bubble: ['tail'] };
   const SHADOW = { x: ['n', -100, 100], y: ['n', -100, 100], blur: ['n', 0, 120], color: 'color' };
   const GRAD = { from: 'color', to: 'color', angle: ['n', 0, 360] };
   // Chuỗi nào cũng không được mang mã: ngoặc kép (đóng style="…" của engine, dev-memory ai-video-studio-053), thẻ, url ngoài, JS.
@@ -38,6 +42,7 @@
   const cl = (v, a, b) => Math.min(b, Math.max(a, v));
   const f1 = v => Math.round(v * 10) / 10;
   // S28 M205: bộ anim chung (engine/fx_registry.js) cho s.anim / s.anim_out / s.anim_loop của cảnh (không đụng spec)
+  const SHP = typeof SHAPE !== 'undefined' ? SHAPE : typeof require === 'function' ? require('./shape.js') : null; // S35 M243: hình học dùng chung
   const FXR = typeof FX !== 'undefined' ? FX : typeof require === 'function' ? require('./fx_registry.js') : null;
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
@@ -185,6 +190,7 @@
       (a.rev < 1 ? `clip-path:inset(0 ${f1((1 - a.rev) * 100)}% 0 0);` : '');
   }
 
+  let GC = 0; // bộ đếm id chuyển màu SVG: duy nhất giữa các lớp / các cảnh trong cùng trang
   function layerHTML(L, spec, B, sx, sy, lt, text) {
     const sm = Math.min(sx, sy), x = f1((L.x || 0) * sx), y = f1((L.y || 0) * sy), w = f1((L.w ?? spec.w) * sx), h = f1((L.h ?? spec.h) * sy);
     let st = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;box-sizing:border-box;`;
@@ -210,6 +216,14 @@
     if (L.k === 'line') {
       const t = f1(Math.max(1, (L.sw || 4) * sm)), c = colorOf(L.stroke || (typeof L.fill === 'string' ? L.fill : ''), spec, B, '#FFFFFF');
       return `<div style="${st}"><div style="position:absolute;left:0;right:0;top:50%;height:${t}px;margin-top:-${f1(t / 2)}px;${L.dash ? `border-top:${t}px dashed ${c}` : `background:${c}`};border-radius:${t}px"></div></div>`;
+    }
+    if (GEOM[L.k]) { // S35 M243: lớp hình — SVG từ SHAPE.geomSVG, bóng bằng drop-shadow (không box-shadow vì hình không phải hộp)
+      if (!SHP) return '';
+      const so = STROKE_ONLY.has(L.k), sw = L.sw != null ? L.sw : so ? 6 : 0, grad = isObj(L.fill) ? { from: colorOf(L.fill.from, spec, B), to: colorOf(L.fill.to, spec, B), angle: L.fill.angle ?? 90 } : null;
+      const fill = so ? 'none' : grad ? grad.from : L.fill != null ? colorOf(L.fill, spec, B) : L.k === 'marker' ? B.accent : 'transparent';
+      const stroke = colorOf(L.stroke || (so && typeof L.fill === 'string' ? L.fill : ''), spec, B, so ? B.accent : '#FFFFFF');
+      const g = { fill, stroke, sw: sw * sm, dash: L.dash ? 'dash' : 'solid', radius: (L.r ?? (L.k === 'tag' ? 12 : 28)) * sm, sides: L.sides, points: L.points, inner: L.inner, tail: L.tail, grad: !so && grad ? grad : null, gid: `cel${++GC}` };
+      return `<div style="${st}${sh ? `filter:drop-shadow(${sh});` : ''}">${SHP.geomSVG(GEOM[L.k], w, h, g)}</div>`;
     }
     const rad = L.k === 'pill' ? '9999px' : L.k === 'round' ? `${f1((L.r ?? 24) * sm)}px` : '0';
     st += `background:${L.fill != null ? paintOf(L.fill, spec, B) : 'transparent'};border-radius:${rad};`;

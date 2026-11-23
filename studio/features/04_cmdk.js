@@ -41,7 +41,7 @@
   const ALIAS = {
     text: 'phu de caption kieu phu de chu tieu de font', tpl: 'template mau video', media: 'anh video tai len upload file',
     audio: 'nhac nen sfx am nhac', audioplus: 'giong tron am luong ha nhac', brands: 'logo mau thuong hieu brand kit',
-    trans: 'chuyen canh transition', filter: 'loc mau lut', fx: 'hieu ung graphic', words: 'loi thoai sua chu transcript',
+    trans: 'chuyen canh transition', filter: 'loc mau lut', fx: 'hieu ung khung hinh', gfx: 'graphic khoi do hoa tieu de so lieu danh sach loi tieu de ten', words: 'loi thoai sua chu transcript',
     'wf-aihelp': 'ai dung giup claude broll am thanh', autopilot: 'tu lai hang doi nhieu video', autofill: 'tu dong broll am thanh sfx nhac',
     longform: 'video dai cat clip ngan highlight', dub: 'long tieng dich', batch: 'hang loat excel csv', schedule: 'lich dang hen gio',
   };
