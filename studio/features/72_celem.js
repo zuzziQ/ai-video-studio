@@ -175,18 +175,27 @@
     const B = S.TL.brand || {}, hasBrand = !!(B.primary || B.accent);
     return `<div class="ce-refs" data-ce-drop>${ST.refs.map((u, i) => `<span class="ce-ref"><img src="${esc(u)}" alt="Ảnh ví dụ ${i + 1}"><button data-ce="rmref" data-i="${i}" title="Bỏ ảnh"><i class="ti ti-x"></i></button></span>`).join('')}
       ${ST.refs.length < MAXR ? `<label class="ce-addref" title="Ảnh chụp video khác, ảnh thiết kế, logo: Claude bắt chước hình khối, bố cục, màu, kiểu chữ"><i class="ti ti-photo-plus"></i><span>${ST.refs.length ? `${ST.refs.length}/${MAXR}` : 'Ảnh ví dụ (kéo thả, dán, chọn)'}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-ce-file></label>
-      <button class="ce-addref" data-ce="shotref" title="Lấy khung video nguồn tại playhead làm ảnh ví dụ (chưa kèm chữ / đồ hoạ đã đặt)"><i class="ti ti-camera"></i><span>Chụp khung đang xem</span></button>` : ''}</div>
+      <button class="ce-addref" data-ce="shotref" title="Chụp khung tại playhead gồm video, chữ, đồ hoạ và phụ đề đã đặt làm ảnh ví dụ"><i class="ti ti-camera"></i><span>Chụp khung đang xem</span></button>` : ''}</div>
       ${ST.refs.length && hasBrand ? `<label class="check ce-bf"><input type="checkbox" data-ce-bf ${ST.brandFirst ? 'checked' : ''}> Màu theo thương hiệu (bỏ tick: lấy màu từ ảnh)</label>` : ''}`;
   }
-  // S35 M243: chụp khung video nguồn tại playhead (clipFrameUrl, như coverSheet của 06_ai_suggest) → JPEG cạnh dài ≤ 1024 thêm vào ảnh ví dụ
+  // S35 M244: chụp khung đang xem gồm cả chữ, đồ hoạ, phụ đề đã đặt: dựng timeline hiện tại tại playhead bằng engine headless
+  // (POST /api/elem/shots, như ảnh biến thể); máy thiếu Chrome thì lùi về khung video nguồn (clipFrameUrl, chỉ có hình gốc)
   async function shotRef() {
     /* global clipAtT, srcAt, clipFrameUrl -- studio/clips.js */
     if (ST.refs.length >= MAXR) { S.toast(`Tối đa ${MAXR} ảnh ví dụ`); return; }
-    let url = '';
-    try { const k = clipAtT(S.T); url = k ? clipFrameUrl(k.c, srcAt(k, S.T)) : ''; } catch { url = ''; }
-    if (!url) { S.toast('Tại playhead chưa có khung video để chụp'); return; }
-    try { ST.refs.push(await S.imagePayload(url, { max: 1024, type: 'image/jpeg', quality: 0.85 })); repaint(); }
-    catch { S.toast('Không đọc được khung hình (thiếu work/frames?)'); }
+    if (ST.shooting) return;
+    ST.shooting = true; S.toast('Đang chụp khung đang xem…');
+    try {
+      const r = await S.api('/api/elem/shots', { timelines: [S.TL], captions: S.CAP || [], t: S.T, px: 960 }).catch(e => ({ error: e.message }));
+      let url = r.shots?.[0] || '';
+      if (!url) {
+        try { const k = clipAtT(S.T); url = k ? clipFrameUrl(k.c, srcAt(k, S.T)) : ''; } catch { url = ''; }
+        if (!url) { S.toast(r.error ? 'Chưa chụp được: ' + r.error : 'Tại playhead chưa có gì để chụp'); return; }
+        S.toast('Chỉ lấy được khung video nguồn (chưa có chữ / đồ hoạ)' + (r.error ? ': ' + r.error : ''));
+      }
+      try { ST.refs.push(await S.imagePayload(url, { max: 1024, type: 'image/jpeg', quality: 0.85 })); repaint(); }
+      catch { S.toast('Không đọc được khung hình'); }
+    } finally { ST.shooting = false; }
   }
   async function addRefs(files, into = ST.refs) {
     const imgs = [...files].filter(f => /^image\/(jpeg|png|webp)$/.test(f.type));

@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'
 
 test('thanh trái Cơ bản theo bảng mục 4', () => {
   assert.deepEqual(L.BASIC_RAIL, {
-    prep: ['brands', 'wf-project'], source: ['wf-new', 'wf-script'], build: ['wf-aihelp', 'tpl', 'text', 'audio', 'audioplus'],
+    prep: ['brands', 'wf-project'], source: ['wf-new', 'wf-script'], build: ['wf-aihelp', 'tpl', 'text', 'gfx', 'audio', 'audioplus'],
     check: ['wf-qc'], ship: ['wf-export', 'wf-publish'], settings: ['wf-mode', 'wf-engines'],
   });
   for (const [st, id] of [['prep', 'products'], ['prep', 'kho'], ['source', 'words'], ['source', 'ai'], ['source', 'longform'],
@@ -31,6 +31,7 @@ test('mức của panel: opts.level pro luôn thắng, bước lạ (Tự lái) 
   assert.equal(L.railShown('fx', 'build', 'pro'), true);
   assert.equal(L.railShown('fx', 'build', 'basic'), false);
   assert.equal(L.railShown('text', 'build', 'basic'), true);
+  assert.equal(L.railShown('gfx', 'build', 'basic'), true); // S35 M246
 });
 
 test('cột phải: Cơ bản không có tab Lớp', () => {
