@@ -17,7 +17,7 @@ import { rmSync } from './fs_rm.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn, execFile } from 'node:child_process';
+import { spawn, execFile, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { notify } from './notify.mjs';
 import { killTree } from './platform.mjs';
@@ -112,8 +112,27 @@ export const KINDS = {
 };
 // own keys only: KINDS['constructor'] / KINDS['toString'] are inherited functions, not job kinds
 export const isKind = kind => typeof kind === 'string' && Object.hasOwn(KINDS, kind);
+// S41 M275: kinds added after S40 that a runner whose lock has no `kinds` list (a Studio started from an older build) cannot run.
+// Newer kinds are checked against the holder's `kinds` list instead; add nothing here.
+const PRE_LIST_KINDS = new Set(['merge_takes']);
+// Runner holding queue.lock (null when none is alive). `port` is best effort: written by newer builds, looked up for older ones.
+export function lockHolder() {
+  const l = readLock(); if (!l || !alive(l.pid)) return null;
+  return { ...l, port: l.port || portOf(l.pid) || null, own: l.pid === process.pid };
+}
+// Why the runner holding the lock would not run `kind` (an older build), or '' when it would / nobody else holds the lock.
+export function holderLacks(kind, l = readLock()) {
+  if (!l || l.pid === process.pid || !alive(l.pid)) return '';
+  const knows = Array.isArray(l.kinds) ? l.kinds.includes(kind) : !PRE_LIST_KINDS.has(kind);
+  if (knows) return '';
+  const port = l.port || portOf(l.pid);
+  // khoá không có `kinds` (trước M275): bản M266–M274 đã biết merge_takes, bản trước S41 thì không; không phân biệt được → vẫn chặn, nói "có thể"
+  if (!Array.isArray(l.kinds)) return `Một Studio bản cũ (pid ${l.pid}${port ? `, cổng ${port}` : ''}) đang giữ hàng đợi, có thể chưa biết việc “${KINDS[kind]?.name || kind}”. Tắt Studio đó (đóng cửa sổ dòng lệnh của nó) rồi bấm lại; Studio này sẽ nhận hàng đợi.`;
+  return `Một Studio bản cũ (pid ${l.pid}${port ? `, cổng ${port}` : ''}) đang giữ hàng đợi và chưa biết việc “${KINDS[kind]?.name || kind}”. Tắt Studio đó (đóng cửa sổ dòng lệnh của nó) rồi bấm lại; Studio này sẽ nhận hàng đợi.`;
+}
 export function addItem({ kind, input, opts = {}, source = 'ui', batch }) {
   if (!isKind(kind)) throw new Error(`Loại việc lạ: ${kind}`);
+  const lacks = holderLacks(kind); if (lacks) throw Object.assign(new Error(lacks), { status: 409 });
   if (!input) throw new Error('Thiếu đầu vào');
   const it = { id: crypto.randomBytes(4).toString('hex'), kind, input: String(input), opts, source, state: 'queued', progress: 0, step: 'Đang chờ', created: new Date().toISOString(),
     started: null, finished: null, outputs: [], error: null, attempt: 0, title: kind === 'topic' ? String(input).slice(0, 60) : path.basename(String(input)), ...(batch ? { batch: String(batch) } : {}) };
@@ -220,20 +239,44 @@ export function sweepRenderTmp(roots, sinceMs = 0, depth = 2) {
 
 // ---------- lock ----------
 function readLock() { return rd(LOCK, null); }
-function tryLock(role) {
+// S41 M275: the lock says which kinds its runner knows and which Studio port it serves, so a newer Studio can tell the user
+// which window to close, and a holder can hand the queue over to a newer runner (see Runner.handover).
+function tryLock(role, port) {
   const l = readLock();
   if (l && l.pid !== process.pid && alive(l.pid)) return false;
   if (l?.pid === process.pid) return true;
-  wr(LOCK, { pid: process.pid, role, host: os.hostname(), since: new Date().toISOString() });
+  wr(LOCK, { pid: process.pid, role, host: os.hostname(), since: new Date().toISOString(), kinds: Object.keys(KINDS), ...(port ? { port } : {}) });
   return readLock()?.pid === process.pid;
 }
+// Listening TCP port of another process (older locks carry none). Windows: netstat -ano; elsewhere lsof. '' when unknown.
+const portCache = new Map();
+function portOf(pid) {
+  if (!pid || process.env.AVS_NO_PORT_LOOKUP) return '';
+  const c = portCache.get(pid); if (c && Date.now() - c.t < 60000) return c.port;
+  let port = '';
+  try {
+    if (process.platform === 'win32') {
+      const out = execFileSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8', timeout: 3000, windowsHide: true });
+      for (const ln of out.split(/\r?\n/)) { const m = /^\s*TCP\s+(?:127\.0\.0\.1|0\.0\.0\.0):(\d+)\s+\S+\s+LISTENING\s+(\d+)\s*$/i.exec(ln); if (m && +m[2] === pid) { port = m[1]; break; } }
+    } else {
+      const out = execFileSync('lsof', ['-Pan', '-p', String(pid), '-iTCP', '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 3000 });
+      port = /:(\d+) \(LISTEN\)/.exec(out)?.[1] || '';
+    }
+  } catch { /* no netstat / lsof: pid only */ }
+  portCache.set(pid, { port, t: Date.now() });
+  return port;
+}
+// A passive runner that knows a waiting kind the holder does not asks for the queue here; the holder (this build or newer)
+// lets go when idle. A holder from before S41 M275 ignores the file: holderLacks() tells the user to close it instead.
+const WANT = LOCK + '.want';
 function unlock() { const l = readLock(); if (l?.pid === process.pid) rmSync(LOCK, { force: true }); }
 
 // ---------- runner ----------
 export class Runner {
   // execDue(args, done): starts `node <args>` for run-due (tests replace it to count spawns without running publish.mjs)
-  constructor({ role = 'cli', daemon = true, log = (...a) => console.log(...a), execDue } = {}) {
-    Object.assign(this, { role, daemon, log, child: null, item: null, active: false, timer: null, seen: new Map(), lastDue: 0, due: null, dueRunning: false, watchErr: null, idleSince: Date.now(),
+  constructor({ role = 'cli', daemon = true, log = (...a) => console.log(...a), execDue, port } = {}) {
+    if (port == null && role === 'server') { const i = process.argv.indexOf('--port'); port = +(i >= 0 ? process.argv[i + 1] : process.env.PORT || 5186) || undefined; }
+    Object.assign(this, { role, daemon, port, yieldUntil: 0, waitNote: new Set(), log, child: null, item: null, active: false, timer: null, seen: new Map(), lastDue: 0, due: null, dueRunning: false, watchErr: null, idleSince: Date.now(),
       execDue: execDue || ((args, done) => execFile('node', args, { timeout: 50 * 60000, cwd: SKILL }, done)) });
   }
   status() {
@@ -255,8 +298,8 @@ export class Runner {
   async tick() {
     if (this.busy) return; this.busy = true;
     try {
-      this.active = tryLock(this.role);
-      if (!this.active) return;
+      this.active = Date.now() >= this.yieldUntil && tryLock(this.role, this.port);
+      if (!this.active) { this.askHandover(); return; }
       // items left "running" by a runner that died → back to the queue (autopilot resumes where it stopped).
       // M55: look first without the lock; lock and rewrite queue.json only when there is such an item (mutate re-checks under
       // the lock). An idle runner no longer rewrites queue.json every 2 s.
@@ -268,11 +311,37 @@ export class Runner {
         const it = loadQueue().items.find(x => x.id === this.item.id);
         if (it?.cancel && !this.cancelled) { this.cancelled = true; killTree(this.child, { group: true }); }
       } else {
-        const next = loadQueue().items.find(x => x.state === 'queued');
-        if (next) this.runItem(next); else if (!this.daemon && Date.now() - this.idleSince > 1500) { this.stop(); this.onIdle?.(); }
+        // S41 M275: a kind this build does not know (job added by a newer Studio) stays queued for that Studio's runner;
+        // the items behind it still run, and when nothing else is left we hand the lock over if a newer runner asked for it.
+        const queued = loadQueue().items.filter(x => x.state === 'queued'), next = queued.find(x => isKind(x.kind));
+        for (const it of queued) if (!isKind(it.kind)) this.noteUnknown(it);
+        if (next) this.runItem(next);
+        else if (queued.length && this.handover()) return;
+        else if (!this.daemon && Date.now() - this.idleSince > 1500) { this.stop(); this.onIdle?.(); }
       }
       if (this.daemon && Date.now() - this.lastDue > 60000) { this.lastDue = Date.now(); this.runDue(); }
     } finally { this.busy = false; }
+  }
+  // once per item: say in the queue why it waits (before M275 this was a hard "Loại việc lạ" failure)
+  noteUnknown(it0) {
+    if (this.waitNote.has(it0.id)) return; this.waitNote.add(it0.id);
+    this.log(`queue: bỏ qua ${it0.kind} (${it0.id}): bản này chưa biết loại việc, để chờ Studio mới hơn`);
+    this.safe(() => mutate(q => { const it = q.items.find(x => x.id === it0.id); if (it && it.state === 'queued') it.step = 'Chờ Studio bản mới hơn nhận việc (Studio đang giữ hàng đợi là bản cũ)'; }), 'chờ');
+  }
+  // passive: a queued item we know but the holder does not → ask for the queue (the holder reads WANT when idle)
+  askHandover() {
+    const l = readLock(); if (!l || !alive(l.pid) || l.pid === process.pid || !Array.isArray(l.kinds)) return; // khoá không có kinds: bản trước M275, không đọc WANT
+    if (loadQueue().items.some(x => x.state === 'queued' && isKind(x.kind) && holderLacks(x.kind, l)))
+      this.safe(() => wr(WANT, { pid: process.pid, role: this.role, port: this.port || null, kinds: Object.keys(KINDS), t: Date.now() }), 'xin hàng đợi');
+  }
+  // holder, idle, only unknown kinds waiting: a live runner that knows one of them asked within 10 s → release the lock for 30 s
+  handover() {
+    const w = rd(WANT, null);
+    if (!w || w.pid === process.pid || !alive(w.pid) || Date.now() - (w.t || 0) > 10000 || !Array.isArray(w.kinds)) return false;
+    if (!loadQueue().items.some(x => x.state === 'queued' && !isKind(x.kind) && w.kinds.includes(x.kind))) return false;
+    this.log(`queue: nhường hàng đợi cho pid ${w.pid}${w.port ? ` (cổng ${w.port})` : ''}, bản đó biết loại việc đang chờ`);
+    rmSync(WANT, { force: true }); unlock(); this.active = false; this.yieldUntil = Date.now() + 30000;
+    return true;
   }
   runDue() {
     const f = path.join(SKILL, 'scripts/publish.mjs');
@@ -291,8 +360,8 @@ export class Runner {
   runItem(it0) {
     const upd = patch => mutate(q => { const it = q.items.find(x => x.id === it0.id); if (it) Object.assign(it, patch); return it; });
     const updSafe = (patch, what) => this.safe(() => upd(patch), what);
-    // a kind written into queue.json by hand or by another build: fail this item, the ones behind it still run
-    if (!isKind(it0.kind)) { upd({ state: FAILED, error: `Loại việc lạ: ${it0.kind}`, step: 'Lỗi', finished: new Date().toISOString() }); return; }
+    // a kind written into queue.json by another (newer) build: leave it queued for a runner that knows it (tick skips it)
+    if (!isKind(it0.kind)) { this.noteUnknown(it0); return; }
     const spec = KINDS[it0.kind], script = path.join(SKILL, 'scripts', spec.script);
     if (!fs.existsSync(script)) { upd({ state: FAILED, error: `Tính năng “${spec.name}” chưa được cài (thiếu scripts/${spec.script})`, step: 'Lỗi', finished: new Date().toISOString() }); return; }
     const attempt = (it0.attempt || 0) + 1;

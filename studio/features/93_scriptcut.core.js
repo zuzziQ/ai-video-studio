@@ -18,7 +18,7 @@
   const fold = s => String(s == null ? '' : s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
   const norm = w => fold(w).replace(/[^a-z0-9]/g, '');
   const vdur = v => (+v.dur > 0 ? +v.dur : v.seq && v.seq.count && v.seq.fps ? v.seq.count / v.seq.fps : 0);
-  const K = { MATCH: 2, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD: 0.08, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3 };
+  const K = { MATCH: 2, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD: 0.08, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3, EDGE: 0.4, LONG_W: 1.2, WORD_MAX: 0.45, CUT_MAX: 0.6 };
 
   // ---------- kịch bản → frame ----------
   /** Lời một frame → câu: tách ở . ! ? … và xuống dòng; bỏ ngoặc kép bao ngoài. */
@@ -26,6 +26,8 @@
     return String(say || '').replace(/\r/g, '').split(/(?<=[.!?…])\s+|\n+/).map(s => s.replace(/^[\s"“”'‘’]+|[\s"“”'‘’]+$/g, '').trim())
       .filter(s => toks(s).length).map(text => ({ text, toks: toks(text) }));
   }
+  // S41 M275: chữ dài bất thường (> LONG_W) = whisper nuốt đoạn vấp / nói lại vào một chữ → chữ thật là WORD_MAX giây cuối
+  const ws = w => (+w.e - +w.s > K.LONG_W ? r2(+w.e - K.WORD_MAX) : +w.s);
   const toks = text => String(text || '').split(/\s+/).map(norm).filter(Boolean);
   /** Khoá tên file: các cụm chữ + số ("duy1268", "c0001") → [{ p: tiền tố chữ, n: số }]. */
   const keysOf = name => (fold(String(name || '').replace(/\.\w{2,4}$/, '')).match(/[a-z]*\d+/g) || []).map(t => { const m = /^([a-z]*)(\d+)$/.exec(t); return { p: m[1], n: +m[2] }; });
@@ -105,12 +107,18 @@
    * lặng > 0,35 s; mỗi khúc chừa 0,08 s hai đầu nhưng không lấn chữ bên cạnh. → [{ in, out, w: [chỉ số chữ] }].
    */
   function piecesOf(words, wi, j0, j1, hit) {
-    const keep = [];
+    const keep = [], tk = x => norm(words[wi[x]] && words[wi[x]].w);
+    // S41 M275: cụm chèn [j, k) lặp đúng cụm ngay sau (nói lại ngay) hoặc là đầu dở của chữ sau ("mu… mụn") → bỏ, giữ lần sau
+    const again = (j, k) => { const L = k - j; if (k + L - 1 > j1) return false; for (let x = 0; x < L; x++) if (!same(tk(j + x), tk(k + x))) return L === 1 && tk(j).length >= 2 && tk(k).startsWith(tk(j)) && tk(j).length < tk(k).length; return true; };
+    // cụm chèn [j, k) lặp đúng L chữ đã giữ ngay trước → bỏ lần trước (đã giữ), giữ cụm này
+    const before = (j, k) => { const L = k - j, n = keep.length; if (n < L) return false; for (let x = 0; x < L; x++) { const y = keep[n - L + x]; if (y == null || y !== j - L + x || !same(tk(y), tk(j + x))) return false; } return true; };
     for (let j = j0; j <= j1;) {
       if (hit.has(j)) { keep.push(j); j++; continue; }
       let k = j; while (k <= j1 && !hit.has(k)) k++;
-      if (k - j < K.STUMBLE) for (let x = j; x < k; x++) keep.push(x); // chèn ngắn (whisper nghe lệch, từ đệm): giữ cho liền câu
-      else keep.push(null); // nói vấp: cắt
+      if (k - j >= K.STUMBLE) keep.push(null); // nói vấp: cắt
+      else if (again(j, k)) keep.push(null); // nói lại ngay sau: bỏ lần này
+      else if (before(j, k)) { keep.splice(keep.length - (k - j), k - j, null); for (let x = j; x < k; x++) keep.push(x); }
+      else for (let x = j; x < k; x++) keep.push(x); // chèn ngắn (whisper nghe lệch, từ đệm): giữ cho liền câu
       j = k;
     }
     const out = []; let cur = null;
@@ -118,13 +126,13 @@
     for (const j of keep) {
       if (j == null) { cur = null; continue; }
       const w = W(j);
-      if (cur && +w.s - +words[cur.w[cur.w.length - 1]].e <= K.GAP_S) cur.w.push(wi[j]);
+      if (cur && ws(w) - +words[cur.w[cur.w.length - 1]].e <= K.GAP_S) cur.w.push(wi[j]);
       else { cur = { w: [wi[j]] }; out.push(cur); }
     }
     return out.map(p => {
       const a = words[p.w[0]], b = words[p.w[p.w.length - 1]], prev = words[p.w[0] - 1], next = words[p.w[p.w.length - 1] + 1];
-      const lo = prev ? Math.min(+a.s, (+prev.e + +a.s) / 2) : 0, hi = next ? Math.max(+b.e, (+b.e + +next.s) / 2) : Infinity;
-      return { in: r2(Math.max(0, lo, +a.s - K.PAD)), out: r2(Math.min(hi, +b.e + K.PAD)), w: p.w };
+      const a0 = ws(a), lo = prev ? Math.min(a0, (+prev.e + a0) / 2) : 0, hi = next ? Math.max(+b.e, (+b.e + ws(next)) / 2) : Infinity;
+      return { in: r2(Math.max(0, lo, a0 - K.PAD)), out: r2(Math.min(hi, +b.e + K.PAD)), w: p.w };
     }).filter(p => p.out - p.in >= 0.1);
   }
   /** Mọi lần nói câu `sent` trong lời video v (che vùng đã lấy, used = Set chỉ số chữ đã dùng) → [{ vid, cov, s, e, pieces, text }] theo giờ. */
@@ -197,7 +205,7 @@
           take = kd >= 0 ? kd : kv >= 0 ? direct.length + kv : -1; weak = take >= 0;
         }
         const t = takes[take];
-        if (t) { const w = vOf(t.vid).words; for (const p of t.pieces) w.forEach((x, i) => { if (+x.s >= p.in - .01 && +x.e <= p.out + .01) U(t.vid).add(i); }); }
+        if (t) { const w = vOf(t.vid).words; for (const p of t.pieces) w.forEach((x, i) => { if (ws(x) >= p.in - .01 && +x.e <= p.out + .01) U(t.vid).add(i); }); }
         const short = `“${s0.text.slice(0, 40)}${s0.text.length > 40 ? '…' : ''}”`;
         if (!t) warn.push(`Frame ${f.n}: chưa thấy lời ${short}`); else if (weak) warn.push(`Frame ${f.n}: lời nói khác kịch bản, nghe lại ${short}`);
         F[fi].sents.push({ text: s0.text, takes, take, on: take >= 0, kind: t ? t.kind : 'miss', ...(weak ? { weak: true } : {}) });
@@ -238,7 +246,7 @@
       }
       return got;
     };
-    const wordsIn = (id, a, b, t) => { for (const w of (vOf(id) || {}).words || []) if (+w.s >= a - .01 && +w.e <= b + .01) out.words.push({ w: w.w, s: r2(t + +w.s - a), e: r2(t + +w.e - a) }); };
+    const wordsIn = (id, a, b, t) => { for (const w of (vOf(id) || {}).words || []) if (ws(w) >= a - .01 && +w.e <= b + .01) out.words.push({ w: w.w, s: r2(t + Math.max(ws(w), a) - a), e: r2(t + +w.e - a) }); };
     let T = 0;
     const pool = R => { const free = V.filter(v => v.id !== plan.voice && !R.includes(v.id)), unref = free.filter(v => !frames.some(f => f.refs.includes(v.id))); return [...unref, ...free.filter(v => !unref.includes(v))].map(v => v.id); }; // source không frame nào dùng trước, rồi phần không lời của source khác
     for (const f of frames) {
@@ -263,7 +271,8 @@
       }
     }
     out.duration = T;
-    for (const v of V) if (v.id !== plan.voice) for (const [a, b] of sp(v.id)) if (b - a >= K.FILL) out.fillers.push({ vid: v.id, in: a, out: b });
+    // S41 M275: bỏ EDGE giây đầu / cuối file (bấm quay, hạ máy: hình rung), chỉ giữ khúc không lời còn ≥ FILL giây
+    for (const v of V) if (v.id !== plan.voice) { const d = vdur(v); for (const [a0, b0] of sp(v.id)) { const a = r2(Math.max(a0, K.EDGE)), b = r2(d > 0 ? Math.min(b0, d - K.EDGE) : b0); if (b - a >= K.FILL) out.fillers.push({ vid: v.id, in: a, out: b }); } }
     out.words.sort((a, b) => a.s - b.s);
     return out;
   }
@@ -277,15 +286,36 @@
   const pick = (o, keys) => { if (!o || typeof o !== 'object') return undefined; for (const k of keys) if (o[k] != null) return o[k]; return undefined; };
   const num = x => { const n = typeof x === 'string' ? parseInt(x, 10) : +x; return Number.isFinite(n) ? n : null; };
   /** Đề bài cho Claude: từng frame, câu, các lần nói (đánh số từ 1) kèm lời nghe được; Claude chọn lần nói cho từng câu. */
+  // S41 M275: lời nghe của lần nói kèm giờ bắt đầu từng chữ ("chữ@giây"), chữ kéo dài ghi "chữ@a–b(kéo dài)", tối đa 80 chữ
+  function timedOf(t, videos) {
+    const v = (videos || []).find(x => x.id === t.vid); if (!v || !(v.words || []).length) return String(t.text || '').slice(0, 220);
+    return v.words.filter(w => +w.e > t.s + .01 && +w.s < t.e - .01).slice(0, 80).map(w => (+w.e - +w.s > K.LONG_W ? `${w.w}@${r2(+w.s)}–${r2(+w.e)}(kéo dài)` : `${w.w}@${r2(+w.s)}`)).join(' ');
+  }
   function prompt(plan, videos) {
     const name = id => ((videos || []).find(v => v.id === id) || {}).name || id;
     const body = plan.frames.map(f => `Frame ${f.n}${f.hint ? ` (${f.hint === 'direct' ? 'dẫn trực tiếp' : f.hint === 'voice' ? 'voice off' : 'trộn dẫn trực tiếp + voice off'})` : ''} · SOURCE ${f.src || '—'}${f.note ? ` · ghi chú: ${f.note.slice(0, 160)}` : ''}\n`
-      + f.sents.map((s, i) => `  Câu ${i + 1}: "${s.text}"\n${s.takes.length ? s.takes.map((t, k) => `    lần ${k + 1}${k === s.take ? ' [luật chọn]' : ''}: ${t.kind === 'voice' ? 'voice off' : 'trực tiếp'} ${name(t.vid)} ${t.s}–${t.e}s · phủ ${Math.round(t.cov * 100)}% · nghe: "${t.text.slice(0, 220)}"`).join('\n') : '    (không thấy lần nói nào)'}`).join('\n')).join('\n');
-    return `Bạn là dựng phim. Source gốc có nhiều đoạn nói hỏng rồi nói lại. Với từng câu kịch bản dưới đây, chọn lần nói dùng cho bản dựng: đủ câu, không vấp, đúng chữ kịch bản; nhiều lần ngang nhau thì lấy lần sau (nói lại để sửa). Frame dẫn trực tiếp ưu tiên lần nói "trực tiếp", frame voice off ưu tiên "voice off".\n\n${body}\n\n`
-      + 'Chỉ trả JSON, không giải thích ngoài JSON: {"picks":[{"frame":1,"sent":1,"take":2,"why":"lần 1 vấp"}],"note":"một câu tóm tắt"}. take = số lần nói (từ 1), null = bỏ câu này. Lý do ≤ 12 chữ tiếng Việt.';
+      + f.sents.map((s, i) => `  Câu ${i + 1}: "${s.text}"\n${s.takes.length ? s.takes.map((t, k) => `    lần ${k + 1}${k === s.take ? ' [luật chọn]' : ''}: ${t.kind === 'voice' ? 'voice off' : 'trực tiếp'} ${name(t.vid)} ${t.s}–${t.e}s · phủ ${Math.round(t.cov * 100)}% · nghe: "${timedOf(t, videos)}"`).join('\n') : '    (không thấy lần nói nào)'}`).join('\n')).join('\n');
+    return `Bạn là dựng phim. Source gốc có nhiều đoạn nói hỏng rồi nói lại. Với từng câu kịch bản dưới đây, chọn lần nói dùng cho bản dựng: đủ câu, không vấp, đúng chữ kịch bản; nhiều lần ngang nhau thì lấy lần sau (nói lại để sửa). Frame dẫn trực tiếp ưu tiên lần nói "trực tiếp", frame voice off ưu tiên "voice off".\n`
+      + 'Trong lần nói đã chọn mà người nói vấp, dừng rồi nói lại (cụm chữ lặp, câu bỏ dở, chữ "kéo dài" bất thường là chỗ whisper nuốt đoạn vấp) thì ghi "cut": các khoảng giây [từ, đến] cần bỏ, giữ lần nói lại cuối cùng. "chữ@giây" là giờ bắt đầu của chữ.\n\n'
+      + `${body}\n\n`
+      + 'Chỉ trả JSON, không giải thích ngoài JSON: {"picks":[{"frame":1,"sent":1,"take":2,"cut":[[8.6,12.0]],"why":"lần 1 vấp"}],"note":"một câu tóm tắt"}. take = số lần nói (từ 1), null = bỏ câu này; không có chỗ vấp thì bỏ "cut". Lý do ≤ 12 chữ tiếng Việt.';
   }
   /**
-   * Văn bản Claude → kế hoạch mới (chỉ đổi take / on của câu, kèm why, by 'claude'), hoặc ném lỗi (askJSON hỏi lại). Kiểm bằng luật:
+   * S41 M275: khúc cắt Claude ghi trong lần nói t ([[a, b]] giây) → pieces mới, hoặc null khi không có / không hợp lệ: khoảng phải
+   * nằm trong lần nói, mỗi khoảng ≥ 0,1 s, tổng bỏ ≤ CUT_MAX lời của lần nói, còn lại ít nhất một khúc ≥ 0,1 s.
+   */
+  function cutPieces(t, cuts) {
+    if (!Array.isArray(cuts) || !cuts.length) return null;
+    const C = cuts.filter(c => c && typeof c === 'object').map(c => (Array.isArray(c) ? c : [c.from ?? c.s ?? c.in, c.to ?? c.e ?? c.out]).map(Number)).filter(c => c.length === 2 && c.every(Number.isFinite) && c[1] - c[0] >= 0.1 && c[0] >= t.s - .1 && c[1] <= t.e + .1);
+    if (!C.length) return null;
+    let P = t.pieces.map(p => ({ in: p.in, out: p.out }));
+    for (const [a, b] of C) P = P.flatMap(p => (b <= p.in || a >= p.out ? [p] : [...(a > p.in ? [{ in: p.in, out: r2(a) }] : []), ...(b < p.out ? [{ in: r2(b), out: p.out }] : [])]));
+    P = P.filter(p => p.out - p.in >= 0.1);
+    const len = Q => Q.reduce((n, p) => n + p.out - p.in, 0);
+    return P.length && len(t.pieces) - len(P) <= K.CUT_MAX * len(t.pieces) + .01 ? P : null;
+  }
+  /**
+   * Văn bản Claude → kế hoạch mới (chỉ đổi take / on / cut của câu, kèm why, by 'claude'), hoặc ném lỗi (askJSON hỏi lại). Kiểm bằng luật:
    * lần nói Claude chọn phải phủ ≥ 0,5 câu (hoặc bằng lần luật chọn khi lời khác kịch bản), không thì giữ lần luật chọn; Claude bỏ câu mà luật thấy lần nói phủ ≥ 0,8 thì giữ.
    */
   function fromClaude(raw, plan, looseJSON) {
@@ -303,12 +333,13 @@
       const k = (num(tv) || 0) - 1, t = s.takes[k];
       if (!t || t.cov < Math.min(0.5, s.takes[s.take] ? s.takes[s.take].cov : 0.5)) continue; // không kém 0,5 (hoặc lần luật chọn khi lời khác kịch bản)
       s.take = k; s.kind = t.kind; s.on = true; s.why = why; s.by = 'claude'; if (t.cov >= K.COVER) delete s.weak; else s.weak = true; n++;
+      const cut = cutPieces(t, pick(it, ['cut', 'cuts', 'drop', 'bo'])); if (cut) { t.pieces = cut; t.s = cut[0].in; t.e = cut[cut.length - 1].out; t.cut = true; }
     }
     if (!n) throw new Error('danh sách "picks" không khớp câu nào (frame, sent, take)');
     return { ...P, by: 'claude', note: String(pick(o, ['note', 'summary', 'tom_tat']) || '').slice(0, 300) };
   }
 
-  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, freeSpans, assemble, stats, prompt, fromClaude };
+  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, freeSpans, assemble, stats, prompt, fromClaude, cutPieces, ws };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.ScriptCutCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

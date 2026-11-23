@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { Runner, AVS_HOME, KINDS, khoInboxes, loadQueue, addItem, cancelItem, retryItem, removeItem, moveItem, clearDone, clearFailed, loadSettings, saveSettings, agentInstall, agentUninstall } from '../../scripts/queue.mjs';
+import { Runner, lockHolder, AVS_HOME, KINDS, khoInboxes, loadQueue, addItem, cancelItem, retryItem, removeItem, moveItem, clearDone, clearFailed, loadSettings, saveSettings, agentInstall, agentUninstall } from '../../scripts/queue.mjs';
 import { getProfile, resolveStyleId, upsertProfile, setDefault, resetLearned, learnFromProject, stylesOut } from '../../scripts/profile.mjs';
 import { STEPS } from '../../scripts/autopilot.mjs';
 import { openPath, revealPath } from '../../scripts/platform.mjs';
@@ -28,6 +28,8 @@ const okScript = v => v === '' || (typeof v === 'string' && STAGE_ID.test(v));
 export default ctx => {
   const runner = process.env.AVS_NO_QUEUE ? null : new Runner({ role: 'server', daemon: true, log: m => console.log(m) }).start();
   if (runner) for (const s of ['SIGINT', 'SIGTERM']) process.once(s, () => runner.stop()); // server.mjs exits after every route has cleaned up (Telegram bot, jobs)
+  // S41 M275: another (older) Studio still holding queue.lock is the usual reason a new job type "does nothing": say which one
+  if (runner) setTimeout(() => { const l = lockHolder(); if (l && !l.own) console.log(`Hàng đợi đang do ${l.role || 'runner'} pid ${l.pid}${l.port ? ` (cổng ${l.port})` : ''} giữ; Studio này nhận lại khi tiến trình đó tắt.`); }, 3000).unref();
   // "Học từ chỉnh sửa": when an open project has an AI delivery (Tự lái, AI dựng, Tự động — S19 M134 .studio/ai_result.json) and
   // the user saved it, compare with what AI delivered; the observation goes to the brand of the project's Kho.
   // S18 M131: mọi dự án đang mở (thanh tab M129), không chỉ dự án mặc định — timer chạy ngoài request nên ctx.project là
