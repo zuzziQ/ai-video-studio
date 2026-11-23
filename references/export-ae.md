@@ -42,3 +42,19 @@ Cảnh không dịch được dựng riêng bằng engine (một Chrome, nền t
 Hiệu ứng khung `fx`/`efx`, bám mặt đổi khung, keyframe / mặt nạ / bộ lọc của clip, nền `blurfill`, tốc độ cong, duck nhạc, lọc giọng; hoạt ảnh từng ký tự (`type`, sóng chữ) thành cả dòng; phụ đề chữ đều không nhấn từng từ. Chưa mở thử trên After Effects thật: test chạy `build.jsx` trong `vm` với AE giả (`scripts/tests/export_ae.test.mjs`).
 
 Mã: `scripts/export_ae_map.mjs` (thuần), `scripts/export_ae_jsx.mjs`, `scripts/export_ae.mjs` (CLI, chép / mã hoá / bake).
+
+## Premiere (`M261`)
+
+```
+node scripts/export_premiere.mjs <dự án>/timeline.json [--out <thư mục>] [--no-bake] [--png]
+```
+
+Ghi `premiere.xml` (FCP7 `xmeml` v5) vào cùng thư mục gói, dùng chung `assets/` (file đã có thì giữ, không xoá gói AE). Premiere: File → Import → `premiere.xml`; phụ đề: import `captions.srt`.
+
+- V1: clip chính nối liền, `in`/`out` theo khung nguồn, tốc độ ≠ 1 → Time Remap, scale cover / contain (Basic Motion), lật → Horizontal Flip, độ mờ 100.
+- V2…: mỗi nhóm `grp` một video alpha, mỗi cảnh lẻ một video (dựng bằng engine như phần baked của AE, đuôi phong bì 0,32 s); track xếp theo thứ tự lớp: đơn vị nằm trên mọi đơn vị trước nó đang chồng giờ.
+- A…: Giọng (âm của clip hoặc `clip.audio`), Nhạc (lặp = nhiều clip, fade bằng keyframe), SFX, track âm thanh; dB → hệ số tuyến tính của Audio Levels. Bản mix engine là track tắt.
+- `pathurl` tuyệt đối tới thư mục gói: chuyển gói sang máy khác thì Premiere hỏi tìm lại file (chọn trong `assets/`).
+- `--png` (hoặc thiếu `prores_ks`): overlay thành chuỗi PNG, XML trỏ khung đầu; nên dùng ProRes cho Premiere.
+
+Đo `qa-main-1122`: 4 track hình, 12 clip, 9 overlay (5 nhóm + 4 cảnh lẻ), 93 s. Khung ghép clip + overlay ở giây 14 khớp ảnh engine (trừ phụ đề). Test `scripts/tests/export_premiere.test.mjs` (XML cân thẻ, số track / clip, cắt + tốc độ + dB). Chưa mở thử trên Premiere thật.

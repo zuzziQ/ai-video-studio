@@ -21,7 +21,7 @@ export function slug(s) {
     .replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 60) || 'du-an';
 }
 const probeCache = new Map();
-function probe(abs) {
+export function probe(abs) {
   if (probeCache.has(abs)) return probeCache.get(abs);
   let r = null;
   const p = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type,width,height:format=duration', '-of', 'json', abs], { encoding: 'utf8' });
@@ -42,7 +42,7 @@ function ffmpeg(args, stdin) {
     if (stdin) stdin(p.stdin);
   });
 }
-const hasProres = () => { const p = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' }); return p.status === 0 && /prores_ks/.test(p.stdout); };
+export const hasProres = () => { const p = spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' }); return p.status === 0 && /prores_ks/.test(p.stdout); };
 
 // env cho mapTimeline: đường dẫn trong timeline tính từ thư mục dự án; nhạc / sfx thư viện ở assets/ của repo
 export function makeEnv(tlDir, tl) {
@@ -65,9 +65,10 @@ export function makeEnv(tlDir, tl) {
 }
 
 // chép / mã hoá footage vào assets/ (chuỗi ảnh → mp4 H.264 để AE nhập một file)
-async function stageFootage(desc, env, outDir, log) {
+export async function stageFootage(desc, env, outDir, log) {
   for (const f of desc.footage) {
     const dst = path.join(outDir, f.file);
+    if (fs.existsSync(dst)) continue; // gói dùng chung assets/ (After Effects + Premiere): file đã có thì giữ
     if (f.kind === 'seq') {
       log(`mã hoá chuỗi ảnh ${f.src} → ${f.file}`);
       await ffmpeg(['-framerate', String(f.fps || desc.fps), '-start_number', '1', '-i', env.abs(f.src), '-c:v', 'libx264', '-crf', '14', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', dst]);
@@ -77,7 +78,7 @@ async function stageFootage(desc, env, outDir, log) {
 }
 
 // dựng riêng từng cảnh bằng engine, nền trong suốt → ProRes 4444 (alpha) hoặc chuỗi PNG
-async function renderBakes(desc, tl, tlDir, outDir, { png, log }) {
+export async function renderBakes(desc, tl, tlDir, outDir, { png, log }) {
   if (!desc.bakes.length) return;
   const { default: puppeteer } = await import('puppeteer-core');
   const { findChrome } = await import('./platform.mjs');
@@ -102,11 +103,11 @@ async function renderBakes(desc, tl, tlDir, outDir, { png, log }) {
     await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
     const base = pathToFileURL(tlDir).href + '/';
     for (const b of desc.bakes) {
-      const s = tl.scenes[b.scene];
-      const one = { ...tl, base, scenes: [{ ...s }], clips: [], aroll: undefined, captions: [], fx: [], efx: [], burnin: undefined, captionsHide: [] };
+      const list = (b.scenes || [b.scene]).map(i => ({ ...tl.scenes[i] })), s = list[0];
+      const one = { ...tl, base, scenes: list, clips: [], aroll: undefined, captions: [], fx: [], efx: [], burnin: undefined, captionsHide: [] };
       await page.evaluate(t => window.init(t), one);
       const n = Math.max(1, Math.round((b.t1 - b.t0) * fps));
-      log(`bake ${b.id} cảnh #${b.scene + 1} ${s.type} (${n} khung, ${prores ? 'ProRes 4444' : 'PNG'})`);
+      log(`bake ${b.id} cảnh #${b.scene + 1} ${list.length > 1 ? `nhóm ${list.length} phần` : s.type} (${n} khung, ${prores ? 'ProRes 4444' : 'PNG'})`);
       const shot = async i => {
         await page.evaluate(x => window.renderFrame(x), b.t0 + i / fps);
         const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false });
