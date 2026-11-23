@@ -21,7 +21,7 @@
   const K = { MATCH: 2, FUZZY: 1.5, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD_IN: 0.12, PAD_OUT: 0.3, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3, EDGE: 0.4, LONG_W: 1.2, WORD_MAX: 0.45, CUT_MAX: 0.6,
     // S41 M277: mép khúc theo đoạn có tiếng (voiced): LEAD / TAIL chừa trước đầu / sau cuối tiếng, LIM chừa trước tiếng chữ kế, BACK / FWD
     // lùi / tiến tối đa tới đầu / cuối tiếng, MERGE gộp hai khúc cách < MERGE s; RS_* nhận ra nói lại từ đầu trong chữ dài; END_PAD giữ hình sau lời
-    LEAD: 0.04, TAIL: 0.06, LIM: 0.03, BACK: 0.3, FWD: 0.6, MERGE: 0.15, ENV_STEP: 0.02, QUIET: 0.3, RS_GAP: 1.0, RS_MIN: 0.6, RS_RATIO: 0.6, END_PAD: 0.5, V_FLOOR: -50, V_RISE: 12, V_JOIN: 0.08, V_MIN: 0.05 };
+    LEAD: 0.04, TAIL: 0.06, LIM: 0.03, BACK: 0.3, FWD: 0.6, MERGE: 0.15, ENV_STEP: 0.02, QUIET: 0.3, RS_GAP: 1.0, RS_MIN: 0.6, RS_RATIO: 0.6, END_PAD: 0.5, V_FLOOR: -50, V_RISE: 12, V_JOIN: 0.08, V_MIN: 0.05, VO_PAD: 0.5 };
 
   // ---------- kịch bản → frame ----------
   /** Lời một frame → câu: tách ở . ! ? … và xuống dòng; bỏ ngoặc kép bao ngoài. */
@@ -310,18 +310,25 @@
     if (W.length >= 3) { const vo = v.voiced || [], last = Math.max(...W.map(w => +w.e), vo.length ? vo[vo.length - 1][1] : 0); end = Math.min(end, last + K.END_PAD); }
     return r2(end);
   }
+  /** S41 M279: video có lời (≥ 3 chữ) → hình của nó là người đang nói; chỉ mượn phần không lời giữa các câu. */
+  const talks = v => ((v && v.words) || []).length >= 3;
+  /**
+   * S41 M279: video có lời bỏ phần trước lời đầu, bỏ lời ± VO_PAD (0,5 s, miệng còn mấp máy); video không lời / ít chữ ± SPEECH_PAD.
+   */
   function freeSpans(v, taken) {
-    const d = vdur(v); let S = [[Math.min(d, K.HEAD), usableEnd(v)]];
+    const d = vdur(v), W = v.words || [], tv = talks(v), pad = tv ? K.VO_PAD : K.SPEECH_PAD;
+    let S = [[Math.max(Math.min(d, K.HEAD), tv ? Math.min(...W.map(w => +w.s)) : 0), usableEnd(v)]];
     const cut = (a, b) => { const n = []; for (const [x, y] of S) { if (b <= x || a >= y) { n.push([x, y]); continue; } if (a > x) n.push([x, a]); if (b < y) n.push([b, y]); } S = n; };
-    for (const w of v.words || []) cut(+w.s - K.SPEECH_PAD, +w.e + K.SPEECH_PAD);
+    for (const w of W) cut(+w.s - pad, +w.e + pad);
     for (const [a, b] of taken || []) cut(a, b);
     return S.filter(([a, b]) => b - a >= 0.2).map(([a, b]) => [r2(a), r2(b)]);
   }
   /**
    * Kế hoạch (đã chỉnh: sents[].on / take) → { clips: [{ vid, in, out, mute, frame }], voice: [{ t0, in, out }], words: [{w,s,e}]
    * theo giờ mới, duration, fillers: [{ vid, in, out }], warn }. Direct: hình + tiếng của chính file. Câu voice off liền nhau = một
-   * khúc: lời nối liền ở track voice off, hình = file SOURCE của frame (chia đều, phần không nói), thiếu thì cảnh trám, hết thì giữ
-   * khúc hình cuối kéo dài. Phần không lời ≥ 1,5 s chưa dùng của mọi video (trừ file voice off) → fillers.
+   * khúc: lời nối liền ở track voice off, hình (S41 M279, không dùng lại khúc đã dùng) = phần không lời của file SOURCE của
+   * frame (chia đều; mọi frame lấy SOURCE trước) → B-roll thuần → phần không lời của video có lời ở frame khác; hết hình thì
+   * cảnh báo và lặp một khúc không lời (stretch). Phần không lời ≥ 1,5 s chưa dùng của mọi video (trừ file voice off) → fillers.
    */
   function assemble(plan, videos) {
     const V = videos || [], vOf = id => V.find(v => v.id === id), out = { clips: [], voice: [], words: [], fillers: [], warn: [], fixes: [] };
@@ -329,19 +336,22 @@
     const frames = (plan && plan.frames) || [];
     for (const f of frames) for (const s of f.sents) { const t = s.on && s.takes[s.take]; if (t && t.kind === 'direct') for (const p of t.pieces) tk(t.vid).push([p.in, p.out]); }
     const spans = new Map(), sp = id => { if (!spans.has(id)) spans.set(id, vOf(id) ? freeSpans(vOf(id), tk(id)) : []); return spans.get(id); };
-    const grab = (id, want) => { // lấy tối đa `want` giây hình không lời đầu tiên còn lại của video id
+    const grab = (id, want) => { // lấy tối đa `want` giây hình không lời đầu tiên còn lại của video id; _e = cuối vùng (kéo dài)
       const S = sp(id), got = [];
       while (want > 0.05 && S.length) {
         const [a, b] = S[0], len = Math.min(b - a, want);
         if (len < K.MIN_VIS && b - a >= K.MIN_VIS && want >= K.MIN_VIS) { S.shift(); continue; }
-        got.push({ vid: id, in: r2(a), out: r2(a + len) }); want -= len;
-        if (b - (a + len) < K.MIN_VIS) S.shift(); else S[0] = [r2(a + len), b];
+        got.push({ vid: id, in: r2(a), out: r2(a + len), _e: b }); want -= len;
+        if (b - (a + len) < K.MIN_VIS) S.shift(); else { S[0] = [r2(a + len), b]; got[got.length - 1]._e = r2(a + len); }
       }
       return got;
     };
+    const sum = g => g.reduce((n, x) => n + x.out - x.in, 0);
     const wordsIn = (id, a, b, t) => { for (const w of (vOf(id) || {}).words || []) if (ws(w) >= a - .01 && +w.e <= b + .01) out.words.push({ w: w.w, s: r2(t + Math.max(ws(w), a) - a), e: r2(t + +w.e - a) }); };
-    let T = 0;
-    const pool = R => { const free = V.filter(v => v.id !== plan.voice && !R.includes(v.id)), unref = free.filter(v => !frames.some(f => f.refs.includes(v.id))); return [...unref, ...free.filter(v => !unref.includes(v))].map(v => v.id); }; // source không frame nào dùng trước, rồi phần không lời của source khác
+    const refd = id => frames.some(f => f.refs.includes(id));
+    // S41 M279: cảnh trám cho voice off: video không lời (không frame nào dùng trước) → phần không lời của video có lời ở frame khác
+    const pool = R => { const free = V.filter(v => v.id !== plan.voice && !R.includes(v.id)), by = L => [...L.filter(v => !refd(v.id)), ...L.filter(v => refd(v.id))]; return [...by(free.filter(v => !talks(v))), ...by(free.filter(talks))].map(v => v.id); };
+    let T = 0; const items = []; // { clips } (dẫn trực tiếp) | { run: { f, R, D, vis, left } } (voice off), theo thứ tự dựng
     for (const f of frames) {
       const S = f.sents.map(s => ({ s, t: s.on ? s.takes[s.take] : null })).filter(x => x.t);
       for (const { t } of S) { // S41 M277: ghi việc app tự sửa
@@ -350,22 +360,36 @@
       }
       for (let i = 0; i < S.length;) {
         const t = S[i].t;
-        if (t.kind === 'direct') { for (const p of t.pieces) { out.clips.push({ vid: t.vid, in: p.in, out: p.out, frame: f.n }); wordsIn(t.vid, p.in, p.out, T); T = r2(T + p.out - p.in); } i++; continue; }
+        if (t.kind === 'direct') { const cl = []; for (const p of t.pieces) { cl.push({ vid: t.vid, in: p.in, out: p.out, frame: f.n }); wordsIn(t.vid, p.in, p.out, T); T = r2(T + p.out - p.in); } items.push({ clips: cl }); i++; continue; }
         let run = []; while (i < S.length && S[i].t.kind === 'voice') { run = run.concat(S[i].t.pieces.map(p => ({ ...p, vid: S[i].t.vid }))); i++; }
         const D = r2(run.reduce((n, p) => n + p.out - p.in, 0)); let t0 = T;
         for (const p of run) { out.voice.push({ vid: p.vid, t0: r2(t0), in: p.in, out: p.out, frame: f.n }); wordsIn(p.vid, p.in, p.out, t0); t0 = r2(t0 + p.out - p.in); }
-        const R = f.refs.filter(id => vOf(id)), vis = [];
-        let left = D;
-        R.forEach((id, k) => { const share = left / (R.length - k); const g = grab(id, Math.min(left, share)); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); });
-        for (const id of R) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); }
-        if (left > 0.05) { for (const id of pool(R)) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); } if (left < D) out.warn.push(`Frame ${f.n}: hình SOURCE thiếu, lấy thêm cảnh trám`); }
-        if (left > 0.05) {
-          if (vis.length) { const L = vis[vis.length - 1]; const ext = Math.max(0, Math.min(left, usableEnd(vOf(L.vid)) - L.out)); L.out = r2(L.out + ext); left = r2(left - ext); }
-          if (left > 0.05) { out.warn.push(`Frame ${f.n}: thiếu ${left.toFixed(1)} s hình cho voice off`); const src = vis[vis.length - 1] || (R[0] && { vid: R[0], in: 0, out: 0 }); if (src) vis.push({ vid: src.vid, in: Math.max(0, r2(src.out - left)), out: r2(Math.max(src.out, left)) }); }
-        }
-        for (const x of vis) { out.clips.push({ ...x, mute: true, frame: f.n }); T = r2(T + x.out - x.in); }
-        T = r2(Math.max(T, t0));
+        // lượt 1: phần không lời của SOURCE của frame (chia đều, rồi phần còn lại)
+        const R = f.refs.filter(id => vOf(id)), vis = []; let left = D;
+        R.forEach((id, k) => { const g = grab(id, Math.min(left, left / (R.length - k))); vis.push(...g); left = r2(left - sum(g)); });
+        for (const id of R) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - sum(g)); }
+        items.push({ run: { f, R, D, vis, left } });
+        T = r2(Math.max(T + D, t0));
       }
+    }
+    // lượt 2 (sau khi mọi frame đã lấy SOURCE của mình): frame thiếu hình mượn cảnh trám, không lấy lại khúc đã dùng
+    for (const { run: r } of items) {
+      if (!r || r.left <= 0.05) continue;
+      const { f, R, D, vis } = r;
+      for (const id of pool(R)) if (r.left > 0.05) { const g = grab(id, r.left); vis.push(...g); r.left = r2(r.left - sum(g)); }
+      if (r.left < D && vis.some(x => !R.includes(x.vid))) out.warn.push(`Frame ${f.n}: hình SOURCE thiếu, lấy thêm cảnh trám`);
+      if (r.left > 0.05 && vis.length) { const L = vis[vis.length - 1], ext = Math.max(0, Math.min(r.left, (L._e != null ? L._e : L.out) - L.out)); L.out = r2(L.out + ext); r.left = r2(r.left - ext); }
+      if (r.left > 0.05) { // hết hình chưa dùng: lặp một khúc không lời (ưu tiên video không lời), báo
+        out.warn.push(`Frame ${f.n}: thiếu ${r.left.toFixed(1)} s hình cho voice off`);
+        let src = null;
+        for (const id of [...pool(R).filter(id => !talks(vOf(id))), ...R, ...pool(R).filter(id => talks(vOf(id)))]) { const sp0 = freeSpans(vOf(id), []).filter(([a, b]) => b - a >= K.MIN_VIS).sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]))[0]; if (sp0) { src = { vid: id, a: sp0[0], b: sp0[1] }; break; } }
+        if (src) while (r.left > 0.05) { const len = Math.min(src.b - src.a, r.left); vis.push({ vid: src.vid, in: src.a, out: r2(src.a + len), stretch: true }); r.left = r2(r.left - len); }
+        else { const L = vis[vis.length - 1] || (R[0] && { vid: R[0], in: 0, out: 0 }); if (L) vis.push({ vid: L.vid, in: Math.max(0, r2(L.out - r.left)), out: r2(Math.max(L.out, r.left)), stretch: true }); }
+      }
+    }
+    for (const it of items) {
+      if (it.clips) { out.clips.push(...it.clips); continue; }
+      for (const x of it.run.vis) { const c = { vid: x.vid, in: x.in, out: x.out, mute: true, frame: it.run.f.n }; if (x.stretch) c.stretch = true; out.clips.push(c); }
     }
     out.duration = T;
     const tailed = new Set(); // hình tắt tiếng lấy từ video có lời đã bị cắt đuôi (sau lời + END_PAD / EDGE cuối file)
