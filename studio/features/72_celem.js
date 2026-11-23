@@ -174,8 +174,19 @@
   function refsHTML() {
     const B = S.TL.brand || {}, hasBrand = !!(B.primary || B.accent);
     return `<div class="ce-refs" data-ce-drop>${ST.refs.map((u, i) => `<span class="ce-ref"><img src="${esc(u)}" alt="Ảnh ví dụ ${i + 1}"><button data-ce="rmref" data-i="${i}" title="Bỏ ảnh"><i class="ti ti-x"></i></button></span>`).join('')}
-      ${ST.refs.length < MAXR ? `<label class="ce-addref" title="Ảnh chụp video khác, ảnh thiết kế, logo: Claude bắt chước hình khối, bố cục, màu, kiểu chữ"><i class="ti ti-photo-plus"></i><span>${ST.refs.length ? `${ST.refs.length}/${MAXR}` : 'Ảnh ví dụ (kéo thả, dán, chọn)'}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-ce-file></label>` : ''}</div>
+      ${ST.refs.length < MAXR ? `<label class="ce-addref" title="Ảnh chụp video khác, ảnh thiết kế, logo: Claude bắt chước hình khối, bố cục, màu, kiểu chữ"><i class="ti ti-photo-plus"></i><span>${ST.refs.length ? `${ST.refs.length}/${MAXR}` : 'Ảnh ví dụ (kéo thả, dán, chọn)'}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-ce-file></label>
+      <button class="ce-addref" data-ce="shotref" title="Lấy khung video nguồn tại playhead làm ảnh ví dụ (chưa kèm chữ / đồ hoạ đã đặt)"><i class="ti ti-camera"></i><span>Chụp khung đang xem</span></button>` : ''}</div>
       ${ST.refs.length && hasBrand ? `<label class="check ce-bf"><input type="checkbox" data-ce-bf ${ST.brandFirst ? 'checked' : ''}> Màu theo thương hiệu (bỏ tick: lấy màu từ ảnh)</label>` : ''}`;
+  }
+  // S35 M243: chụp khung video nguồn tại playhead (clipFrameUrl, như coverSheet của 06_ai_suggest) → JPEG cạnh dài ≤ 1024 thêm vào ảnh ví dụ
+  async function shotRef() {
+    /* global clipAtT, srcAt, clipFrameUrl -- studio/clips.js */
+    if (ST.refs.length >= MAXR) { S.toast(`Tối đa ${MAXR} ảnh ví dụ`); return; }
+    let url = '';
+    try { const k = clipAtT(S.T); url = k ? clipFrameUrl(k.c, srcAt(k, S.T)) : ''; } catch { url = ''; }
+    if (!url) { S.toast('Tại playhead chưa có khung video để chụp'); return; }
+    try { ST.refs.push(await S.imagePayload(url, { max: 1024, type: 'image/jpeg', quality: 0.85 })); repaint(); }
+    catch { S.toast('Không đọc được khung hình (thiếu work/frames?)'); }
   }
   async function addRefs(files, into = ST.refs) {
     const imgs = [...files].filter(f => /^image\/(jpeg|png|webp)$/.test(f.type));
@@ -275,6 +286,7 @@
     const b = e.target.closest('#libbody [data-ce], #cepanel [data-ce]'); if (!b) return;
     const a = b.dataset.ce;
     if (a === 'make') return make($('#ce-ask')?.value);
+    if (a === 'shotref') return shotRef();
     if (a === 'rmref') { ST.refs.splice(+b.dataset.i, 1); return repaint(); }
     if (a === 'ex') { const t = $('#ce-ask'); if (t) { t.value = b.dataset.v; t.focus(); } return; }
     if (a === 'cancel') return cancel();
@@ -345,6 +357,7 @@
 .ce-ref { position:relative; display:inline-flex; }
 .ce-ref img { width:44px; height:44px; object-fit:cover; border-radius:var(--radius-xs); display:block; }
 .ce-ref button { position:absolute; top:-6px; right:-6px; min-height:0; width:18px; height:18px; padding:0; border-radius:50%; font-size:var(--text-2xs); }
+button.ce-addref { background:none; border:0; justify-content:flex-start; }
 .ce-addref { display:flex; align-items:center; gap:var(--space-1); flex:1; min-width:0; font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); cursor:pointer; padding:var(--space-1); }
 .ce-bf { font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
 #askbar .ce-askrefs { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1); margin-top:var(--space-1); }

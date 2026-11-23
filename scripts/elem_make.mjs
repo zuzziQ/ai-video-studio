@@ -86,7 +86,12 @@ const SCHEMA = `Spec (JSON khai báo, KHÔNG phải mã; khoá lạ, CSS tự do
     "r":<bo góc, chỉ round>,"opacity":0–1,"rot":-180–180,"shadow":{"x","y","blur","color"},"in":<hoạt ảnh của lớp>,"delay":0–3,"dur":0.1–2},
    {"k":"text","x","y","w","h","text":"chữ; {text} = chữ người dùng sửa được","font":<font>,"size":6–600,"weight":100–900,"color":<màu>,
     "align":"left|center|right","valign":"top|middle|bottom","ls":<giãn chữ>,"lh":0.7–2.5,"upper":true|false,"italic":true|false, …các khoá chung},
-   {"k":"image","src":"@logo","fit":"contain|cover", …} (chỉ logo của thương hiệu)]}
+   {"k":"image","src":"@logo","fit":"contain|cover", …} (chỉ logo của thương hiệu),
+   lớp HÌNH (S35 M243; cũng nhận fill (màu | chuyển màu), stroke, sw, dash, opacity, rot, shadow, in/delay/dur như lớp rect):
+   {"k":"ellipse"} tròn / elip theo hộp w×h · {"k":"tri"} tam giác · {"k":"poly","sides":3–12} đa giác đều · {"k":"star","points":4–12,"inner":0.2–0.9} sao (huy hiệu răng cưa = nhiều cánh, inner cao) ·
+   {"k":"arrow"} mũi tên → · {"k":"arrow2"} mũi tên 2 đầu (hai loại này chỉ có nét: dùng "stroke", "sw") · {"k":"bubble","tail":"left|right|bottom","r":<bo góc>} bong bóng thoại ·
+   {"k":"bracket"} 4 góc khung (chỉ nét) · {"k":"marker"} dải bút dạ tô nổi chữ (đặt dưới lớp chữ) · {"k":"tag"} nhãn vát góc có lỗ tròn]}
+Ảnh ví dụ có hình tròn / tam giác / sao / mũi tên / bong bóng / góc khung / dải marker thì dùng ĐÚNG lớp đó, không xấp xỉ bằng hộp (rect / round).
 Màu: "#RRGGBB", "rgba(0,0,0,.4)", tên màu, "@primary" "@accent" "@dark" "@light" "@muted" (màu thương hiệu), "$tên".
 Font: "@font" (font chữ thường của thương hiệu), "@disp" (font tiêu đề), tên họ font không ngoặc (Bungee, Montserrat, Playfair Display), "$tên".`;
 

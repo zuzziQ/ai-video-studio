@@ -27,6 +27,21 @@
     return s ? { set: s, name: v } : null;
   }
   const list = () => SETS.map(s => ({ id: s.id, label: s.label, names: s.names.slice() }));
+  // S35 M241: nhóm chức năng cho lưới icon; mỗi tên một lần (bản của bộ đăng ký trước), tên chưa có trong bảng vào "Khác"
+  const GROUPS = [
+    ['Liên lạc', 'mail chat phone bell feed link'], ['Thời gian', 'clock calendar'],
+    ['Nhà & địa điểm', 'house home building bed bath area compass pin key car'], ['Tiền & mua bán', 'money shop cup'],
+    ['Media & thiết bị', 'img vid video mic laptop play cursor cut text doc book folder'], ['Người & cảm xúc', 'user heart star moon'],
+    ['Dấu & trạng thái', 'check alert bolt spark gear chart'],
+  ].map(([title, n]) => [title, n.split(' ')]);
+  function groups(sets) {
+    const seen = new Map(), order = [];
+    for (const s of sets || []) for (const n of s.names) if (!seen.has(n)) { seen.set(n, `${s.id}:${n}`); order.push(n); }
+    const out = GROUPS.map(([title, names]) => ({ title, items: names.filter(n => seen.has(n)).map(n => ({ name: n, value: seen.get(n) })) }));
+    const known = new Set(GROUPS.flatMap(g => g[1])), rest = order.filter(n => !known.has(n));
+    out.push({ title: 'Khác', items: rest.map(n => ({ name: n, value: seen.get(n) })) });
+    return out.filter(g => g.items.length);
+  }
   const colorOf = v => {
     const c = typeof v === 'string' && v[0] === '@' && FXR ? FXR.brandTok(v, 'color') : v;
     return typeof c === 'string' && COLOR.test(c.trim()) ? c.trim() : '#FFFFFF';
@@ -53,7 +68,7 @@
     return { front: `<div class="abs"${cid} style="left:${f1(x - size / 2)}px;top:${f1(y - size / 2)}px;width:${f1(size)}px;height:${f1(size)}px;display:flex;align-items:center;justify-content:center;opacity:${r.o.toFixed(3)};${r.tr ? `transform:${r.tr};` : ''}${r.fl ? `filter:${r.fl};` : ''}${FXR ? FXR.clipCss(r) : ''}">${svg(s.icon, f1(size), color, sw)}</div>` };
   }
 
-  const api = { add, find, list, svg, icon, colorOf };
+  const api = { add, find, list, groups, svg, icon, colorOf };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof MODULES !== 'undefined') MODULES.icon = icon;
   if (root) root.ICONSET = api;

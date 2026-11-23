@@ -298,6 +298,16 @@ body[data-focus] #lib, body[data-focus] #right { display: none; }
 .fx:hover .fth { border-color: rgb(var(--color-accent-text)); box-shadow: 0 0 0 2px rgb(var(--color-accent-soft) / .5); }
 .fx small { font-size: var(--text-2xs); color: rgb(var(--color-fg-muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
 .fxg + .fxg { margin-top: var(--space-1); }
+/* S35 M239–M241: panel Graphic (chip nhóm, chọn gói), kiểu phụ đề theo dáng, danh mục Sticker */
+.gsel { width: 100%; margin-bottom: var(--space-2); }
+.gchips .chip { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gchips .chip .ti { margin-right: var(--space-050); }
+.fx .gpk { color: rgb(var(--color-fg-subtle)); opacity: .85; }
+.fxg .sect .ti { margin-right: var(--space-050); }
+.cslist button { min-width: 0; }
+.cslist .cn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.cslist .cp { flex: 0 1 auto; max-width: 38%; margin-left: var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
+.cslist + .sect, .stgrid + .sect { margin-top: var(--space-3); }
 
 /* transitions */
 .slrow { display: flex; align-items: center; gap: var(--space-3); margin: 6px 0; }

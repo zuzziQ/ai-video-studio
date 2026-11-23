@@ -2,9 +2,9 @@
 'use strict';
 
 const RAIL = [['tpl', 'ti-layout-grid', 'Mẫu'], ['media', 'ti-photo-video', 'Media'], ['audio', 'ti-music', 'Âm thanh'], ['text', 'ti-letter-t', 'Chữ'],
-  ['sticker', 'ti-mood-smile-beam', 'Sticker'], ['fx', 'ti-sparkles', 'Hiệu ứng'], ['trans', 'ti-transition-right', 'Chuyển cảnh'], ['filter', 'ti-color-filter', 'Bộ lọc'],
+  ['sticker', 'ti-mood-smile-beam', 'Sticker'], ['gfx', 'ti-layout-board', 'Graphic'], ['fx', 'ti-sparkles', 'Hiệu ứng'], ['trans', 'ti-transition-right', 'Chuyển cảnh'], ['filter', 'ti-color-filter', 'Bộ lọc'],
   ['comp', 'ti-stack-2', 'Thành phần']];
-let panel = 'media', mediaTab = 'kho', audioTab = 'music', tplCat = 'Tất cả', TEMPLATES = null, THUMBS = null, transDur = .4;
+let panel = 'media', gfxCat = '', gfxPack = '', stCat = '', mediaTab = 'kho', audioTab = 'music', tplCat = 'Tất cả', TEMPLATES = null, THUMBS = null, transDur = .4;
 const qOf = {};
 const TPL_CATS = ['Tất cả', 'Doanh nghiệp', 'BĐS', 'Khoá học', 'Review', 'Chia sẻ', 'Tin tức', 'Bán hàng', 'AI', 'Khác'];
 const STICKERS = '🔥 💯 🚀 ✨ ⭐ 🌟 💡 ❤️ 🧡 💙 💚 💜 😂 🤣 😍 🥰 🤩 🤯 😱 😎 🤔 🫣 😅 🥳 😭 😡 😴 🤑 👏 👍 👎 🙏 💪 🤝 👉 👀 🫶 👑 💎 🎉 🎯 🏆 🥇 📈 📉 💰 💸 🪙 🏠 🏡 🏢 🔑 📍 🗺️ 🛒 🛍️ 🎁 📦 🏷️ 📱 💻 🖥️ 🤖 🧠 ⚡ ✅ ❌ ⚠️ ❓ ❗ 💬 🗣️ 📣 🔔 🎬 🎵 🎤 📸 ⏰ 📅 📝 📚 🎓 ✍️ 📌 🔍 🔒 🧩 🎮 ☀️ 🌙 🌈 ☕ 🍀 🌸 🍕 🍔 🧋 ✈️ 🚗 🏖️ 💄 👗 🏋️ 🧘 🐶 🐱'.split(' ');
@@ -41,13 +41,13 @@ function openPanel(p) {
 }
 const PANEL_TITLE = Object.fromEntries(RAIL.map(r => [r[0], r[2]]));
 const EXTRA_PANELS = {}; // id -> render fn, added by features via Studio.addPanel
-const SEARCH_PH = { media: 'Tìm media / b-roll (Enter)…', audio: 'Tìm nhạc, SFX…', fx: 'Tìm hiệu ứng…', comp: 'Tìm chữ…', sticker: '', tpl: 'Tìm mẫu…', text: '', trans: 'Tìm chuyển cảnh…', filter: '' };
+const SEARCH_PH = { media: 'Tìm media / b-roll (Enter)…', audio: 'Tìm nhạc, SFX…', fx: 'Tìm hiệu ứng…', gfx: 'Tìm khối graphic…', comp: 'Tìm chữ…', sticker: '', tpl: 'Tìm mẫu…', text: '', trans: 'Tìm chuyển cảnh…', filter: '' };
 function renderPanel() {
   $('#libtitle').textContent = PANEL_TITLE[panel];
   $('#libsearch').style.display = SEARCH_PH[panel] ? '' : 'none';
   $('#search').placeholder = SEARCH_PH[panel] || '';
   $('#libact').innerHTML = '';
-  const fn = EXTRA_PANELS[panel] || { tpl: panelTemplates, media: panelMedia, audio: panelAudio, text: panelText, sticker: panelSticker, fx: panelFx, trans: panelTrans, filter: panelFilter, comp: renderComps }[panel];
+  const fn = EXTRA_PANELS[panel] || { tpl: panelTemplates, media: panelMedia, audio: panelAudio, text: panelText, sticker: panelSticker, fx: panelFx, gfx: panelGfx, trans: panelTrans, filter: panelFilter, comp: renderComps }[panel];
   fn && fn();
 }
 // The component list is refreshed often (on seek); other panels only on demand.
@@ -643,12 +643,21 @@ function addMusic(mood) { pushUndo(); TL.audio = TL.audio || {}; TL.audio.music 
 
 // ---------- Chữ ----------
 function panelText() {
-  const capStyles = [...new Set(['slate', 'tiktok', ...Object.keys((win && win.CAPTION_STYLES) || {})])];
+  // S35 M240: kiểu phụ đề xếp theo DÁNG (hộp nền, neon, báo chí…) với tên tiếng Việt, không theo tên / icon gói (Studio.fxcat.CAPS);
+  // kiểu của gói đang dùng (pack.caption) lên nhóm đầu, tên gói chỉ là chữ phụ mờ bên phải
+  const FC = window.Studio?.fxcat;
+  const capStyles = [...new Set(['slate', 'tiktok', ...Object.keys((win && win.CAPTION_STYLES) || {})])].filter(c => c && c !== 'none');
   const owner = cs => packs().find(p => p.caption === cs || p.id === cs);
+  const usePk = packs().find(p => p.id === TL?.pack), useCs = usePk?.caption && capStyles.includes(usePk.caption) ? usePk.caption : '';
+  const nameOf = c => (FC ? FC.capName(c) : ((win && win.CAPTION_LABELS || {})[c] || c));
+  const btn = c => { const o = owner(c), nm = nameOf(c); return `<button class="${(TL.caption_style ?? '') === c ? 'on' : ''}" data-cs="${esc(c)}" title="${esc(nm)}${o ? ' · gói ' + esc(o.name) : ''}"><span class="cn">${esc(nm)}</span>${o ? `<small class="cp">${esc(o.name)}</small>` : ''}</button>`; };
+  const grp = (name, ids) => ids.length ? `<div class="sect">${esc(name)} <span class="muted">${ids.length}</span></div><div class="cslist">${ids.map(btn).join('')}</div>` : '';
+  const groups = FC ? FC.CAP_GROUPS.map(g => grp(g.name, g.id === 'use' ? (useCs ? [useCs] : []) : capStyles.filter(c => c !== useCs && FC.capGroup(c) === g.id))).join('') : grp('Kiểu phụ đề', capStyles);
   $('#libbody').innerHTML = `<button class="wide primary" id="addtext" draggable="true" title="Bấm để thêm tại playhead, hoặc kéo vào khung / timeline"><i class="ti ti-plus"></i> Thêm chữ</button>
     <div class="sect">Mẫu chữ</div><div class="txgrid">${TEXT_PRESETS.map((p, i) => `<button class="tx" data-tp="${i}" draggable="true"><span data-dcss="${esc(p.css)}">${esc(p.text)}</span><small>${esc(p.name)}</small></button>`).join('')}</div>
     <div class="sect">Kiểu phụ đề <span class="muted">· cả video</span></div>
-    <div class="cslist">${[...capStyles.map(c => [c, (owner(c)?.icon || '💬') + ' ' + ((win && win.CAPTION_LABELS || {})[c] || c)]), ['', '✦ Karaoke cơ bản'], ['none', '⊘ Tắt phụ đề']].map(([v, l]) => `<button class="${(TL.caption_style ?? '') === v ? 'on' : ''}" data-cs="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+    <div class="cslist">${[['', 'Karaoke cơ bản'], ['none', 'Tắt phụ đề']].map(([v, l]) => `<button class="${(TL.caption_style ?? '') === v ? 'on' : ''}" data-cs="${esc(v)}"><span class="cn">${l}</span></button>`).join('')}</div>
+    ${groups}`;
 }
 function addText(preset, o = {}) {
   pushUndo();
@@ -665,8 +674,16 @@ function fluentUrl(ch) {
   return p ? '/cdn/gh/microsoft/fluentui-emoji@main/assets/' + encodeURI(p) : ''; // server disk cache (net_cache.mjs)
 }
 function panelSticker() {
+  // S35 M241: 10 danh mục (Studio.fxcat.STK_CATS): chip lọc + tiêu đề nhóm khi chọn Tất cả; mỗi emoji vẫn là một nút data-st
+  const FC = window.Studio?.fxcat;
+  const cell = ch => { const u = fluentUrl(ch); return `<button data-st="${ch}" title="${ch}" draggable="true">${u ? `<img loading="lazy" src="${u}" alt="${ch}" draggable="false">` : `<span>${ch}</span>`}</button>`; };
+  const cats = FC ? FC.STK_CATS.map(c => ({ ...c, list: STICKERS.filter(ch => FC.stkCat(ch) === c.id) })).filter(c => c.list.length) : [{ id: '', name: 'Emoji', list: STICKERS }];
+  if (stCat && !cats.some(c => c.id === stCat)) stCat = '';
+  const chip = (id, label, k) => `<button class="chip ${stCat === id ? 'on' : ''}" data-scat="${id}" title="${esc(label)}">${esc(label)} <span>${k}</span></button>`;
+  const shown = cats.filter(c => !stCat || c.id === stCat);
   $('#libbody').innerHTML = `<div class="help">Emoji 3D bật lên tại playhead. ${tip('Kéo vào khung để đặt đúng chỗ, hoặc vào timeline để chọn lúc hiện.')}</div>
-    <div class="stgrid">${STICKERS.map(ch => { const u = fluentUrl(ch); return `<button data-st="${ch}" title="${ch}" draggable="true">${u ? `<img loading="lazy" src="${u}" alt="${ch}" draggable="false">` : `<span>${ch}</span>`}</button>`; }).join('')}</div>`;
+    ${cats.length > 1 ? `<div class="chips gchips">${chip('', 'Tất cả', STICKERS.length)}${cats.map(c => chip(c.id, c.name, c.list.length)).join('')}</div>` : ''}
+    ${shown.map(c => `${!stCat && cats.length > 1 ? `<div class="sect">${esc(c.name)} <span class="muted">${c.list.length}</span></div>` : ''}<div class="stgrid">${c.list.map(cell).join('')}</div>`).join('')}`;
 }
 function addSticker(ch, o = {}) {
   pushUndo();
@@ -676,19 +693,40 @@ function addSticker(ch, o = {}) {
 }
 
 // ---------- Hiệu ứng (every pack item) ----------
-async function loadThumbs() { try { const r = await fetch('/studio/thumbs/index.json'); THUMBS = r.ok ? await r.json() : {}; } catch { THUMBS = {}; } if (panel === 'fx') renderPanel(); }
+async function loadThumbs() { try { const r = await fetch('/studio/thumbs/index.json'); THUMBS = r.ok ? await r.json() : {}; } catch { THUMBS = {}; } if (panel === 'fx' || panel === 'gfx') renderPanel(); }
+// S35 M239: panel Hiệu ứng chỉ còn hiệu ứng khung hình (track Hiệu ứng, 81_fxtrack.js); khối của gói sang panel Graphic bên dưới
 function panelFx() {
-  const q = query.toLowerCase();
+  const h = window.Studio?.fxtrack?.panelHtml(query.toLowerCase()) || '';
+  $('#libbody').innerHTML = h || empty('ti-search-off', 'Không tìm thấy hiệu ứng', '');
+}
+// S35 M239: panel Graphic = mọi khối của các gói chia theo chức năng (Studio.fxcat, 91_fxcat.core.js), không theo gói; chọn gói để lọc
+const normQ = x => String(x || '').toLocaleLowerCase('vi').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+function panelGfx() {
+  const q = normQ(query), FC = window.Studio?.fxcat, PK = packs();
+  if (!PK.length || !FC) { $('#libbody').innerHTML = '<div class="loading"><i class="ti ti-loader-2 spin"></i> Đang nạp engine…</div>'; return; }
   const has = k => THUMBS && (Array.isArray(THUMBS.items) ? THUMBS.items.some(x => x.key === k) : THUMBS[k]);
-  const groups = packs().map((p, i) => {
-    const items = p.items.map((it, j) => ({ it, j })).filter(({ it }) => !q || (it.label + ' ' + it.type + ' ' + p.name).toLowerCase().includes(q));
-    if (!items.length) return '';
-    return `<div class="fxg"><div class="sect">${esc(p.icon || '')} ${esc(p.name)} <span class="muted">${items.length}</span></div><div class="fxgrid">${items.map(({ it, j }) => {
-      const k = `${p.id}__${j}`;
-      return `<button class="fx" data-fx="${i}:${j}" draggable="true" title="${esc(it.label)} · ${esc(it.type)}"><span class="fth ${DW > DH ? 'h' : ''}">${has(k) ? `<img loading="lazy" src="/studio/thumbs/${k}.jpg" onerror="this.remove()" draggable="false">` : ''}<em>${esc(p.icon || '✦')}</em></span><small>${esc(it.label)}</small></button>`;
-    }).join('')}</div></div>`;
-  }).join('');
-  $('#libbody').innerHTML = (window.Studio?.fxtrack?.panelHtml(q) || '') + (packs().length ? '' : '<div class="loading"><i class="ti ti-loader-2 spin"></i> Đang nạp engine…</div>') + (groups || (packs().length ? empty('ti-search-off', 'Không tìm thấy hiệu ứng', '') : ''));
+  if (gfxPack && !PK.some(p => p.id === gfxPack)) gfxPack = '';
+  const cur = PK.findIndex(p => p.id === TL?.pack);
+  const order = PK.map((p, i) => i).sort((a, b) => (b === cur) - (a === cur) || a - b); // gói đang dùng lên đầu
+  const rows = [];
+  for (const i of order) {
+    const p = PK[i]; if (gfxPack && p.id !== gfxPack) continue;
+    p.items.forEach((it, j) => { if (!q || normQ(`${it.label} ${it.type} ${p.name}`).includes(q)) rows.push({ p, i, it, j, c: FC.catOf(p, it) }); });
+  }
+  const n = id => rows.filter(r => r.c === id).length, total = rows.length;
+  const cats = FC.CATS.filter(c => n(c.id));
+  if (gfxCat && !cats.some(c => c.id === gfxCat)) gfxCat = '';
+  const chip = (id, label, k, ic) => `<button class="chip ${gfxCat === id ? 'on' : ''}" data-gcat="${id}" title="${esc(label)}">${ic ? `<i class="ti ${ic}"></i>` : ''}${esc(label)} <span>${k}</span></button>`;
+  const card = r => {
+    const k = `${r.p.id}__${r.j}`;
+    return `<button class="fx" data-fx="${r.i}:${r.j}" draggable="true" title="${esc(r.it.label)} · ${esc(r.it.type)} · ${esc(r.p.name)}"><span class="fth ${DW > DH ? 'h' : ''}">${has(k) ? `<img loading="lazy" src="/studio/thumbs/${k}.jpg" onerror="this.remove()" draggable="false">` : ''}<em>${esc(r.p.icon || '✦')}</em></span><small>${esc(r.it.label)}</small>${gfxPack ? '' : `<small class="gpk">${esc(r.p.name)}</small>`}</button>`;
+  };
+  const shown = cats.filter(c => !gfxCat || c.id === gfxCat);
+  const groups = shown.map(c => `<div class="fxg"><div class="sect"><i class="ti ${c.icon}"></i> ${esc(c.name)} <span class="muted">${n(c.id)}</span></div><div class="fxgrid">${rows.filter(r => r.c === c.id).map(card).join('')}</div></div>`).join('');
+  $('#libbody').innerHTML = `<select class="gsel" data-gpack title="Lọc theo gói">
+      <option value="">Gói: Tất cả</option>${order.map(i => `<option value="${esc(PK[i].id)}" ${PK[i].id === gfxPack ? 'selected' : ''}>${esc((PK[i].icon || '') + ' ' + PK[i].name)}${i === cur ? ' (đang dùng)' : ''}</option>`).join('')}</select>
+    <div class="chips gchips">${chip('', 'Tất cả', total)}${cats.map(c => chip(c.id, c.name, n(c.id), c.icon)).join('')}</div>
+    ${groups || empty('ti-search-off', 'Không tìm thấy khối graphic', 'Thử bỏ lọc gói hoặc đổi từ khoá.')}`;
 }
 // Pack demo items point at sample files (broll/01.jpg, ui/…png) most projects don't have → use the project's own images instead.
 const DEMO_MEDIA = /^(broll|ui)\/[\w.-]+\.(jpe?g|png|webp)$/i;
@@ -757,6 +795,8 @@ $('#libbody').addEventListener('click', async e => {
     if (e.detail < 2) Studio.libDetail.pick(b[0], b[1]);
     return;
   }
+  if ((b = q('[data-gcat]'))) { gfxCat = b.dataset.gcat; return renderPanel(); } // S35 M239: chip nhóm của panel Graphic
+  if ((b = q('[data-scat]'))) { stCat = b.dataset.scat; return renderPanel(); } // S35 M241: chip danh mục Sticker
   if ((b = q('[data-cat]'))) { tplCat = b.dataset.cat; return renderPanel(); }
   if ((b = q('[data-use]'))) { const tp = TEMPLATES.find(x => x.id === b.dataset.use); if (tp) applyTemplate(tp); return; }
   if ((b = q('[data-mtab]'))) { mediaTab = b.dataset.mtab; return renderPanel(); }
@@ -777,6 +817,7 @@ $('#libbody').addEventListener('click', async e => {
   if (q('[data-trall]')) return libAct('trans', sel?.obj.transition?.type || 'fade', 'all');
   if (q('[data-flall]')) { const k = sel?.kind === 'clip' ? clipLayout()[sel.idx] : clipAtT(T); setFilter(0, k?.c.filter?.preset || '', true); return toast('Đã áp dụng cho mọi clip'); }
 });
+$('#libbody').addEventListener('change', e => { if (e.target.dataset.gpack != null) { gfxPack = e.target.value; renderPanel(); } }); // S35 M239: chọn gói trong panel Graphic
 $('#libbody').addEventListener('input', e => {
   if (e.target.dataset.transdur != null) {
     transDur = +e.target.value; $('#tdv').textContent = transDur.toFixed(2) + 's';
