@@ -425,6 +425,7 @@ function panelMedia() {
   const q = query.toLowerCase(), list = MEDIA.filter(m => !q || m.name.toLowerCase().includes(q));
   const groups = SRC_PREFIX.map(([p, l, ic]) => [l, ic, list.filter(m => srcOf(m.name)[0] === p)]).filter(g => g[2].length);
   $('#libbody').innerHTML = seg + `<label class="upl"><i class="ti ti-cloud-upload"></i><span><b>Nhập media</b><small>Ảnh, video, nhạc · hoặc kéo thả vào cửa sổ</small></span><input type="file" id="upl" multiple hidden accept="image/*,video/*,audio/*"></label>
+    ${window.Studio?.mergeTakes && MEDIA.filter(m => m.kind === 'video' && m.seq).length >= 2 ? `<button class="mini" data-mt-open title="Sắp thứ tự các video quay, bỏ take nói lại, dựng track chính (S41 M266)"><i class="ti ti-stack-2"></i> Ghép ${MEDIA.filter(m => m.kind === 'video' && m.seq).length} video thành track chính</button>` : ''}
     ${groups.map(([l, ic, ms]) => `<div class="mgh"><i class="ti ${ic}"></i>${l}<span>${ms.length}</span></div><div class="mgrid">${ms.map(mediaCell).join('')}</div>`).join('')}
     ${MEDIA.length ? (groups.length ? '' : empty('ti-filter-off', 'Không có file phù hợp', 'Xoá ô tìm.')) : empty('ti-photo-plus', 'Chưa có media', 'Nhập ảnh hoặc video, hoặc chèn từ tab Kho. Bấm vào một file để thêm vào track chính tại playhead.')}`;
   $('#upl').onchange = e => uploadFiles([...e.target.files]);

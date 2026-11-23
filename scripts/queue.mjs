@@ -103,6 +103,9 @@ export const KINDS = {
   // S40 M262: gói After Effects / Premiere (scripts/export_ae_job.mjs → export_ae.mjs, export_premiere.mjs): input = thư mục dự án,
   // opts.targets ['ae','premiere'], opts.bake false = không dựng cảnh baked; ghi <dự án>/out/<slug>_ae/. Bake chạy Chrome + ffmpeg: huỷ qua killTree
   export_ae: { name: 'Xuất gói After Effects / Premiere', script: 'export_ae_job.mjs' },
+  // S41 M266: ghép nhiều video quay (scripts/merge_takes.mjs): input = thư mục dự án, danh sách video ở .studio/merge/input.json;
+  // opts.ai false = không hỏi Claude; chỉ ghi .studio/merge/plan.json, Studio dựng track chính (một bước hoàn tác)
+  merge_takes: { name: 'Ghép cảnh quay', script: 'merge_takes.mjs' },
 };
 // own keys only: KINDS['constructor'] / KINDS['toString'] are inherited functions, not job kinds
 export const isKind = kind => typeof kind === 'string' && Object.hasOwn(KINDS, kind);
@@ -173,6 +176,7 @@ export function argsFor(it) {
   else if (k === 'beats') { A.push(it.input); if (typeof o.file === 'string' && o.file) A.push('--file', o.file); else if (typeof o.mood === 'string' && o.mood) A.push('--mood', o.mood); }
   else if (k === 'bake') { A.push(it.input); if (o.spec && typeof o.spec === 'object') A.push('--spec', JSON.stringify(o.spec)); } // bake_job.mjs tự kiểm lại spec
   else if (k === 'export_ae') { A.push(it.input, '--targets', (Array.isArray(o.targets) ? o.targets : ['ae']).filter(t => t === 'ae' || t === 'premiere').join(',') || 'ae'); if (o.bake === false) A.push('--no-bake'); } // export_ae_job.mjs lọc lại
+  else if (k === 'merge_takes') { A.push(it.input); if (o.ai === false) A.push('--no-ai'); if (['small', 'medium', 'large-v3-turbo', 'large-v3'].includes(o.model)) A.push('--model', o.model); }
   else if (k === 'script_draft') A.push(it.input); // mọi tham số (kịch bản, thương hiệu, khổ, tốc độ đọc) nằm trong draft.json của thư mục nháp
   else if (k === 'publish') { A.push(o.action || 'youtube-upload', it.input); if (o.meta) A.push('--meta', o.meta); if (o.schedule) A.push('--schedule', o.schedule); }
   if (Array.isArray(o.args)) A.push(...o.args.map(String));
