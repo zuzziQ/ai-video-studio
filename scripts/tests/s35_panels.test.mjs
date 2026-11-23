@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const C = req('../../studio/features/91_fxcat.core.js');
@@ -79,7 +80,7 @@ test('M240: mọi id kiểu phụ đề có tên tiếng Việt theo dáng, nhó
 });
 
 test('M241: 10 danh mục Sticker phủ đủ emoji của library.js, mỗi emoji đúng một danh mục', () => {
-  const src = fs.readFileSync(new URL('../../studio/library.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/library.js', import.meta.url));
   const STICKERS = src.match(/const STICKERS = '([^']+)'/)[1].split(' ');
   assert.ok(STICKERS.length >= 106);
   assert.equal(C.STK_CATS.length, 10);

@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { applyDeterministic } from '../ai_qc.mjs';
 import frames from '../../studio/routes/63_frames.mjs';
+import { readSrc } from './_src.mjs';
 
 test('M63 L1: QC "nhạc quá nhỏ" tự tăng gain nhạc, "nhạc át giọng" vẫn hạ', () => {
   const tl = { width: 1080, height: 1920, duration: 20, scenes: [], audio: { music: [{ t0: 0, t1: 20, mood: 'tech', gain: -18 }] } };
@@ -16,7 +17,7 @@ test('M63 L1: QC "nhạc quá nhỏ" tự tăng gain nhạc, "nhạc át giọng
   assert.deepEqual([...fixed][0].fix, { op: 'gain', db: 8.2 });
   fixed = applyDeterministic(tl, [], [{ t: 0, kind: 'music_masking', severity: 'med', target: 'music', need_db: 4 }], P, new Set());
   assert.equal(tl.audio.music[0].gain, -13.8);
-  const src = fs.readFileSync(new URL('../ai_qc.mjs', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../ai_qc.mjs', import.meta.url));
   assert.match(src, /music_vs_voice_db < -30/, 'audioPass phải báo music_quiet khi nhạc thấp hơn giọng > 30 dB');
 });
 

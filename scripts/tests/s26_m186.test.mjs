@@ -6,10 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const J = createRequire(import.meta.url)(path.join(ROOT, 'studio/features/05_jobs.core.js'));
-const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const read = p => readSrc(path.join(ROOT, p));
 
 const MOVED = ['12_workspace', '17_longform', '25_transcribe', '27_tplfit', '30_audio', '40_reframe', '57_clipset', '61_mask', '62_broll', '80_autofill', '90_app'];
 // loại việc có màn theo dõi riêng: khay không nhận lại

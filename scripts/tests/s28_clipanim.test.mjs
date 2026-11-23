@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
 const AC = req('../../studio/features/75_ask.core.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 
 // ---- bản chép đông cứng của engine/engine.js trước M204 (đừng sửa: đây là "hình cũ") ----
 const OLD_CLIPLAYER = "function clipLayer(c, srcT, t, extraFilter = '', style = '') {\n  const rf = reframeCss(c, srcT);\n  const tr = `${c.flip ? 'scaleX(-1) ' : ''}scale(${c.zoom || 1})`;\n  const img = `<img src=\"${url(srcFrame(c, srcT))}\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:${c.fit === 'contain' || c.fit === 'blurfill' ? 'contain' : 'cover'};\n    transform:${tr};${rf || `transform-origin:${c.ox ?? 50}% ${c.oy ?? 45}%`};filter:${gradeBase(t)} ${extraFilter}\">`;\n  const bg = c.fit === 'blurfill' ? `<img src=\"${url(srcFrame(c, srcT))}\" style=\"position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(30px) brightness(.7)\">` : '';\n  // Background replace: person cutout (clip.cutouts) over blur / colour / image / nothing; frames without a cutout show the plain frame.\n  if (c.cutouts && c.bg?.type) {\n    const b = c.bg, raw = url(srcFrame(c, srcT)), fit = c.fit === 'contain' || c.fit === 'blurfill' ? 'contain' : 'cover';\n    const under = b.type === 'blur' ? `<img src=\"${raw}\" style=\"position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(${b.blur ?? 26}px) brightness(${b.dim ?? .8})\">`\n      : b.type === 'color' ? `<div class=\"full\" style=\"background:${b.color || '#151515'}\"></div>`\n      : b.type === 'image' && b.src ? `<img src=\"${media(b.src, t)}\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:cover\">` : '';\n    const cut = `<img src=\"${url(srcFrame(c, srcT, true))}\" onerror=\"this.onerror=null;this.src='${raw}'\" style=\"position:absolute;inset:0;width:100%;height:100%;object-fit:${fit};\n      transform:${tr};${rf || `transform-origin:${c.ox ?? 50}% ${c.oy ?? 45}%`};filter:${gradeBase(t)} ${extraFilter}\">`;\n    return `<div class=\"full\" style=\"overflow:hidden;${style}${maskCss(c.mask)}\">${under}${cut}</div>`;\n  }\n  const inner = `<div class=\"full\" style=\"overflow:hidden;${style}${maskCss(c.mask)}\">${bg}${img}</div>`;\n  return c.mask?.bg ? `<div class=\"full\"><div class=\"full\" style=\"background:${c.mask.bg}\"></div>${inner}</div>` : inner;\n}\n";

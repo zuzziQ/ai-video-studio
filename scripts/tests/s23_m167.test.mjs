@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const L = req('../../studio/features/76_layout.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('frameOf: hai khổ soạn, dự án khổ lạ đánh dấu legacy và có cỡ đổi', () => {
   assert.deepEqual(L.CREATE_ASPECTS, ['9:16', '16:9']);

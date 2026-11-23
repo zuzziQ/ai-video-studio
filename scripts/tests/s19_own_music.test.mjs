@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'avs-mus-')));
@@ -20,7 +21,7 @@ const put = (rel, data = 'x') => { const f = path.join(KHO, ...rel.split('/')); 
 fs.mkdirSync(KHO, { recursive: true }); fs.writeFileSync(path.join(KHO, '.kho.json'), JSON.stringify({ version: 1, brand: '', title: 'Thử' }));
 put('Nhac/b bai hai.mp3', 'b'); put('Nhac/a bai mot.mp3', 'a'); put('Nguon/loi doc.m4a', 'v');
 const proj = name => { const d = path.join(KHO, 'Du an', name); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, 'timeline.json'), JSON.stringify({ duration: 10, scenes: [] })); return d; };
-const read = f => fs.readFileSync(path.join(SKILL, f), 'utf8');
+const read = f => readSrc(path.join(SKILL, f));
 
 test('isKhoMusic', () => {
   assert.deepEqual(['kho', 'kho:Nhac/a.mp3', 'kho:', 'tech', 'auto', null].map(K.isKhoMusic), [true, true, false, false, false, false]);

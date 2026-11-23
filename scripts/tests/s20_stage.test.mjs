@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const C = createRequire(import.meta.url)('../../studio/features/09_stage.core.js');
 const c = { x: 100, y: 100 };
@@ -54,7 +55,7 @@ test('cuộn timeline tới khối: đã thấy thì không cuộn, khuất ph�
 });
 
 test('studio.js nối các phần: bấm đúp gọi sửa tại chỗ, có tay nắm xoay, viền rê chuột', () => {
-  const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/studio.js', import.meta.url));
   for (const s of ['StageCore.canEditText', 'StageCore.editStyle', 'data-h="rot"', 'StageCore.rotFromDrag', 'class="hoverbox"', 'StageCore.revealDelta'])
     assert.ok(src.includes(s), `studio.js thiếu ${s}`);
 });

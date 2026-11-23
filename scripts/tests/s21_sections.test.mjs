@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const C = createRequire(import.meta.url)('../../studio/features/68_sections.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('tab cũ [key, label, html] thành mục theo đúng thứ tự, bỏ phần tử hỏng, khoá trùng có hậu tố', () => {
   const s = C.normalize([['basic', 'Cơ bản', '<a>'], null, ['', 'x', ''], ['pos', 'Vị trí', '<b>'], ['kf', 'Keyframe', '<k>'], ['basic', 'Cơ bản', '<c>']]);

@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
 const AC = req('../../studio/features/75_ask.core.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 
 // ---- bản chép đông cứng trước M208 (đừng sửa: đây là "hình cũ") ----
 const OLD_LUT = FX.lutCss();

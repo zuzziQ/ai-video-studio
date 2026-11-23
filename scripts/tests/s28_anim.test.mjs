@@ -7,13 +7,14 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
 const SH = req('../../engine/shape.js');
 const CE = req('../../engine/celem.js');
 const AC = req('../../studio/features/75_ask.core.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 
 // ---- môi trường engine tối thiểu để chạy engine/vertical.js trong vm ----
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

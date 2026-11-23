@@ -4,8 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 const SC = createRequire(import.meta.url)('../../studio/features/02_score.core.js');
 const tl = { duration: 12, pack: 'slate', scenes: [{ type: 'text', t0: 0, t1: 2, _ai: true }], audio: { music: [], sfx: [] } };
 const item = script => SC.score({ tl, caps: 3, script }).steps.build.items.find(i => i.id === 'script');

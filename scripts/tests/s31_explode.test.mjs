@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const X = req('../../engine/explode.js');
@@ -137,7 +138,7 @@ test('nhóm rã đi qua GroupCore.remapGroups thành id mới không trùng', ()
 test('phủ được ≥ 40 / 505 scene của 88 mẫu', () => {
   let n = 0, ok = 0;
   for (const f of fs.readdirSync(path.join(ROOT, 'templates')).filter(f => f.endsWith('.json'))) {
-    const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', f), 'utf8'));
+    const j = JSON.parse(readSrc(path.join(ROOT, 'templates', f)));
     // mẫu bản 2 (M219): các phần đã rã (xpl) của một nhóm tính là một scene module gốc đã phủ
     const done = new Set();
     for (const s of j.scenes || []) {

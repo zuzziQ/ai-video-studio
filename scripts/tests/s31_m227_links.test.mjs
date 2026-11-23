@@ -15,13 +15,14 @@ import { targetsOf, explodeRecipeTl } from '../batch.mjs';
 import { toTemplate } from '../script_draft.mjs';
 import { applyPlan } from '../ai_edit.mjs';
 import { loadApply } from './s31_tplv2.lib.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const req = createRequire(import.meta.url);
 const TplFitCore = req('../../studio/features/27_tplfit.core.js');
 const SaveCore = req('../../studio/features/90_tplsave.core.js');
 const CELEM = req('../../engine/celem.js');
-const tpl = id => JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', id + '.json'), 'utf8'));
+const tpl = id => JSON.parse(readSrc(path.join(ROOT, 'templates', id + '.json')));
 const clone = o => JSON.parse(JSON.stringify(o));
 
 // một celem thật của mẫu bản 2 có lớp chữ '{text}'
@@ -38,7 +39,7 @@ test('1. textSlots của celem: chỉ s.text và chữ thật trong lớp text, 
   for (const t of textSlots(s)) assert.ok(!/\{text\}|^@|^rgba/.test(t.ex), `ô rác ${t.ex}`);
   // mọi celem của mọi mẫu bản 2: không ô nào ngoài text
   for (const f of fs.readdirSync(path.join(ROOT, 'templates')).filter(f => f.endsWith('.json') && f !== 'index.json')) {
-    const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'templates', f), 'utf8'));
+    const d = JSON.parse(readSrc(path.join(ROOT, 'templates', f)));
     for (const c of (d.scenes || []).filter(x => x && x.type === 'celem'))
       for (const t of textSlots(c)) assert.ok(t.path.join('.') === 'text' || /^spec\.layers\.\d+\.text$/.test(t.path.join('.')), `${f}: ${t.path.join('.')}`);
   }
@@ -90,7 +91,7 @@ test('3. hàng loạt: graphic recipe rã thành nhóm element như Studio / aut
   assert.ok(parts.length >= 2 && parts.every(s => s._recipe && s.grp === parts[0].grp && s.grp));
   assert.equal(tl.scenes.filter(s => s._tpl).length, 1, 'scene của mẫu không rã lại');
   assert.equal(explodeRecipeTl({ scenes: [{ type: 'kinetic_hook', t0: 1, t1: 5, text: 'a', _recipe: true }] }, { use_recipe: false }), 0);
-  assert.match(fs.readFileSync(path.join(ROOT, 'scripts', 'batch.mjs'), 'utf8'), /applyInEngine\([^\n]+\n\s+explodeRecipeTl\(tl, tpl\)/);
+  assert.match(readSrc(path.join(ROOT, 'scripts', 'batch.mjs')), /applyInEngine\([^\n]+\n\s+explodeRecipeTl\(tl, tpl\)/);
 });
 
 test('4. lưu thành mẫu: bỏ cờ máy, giữ nhóm, v: 2; áp sang dự án mới rồi AI dựng giúp không xoá cảnh mẫu', () => {
@@ -126,7 +127,7 @@ test('4. lưu thành mẫu: bỏ cờ máy, giữ nhóm, v: 2; áp sang dự án
   for (const s of t.scenes) { assert.ok(!('_ai' in s) && !('_sheet' in s) && !('_auto' in s) && !('cid' in s)); assert.ok(s._script); }
   assert.equal(t.v, 2);
   // Studio dùng cùng lõi
-  const lib = fs.readFileSync(path.join(ROOT, 'studio', 'library.js'), 'utf8');
+  const lib = readSrc(path.join(ROOT, 'studio', 'library.js'));
   assert.match(lib, /TplSaveCore/); assert.match(lib, /SC\.finish\(tpl\)/);
 });
 
@@ -141,14 +142,14 @@ test('5. tpl_v2 --user quét templates/user/, báo rõ gói u_* chưa có bộ c
 });
 
 test('6. thay cảnh từ chi tiết thư viện giữ grp / grp_name của cảnh cũ', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'studio', 'features', '69_libdetail.js'), 'utf8');
+  const src = readSrc(path.join(ROOT, 'studio', 'features', '69_libdetail.js'));
   const i = src.indexOf("if (d.replace === 'scene')"), body = src.slice(i, src.indexOf('S.TL.scenes[i] = s', i));
   assert.match(body, /\['grp', 'grp_name'\]/);
 });
 
 test('1b. trình duyệt: TplFitCore lấy CELEM từ iframe #frame (thử tay M227: bản vá hỏng lọt khi chỉ tìm biến win)', async () => {
   const vm = await import('node:vm');
-  const src = fs.readFileSync(path.join(ROOT, 'studio', 'features', '27_tplfit.core.js'), 'utf8');
+  const src = readSrc(path.join(ROOT, 'studio', 'features', '27_tplfit.core.js'));
   const frame = { contentWindow: { CELEM } }, window = { document: { getElementById: id => (id === 'frame' ? frame : null) } };
   vm.runInNewContext(src, { window, globalThis: window, JSON, Math, Number, Array, Object, Set, Map, String });
   const C = window.TplFitCore;

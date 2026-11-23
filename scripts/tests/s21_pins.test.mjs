@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const P = createRequire(import.meta.url)('../../studio/features/73_pins.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 const comps = [
   { cid: 's0', kind: 'scene', t0: 2, t1: 5, label: 'Tiêu đề', obj: { cid: 's0', note: 'to hơn', note_at: { x: 100, y: 200, t: 3 } } },

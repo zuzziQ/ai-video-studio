@@ -3,8 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
-const src = fs.readFileSync(new URL('../../studio/features/02_onboarding.js', import.meta.url), 'utf8');
+const src = readSrc(new URL('../../studio/features/02_onboarding.js', import.meta.url));
 const a = src.indexOf('// <pure:onbkit>'), b = src.indexOf('// </pure:onbkit>');
 assert.ok(a > 0 && b > a, 'thiếu khối pure:onbkit');
 const ctx = {}; vm.runInNewContext(`${src.slice(a, b)};this.api = { BRAND_EXTRA, kitExtra, fontLabel, fontValue };`, ctx);

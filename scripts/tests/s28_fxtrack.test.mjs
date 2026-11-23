@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
 const FT = req('../../studio/features/81_fxtrack.core.js');
 const AC = req('../../studio/features/75_ask.core.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 
 // ---- bản chép đông cứng của engine/engine.js trước M206 (đừng sửa: đây là "hình cũ") ----
 const OLD = `const FX_DUR = { shake: .35, punch: .25, zoom_in: .6, whip: .3, blur_in: .35, glitch: .3, flash: .25, rgb: .3, push: 2, mono: 1.5 };

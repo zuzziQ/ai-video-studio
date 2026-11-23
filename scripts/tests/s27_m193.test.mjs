@@ -5,14 +5,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
+import { readSrc } from './_src.mjs';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-s27-m193-'));
 process.env.AVS_HOME = TMP;
 after(() => fs.rmSync(TMP, { recursive: true, force: true }));
 const D = await import('../script_doc.mjs');
 const B = await import('../script_build.mjs');
-const SFX = JSON.parse(fs.readFileSync(new URL('../../assets/sfx/catalog.json', import.meta.url), 'utf8'));
-const MOODS = [...new Set(JSON.parse(fs.readFileSync(new URL('../../assets/music/catalog.json', import.meta.url), 'utf8')).map(x => x.mood))];
+const SFX = JSON.parse(readSrc(new URL('../../assets/sfx/catalog.json', import.meta.url)));
+const MOODS = [...new Set(JSON.parse(readSrc(new URL('../../assets/music/catalog.json', import.meta.url))).map(x => x.mood))];
 
 const SCRIPT = `[MOOD: hồi hộp]
 [HOOK] Bạn có biết [cười] 90% người mua nhà bị hớ?

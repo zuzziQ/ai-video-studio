@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const C = createRequire(import.meta.url)('../../engine/celem.js');
@@ -148,7 +149,7 @@ test('route 72_celem: dựng 3 phương án qua mô hình giả, lưu thư việ
 });
 
 test('nối Studio: engine nạp celem.js, tab Claude có việc elem_create ở phạm vi video, khung chọn dùng card', () => {
-  assert.match(fs.readFileSync(path.join(ROOT, 'engine/index.html'), 'utf8'), /<script src="celem.js"><\/script>/);
+  assert.match(readSrc(path.join(ROOT, 'engine/index.html')), /<script src="celem.js"><\/script>/);
   const AC = createRequire(import.meta.url)('../../studio/features/75_ask.core.js');
   const ids = AC.actionsOf(AC.scopeOf({ step: 'build' })).map(a => a.id);
   assert.ok(ids.includes('elem_create'));

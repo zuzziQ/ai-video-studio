@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { pathToFileURL } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'avs-m133-')));
 const HOME = path.join(TMP, 'home'), USER = path.join(TMP, 'user');
@@ -136,7 +137,7 @@ test('route trang Thương hiệu: /api/brands/styles, /api/brands/style save|re
 });
 
 test('autopilot: --brand chọn phong cách của thương hiệu; --profile cũ vẫn nhận', async () => {
-  const src = fs.readFileSync(path.resolve(import.meta.dirname, '..', 'autopilot.mjs'), 'utf8');
+  const src = readSrc(path.resolve(import.meta.dirname, '..', 'autopilot.mjs'));
   assert.match(src, /const styleRef = typeof brandArg === 'string' \? \(brandArg && brandArg !== '__none' \? brandArg : 'chung'\) : profId;/);
   assert.match(src, /getProfile\(styleRef \|\| st\?\.profile\)/);
   assert.equal(P.getProfile('bep-2').id, 'bep-ngon');

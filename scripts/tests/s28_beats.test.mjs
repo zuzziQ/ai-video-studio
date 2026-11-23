@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-beats-m210-'));
 process.env.AVS_HOME = HOME;
@@ -205,7 +206,7 @@ test('Hỏi Claude: việc fx_beats trong phạm vi video / đoạn, áp bằng 
 
 test('Hỏi Claude: fx_add tìm được lõi track Hiệu ứng khi nạp TRƯỚC 81_fxtrack.core.js (thứ tự nạp của trình duyệt)', async () => {
   const vm = await import('node:vm');
-  const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  const read = f => readSrc(new URL('../../' + f, import.meta.url));
   const win = {}; win.window = win; vm.createContext(win);
   for (const f of ['engine/fx_registry.js', 'studio/features/75_ask.core.js', 'studio/features/81_fxtrack.core.js']) vm.runInContext(read(f), win, { filename: f });
   assert.ok(win.AskCore && win.FxTrackCore, 'nạp được hai lõi');
@@ -230,7 +231,7 @@ test('AI dựng: beat_fx của Claude thành khối _ai theo phách mạnh; dự
   assert.ok(E.validate({ pack: 'basic', scenes: [], beat_fx: { type: 'vignette' } }, ctx(tl0())).dropped.some(d => /theo nhịp/.test(d)));
 
   // server và client (20_ai.js) áp như nhau; dựng lại không nhân đôi, khối nhấn của người dùng giữ
-  const src = fs.readFileSync(new URL('../../studio/features/20_ai.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/features/20_ai.js', import.meta.url));
   const a = src.indexOf('  const userM = m =>'), b = src.indexOf('  // S13 · M104: what the placement step did');
   const client = (tl, cs, p) => new Function('S', 'TL', 'CAP', src.slice(a, b) + '\n;applyPlan(JSON.parse(JSON.stringify(arguments[3])), { noUndo: true }); return CAP;')({ pushUndo() {}, changed() {} }, tl, cs, p);
   const sTl = tl0(), cTl = tl0();

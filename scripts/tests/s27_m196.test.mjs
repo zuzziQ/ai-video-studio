@@ -10,6 +10,7 @@ import { parseScript, writeScript, alignScript } from '../script_doc.mjs';
 import { brokenShape, offscriptCuts, alignTakes, pickTakes, takesToClips, frameFor, takeScore, takeHash, projectTakes, readTakesPlan, clipsKey, PAD } from '../script_takes.mjs';
 import { KINDS, isKind, argsFor } from '../queue.mjs';
 import { rippleCut } from '../ripple.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // lời nói giả: mỗi từ .3 s, nghỉ .1 s; `gap` chèn trước câu
@@ -152,15 +153,15 @@ test('job script_takes (CLI) trên dự án 2 take có lời đã nhận dạng 
 });
 
 test('Studio: route + feature A-roll, không chọn sẵn đoạn cắt, không panel mới, Tự lái không chạy', () => {
-  const route = fs.readFileSync(path.join(ROOT, 'studio', 'routes', '24_aroll.mjs'), 'utf8');
-  const feat = fs.readFileSync(path.join(ROOT, 'studio', 'features', '24_aroll.js'), 'utf8');
-  const ai = fs.readFileSync(path.join(ROOT, 'studio', 'features', '20_ai.js'), 'utf8');
+  const route = readSrc(path.join(ROOT, 'studio', 'routes', '24_aroll.mjs'));
+  const feat = readSrc(path.join(ROOT, 'studio', 'features', '24_aroll.js'));
+  const ai = readSrc(path.join(ROOT, 'studio', 'features', '20_ai.js'));
   for (const p of ['/api/aroll/takes', '/api/aroll/plan', '/api/aroll/applied', '/api/aroll/realign']) assert.ok(route.includes(p), p);
   assert.ok(!/input:\s*b\./.test(route), 'job chỉ nhận thư mục dự án đang mở');
   assert.match(feat, /const sel = new Set\(\);/); assert.match(feat, /S\.ai\.cutRanges\(/); assert.match(feat, /S\.pushUndo\(\)/);
   assert.ok(!/addPanel\(/.test(feat), 'không thêm panel');
   assert.match(ai, /S\.aroll\?\.line\(\)/);
-  const ap = fs.readFileSync(path.join(ROOT, 'scripts', 'autopilot.mjs'), 'utf8');
+  const ap = readSrc(path.join(ROOT, 'scripts', 'autopilot.mjs'));
   assert.ok(!/script_takes|offscriptCuts/.test(ap), 'Tự lái không chọn take, không cắt lời ngoài kịch bản');
 });
 
@@ -194,7 +195,7 @@ test('takesToClips: đoạn trùng đoạn trước trong cùng take được b�
   const r = takesToClips(segs, [{ seg: 0, take: 0, by: 'score' }, { seg: 1, take: 0, by: 'score' }], rows, [tk]);
   assert.equal(r.clips.length, 1); assert.deepEqual(r.dropped, [1]);
   assert.equal(r.clips[0]._script.kind, 'A-ROLL'); assert.match(r.clips[0]._script.note, /take 1 \(a\.mp4\) · khớp 100%/);
-  const feat = fs.readFileSync(path.join(ROOT, 'studio', 'features', '24_aroll.js'), 'utf8');
+  const feat = readSrc(path.join(ROOT, 'studio', 'features', '24_aroll.js'));
   const body = feat.slice(feat.indexOf('  function clipsKey'), feat.indexOf('\n  }\n', feat.indexOf('  function clipsKey')) + 4);
   const clientKey = new Function(`${body}; return clipsKey;`)();
   const clips = [{ src: { seq: 'a/%05d.jpg', fps: 30, count: 9 }, audio: 'a.mp4', in: 1, out: 2.5, zoom: 2 }, { src: 'b.jpg', in: 0, out: 1 }];

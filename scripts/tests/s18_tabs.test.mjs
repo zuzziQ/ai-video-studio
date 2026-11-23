@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { killTree } from '../platform.mjs';
 import { tokenFile } from '../../studio/security.mjs';
 import { TabRegistry, tabId, MAX_TABS } from '../../studio/tabs.mjs';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-tabs-'));
@@ -151,7 +152,7 @@ test('server: hai tab đọc / lưu xen kẽ hai dự án, không ghi nhầm; fi
   // đóng tab của dự án mặc định (dự án mở gần nhất là B, đã đóng ở trên): request không mã (CLI) không còn ghi vào nó
   assert.equal((await api('/api/project')).status, 404);
   // /api/job: X-AVS-Opened của job Video mới chỉ gửi một lần (mở lại tab cũ sau đó không bị kéo sang dự án mới)
-  const src = fs.readFileSync(path.join(SKILL, 'studio/server.mjs'), 'utf8');
+  const src = readSrc(path.join(SKILL, 'studio/server.mjs'));
   assert.match(src, /!job\.openedSent && job\.tab === curPid\(\).*job\.openedSent = true/);
 });
 
@@ -173,13 +174,13 @@ test('server: cùng dự án ở hai cửa sổ — lưu với mốc cũ → 409
 });
 
 test('trình duyệt: saveNow trả đã lưu hay chưa, xếp hàng; chỗ gọi rồi chạy việc phía server không bỏ qua kết quả', () => {
-  const js = fs.readFileSync(path.join(SKILL, 'studio/studio.js'), 'utf8');
+  const js = readSrc(path.join(SKILL, 'studio/studio.js'));
   assert.match(js, /function saveNow\(force(, quiet)?\) \{ const p = saveQ\.then/, 'lần lưu sau chờ lần trước (mốc saved mới), không xung đột giả với chính cửa sổ này');
   assert.match(js, /META\.saved = r\.saved;[^\n]*return true; \}\n( {2}if \(quiet\)[^\n]*\n)? {2}if \(r\.conflict\) saveConflict\(\);/);
   assert.match(js, /\$\('#save'\)\.addEventListener\('click', \(\) => (saveNow\(\)\)|\{ autoOff = false; saveNow\(\); \}\))/, 'event không lọt vào tham số force');
   const bad = [];
   for (const f of ['studio/studio.js', 'studio/library.js', ...fs.readdirSync(path.join(SKILL, 'studio/features')).filter(x => x.endsWith('.js')).map(x => 'studio/features/' + x)])
-    fs.readFileSync(path.join(SKILL, f), 'utf8').split('\n').forEach((l, i) => { if (/(^|[;{]\s*)await (S\.|Studio\.)?saveNow\??\.?\(\)(\.catch\([^)]*\))?;/.test(l) && !/dirty\)? *\{? *if|if \((S\.|Studio\.)?dirty\)/.test(l)) bad.push(`${f}:${i + 1}`); });
+    readSrc(path.join(SKILL, f)).split('\n').forEach((l, i) => { if (/(^|[;{]\s*)await (S\.|Studio\.)?saveNow\??\.?\(\)(\.catch\([^)]*\))?;/.test(l) && !/dirty\)? *\{? *if|if \((S\.|Studio\.)?dirty\)/.test(l)) bad.push(`${f}:${i + 1}`); });
   assert.deepEqual(bad, [], 'gọi saveNow rồi bỏ qua kết quả');
 });
 
@@ -202,7 +203,7 @@ test('server: /api/project/duplicate chép dự án của tab sang "<tên> (2)" 
 });
 
 test('trình duyệt: dự án giữ khoá Web Locks suốt đời trang; tab thứ hai bị chặn, chỉ xem, có nút tạo dự án mới', () => {
-  const js = fs.readFileSync(path.join(SKILL, 'studio/studio.js'), 'utf8');
+  const js = readSrc(path.join(SKILL, 'studio/studio.js'));
   assert.match(js, /if \(!await holdProject\(META\.pid \|\| META\.dir\)\) return projectBusy\(\);/);
   assert.match(js, /navigator\.locks\.request\('avs-project:' \+ id, \{ ifAvailable: true \}/);
   assert.match(js, /if \(readOnly\) \{ projectBusy\(\); return false; \}/, 'trang bị chặn không lưu được');

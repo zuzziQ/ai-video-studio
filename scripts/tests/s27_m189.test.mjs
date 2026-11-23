@@ -6,9 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTemplateBrand } from '../../studio/routes/56_brandtpl.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => readSrc(path.join(ROOT, f));
 
 test('setTemplateBrand: gán, bỏ gán, chặn id lạ / thương hiệu lạ / mẫu không phải của người dùng', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm189-'));

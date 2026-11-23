@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-s19-'));
@@ -117,7 +118,7 @@ test('GET /api/onboarding/thumb?i=: trả ảnh theo số thứ tự; không có
 });
 
 // ---------- M132: Tự lái rời thanh trên ----------
-const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const src = f => readSrc(path.join(ROOT, f));
 test('M132: nút Tự lái trên thanh trên thành chỉ báo việc nền (ẩn khi trống, không còn chữ), bắt đầu ở thẻ trang chủ', () => {
   const ap = src('studio/features/15_autopilot.js'), onb = src('studio/features/02_onboarding.js');
   const btn = ap.match(/addTopButton\('(<button[^']*)'/)[1];

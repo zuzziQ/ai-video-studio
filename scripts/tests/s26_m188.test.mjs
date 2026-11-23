@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => readSrc(path.join(ROOT, f));
 
 test('hướng dẫn không tự mở khi đã có thương hiệu', () => {
   const js = read('studio/features/02_onboarding.js');

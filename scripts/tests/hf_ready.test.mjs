@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const hfDir = path.join(root, 'engine', 'hf');
@@ -15,7 +16,7 @@ test('M57: hf.js chờ từng promise của buildReady dạng object', () => {
     return fs.existsSync(f) && /buildReady\[["'][\w-]+["']\]\s*=/.test(fs.readFileSync(f, 'utf8'));
   });
   assert.ok(keyed.length > 0, 'không còn khối nào dùng buildReady dạng object');
-  const src = fs.readFileSync(path.join(root, 'engine', 'hf.js'), 'utf8');
+  const src = readSrc(path.join(root, 'engine', 'hf.js'));
   assert.match(src, /Object\.values\(br \|\| \{\}\)/, 'hf.js phải chờ Object.values(buildReady)');
   assert.doesNotMatch(src, /Promise\.all\(\[d\.fonts\?\.ready, w\.__hf\?\.buildReady\]\)/);
 });
@@ -32,7 +33,7 @@ test('M57: hf.js chờ khối gán buildReady muộn trong module script', () =>
     return sets.length > 0 && sets.every(m => /type=["']module["']/.test(m[1]));
   });
   assert.ok(late.includes('wireframe-portal-title'), `khối gán buildReady trong module: ${late.join(', ')}`);
-  const src = fs.readFileSync(path.join(root, 'engine', 'hf.js'), 'utf8');
+  const src = readSrc(path.join(root, 'engine', 'hf.js'));
   assert.match(src, /s\.text\.includes\('buildReady'\)/, 'hf.js phải nhận ra khối có buildReady qua nội dung script');
   assert.match(src, /!hasBuild\(w\) && performance\.now\(\) - t0 < 8000/, 'hf.js phải chờ buildReady xuất hiện (trần 8 s) trước khi seek');
 });
@@ -40,7 +41,7 @@ test('M57: hf.js chờ khối gán buildReady muộn trong module script', () =>
 // M52 (sửa kèm): hf_import.mjs (ảnh xem trước khi nhập khối) chờ buildReady như một promise (`r?.then`) nên bỏ qua dạng
 // { [block]: Promise } và khối gán muộn; nay chờ giống engine/hf.js.
 test('M57: hf_import.mjs chờ buildReady dạng object và gán muộn như hf.js', () => {
-  const src = fs.readFileSync(path.join(root, 'scripts', 'hf_import.mjs'), 'utf8');
+  const src = readSrc(path.join(root, 'scripts', 'hf_import.mjs'));
   assert.doesNotMatch(src, /if \(r\?\.then\) await Promise\.race\(\[r,/, 'không còn chỉ chờ buildReady khi nó là promise');
   assert.match(src, /s\.text\.includes\('buildReady'\)/, 'phải nhận ra khối có buildReady qua nội dung script');
   assert.match(src, /Object\.values\(br \|\| \{\}\)/, 'phải chờ mọi promise trong buildReady');

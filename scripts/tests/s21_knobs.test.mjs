@@ -3,11 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const K = req('../../studio/features/71_knobs.core.js');
 const SC = req('../../studio/features/68_sections.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('loại bảng núm theo element', () => {
   assert.equal(K.targetOf({ kind: 'line', obj: {} }), 'line');

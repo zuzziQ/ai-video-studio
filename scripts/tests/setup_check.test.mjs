@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-setup-'));
@@ -190,10 +191,10 @@ test('models.json: mô hình whisper large-v3 + large-v3-turbo và tách nền; 
   const ms = M.loadModels(SKILL), names = ms.map(m => m.name);
   for (const n of ['large-v3', 'large-v3-turbo', 'u2net_human_seg']) assert.ok(names.includes(n), n);
   assert.equal(ms.find(m => m.name === 'large-v3').repo, 'Systran/faster-whisper-large-v3');
-  const ps1 = fs.readFileSync(path.join(SKILL, 'install.ps1'), 'utf8'), sh = fs.readFileSync(path.join(SKILL, 'scripts/setup.sh'), 'utf8');
+  const ps1 = readSrc(path.join(SKILL, 'install.ps1')), sh = readSrc(path.join(SKILL, 'scripts/setup.sh'));
   assert.match(ps1, /prefetch_models\.py/); assert.match(ps1, /\$NoModels/);
   assert.match(sh, /prefetch_models\.py/); assert.match(sh, /AVS_NO_MODELS/);
-  assert.match(fs.readFileSync(path.join(SKILL, 'install.sh'), 'utf8'), /--no-models/);
+  assert.match(readSrc(path.join(SKILL, 'install.sh')), /--no-models/);
   for (const plat of ['win32', 'linux']) assert.ok(M.pipFromInstallers(SKILL, plat).some(p => p.dist === 'onnxruntime'), `onnxruntime trong trình cài ${plat}`);
 });
 

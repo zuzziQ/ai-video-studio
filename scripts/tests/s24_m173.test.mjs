@@ -10,11 +10,12 @@ import { createRequire } from 'node:module';
 import * as R from '../ask_route.mjs';
 import route from '../../studio/routes/75_ask.mjs';
 import { rmSync } from '../fs_rm.mjs';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const AC = req('../../studio/features/75_ask.core.js');
 const P = req('../../studio/features/73_pins.core.js');
-const read = rel => fs.readFileSync(new URL('../../' + rel, import.meta.url), 'utf8');
+const read = rel => readSrc(new URL('../../' + rel, import.meta.url));
 
 test('regionOf: kẹp trong khung, kéo ngược, quá nhỏ → null', () => {
   assert.deepEqual(AC.regionOf({ x: 100, y: 50, w: -40, h: 20, t: 2.345 }, 720, 1280), { x: 60, y: 50, w: 40, h: 20, t: 2.35 });

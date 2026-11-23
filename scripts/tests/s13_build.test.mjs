@@ -4,8 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
-const read = f => fs.readFileSync(new URL(`../../studio/features/${f}`, import.meta.url), 'utf8');
+const read = f => readSrc(new URL(`../../studio/features/${f}`, import.meta.url));
 const WF = read('01_workflow.js');
 const lit = (src, name, open, close) => {
   const i = src.indexOf(`const ${name} = ${open}`); assert.ok(i >= 0, name);

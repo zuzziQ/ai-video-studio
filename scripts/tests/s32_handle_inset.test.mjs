@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const C = createRequire(import.meta.url)('../../studio/features/09_stage.core.js');
 
@@ -27,7 +28,7 @@ test('khung tràn một phía: chỉ tay nắm ở phía đó dời', () => {
 });
 
 test('studio.js áp handleInset cho khung chọn chưa xoay sau khi vẽ overlay', () => {
-  const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/studio.js', import.meta.url));
   assert.match(src, /\.selbox:not\(\[data-drot\]\)/);
   assert.match(src, /StageCore\?\.handleInset\(/);
 });

@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const C = createRequire(import.meta.url)('../../studio/features/09_stage.core.js');
-const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const src = readSrc(new URL('../../studio/studio.js', import.meta.url));
 const from = mark => { const i = src.indexOf(mark); assert.ok(i >= 0, 'không thấy: ' + mark); return src.slice(i); };
 
 test('releaseLost: buttons 0 là đã nhả; còn giữ nút hoặc không có buttons thì không', () => {

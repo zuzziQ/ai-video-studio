@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'avs-m184-')));
 Object.assign(process.env, { AVS_HOME: path.join(TMP, 'home'), USERPROFILE: path.join(TMP, 'user'), HOME: path.join(TMP, 'user'), AVS_NO_NOTIFY: '1' });
@@ -43,7 +44,7 @@ test('lần xuất thứ hai dùng giờ thay "(2)", lần thứ ba cùng phút 
 });
 
 test('stamp của server là giờ máy', () => {
-  const m = fs.readFileSync(path.resolve(import.meta.dirname, '../../studio/server.mjs'), 'utf8').match(/const localStamp = \(d = new Date\(\)\) => \{[^\n]*\};/);
+  const m = readSrc(path.resolve(import.meta.dirname, '../../studio/server.mjs')).match(/const localStamp = \(d = new Date\(\)\) => \{[^\n]*\};/);
   assert.ok(m, 'không thấy localStamp');
   const stamp = new Function(`${m[0]}; return localStamp;`)();
   assert.equal(stamp(new Date(2026, 10, 19, 9, 21, 39)), '2026-11-19T09-21-39');

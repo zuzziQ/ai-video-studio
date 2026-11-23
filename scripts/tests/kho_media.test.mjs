@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'avs-khom-')));
@@ -195,7 +196,7 @@ test('nhạc nền: bài trong Nhac/ hợp mood → media/kho_*, không hợp �
   const t2 = { duration: 12, scenes: [], audio: {} };
   applyPlan(t2, [], { pack: 'slate', scenes: [], captions: [], sfx: [], music: { t0: 0, t1: 12, mood: 'hype', gain: -20, _ai: true, ...m } });
   assert.equal(t2.audio.music[0].file, 'media/kho_hype_soi_dong.mp3');
-  assert.match(fs.readFileSync(path.join(SKILL, 'scripts/mix_audio.py'), 'utf8'), /P\(m\["file"\]\) if "file" in m else/);
+  assert.match(readSrc(path.join(SKILL, 'scripts/mix_audio.py')), /P\(m\["file"\]\) if "file" in m else/);
 });
 
 test('b-roll tự động: câu nhắc "cà phê" lấy ảnh Anh/ của Kho trước ảnh của dự án, qua media/kho_*', () => {

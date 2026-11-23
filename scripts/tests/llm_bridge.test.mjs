@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SCRIPTS = path.join(HERE, '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-bridge-'));
@@ -56,7 +57,7 @@ except LlmError as e:
 
 test('không script Python nào tự chạy lệnh claude (mọi lời gọi đi qua llm_bridge.py)', () => {
   const hits = fs.readdirSync(SCRIPTS).filter(f => f.endsWith('.py') && f !== 'llm_bridge.py')
-    .filter(f => /subprocess\.\w+\(\s*\[[^\]]*["']claude["']|which\(\s*["']claude["']|CLAUDE_BIN/.test(fs.readFileSync(path.join(SCRIPTS, f), 'utf8')));
+    .filter(f => /subprocess\.\w+\(\s*\[[^\]]*["']claude["']|which\(\s*["']claude["']|CLAUDE_BIN/.test(readSrc(path.join(SCRIPTS, f))));
   assert.deepEqual(hits, []);
 });
 

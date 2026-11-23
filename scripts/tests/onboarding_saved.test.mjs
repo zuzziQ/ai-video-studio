@@ -3,9 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const slice = (file, tag, names) => {
-  const src = fs.readFileSync(new URL(`../../studio/features/${file}`, import.meta.url), 'utf8');
+  const src = readSrc(new URL(`../../studio/features/${file}`, import.meta.url));
   const a = src.indexOf(`// <pure:${tag}>`), b = src.indexOf(`// </pure:${tag}>`);
   assert.ok(a > 0 && b > a, `thiếu khối pure:${tag} trong ${file}`);
   const ctx = {}; vm.runInNewContext(`${src.slice(a, b)};this.api = { ${names} };`, ctx); return ctx.api;

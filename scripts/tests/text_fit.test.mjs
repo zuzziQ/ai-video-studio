@@ -7,9 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+const read = f => readSrc(path.join(root, f));
 
 test('M94: engine nạp fit.js trước hf.js và gọi co chữ ở cả khối HF lẫn module pack', () => {
   const html = read('engine/index.html');
