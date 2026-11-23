@@ -672,14 +672,15 @@ canvas.wave { position: absolute; left: 0; top: 0; }
 .blk.gblk .gk b { width: 6px; height: 6px; border-radius: 2px; background: var(--bc); box-shadow: 0 0 0 1px rgb(var(--color-black) / .35); }
 .track.gsub { background: rgb(var(--color-accent) / .05); }
 .lrow.gsub { padding-left: var(--space-5); font-weight: 500; }
-.gempty { position: absolute; white-space: nowrap; font-size: var(--text-2xs); line-height: 20px; color: rgb(var(--color-fg-subtle)); pointer-events: none; }
-.gempty .ti { font-size: 12px; vertical-align: -2px; }
+/* S36 M247: khối hẹp (TlGroupCore.blkFit) ưu tiên tên nhóm; < 40 px chỉ còn ▸, tên đầy đủ ở tooltip */
+.blk.gblk.w-s > .ti, .blk.gblk.w-s .gn, .blk.gblk.w-s .gk, .blk.gblk.w-xs > .ti, .blk.gblk.w-xs .gn, .blk.gblk.w-xs .gk, .blk.gblk.w-xs .gt { display: none; }
+.blk.gblk.w-s { gap: 2px; padding-right: 2px; }
+.blk.gblk.w-xs { padding-left: 1px; padding-right: 0; gap: 0; }
 body[data-tlrow="dense"] .blk { height: 16px; padding-top: 0; padding-bottom: 0; line-height: 14px; }
 body[data-tlrow="dense"] .blk.gblk .gx { width: 14px; height: 14px; }
 body[data-tlrow="dense"] .clip { height: 40px; }
 body[data-tlrow="dense"] .tb { top: 12px; }
 body[data-tlrow="dense"] .clip.sel .h::after { top: 12px; }
-body[data-tlrow="dense"] .gempty { line-height: 16px; }
 #tlhead .tlview { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 #tlhead .tlfilt { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-control); background: rgb(var(--color-overlay) / .04); }
 #tlhead .tlfilt button { height: 22px; padding: 0 var(--space-2); font-size: var(--text-2xs); background: transparent; border: 0; color: rgb(var(--color-fg-muted)); }

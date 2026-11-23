@@ -44,6 +44,27 @@ test('ownParts: chỉ phần không chạy trọn hộp nhóm', () => {
   assert.deepEqual(C.ownParts(g2.items, g2).map(c => c.obj.type), ['photo', 'photo']);
 });
 
+test('subParts (M247): mở nhóm mặc định hiện mọi phần theo giờ, xếp hàng tham lam; ≡ bật chỉ phần có giờ riêng', () => {
+  const { comps } = fixture(); const [g1, g2] = C.groupsOf(comps);
+  const all = C.subParts(g1, false);
+  assert.equal(all.length, 3); // nhóm mọi phần cùng giờ vẫn thấy đủ, không còn hàng con rỗng
+  assert.equal(C.lanes(all), 3);
+  const l2 = C.subParts(g2, false);
+  assert.deepEqual(l2.map(c => c.t0), [6, 6, 8]);
+  assert.equal(C.lanes(l2), 2); // 2 ảnh nối tiếp chung một hàng, chữ chạy suốt một hàng
+  assert.equal(C.subParts(g1, true).length, 0);
+  assert.deepEqual(C.subParts(g2, true).map(c => c.obj.type), ['photo', 'photo']);
+  assert.notEqual(C.subParts(g2, false), g2.items); // không sắp lại mảng gốc của nhóm
+});
+
+test('blkFit (M247): khối nhóm hẹp bỏ icon / số phần trước tên; < 40 px chỉ còn nút mở', () => {
+  assert.equal(C.blkFit(30), 'w-xs');
+  assert.equal(C.blkFit(39.9), 'w-xs');
+  assert.equal(C.blkFit(40), 'w-s');
+  assert.equal(C.blkFit(159), 'w-s');
+  assert.equal(C.blkFit(160), '');
+});
+
 test('scaleTimes / trimSpan: kéo mép khối nhóm co giãn mọi phần theo cùng tỉ lệ, không ra trước 0', () => {
   const items = [{ t0: 6, t1: 8 }, { t0: 8, t1: 10 }, { t0: 6, t1: 10 }], sp = C.span(items);
   const nb = C.trimSpan(sp, 'r', -2); // 6–10 → 6–8

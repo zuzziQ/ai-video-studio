@@ -1,5 +1,5 @@
 // S36 M244: lõi thuần của timeline gọn. Nhóm element (grp, S31) thu thành một khối trên track "Mẫu"; mở ra thì các phần của
-// nhóm hiện ở hàng con ngay dưới (mặc định chỉ phần có giờ riêng). Thêm: co giãn cả nhóm theo hộp thời gian, cắt nhóm tại playhead,
+// nhóm hiện ở hàng con ngay dưới (mặc định mọi phần; nút ≡ lọc chỉ phần có giờ riêng). Thêm: co giãn cả nhóm theo hộp thời gian, cắt nhóm tại playhead,
 // hàng gọn, lọc theo loại. Studio (studio/studio.js renderTimeline, kéo / cắt / nam châm) gọi các hàm ở đây; nút ở 92_tlgroup.js.
 // Không DOM. Chạy trong trình duyệt (window.TlGroupCore) và trong Node (module.exports) cho scripts/tests/s36_tlgroup.test.mjs.
 'use strict';
@@ -40,6 +40,10 @@
 
   // Phần có giờ riêng: không chạy trọn hộp thời gian của nhóm (lệch > EPS ở một mép).
   const ownParts = (items, sp) => items.filter(c => Math.abs(c.t0 - sp.t0) > EPS || Math.abs(c.t1 - sp.t1) > EPS);
+  // Phần hiện ở hàng con khi mở nhóm g: mặc định mọi phần (theo giờ); ownOnly = nút ≡ "Chỉ phần có giờ riêng".
+  const subParts = (g, ownOnly) => (ownOnly ? ownParts(g.items, g) : [...g.items]).sort((a, b) => a.t0 - b.t0);
+  // Khối nhóm theo bề rộng (px): < 40 chỉ còn nút ▸ ('w-xs'); < 160 bỏ icon, số phần và chấm loại để tên đọc được ('w-s').
+  const blkFit = w => (w < 40 ? 'w-xs' : w < 160 ? 'w-s' : '');
 
   // Co giãn tuyến tính: hộp [a.t0, a.t1] thành [b.t0, b.t1], mọi phần đi theo cùng ánh xạ (phần giữ ≥ MIN_DUR, không ra trước 0).
   function scaleTimes(items, a, b) {
@@ -112,7 +116,7 @@
   // Dòng trạng thái dưới timeline.
   const infoText = (clips, groups, parts, dur) => `${clips} clip · ${groups ? groups + ' nhóm · ' : ''}${parts} thành phần · ${dur}`;
 
-  const T = { EPS, gidOf, span, lanes, groupsOf, ownParts, scaleTimes, trimSpan, trimNested, splitGroup, FILTERS, showTrack, metrics, infoText };
+  const T = { EPS, gidOf, span, lanes, groupsOf, ownParts, subParts, blkFit, scaleTimes, trimSpan, trimNested, splitGroup, FILTERS, showTrack, metrics, infoText };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.TlGroupCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
