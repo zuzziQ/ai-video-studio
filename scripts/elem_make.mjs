@@ -44,7 +44,8 @@ export function checkMakeInput(raw) {
   }
   const elem_id = typeof raw.elem_id === 'string' && ELEM_ID.test(raw.elem_id) ? raw.elem_id : '';
   return { ask, brand, frame, brand_id, style: str(raw.style, 80), text: str(raw.text, 120), base, refs: checkRefs(raw.refs), elem_id,
-    brandFirst: raw.brand_first !== false };
+    // S37: có ảnh ví dụ thì mặc định lấy màu theo ảnh (chủ repo: bản dựng lệch màu / nền vì bị ép theo thương hiệu); chỉ tick mới theo thương hiệu
+    brandFirst: raw.brand_first === true, refine: raw.refine !== false };
 }
 
 // ---------------------------------------------------------------- ảnh ví dụ (giống Style Lab "Từ mô tả": ref_N trong thư mục làm việc)
@@ -81,12 +82,12 @@ const SCHEMA = `Spec (JSON khai báo, KHÔNG phải mã; khoá lạ, CSS tự do
 {"v":1,"name":"tên ngắn","w":<rộng hộp 40–2000>,"h":<cao 20–2000>,
  "vars":{"<tên a-z>":"<màu hoặc font>"} (≤ 8, dùng lại bằng "$tên"),
  "in":"none|fade|pop|slide_l|slide_r|slide_u|slide_d|drop|wipe|grow_x","out":"none|fade|pop|slide_l|slide_r|slide_u|slide_d","dur":<0.1–2 giây>,
- "layers":[ ≤ 12 lớp, vẽ theo thứ tự, toạ độ trong hộp w×h:
+ "layers":[ ≤ 20 lớp, vẽ theo thứ tự, toạ độ trong hộp w×h:
    {"k":"rect|round|pill|line","x","y","w","h","fill":<màu | {"from":<màu>,"to":<màu>,"angle":0–360}>,"stroke":<màu>,"sw":<viền 0–60>,"dash":true|false,
     "r":<bo góc, chỉ round>,"opacity":0–1,"rot":-180–180,"shadow":{"x","y","blur","color"},"in":<hoạt ảnh của lớp>,"delay":0–3,"dur":0.1–2},
    {"k":"text","x","y","w","h","text":"chữ; {text} = chữ người dùng sửa được","font":<font>,"size":6–600,"weight":100–900,"color":<màu>,
     "align":"left|center|right","valign":"top|middle|bottom","ls":<giãn chữ>,"lh":0.7–2.5,"upper":true|false,"italic":true|false, …các khoá chung},
-   {"k":"image","src":"@logo","fit":"contain|cover", …} (chỉ logo của thương hiệu),
+   {"k":"image","src":"@logo|@ph","fit":"contain|cover","r":<bo góc>, …} ("@logo" = logo của thương hiệu; "@ph" = ảnh giữ chỗ cho ảnh người, QR, ảnh sản phẩm: người dùng thay ảnh của mình),
    lớp HÌNH (S35 M243; cũng nhận fill (màu | chuyển màu), stroke, sw, dash, opacity, rot, shadow, in/delay/dur như lớp rect):
    {"k":"ellipse"} tròn / elip theo hộp w×h · {"k":"tri"} tam giác · {"k":"poly","sides":3–12} đa giác đều · {"k":"star","points":4–12,"inner":0.2–0.9} sao (huy hiệu răng cưa = nhiều cánh, inner cao) ·
    {"k":"arrow"} mũi tên → · {"k":"arrow2"} mũi tên 2 đầu (hai loại này chỉ có nét: dùng "stroke", "sw") · {"k":"bubble","tail":"left|right|bottom","r":<bo góc>} bong bóng thoại ·
@@ -99,7 +100,7 @@ export function makePrompt(input) {
   const B = input.brand, ar = input.frame.w > input.frame.h ? '16:9' : input.frame.w === input.frame.h ? '1:1' : '9:16';
   const brand = Object.keys(B).length
     ? `Thương hiệu: ${[B.name && `tên ${B.name}`, B.primary && `màu chính ${B.primary}`, B.accent && `màu nhấn ${B.accent}`, B.dark && `màu tối ${B.dark}`,
-      B.light && `màu sáng ${B.light}`, B.font && `font chữ ${B.font}`, B.disp && `font tiêu đề ${B.disp}`, B.voice && `giọng ${B.voice}`].filter(Boolean).join(', ')}. Ưu tiên "@primary"/"@accent"/"@font"/"@disp" để element đổi theo bộ thương hiệu.`
+      B.light && `màu sáng ${B.light}`, B.font && `font chữ ${B.font}`, B.disp && `font tiêu đề ${B.disp}`, B.voice && `giọng ${B.voice}`].filter(Boolean).join(', ')}. ${copyMode(input) ? 'Chép theo ảnh ví dụ: KHÔNG dùng "@primary"/"@accent"/"@dark"/"@light"/"@font"/"@disp" trừ khi ảnh đúng màu / font đó.' : 'Ưu tiên "@primary"/"@accent"/"@font"/"@disp" để element đổi theo bộ thương hiệu.'}`
     : 'Dự án chưa có thương hiệu: tự chọn màu hợp nội dung.';
   return `Bạn là nhà thiết kế đồ hoạ video ngắn. Dựng một ELEMENT RIÊNG (box, nền box chữ, khung, nhãn giá, thẻ…) theo mô tả, dưới dạng spec khai báo.
 Khổ video ${ar} (${input.frame.w}×${input.frame.h}); element thường chiếm 30–80 % bề ngang. ${input.style ? `Style video đang dùng: ${input.style}.` : ''}
@@ -107,7 +108,7 @@ ${brand}
 ${input.taste ? `Gu của thương hiệu (người dùng đã giữ / hay xoá): ${String(input.taste).slice(0, 300)}
 ` : ''}${SCHEMA}
 ${input.base ? 'Element đang có (sửa theo yêu cầu, giữ những gì không được nhắc):\n' + JSON.stringify(input.base) + '\n' : ''}${dataBlock('Mô tả của người dùng', input.ask)}
-${input.text ? dataBlock('Chữ đang hiện trong element', input.text) + '\n' : ''}${refsNote(input)}Đưa 3 PHƯƠNG ÁN khác nhau rõ (bố cục / hình nền / hoạt ảnh), mỗi phương án 2–6 lớp, chữ tiếng Việt có dấu. Lớp chữ chính dùng "{text}" và cho "text" mẫu ngắn.
+${input.text ? dataBlock('Chữ đang hiện trong element', input.text) + '\n' : ''}${refsNote(input)}${copyMode(input) ? 'Đưa 3 PHƯƠNG ÁN: phương án 1 chép SÁT ảnh ví dụ nhất có thể; phương án 2–3 giữ đúng hình khối, màu, kiểu chữ của ảnh, chỉ khác hoạt ảnh hoặc chi tiết nhỏ. Đủ MỌI phần nhìn thấy trong ảnh (mỗi dòng của bảng, mỗi ảnh, mỗi nút), tối đa 20 lớp,' : 'Đưa 3 PHƯƠNG ÁN khác nhau rõ (bố cục / hình nền / hoạt ảnh), mỗi phương án 2–6 lớp,'} chữ tiếng Việt có dấu. Lớp chữ chính dùng "{text}" và cho "text" mẫu ngắn.
 Trả về DUY NHẤT JSON: {"variants":[{"name":"≤ 24 ký tự","why":"một câu","text":"chữ mẫu cho {text}","spec":{…}}, …3 mục]}`;
 }
 
@@ -117,8 +118,40 @@ function refsNote(input) {
   if (!files.length) return '';
   return `ẢNH VÍ DỤ: mở bằng công cụ Read các file ${files.join(', ')} trong thư mục làm việc (ảnh chụp video khác, ảnh thiết kế hoặc logo người dùng đưa).
 Chỉ bắt chước HÌNH KHỐI, BỐ CỤC, MÀU, KIỂU CHỮ của element trong ảnh; không chép logo, tên, chữ, watermark của người khác vào spec (chữ mẫu tự viết theo mô tả).
-${input.brandFirst && Object.keys(input.brand).length ? 'Màu: ưu tiên màu thương hiệu ("@primary", "@accent"…), chỉ lấy màu từ ảnh khi thương hiệu không có màu hợp.' : 'Màu: lấy theo ảnh ví dụ (mã #hex), không cần theo thương hiệu.'}
+${input.brandFirst && Object.keys(input.brand).length ? 'Màu: ưu tiên màu thương hiệu ("@primary", "@accent"…), chỉ lấy màu từ ảnh khi thương hiệu không có màu hợp.' : 'Màu: lấy đúng mã #hex của từng phần trong ảnh ví dụ, không theo thương hiệu.'}
+Chép chính xác (S37):
+- Đặt "w","h" của spec bằng tỉ lệ vùng element trong ảnh; toạ độ từng lớp đo theo pixel ảnh, quy về hộp w×h (không đoán bố cục).
+- Phần KHÔNG có nền (khung chỉ có viền, nền ảnh lộ qua) thì "fill":"transparent" cùng "stroke" + "sw" đúng màu viền; không tô nền sáng / chuyển màu thay chỗ trong suốt.
+- Kiểu chữ: chữ có chân (serif) trong ảnh dùng font serif ("Playfair Display", "DM Serif Display"), chữ không chân dùng "Be Vietnam Pro" / "Montserrat"; giữ đậm nhạt, nghiêng, chữ hoa như ảnh.
+- Ảnh người, mã QR, ảnh sản phẩm trong ảnh: lớp {"k":"image","src":"@ph"} đúng chỗ và cỡ (ảnh tròn thì "r" bằng nửa cạnh).
+- Bong bóng có đuôi: lớp chữ nằm trong thân bóng, chừa vùng đuôi (đuôi trái thì x của chữ ≥ ~10 % bề ngang).
 `;
+}
+// có ảnh ví dụ và không tick "Màu theo thương hiệu" = chế độ chép theo ảnh
+const copyMode = input => !!(input.files || []).length && !input.brandFirst;
+
+// S37: vòng tự sửa — sau lượt đầu, server dựng thử các phương án (scripts/elem_render.mjs) thành dung_N.png cạnh ảnh ví dụ,
+// gửi Claude so từng cặp rồi trả lại spec đã sửa. Chỉ khi có ảnh ví dụ; lỗi ở vòng này thì giữ kết quả lượt đầu.
+export function refinePrompt(input, variants, shots) {
+  const list = variants.map((v, i) => `Phương án ${i + 1} (ảnh dựng thử ${shots[i] || 'không có'}): ` + JSON.stringify({ name: v.name, why: v.why, text: v.text, spec: v.spec })).join('\n');
+  return `Bạn là nhà thiết kế đồ hoạ video ngắn, đang sửa ELEMENT RIÊNG (spec khai báo) cho giống ảnh ví dụ.
+${SCHEMA}
+Mở bằng công cụ Read ảnh ví dụ ${(input.files || []).join(', ')} và các ảnh dựng thử ${shots.filter(Boolean).join(', ')} trong thư mục làm việc (ảnh dựng thử = spec bên dưới vẽ bằng engine thật, trên nền xám).
+${list}
+So từng ảnh dựng thử với ảnh ví dụ: vị trí và cỡ từng phần, phần thiếu, màu nền / viền (chỗ ảnh ví dụ trong suốt thì "fill":"transparent"), kiểu chữ serif / sans, chữ tràn khỏi hình. Sửa spec cho sát ảnh ví dụ, giữ đúng khoá của spec.
+${input.brandFirst ? '' : 'Màu lấy đúng mã #hex của ảnh ví dụ, không theo thương hiệu.\n'}Trả về DUY NHẤT JSON: {"variants":[{"name","why","text","spec"}, …cùng số phương án, cùng thứ tự]}`;
+}
+// first = kết quả lượt đầu ({variants, warnings}); shoot(variants) → [Buffer PNG | null]; ask(prompt) → kết quả đã qua normMake.
+// Trả kết quả đã sửa (refined: true, first = phương án lượt đầu) hoặc first kèm cảnh báo khi không sửa được.
+export async function refineRound(input, first, { dir, shoot, ask }) {
+  if (!dir || !(input.files || []).length || input.refine === false || !first?.variants?.length) return first;
+  const warn = m => ({ ...first, warnings: [...(first.warnings || []), m] });
+  let bufs;
+  try { bufs = await shoot(first.variants); } catch (e) { return warn('Chưa dựng thử được để tự sửa: ' + String(e.message || e).slice(0, 80)); }
+  const shots = (bufs || []).map((b, i) => { if (!b) return null; const n = `dung_${i + 1}.png`; fs.writeFileSync(path.join(dir, n), b); return n; });
+  if (!shots.some(Boolean)) return warn('Chưa dựng thử được để tự sửa.');
+  try { const r = await ask(refinePrompt(input, first.variants, shots)); return { ...r, refined: true, first: first.variants }; }
+  catch (e) { return warn('Vòng tự sửa chưa xong, giữ bản đầu.'); }
 }
 const sameSpec = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function normMake(v, input) {
