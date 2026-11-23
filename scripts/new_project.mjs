@@ -54,15 +54,61 @@ export function videoOrient(src) {
   } catch { return 'vertical'; }
 }
 
+const absPath = v => path.resolve(String(v).trim().replace(/^["']|["']$/g, '').replace(/^~(?=[\\/]|$)/, os.homedir()));
+const VID = /\.(mp4|mov|m4v|webm|mkv)$/i, MAX_FILES = 60;
+/** S41 M270: files[] của /api/new (thả nhiều video) → đường dẫn tuyệt đối các video ngoài video chính; null khi không có. Sai thì báo lỗi rõ. */
+export function moreVideos(files, main) {
+  if (files == null) return null;
+  if (!Array.isArray(files) || files.length > MAX_FILES || files.some(f => typeof f !== 'string' || !f.trim())) throw new Error(`Danh sách video không hợp lệ (tối đa ${MAX_FILES} video)`);
+  const fold = a => (process.platform === 'linux' ? a : a.toLowerCase()); // ổ đĩa Windows / macOS mặc định không phân biệt hoa thường
+  const out = [], seen = new Set([fold(main)]);
+  for (const f of files) {
+    const a = absPath(f);
+    if (seen.has(fold(a))) continue;
+    seen.add(fold(a));
+    if (!VID.test(a)) throw new Error(`Không phải video: ${path.basename(a)}`);
+    const why = forbiddenDir(path.dirname(a)); // không chép gì từ thư mục cấu hình (token) vào dự án
+    if (why) throw new Error(`Không lấy video từ ${why}: ${path.basename(a)}`);
+    if (!fs.existsSync(a) || !fs.statSync(a).isFile()) throw new Error(`không thấy video ${a}`);
+    out.push(a);
+  }
+  return out.length ? out : null;
+}
+/** Tên trong media/ như /api/upload (server.mjs upload): ký tự lạ → _, trùng tên thì "x (2).mp4". */
+export function mediaName(file, taken) {
+  const safe = path.basename(file).replace(/[^\w.\-À-ỹ ]+/g, '_'), ext = path.extname(safe), base = safe.slice(0, safe.length - ext.length);
+  let n = safe, i = 2;
+  while (taken.has(n.toLowerCase())) n = `${base} (${i++})${ext}`;
+  taken.add(n.toLowerCase());
+  return n;
+}
+// Video còn lại vào media/ của dự án (liên kết cứng tới bản trong Kho, khác ổ thì chép) + khung 30 fps như /api/upload, để Ghép cảnh quay
+// (merge_takes listVideos) và Media › Dự án này thấy ngay. Âm thanh xem trước (audio.m4a) do mediaList của server tách khi cần.
+async function importMedia(d, files, { run, onStep }) {
+  const md = path.join(d, 'media'), taken = new Set();
+  fs.mkdirSync(md, { recursive: true });
+  for (let i = 0; i < files.length; i++) {
+    const name = mediaName(files[i], taken), dst = path.join(md, name);
+    onStep(`Chuẩn bị video ${i + 2}/${files.length + 1} (${name})`, +(.3 + .65 * i / files.length).toFixed(3));
+    rmSync(dst, { force: true }); // M54: inode mới, không ghi đè tại chỗ
+    try { fs.linkSync(files[i], dst); } catch { fs.copyFileSync(files[i], dst); }
+    const fr = path.join(md, `${name.replace(/\.\w+$/, '')}_frames`);
+    rmSync(fr, { recursive: true, force: true });
+    fs.mkdirSync(fr, { recursive: true });
+    await run('ffmpeg', ['-v', 'error', '-y', '-i', dst, '-vf', 'fps=30,scale=w=1280:h=1280:force_original_aspect_ratio=decrease', '-q:v', '3', path.join(fr, '%05d.jpg')]);
+  }
+}
+
 /**
  * Build the starter project. Returns the project dir.
  * o: { video, dir?, model='large-v3-turbo', pack='slate', title='', orient='vertical'|'horizontal'|'auto', lang?, brand? (brand kit id),
  *      kho=true (không có dir → <Kho>/Du an/<tên>; false = cạnh video như bản cũ) }
  * env: { run(cmd, argv, onLine) → Promise, onStep(text, progress) }
  */
-export async function newProject({ video, dir, model = 'large-v3-turbo', pack = 'slate', title = '', orient = 'vertical', lang, brand, kho = true, manual = false },{ run = runCmd, onStep = () => {} } = {}) {
-  const src = path.resolve(String(video).trim().replace(/^["']|["']$/g, '').replace(/^~(?=[\\/]|$)/, os.homedir()));
+export async function newProject({ video, dir, model = 'large-v3-turbo', pack = 'slate', title = '', orient = 'vertical', lang, brand, kho = true, manual = false, files },{ run = runCmd, onStep = () => {} } = {}) {
+  const src = absPath(video);
   if (!fs.existsSync(src)) throw new Error(`không thấy video ${src}`);
+  const more = moreVideos(files, src); // S41 M270: thả nhiều video → các video còn lại (đã kiểm) vào media/; không chép lời video nào
   if (orient === 'auto') orient = videoOrient(src);
   let kit = null;
   if (brand) {
@@ -83,46 +129,55 @@ export async function newProject({ video, dir, model = 'large-v3-turbo', pack = 
   const why = forbiddenDir(d); // check before whisper runs, not after minutes of work
   if (why) throw new Error(`Không tạo dự án ở ${d}: ${why} — chọn thư mục dự án khác`);
   fs.mkdirSync(path.join(d, 'work/frames'), { recursive: true });
-  try { return await build(d, ws, { src, model, pack, title, orient, lang, kit, manual: manual === true }, { run, onStep }); }
+  try { return await build(d, ws, { src, model, pack, title, orient, lang, kit, manual: manual === true || !!more, more }, { run, onStep }); }
   catch (e) {
     // thư mục Studio tự đặt trong Du an/: lỗi giữa chừng thì không để lại thư mục rỗng (chỉ đúng một cấp dưới Du an/, chưa có timeline)
     if (ws && path.dirname(d) === sub(ws, 'projects') && !['', '.', '..'].includes(path.basename(d)) && !fs.existsSync(path.join(d, 'timeline.json'))) rmSync(d, { recursive: true, force: true });
     throw e;
   }
 }
-async function build(d, ws, { src, model, pack, title, orient, lang, kit, manual }, { run, onStep }) {
+async function build(d, ws, { src, model, pack, title, orient, lang, kit, manual, more }, { run, onStep }) {
   const sha = hashFile(src).catch(() => null); // song song với whisper: video vài GB không làm chậm thêm
   const S = f => path.join(SKILL, 'scripts', f);
-  onStep('Nhận dạng giọng nói (whisper)', .05);
-  await run(PY, ['-I', '-X', 'utf8', S('transcribe.py'), src, path.join(d, 'work/words_raw.json'), '--model', model, ...(lang && lang !== 'vi' ? ['--lang', lang] : [])]);
+  // S41 M270: nhiều video thì không chép lời lúc tạo (chép lời từng video ở Nguồn → Ghép cảnh quay, cache M196), không cắt, không phụ đề
+  if (more) fs.writeFileSync(path.join(d, 'work/words_raw.json'), '[]');
+  else {
+    onStep('Nhận dạng giọng nói (whisper)', .05);
+    await run(PY, ['-I', '-X', 'utf8', S('transcribe.py'), src, path.join(d, 'work/words_raw.json'), '--model', model, ...(lang && lang !== 'vi' ? ['--lang', lang] : [])]);
+  }
   // S16 M119: transcribe.py đã bỏ lời whisper bịa; không còn lời thật → dự án "không lời" (không phụ đề, không cắt theo lời)
   let speech = null;
   try { const m = JSON.parse(fs.readFileSync(path.join(d, 'work/words_raw.json.meta.json'), 'utf8')); if (m && m.speech === false) speech = { none: true, dropped: (m.dropped || []).length, ...(m.noAudio ? { noAudio: true } : {}) }; } catch { /* bản cũ của transcribe.py: không có meta */ }
   // S27 M201: tự làm (manual) thì giữ nguyên cả clip, chỉ đổi sang 30 fps; cắt là việc người dùng chọn ở bước Dựng (Cắt chỗ thừa)
-  onStep(speech || manual ? 'Chuẩn bị video (giữ nguyên cả clip)' : 'Cắt khoảng lặng', .45);
+  onStep(speech || manual ? `Chuẩn bị video${more ? ` 1/${more.length + 1}` : ''} (giữ nguyên cả clip)` : 'Cắt khoảng lặng', more ? .05 : .45);
   rmSync(path.join(d, 'work/aroll.mp4'), { force: true }); // M54: không ghi đè tại chỗ (có thể là liên kết cứng của bản anh em)
   await run(PY, ['-I', '-X', 'utf8', S('cut.py'), src, path.join(d, 'work/words_raw.json'), path.join(d, 'work'), ...(manual ? ['--keep'] : [])]);
-  onStep(`Trích khung hình ${orient === 'horizontal' ? '16:9' : '9:16'}`, .6);
+  onStep(`Trích khung hình ${orient === 'horizontal' ? '16:9' : '9:16'}`, more ? .12 : .6);
   const [FW, FH] = orient === 'horizontal' ? [1280, 720] : [720, 1280];
   // stale frames from an interrupted earlier run would make the clip longer than the audio
   for (const f of fs.readdirSync(path.join(d, 'work/frames'))) if (f.endsWith('.jpg')) rmSync(path.join(d, 'work/frames', f));
   await run('ffmpeg', ['-v', 'error', '-y', '-i', path.join(d, 'work/aroll.mp4'), '-vf', `scale=${FW}:${FH}:force_original_aspect_ratio=increase,crop=${FW}:${FH}`, '-q:v', '3', path.join(d, 'work/frames/%05d.jpg')]);
   // timeline.face (bubble / PIP / hook anchor): find_face.py on a few frames; keep the default if no person is found.
-  onStep('Tìm vị trí mặt', .75);
+  onStep('Tìm vị trí mặt', more ? .2 : .75);
   let face = orient === 'horizontal' ? { x: 640, y: 300 } : { x: 360, y: 520 };
   await run(PY, ['-I', '-X', 'utf8', S('find_face.py'), path.join(d, 'work/frames'), '--design', `${FW}x${FH}`], l => { try { const f = JSON.parse(l); if (f.x != null) face = f; } catch {} }).catch(() => {});
   // face over time for bubble / PIP (engine/vertical.js faceAt); none → the fixed face above
   const faceTr = await faceTrack(d, 'work/frames/%05d.jpg', { py: PY }).catch(() => null);
-  onStep('Tạo phụ đề', .85);
-  const fix = projectFix({ dir: d }), keep = fixWords(fix); // M89: dictionary of the default brand kit
-  await run(PY, ['-I', '-X', 'utf8', S('captions.py'), path.join(d, 'work/words.json'), path.join(d, 'work/captions.json'), '--max', '4', ...fixArgs(fix)]);
-  const caps = JSON.parse(fs.readFileSync(path.join(d, 'work/captions.json'), 'utf8'));
-  for (const c of caps) for (const w of c.words) { w.w = w.w.replace(/[.,!?]+$/, ''); if (!keep.has(w.w)) w.w = w.w.toLowerCase(); }
-  fs.writeFileSync(path.join(d, 'work/captions.json'), JSON.stringify(caps, null, 1));
+  if (more) { // chưa có lời: phụ đề có sau khi Ghép cảnh quay dựng track, bật ở bước Dựng → Thêm phụ đề lên video
+    fs.writeFileSync(path.join(d, 'work/captions.json'), '[]');
+    await importMedia(d, more, { run, onStep });
+  } else {
+    onStep('Tạo phụ đề', .85);
+    const fix = projectFix({ dir: d }), keep = fixWords(fix); // M89: dictionary of the default brand kit
+    await run(PY, ['-I', '-X', 'utf8', S('captions.py'), path.join(d, 'work/words.json'), path.join(d, 'work/captions.json'), '--max', '4', ...fixArgs(fix)]);
+    const caps = JSON.parse(fs.readFileSync(path.join(d, 'work/captions.json'), 'utf8'));
+    for (const c of caps) for (const w of c.words) { w.w = w.w.replace(/[.,!?]+$/, ''); if (!keep.has(w.w)) w.w = w.w.toLowerCase(); }
+    fs.writeFileSync(path.join(d, 'work/captions.json'), JSON.stringify(caps, null, 1));
+  }
   const dur = +(fs.readdirSync(path.join(d, 'work/frames')).length / 30).toFixed(2);
   const tl = {
     width: orient === 'horizontal' ? 1920 : 1080, height: orient === 'horizontal' ? 1080 : 1920, fps: 30, duration: +(dur + 2.5).toFixed(2),
-    pack, _starter: { pack, title, dur: +(dur + 2.5).toFixed(2), ...(titleFromFile(title, src) ? { title_auto: true } : {}), ...(manual ? { manual: true } : {}) },
+    pack, _starter: { pack, title, dur: +(dur + 2.5).toFixed(2), ...(titleFromFile(title, src) ? { title_auto: true } : {}), ...(manual ? { manual: true } : {}), ...(more ? { takes: more.length + 1 } : {}) },
     aroll: { frames: 'work/frames/%05d.jpg' }, face, ...(faceTr ? { face_track: faceTr } : {}),
     // S41 M267: tự làm (manual) có lời thoại nhưng phụ đề chưa hiện trên video (caption_style 'none'); bước Dựng → "Thêm phụ đề lên
     // video" (26_tasks) bật lại kiểu caption_prev. Phụ đề là một bước người dùng chọn, sau khi đã ghép / cắt xong.
