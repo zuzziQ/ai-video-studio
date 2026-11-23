@@ -77,6 +77,8 @@ Bản 0.11.1 chưa lên PyPI nên cài từ mã nguồn. Rồi dán đường d�
 
 Giao diện `studio/features/94_wipe.js`, chèn vào mục Xoá chữ / logo qua `S.wipeAuto(c)`: chưa cài → hướng dẫn cài + ô dán đường dẫn (Lưu / Kiểm lại); đã cài → **Tự tìm chữ** → thẻ track (ảnh khung giữa đoạn + khung vùng, loại, thời gian, độ tin) với Xoá / Giữ / **Vùng tay** (đổi thành vùng `delogo` của `M271`) → **Thử 3 giây** → **Áp cho cả clip (n)**.
 
-Test: `scripts/tests/s42_wipe_plan.test.mjs`, `scripts/tests/s42_wipe_route.test.mjs` dùng lệnh giả `scripts/tests/fixtures/fake_videowipe.mjs` (tự viết, chỉ theo hình dạng CLI / JSON ở trên; tô đen vùng Xoá bằng `drawbox`). CI không chạy videowipe.
+Test: `scripts/tests/s42_wipe_plan.test.mjs`, `scripts/tests/s42_wipe_route.test.mjs` dùng lệnh giả `scripts/tests/fixtures/fake_videowipe.mjs` (tự viết, chỉ theo hình dạng CLI / JSON ở trên; tô đen vùng Xoá bằng `drawbox`). Lệnh giả `.mjs` chỉ chạy bằng `node` khi `AVS_WIPE_FAKE=1` và file nằm trong `scripts/tests/fixtures/` (mã thật không chạy `.js` / `.mjs`). CI không chạy videowipe.
+
+Cắt lại in/out sau khi Áp: `B.spec` thấy `wipe.vw.d` khác `vwRange` của đoạn hiện tại thì bỏ `vw` (trả `vwStale: true`), chỉ giữ vùng vẽ tay; LUT, phông xanh, ổn định vẫn nướng được, thẻ trở về chưa áp.
 
 Giới hạn: Thử 3 giây dò lại đoạn ngắn nên track có thể lệch với lần dò cả clip (ghép theo IoU ≥ 0,3; track của đoạn thử không khớp track Xoá nào là Giữ). Chưa thử với videowipe thật trên máy này; hình dạng CLI / JSON lấy từ đọc mã bản 0.11.1.

@@ -87,11 +87,18 @@
   const hashOf = str => hex8(fnv(str, 2166136261)) + hex8(fnv(str, 0x811c9dc5 ^ 0x5bd1e995));
   // tên khoá JSON theo thứ tự cố định (ops() luôn dựng cùng thứ tự) → chuỗi giống nhau thì hash giống nhau
   function spec(c, tlFps = 30) {
-    const o = ops(c && c.bake), r = range(c, tlFps);
+    let o = ops(c && c.bake), vwStale = false;
+    const r = range(c, tlFps);
     if (!o || !r) return null;
+    // S42 M272: vw dò trên đoạn khác (cắt lại in/out sau khi Áp) → bỏ vw, chỉ giữ vùng vẽ tay; không chặn LUT / phông xanh / ổn định
+    if (o.wipe && o.wipe.vw && o.wipe.vw.d !== vwRange(r)) {
+      vwStale = true;
+      if (o.wipe.boxes.length) o.wipe = { mode: o.wipe.mode, boxes: o.wipe.boxes }; else delete o.wipe;
+      if (!Object.keys(o).length) return null;
+    }
     const hash = hashOf(JSON.stringify({ v: V, seq: r.seq, n0: r.n0, n1: r.n1, ops: o }));
     const ext = o.chroma ? 'png' : 'jpg';
-    return { ...r, ops: o, hash, ext, out: `${DIR}/${hash}/%05d.${ext}` };
+    return { ...r, ops: o, hash, ext, out: `${DIR}/${hash}/%05d.${ext}`, ...(vwStale ? { vwStale } : {}) };
   }
   const cache = typeof WeakMap === 'function' ? new WeakMap() : null;
   // chuỗi engine đọc cho clip c: { seq, n0, n1, p540 } khi chuỗi nướng khớp tham số hiện tại, không thì null

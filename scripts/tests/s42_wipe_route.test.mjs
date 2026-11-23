@@ -16,6 +16,7 @@ import { readSrc } from './_src.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SKILL = path.resolve(HERE, '../..');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-wipe-'));
 process.env.AVS_HOME = HOME;
+process.env.AVS_WIPE_FAKE = '1'; // chỉ test bật lệnh giả .mjs (scripts/wipe_job.mjs fakeOk); mã thật không chạy .js / .mjs
 const FAKE = path.join(HERE, 'fixtures', 'fake_videowipe.mjs'), LOG = path.join(HOME, 'vw.log');
 const CONF = path.join(HOME, 'config.json');
 const setConf = c => fs.writeFileSync(CONF, JSON.stringify(c));
@@ -195,4 +196,30 @@ test('Studio: feature 94_wipe chèn vào mục Xoá chữ / logo, không nút t�
   const job = rd('scripts/wipe_job.mjs');
   assert.match(job, /^import \{ execFile, execFileSync \} from 'node:child_process';$/m, 'chỉ execFile, không exec / spawn qua shell');
   assert.doesNotMatch(job, /shell:\s*true/);
+});
+
+test('lệnh giả .mjs chỉ chạy khi AVS_WIPE_FAKE=1 và nằm trong scripts/tests/fixtures', async () => {
+  const { fakeOk, findCmd } = await import('../wipe_job.mjs');
+  const other = path.join(HOME, 'evil.mjs'); fs.writeFileSync(other, '');
+  assert.equal(fakeOk(FAKE), true); assert.equal(fakeOk(other), false, 'ngoài fixtures');
+  assert.equal(fakeOk(path.join(HERE, 'fixtures', '..', 's42_wipe_route.test.mjs')), false, 'thoát khỏi fixtures bằng ..');
+  process.env.AVS_WIPE_FAKE = '';
+  try {
+    assert.equal(fakeOk(FAKE), false);
+    setConf({ wipe: { cmd: FAKE } });
+    assert.equal(findCmd().cmd, '', 'mã thật không coi .mjs là lệnh chạy được');
+    const { j } = await call('/api/wipe/status'); assert.equal(j.ok, false);
+  } finally { process.env.AVS_WIPE_FAKE = '1'; setConf({ wipe: { cmd: FAKE } }); }
+});
+
+test('config: ghi nguyên tử qua file tạm rồi rename, giữ khoá khác, không để lại .tmp', async () => {
+  setConf({ llm: { provider: 'claude' }, wipe: { other: 2 } });
+  const r = await call('/api/wipe/config', { cmd: '' });
+  assert.equal(r.j.ok, true, JSON.stringify(r.j));
+  assert.deepEqual(JSON.parse(fs.readFileSync(CONF, 'utf8')), { llm: { provider: 'claude' }, wipe: { other: 2 } });
+  assert.deepEqual(fs.readdirSync(HOME).filter(f => f.endsWith('.tmp')), []);
+  assert.match(readSrc('studio/routes/94_wipe.mjs'), /renameSync\(t, f\)/);
+  assert.match(readSrc('studio/routes/94_wipe.mjs'), /withFileLock\(f \+ '\.lock'/);
+  assert.match(readSrc('studio/features/94_wipe.js'), /data-vwstale/, 'cắt lại sau khi Áp: Studio báo kết quả cũ bị bỏ');
+  setConf({ wipe: { cmd: FAKE } });
 });

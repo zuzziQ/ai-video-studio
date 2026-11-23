@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { rmSync } from './fs_rm.mjs';
 import { killTree } from './platform.mjs';
 import { checkSpec, bake, SEQ, HASH } from './bake_job.mjs';
@@ -41,9 +41,11 @@ export function isRunnable(f) {
     fs.accessSync(f, fs.constants.X_OK); return true;
   } catch { return false; }
 }
-// lệnh giả của test (scripts/tests/fixtures/fake_videowipe.mjs) chạy bằng node; route không cho lưu đường dẫn .mjs / .js
-const argvOf = cmd => (/\.m?js$/i.test(cmd) ? [process.execPath, [cmd]] : [cmd, []]);
-const fakeOk = f => /\.m?js$/i.test(f) && path.isAbsolute(f) && fs.existsSync(f);
+// lệnh giả của test chạy bằng node: chỉ khi AVS_WIPE_FAKE=1 và file nằm trong scripts/tests/fixtures (mã thật không chạy .js / .mjs)
+const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'tests', 'fixtures');
+const inFixtures = f => { const r = path.relative(FIXTURES, path.resolve(f)); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
+export const fakeOk = f => process.env.AVS_WIPE_FAKE === '1' && typeof f === 'string' && /\.m?js$/i.test(f) && path.isAbsolute(f) && inFixtures(f) && fs.existsSync(f);
+const argvOf = cmd => (fakeOk(cmd) ? [process.execPath, [cmd]] : [cmd, []]);
 function onPath() {
   try {
     const out = IS_WIN ? execFileSync('where', ['videowipe'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true, timeout: 5000 })

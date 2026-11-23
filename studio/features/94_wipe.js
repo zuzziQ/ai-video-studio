@@ -114,6 +114,8 @@
     if (active(J.detect)) poll(r.d, 'detect', () => loadPlan(r.d));
     let body = '';
     if (P?.error) body += `<div class="wpstat err"><i class="ti ti-alert-triangle"></i> ${esc(P.error)}</div>`;
+    // vwStale (engine/bake.js spec): cắt lại in/out sau khi Áp → kết quả videowipe cũ bị bỏ, video xuất ra còn chữ
+    if (o.bake?.wipe?.vw && o.bake.wipe.vw.d !== r.d) body += '<div class="wpstat err" data-vwstale><i class="ti ti-alert-triangle"></i> Đoạn clip đã đổi sau khi Áp: kết quả videowipe cũ không còn dùng, video xuất ra vẫn còn chữ. Bấm Tự tìm chữ rồi Áp lại.</div>';
     if (rd) {
       const act = au?.act || {}, n = rd.tracks.filter(t => (act[t.id] || t.action) === 'remove').length;
       const a = BK.vwKey(Object.fromEntries(rd.tracks.map(t => [t.id, act[t.id] || t.action]))), vw = o.bake?.wipe?.vw, applied = vw?.d === r.d && vw.a === a && BK.state(o, fps()) === 'ready';

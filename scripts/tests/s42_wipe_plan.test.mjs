@@ -90,8 +90,9 @@ test('chuyển track sang vùng ffmpeg (M271): nới 0,5%, khoảng thời gian 
 });
 
 test('engine: wipe.vw vào hash nướng; clip chỉ có vùng vẽ tay giữ hash cũ; ffmpeg đọc MP4 sạch, giữ số khung gốc', () => {
-  const src = { seq: 'work/frames/%05d.jpg', fps: 30, count: 300 }, d = 'aaaaaaaaaaaaaaaa', a = B.vwKey({ t1: 'remove', t2: 'keep' });
+  const src = { seq: 'work/frames/%05d.jpg', fps: 30, count: 300 }, a = B.vwKey({ t1: 'remove', t2: 'keep' });
   const hand = { src, in: 1, out: 4, bake: { wipe: { mode: 'delogo', boxes: [{ x: 1, y: 1, w: 10, h: 5 }] } } };
+  const d = B.vwRange(B.range(hand, 30)); // vw chỉ có tác dụng khi d trùng đoạn in–out hiện tại
   assert.equal(JSON.stringify(B.ops(hand.bake)), '{"wipe":{"mode":"delogo","boxes":[{"x":1,"y":1,"w":10,"h":5}]}}', 'không có khoá vw: JSON (hash) như M271');
   const vw = { ...hand, bake: { wipe: { mode: 'delogo', boxes: [], vw: { d, a }, auto: { d, act: {} } } } };
   const sp = B.spec(vw, 30); assert.ok(sp); assert.notEqual(sp.hash, B.spec(hand, 30).hash);
@@ -106,4 +107,18 @@ test('engine: wipe.vw vào hash nướng; clip chỉ có vùng vẽ tay giữ ha
   assert.equal(B.vwKey({ x: 'remove', z: 'remove' }), B.vwKey({ z: 'remove', x: 'remove' }));
   assert.match(B.label(sp.ops), /videowipe/);
   assert.equal(B.vwRange({ seq: src.seq, fps: 30, n0: 31, n1: 121 }), B.vwRange({ n1: 121, n0: 31, fps: 30, seq: src.seq }));
+});
+
+test('engine: cắt lại in/out sau khi Áp thì bỏ vw (vwStale), giữ vùng vẽ tay và LUT; spec không vw thì như M271', () => {
+  const src = { seq: 'work/frames/%05d.jpg', fps: 30, count: 300 }, a = B.vwKey({ t1: 'remove' });
+  const base = { src, in: 1, out: 4 }, d = B.vwRange(B.range(base, 30));
+  const hand = { mode: 'delogo', boxes: [{ x: 1, y: 1, w: 10, h: 5 }] };
+  const ok = B.spec({ ...base, bake: { wipe: { ...hand, vw: { d, a } } } }, 30);
+  assert.deepEqual(ok.ops.wipe.vw, { d, a }); assert.equal(ok.vwStale, undefined);
+  const cut = { ...base, in: 2, bake: { wipe: { ...hand, vw: { d, a } }, lut: { file: '.studio/bake/luts/abcdef012345.cube', mix: 80 } } };
+  const sp = B.spec(cut, 30);
+  assert.equal(sp.vwStale, true); assert.equal(sp.ops.wipe.vw, undefined);
+  assert.deepEqual(sp.ops.wipe, hand); assert.deepEqual(sp.ops.lut, { file: '.studio/bake/luts/abcdef012345.cube', mix: 80 });
+  assert.equal(sp.hash, B.spec({ ...cut, bake: { wipe: hand, lut: cut.bake.lut } }, 30).hash, 'hash như clip chưa từng Áp');
+  assert.equal(B.spec({ ...base, in: 2, bake: { wipe: { mode: 'delogo', boxes: [], vw: { d, a } } } }, 30), null, 'chỉ có vw lệch: không còn gì để nướng');
 });

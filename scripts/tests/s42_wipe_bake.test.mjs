@@ -97,3 +97,14 @@ test('Studio: panel nướng gọi mục Xoá chữ / logo; không thêm route, 
   assert.doesNotMatch(w, /watermark/i, 'giao diện không dùng chữ watermark (C54)');
   assert.doesNotMatch(w, /style="/, 'không style="" (token)');
 });
+
+test('checkSpec: vw lệch đoạn clip (cắt lại sau khi Áp) không chặn nướng LUT / vùng tay', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-vwstale-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'work', 'frames'), { recursive: true });
+    const old = { seq: 'work/frames/%05d.jpg', fps: 30, n0: 31, n1: 121 }, d = B.vwRange(old), a = B.vwKey({ t1: 'remove' });
+    const ops = { wipe: { mode: 'delogo', boxes: [box()], vw: { d, a } } };
+    const sp = checkSpec(dir, { seq: old.seq, fps: 30, n0: 61, n1: 121, ops }); // không có .studio/wipe/<d>: vẫn không ném lỗi
+    assert.equal(sp.vwStale, true); assert.equal(sp.ops.wipe.vw, undefined); assert.equal(sp.ops.wipe.boxes.length, 1);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

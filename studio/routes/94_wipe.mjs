@@ -15,6 +15,7 @@ import { addItem, loadQueue } from '../../scripts/queue.mjs';
 import { checkSpec, readResult, HASH } from '../../scripts/bake_job.mjs';
 import { CONFIG, findCmd, isRunnable, probe, checkRange, readDetect, readReviewed, wipeDir } from '../../scripts/wipe_job.mjs';
 import { normActions, trackToBox } from '../../scripts/wipe_plan.mjs';
+import { retryBusy, withFileLock } from '../../scripts/file_lock.mjs';
 import { createRequire } from 'node:module';
 
 const B = createRequire(import.meta.url)('../../engine/bake.js');
@@ -42,10 +43,15 @@ async function status() {
   return { ...PROBE.v, cmd: f.cmd, from: f.from };
 }
 function saveCmd(cmd) {
-  const f = CONFIG(); let c = {}; try { c = JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch {}
-  if (cmd) c.wipe = { ...(c.wipe || {}), cmd }; else if (c.wipe) { delete c.wipe.cmd; if (!Object.keys(c.wipe).length) delete c.wipe; }
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, JSON.stringify(c, null, 1), { mode: 0o600 }); try { fs.chmodSync(f, 0o600); } catch {}
+  const f = CONFIG(); fs.mkdirSync(path.dirname(f), { recursive: true });
+  // khoá như scripts/perf_profile.mjs (đọc–sửa–ghi), ghi nguyên tử: file tạm cùng thư mục rồi rename, giữ các khoá khác
+  withFileLock(f + '.lock', () => {
+    let c = {}; try { c = JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch {}
+    if (cmd) c.wipe = { ...(c.wipe || {}), cmd }; else if (c.wipe) { delete c.wipe.cmd; if (!Object.keys(c.wipe).length) delete c.wipe; }
+    const t = `${f}.${process.pid}.${Date.now()}.tmp`;
+    try { fs.writeFileSync(t, JSON.stringify(c, null, 1), { mode: 0o600 }); retryBusy(() => fs.renameSync(t, f)); } catch (e) { try { fs.unlinkSync(t); } catch {} throw e; }
+    try { fs.chmodSync(f, 0o600); } catch {}
+  });
   PROBE = null;
 }
 const need = async () => { const s = await status(); if (!s.ok) throw Object.assign(new Error(s.error || 'Chưa cài videowipe'), { status: 409 }); };
