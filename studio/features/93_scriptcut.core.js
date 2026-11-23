@@ -18,7 +18,7 @@
   const fold = s => String(s == null ? '' : s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
   const norm = w => fold(w).replace(/[^a-z0-9]/g, '');
   const vdur = v => (+v.dur > 0 ? +v.dur : v.seq && v.seq.count && v.seq.fps ? v.seq.count / v.seq.fps : 0);
-  const K = { MATCH: 2, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD: 0.08, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3 };
+  const K = { MATCH: 2, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD: 0.08, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3, EDGE: 0.4 };
 
   // ---------- kịch bản → frame ----------
   /** Lời một frame → câu: tách ở . ! ? … và xuống dòng; bỏ ngoặc kép bao ngoài. */
@@ -263,7 +263,8 @@
       }
     }
     out.duration = T;
-    for (const v of V) if (v.id !== plan.voice) for (const [a, b] of sp(v.id)) if (b - a >= K.FILL) out.fillers.push({ vid: v.id, in: a, out: b });
+    // S41 M275: bỏ EDGE giây đầu / cuối file (bấm quay, hạ máy: hình rung), chỉ giữ khúc không lời còn ≥ FILL giây
+    for (const v of V) if (v.id !== plan.voice) { const d = vdur(v); for (const [a0, b0] of sp(v.id)) { const a = r2(Math.max(a0, K.EDGE)), b = r2(d > 0 ? Math.min(b0, d - K.EDGE) : b0); if (b - a >= K.FILL) out.fillers.push({ vid: v.id, in: a, out: b }); } }
     out.words.sort((a, b) => a.s - b.s);
     return out;
   }

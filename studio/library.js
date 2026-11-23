@@ -364,7 +364,11 @@ function applyPendingTemplate() {
 // ---------- Media: tab Từ Kho thương hiệu (S12 · M99) · Dự án này (media/). S41 M264: b-roll động chỉ ở mục B-roll (wf-broll) ----------
 let MEDIA = [], KHOM = null, khoGroup = '', khoBusy = '';
 // Mới mở dự án (hoặc dự án khác): đọc lại cả Kho, vì Kho đi theo thương hiệu của dự án
-async function MEDIA_LOAD() { MEDIA = await api('/api/media'); KHOM = null; if (panel === 'media') renderPanel(); }
+async function MEDIA_LOAD() {
+  MEDIA = await api('/api/media'); KHOM = null; if (panel === 'media') renderPanel();
+  // S41 M275: nhóm "B-roll trám" (source không dùng sau Dựng theo kịch bản) đọc cùng trạng thái Ghép cảnh quay của dự án
+  window.Studio?.mergeTakes?.refresh?.().then(() => { if (panel === 'media') renderPanel(); }).catch(() => {});
+}
 async function KHO_LOAD() {
   try { KHOM = await api('/api/media/kho'); } catch { KHOM = { error: 'Không đọc được Kho' }; }
   if (!KHOM || typeof KHOM !== 'object') KHOM = { error: 'Không đọc được Kho' };
@@ -384,6 +388,13 @@ function mediaCell(m) {
         ${m.dur ? `<span class="du">${fmt(m.dur).replace(/\.\d+$/, '')}</span>` : ''}${m.kind === 'image' ? '<span class="du"><i class="ti ti-photo"></i></span>' : ''}
         <div class="hov">${hovBtns(m.kind, 'madd')}</div></div>
       <div class="nm">${esc(m.name)}</div></div>`;
+}
+// S41 M275: khúc B-roll trám (Studio.mergeTakes.broll()): bấm = lớp phủ toàn khung ở đầu xem, tối đa 4 s
+function brollCell(x, i) {
+  return `<div class="mcell" data-mb="${i}" title="${esc(x.name)} ${fmt(x.in)}–${fmt(x.out)}">
+      <div class="th" data-dbg="${x.thumb ? esc('/project/' + encodeURI(x.thumb)) : ''}">${x.thumb ? '' : '<i class="ti ti-movie"></i>'}<span class="du">${fmt(x.dur).replace(/\.\d+$/, '')}</span>
+        <div class="hov"><button data-mb="${i}" title="Chèn làm lớp phủ toàn khung ở đầu xem (tối đa 4 s)"><i class="ti ti-stack-push"></i> Lớp phủ</button></div></div>
+      <div class="nm">${esc(x.name)} ${fmt(x.in).replace(/\.\d+$/, '')}</div></div>`;
 }
 function khoCell(it, i) {
   const th = it.kind === 'image' ? avsUrl('/api/media/kho/file?rel=' + encodeURIComponent(it.rel)) : '';
@@ -420,8 +431,10 @@ function panelMedia() {
   }
   const q = query.toLowerCase(), list = MEDIA.filter(m => !q || m.name.toLowerCase().includes(q));
   const groups = SRC_PREFIX.map(([p, l, ic]) => [l, ic, list.filter(m => srcOf(m.name)[0] === p)]).filter(g => g[2].length);
+  const BR = (window.Studio?.mergeTakes?.broll?.() || []).map((x, i) => [x, i]).filter(([x]) => !q || x.name.toLowerCase().includes(q));
   $('#libbody').innerHTML = seg + `<label class="upl"><i class="ti ti-cloud-upload"></i><span><b>Nhập media</b><small>Ảnh, video, nhạc · hoặc kéo thả vào cửa sổ</small></span><input type="file" id="upl" multiple hidden accept="image/*,video/*,audio/*"></label>
     ${window.Studio?.mergeTakes && MEDIA.filter(m => m.kind === 'video' && m.seq).length >= 2 ? `<button class="mini" data-mt-open title="Sắp thứ tự các video quay, bỏ take nói lại, dựng track chính (S41 M266)"><i class="ti ti-stack-2"></i> Ghép ${MEDIA.filter(m => m.kind === 'video' && m.seq).length} video thành track chính</button>` : ''}
+    ${BR.length ? `<div class="mgh" title="Phần không lời của các video quay chưa dùng khi Dựng theo kịch bản"><i class="ti ti-movie"></i>B-roll trám<span>${BR.length}</span></div><div class="mgrid">${BR.map(([x, i]) => brollCell(x, i)).join('')}</div>` : ''}
     ${groups.map(([l, ic, ms]) => `<div class="mgh"><i class="ti ${ic}"></i>${l}<span>${ms.length}</span></div><div class="mgrid">${ms.map(mediaCell).join('')}</div>`).join('')}
     ${MEDIA.length ? (groups.length ? '' : empty('ti-filter-off', 'Không có file phù hợp', 'Xoá ô tìm.')) : empty('ti-photo-plus', 'Chưa có media', 'Nhập ảnh hoặc video, hoặc chèn từ tab Kho. Bấm vào một file để thêm vào track chính tại playhead.')}`;
   $('#upl').onchange = e => uploadFiles([...e.target.files]);
@@ -801,6 +814,7 @@ $('#libbody').addEventListener('click', async e => {
   if ((b = q('[data-atab]'))) { audioTab = b.dataset.atab; return renderPanel(); }
   if ((b = q('[data-kg]'))) { khoGroup = b.dataset.kg; return renderPanel(); }
   if ((b = q('[data-k]'))) { const how = q('[data-kadd]')?.dataset.kadd; return useKho(KHOM?.items?.[+b.dataset.k], how || 'clip'); }
+  if ((b = q('[data-mb]'))) return window.Studio?.mergeTakes?.insertBroll?.(+b.dataset.mb);
   if ((b = q('[data-m]'))) {
     const m = MEDIA[+b.dataset.m], how = q('[data-madd]')?.dataset.madd;
     return how === 'overlay' || how === 'music' ? insertMedia(m) : insertMediaClip(m);

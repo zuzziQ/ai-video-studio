@@ -143,7 +143,10 @@ test('Runner: mục loại lạ đưa vào queue.json bằng tay không làm k�
   } finally {
     r.stop({ requeue: false });
   }
-  assert.equal(Q.loadQueue().items.find(x => x.id === 'bad').state, Q.FAILED);
+  // S41 M275: loại lạ (job của bản mới hơn) chờ runner biết nó, không thành lỗi
+  const bad = Q.loadQueue().items.find(x => x.id === 'bad');
+  assert.equal(bad.state, 'queued');
+  assert.match(bad.step, /Chờ Studio bản mới/);
 });
 
 // ---------- M24: khoá ghi queue.json giữa các tiến trình ----------
@@ -246,7 +249,7 @@ test('Runner: việc tạm dừng không được chạy; việc chờ phía sau
   try { await r.tick(); } finally { r.stop({ requeue: false }); }
   const by = Object.fromEntries(Q.loadQueue().items.map(x => [x.id, x]));
   assert.equal(by.s1.state, 'paused');
-  assert.equal(by.s2.state, Q.FAILED); // runner chọn s2 (loại lạ → lỗi), bỏ qua s1
+  assert.equal(by.s2.state, 'queued'); // runner xét s2 (loại lạ → để chờ, S41 M275), bỏ qua s1
 });
 
 test('requeue: việc phải về hàng đợi tôn trọng cờ huỷ và lô đang tạm dừng', () => {
@@ -261,13 +264,13 @@ test('requeue: việc phải về hàng đợi tôn trọng cờ huỷ và lô �
 test('Runner: runner chết giữa chừng — việc của lô đã tạm dừng về "tạm dừng", việc đã bấm huỷ thành đã huỷ', async () => {
   const dead = 2 ** 22 + 4321;
   write([item('z1', 'running', { runner: dead, pauseAfter: true }), item('z2', 'running', { runner: dead, cancel: true }), item('z3', 'running', { runner: dead })]);
-  const q = Q.loadQueue(); for (const it of q.items) it.kind = 'khong-co'; fs.writeFileSync(QFILE, JSON.stringify(q)); // z3 về hàng đợi rồi lỗi ngay, không chạy script thật
+  const q = Q.loadQueue(); for (const it of q.items) it.kind = 'khong-co'; fs.writeFileSync(QFILE, JSON.stringify(q)); // z3 về hàng đợi rồi chờ (loại lạ), không chạy script thật
   const r = new Q.Runner({ role: 'test', daemon: false, log: () => {} });
   try { await r.tick(); } finally { r.stop({ requeue: false }); }
   const by = Object.fromEntries(Q.loadQueue().items.map(x => [x.id, x]));
   assert.equal(by.z1.state, 'paused');
   assert.equal(by.z2.state, 'cancelled');
-  assert.equal(by.z3.state, Q.FAILED);
+  assert.equal(by.z3.state, 'queued'); // về hàng đợi; loại lạ để chờ (S41 M275)
 });
 
 test('Runner.runItem: việc đã bị tạm dừng / xoá sau khi runner đọc hàng đợi thì không được chạy', () => {

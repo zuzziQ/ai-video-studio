@@ -8,6 +8,9 @@
 //   POST /api/mergetakes/run {ai, mode: 'order'|'insert'|'script', files?} → { ok, item }  ghi .studio/merge/input.json rồi xếp job nền
 //                                 `merge_takes` cho dự án đang mở (chỉ thư mục của dự án, files lọc theo danh sách listVideos).
 //                                 S41 M274 mode 'script': Dựng theo kịch bản (cần kịch bản; plan có frames thay rows, đủ 1 video).
+//   POST /api/mergetakes/broll {items: [{file, in, out}]} → { ok, broll }  S41 M275: phần source không dùng sau Dựng theo kịch bản
+//                                 → .studio/merge/broll.json; GET /api/mergetakes trả `broll` (chỉ khúc của video còn trong dự án,
+//                                 kèm seq / thumb hiện tại) cho nhóm "B-roll trám" ở Media › Dự án này.
 // Không chạy trong Tự lái: thứ tự ghép cần người duyệt.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +23,17 @@ const MODELS = ['small', 'medium', 'large-v3-turbo', 'large-v3'];
 const same = (a, b) => path.resolve(String(a || '')).toLowerCase() === path.resolve(String(b || '')).toLowerCase();
 export function lastJob(dir) {
   try { return loadQueue().items.filter(x => x.kind === 'merge_takes' && same(x.input, dir)).pop() || null; } catch { return null; }
+}
+const brollFile = dir => path.join(dir, '.studio', 'merge', 'broll.json');
+const rd = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+const fr = (seq, n) => String(seq).replace(/%0(\d)d/, (_, w) => String(n).padStart(+w, '0'));
+// khúc B-roll trám của dự án, nối với video hiện có (file đổi seq khi tách lại khung): [{ name, file, seq, in, out, dur, thumb }]
+export function brollOf(dir, videos) {
+  const items = rd(brollFile(dir))?.items; if (!Array.isArray(items)) return [];
+  return items.map(x => { const v = videos.find(y => y.file === x.file); if (!v?.seq?.seq) return null;
+    const fps = +v.seq.fps || 30, a = Math.max(0, +x.in || 0), b = Math.min(+v.dur || 0, +x.out || 0); if (!(b - a >= .5)) return null;
+    return { name: v.name, file: v.file, seq: v.seq, in: a, out: b, dur: +(b - a).toFixed(2), thumb: fr(v.seq.seq, Math.max(1, Math.min(+v.seq.count || 1, Math.round((a + b) / 2 * fps) + 1))) };
+  }).filter(Boolean);
 }
 export function planSummary(plan) {
   if (!plan?.rows && !plan?.frames) return null; // S41 M274: kế hoạch theo kịch bản có frames thay rows
@@ -34,11 +48,18 @@ export default ctx => async (req, res, p) => {
     if (p === '/api/mergetakes' && req.method === 'GET') {
       const { timeline: tl } = ctx.readProject(), videos = listVideos(dir, tl), pr = await probeAll(dir, videos), j = lastJob(dir);
       return J({ videos: videos.map((v, i) => { const { probe, ...o } = v; return { ...o, shot: pr[i].shot || null }; }), built: (tl.clips || []).some(c => c._mt), script: !!readScript(dir),
-        job: j && { id: j.id, state: j.state, step: j.step, progress: j.progress, error: j.error }, plan: planSummary(readPlan(dir)) });
+        job: j && { id: j.id, state: j.state, step: j.step, progress: j.progress, error: j.error }, plan: planSummary(readPlan(dir)), broll: brollOf(dir, videos) });
     }
     if (p === '/api/mergetakes/plan' && req.method === 'GET') return J({ plan: readPlan(dir) });
     if (req.method !== 'POST') return false;
     const b = await ctx.body(req);
+    if (p === '/api/mergetakes/broll') {
+      const { timeline: tl } = ctx.readProject(), all = listVideos(dir, tl), files = new Set(all.map(v => v.file).filter(Boolean));
+      const items = (Array.isArray(b.items) ? b.items : []).slice(0, 200).filter(x => x && files.has(x.file) && Number.isFinite(+x.in) && Number.isFinite(+x.out) && +x.out - +x.in >= .5)
+        .map(x => ({ file: x.file, in: +(+x.in).toFixed(2), out: +(+x.out).toFixed(2) }));
+      wr(brollFile(dir), { at: new Date().toISOString(), items });
+      return J({ ok: true, broll: brollOf(dir, all) });
+    }
     if (p === '/api/mergetakes/run') {
       const { timeline: tl } = ctx.readProject(), all = listVideos(dir, tl);
       const files = Array.isArray(b.files) ? all.filter(v => b.files.includes(v.file)).map(v => v.file) : [];
