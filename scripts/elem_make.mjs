@@ -97,10 +97,12 @@ const SCHEMA = `Spec (JSON khai báo, KHÔNG phải mã; khoá lạ, CSS tự do
      và số, toạ độ trong hộp w×h của chính lớp (giãn theo hộp), fill / stroke / sw / dash như hình; không fill = chỉ nét]}
 Chuyển màu: {"from":<màu>,"to":<màu>,"via":<màu giữa, tuỳ chọn>,"angle":0–360} (thẳng) hoặc {"type":"radial","from":<tâm>,"to":<mép>,"cx":0–1,"cy":0–1} (tròn: quầng sáng, lens flare,
   chấm sáng mờ dần — "to" thường là màu trong suốt rgba(…,0)).
-Bóng: {"x","y","blur","color","spread":<chỉ hộp>,"inset":<chỉ hộp, bóng trong>}; mảng ≤ 4 bóng chồng nhau: chữ neon phát sáng = 2–4 bóng cùng màu blur tăng dần,
-  sticker viền trắng = bóng trắng blur 0 lệch 4 hướng.
+Bóng: {"x","y","blur","color","spread":<chỉ hộp>,"inset":<chỉ hộp, bóng trong>}; mảng ≤ 4 bóng chồng nhau: sticker viền trắng = bóng trắng blur 0 lệch 4 hướng.
+  Neon (chữ / viền phát sáng) = MỘT bóng cùng màu blur 20–30; chỉ dùng mảng 2–3 bóng (blur nhỏ → lớn, bóng ngoài alpha ≤ .5) khi ảnh có quầng nhiều tầng rõ.
+  Quầng / bóng tràn ra ngoài không tính vào hộp: viền ngoài sát mép hộp w×h, không lùi khung vào để chừa chỗ cho quầng.
 Ảnh ví dụ có hình tròn / tam giác / sao / mũi tên / bong bóng / góc khung / dải marker thì dùng ĐÚNG lớp đó, không xấp xỉ bằng hộp (rect / round).
-Kính mờ = lớp round nền trắng / đen trong suốt + "backdrop"; vệt sáng / quầng = lớp ellipse chuyển màu radial + "blend":"screen" (+ "blur"); viền gradient = "stroke" chuyển màu.
+Kính mờ = lớp round nền trắng / đen trong suốt + "backdrop"; vệt sáng / quầng = lớp ellipse chuyển màu radial + "blend":"screen" (+ "blur"); viền gradient = "stroke" chuyển màu,
+  lớp viền phủ trọn hộp (x 0, y 0), "sw" đúng độ dày viền trong ảnh. Hiệu ứng (bóng, blur, viền chuyển màu) không đổi bố cục: khung, cỡ chữ đo theo ảnh như khi không có hiệu ứng.
 Màu: "#RRGGBB", "rgba(0,0,0,.4)", tên màu, "@primary" "@accent" "@dark" "@light" "@muted" (màu thương hiệu), "$tên".
 Font: "@font" (font chữ thường của thương hiệu), "@disp" (font tiêu đề), tên họ font không ngoặc (Bungee, Montserrat, Playfair Display), "$tên".`;
 
