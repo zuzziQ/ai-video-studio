@@ -54,7 +54,7 @@
     { id: 'press', name: 'Báo chí & tạp chí' },
     { id: 'anim', name: 'Hiệu ứng động' },
   ];
-  // S35 M245: tên đặt lại sau khi áp từng kiểu lên dự án mẫu và xem ảnh dựng thật (màu là màu mặc định khi chưa có thương hiệu)
+  // S35 M249: tên đặt lại sau khi áp từng kiểu lên dự án mẫu và xem ảnh dựng thật (màu là màu mặc định khi chưa có thương hiệu)
   const CAPS = {
     // Cơ bản
     slate: ['plain', 'Chữ trắng nhỏ, hiện dần từng từ'], tiktok: ['plain', 'Chữ đậm, từ đang đọc vàng'],
