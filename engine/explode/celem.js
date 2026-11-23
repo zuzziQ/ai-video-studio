@@ -83,7 +83,7 @@
         const cy = L.valign === 'top' ? y + bh / 2 : L.valign === 'bottom' ? y + h - bh / 2 : y + h / 2;
         const tx = al === 'left' ? x : al === 'right' ? x + w : x + w / 2;
         const extra = {};
-        if (L.ls) extra.ls = r1(L.ls * sm);
+        extra.ls = r1((L.ls || 0) * sm); // luôn ghi: textLine mặc định -.01em, celem mặc định 0
         if (L.shadow) extra.shadow = { x: r1((L.shadow.x || 0) * sm), y: r1((L.shadow.y || 0) * sm), blur: r1((L.shadow.blur || 0) * sm), color: v(L.shadow.color) || 'rgba(0,0,0,.4)' };
         if (nt.dur) extra.anim_dur = r1(nt.dur * 100) / 100;
         if (blockOut === 'fade') extra.anim_out = { type: 'fade', dur: D };

@@ -111,6 +111,9 @@ test('rã celem: mỗi lớp thành một element cùng nhóm, đúng toạ đ�
   // chữ tĩnh / mờ dần → chữ chuẩn, giữ giãn chữ và bóng chữ
   const r3 = XP.explode({ type: 'celem', t0: 0, t1: 3, card: { x: 0, y: 0, w: 400, h: 200 }, spec: { ...sp2, in: 'fade' } }, { W: 720, H: 1280, brand: {}, grp: 'g1' });
   const L3 = r3.elements[1].lines[0]; assert.equal(L3.ls, 4); assert.deepEqual(L3.shadow, { x: 2, y: 2, blur: 0, color: '#fff' }); assert.equal(L3.anim, 'fade'); assert.deepEqual(L3.anim_out, { type: 'fade', dur: 0.4 });
+  // không có ls → ghi ls 0 (textLine mặc định -.01em, celem 0): chữ rã ra không co lại so với element
+  const r4 = XP.explode({ type: 'celem', t0: 0, t1: 3, card: { x: 0, y: 0, w: 400, h: 200 }, spec: { ...sp2, in: 'fade', layers: [sp2.layers[0], { k: 'text', text: 'SALE' }] } }, { W: 720, H: 1280, brand: {}, grp: 'g1' });
+  assert.equal(r4.elements[1].lines[0].ls, 0);
   // đi qua remapGroups như nút Rã (89_explode.js): id nhóm mới, không trùng nhóm đang có
   const els = r.elements.map(e => ({ ...e })); G.remapGroups(els, [{ grp: 'g1' }]);
   assert.ok(els.every(e => e.grp && e.grp !== 'g1'));
