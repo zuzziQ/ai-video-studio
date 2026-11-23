@@ -494,11 +494,11 @@ Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S41-gon-ro
 
 ### **`S42`** Xoá chữ cứng trên video của mình
 
-Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S42-xoa-chu-cung.md` (ý tưởng từ `KKenny0/videowipe`, GPL-3.0: chỉ gọi như engine ngoài, không chép mã). `C54` chốt 2026-11-23. `M267` trước; `M268` sau `M267` (mục duy nhất sửa `scripts/queue.mjs`, mức High); `M269` song song với `M268` được.
+Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S42-xoa-chu-cung.md` (ý tưởng từ `KKenny0/videowipe`, GPL-3.0: chỉ gọi như engine ngoài, không chép mã). `C54` chốt 2026-11-23. Số mục đổi từ `M267`–`M269` sang `M271`–`M273` vì `M267`, `M268` đã dùng ở `S41`. `M271` trước; `M272` sau `M271` (mục duy nhất sửa `scripts/queue.mjs`, mức High); `M273` song song với `M272` được.
 
-- [ ] **`M267`** (`area/export`): thao tác bake `wipe` (ffmpeg `delogo` / làm mờ, tối đa 8 vùng vẽ tay, có `t0` / `t1`), mục Xoá chữ / logo ở Thuộc tính clip → Hiệu chỉnh, Thử 3 giây so gốc / kết quả, Áp cho cả clip. Không cần cài thêm.
-- [ ] **`M268`** (`area/export`): engine ngoài videowipe (người dùng tự cài, khoá `wipe.cmd` trong config): job `wipe` detect / trial / full, route `94_wipe.mjs`, thẻ track Xoá / Giữ từ `wipe_plan.json` (đọc phòng vệ), kết quả vào chuỗi nướng `.studio/bake/<hash>/` giữ âm thanh gốc; chưa cài thì hướng dẫn, không tự cài. Test dùng lệnh giả, CI không chạy videowipe.
-- [ ] **`M269`** (`area/voice`): bước "Xoá phụ đề gốc" tuỳ chọn trong hộp Dịch & lồng tiếng, đề xuất vị trí phụ đề mới theo vùng phụ đề cũ; `references/wipe.md`, dòng ở `SKILL.md` và `references/studio.md`.
+- [x] **`M271`** (`area/export`): thao tác bake `wipe` (ffmpeg `delogo` / làm mờ, tối đa 8 vùng vẽ tay, có `t0` / `t1`), mục Xoá chữ / logo ở Thuộc tính clip → Hiệu chỉnh, Thử 3 giây so gốc / kết quả, Áp cho cả clip. Không cần cài thêm. Xong phần mã 2026-11-23: `clip.bake.wipe` trong `engine/bake.js` (chạy trước mọi thao tác, % → điểm ảnh chẵn chừa mép, `enable` theo số khung, clip không có wipe giữ hash cũ), `trialClip` cho Thử 3 giây (spec đoạn con, hash riêng, qua `POST /api/bake` sẵn có: không thêm route, không sửa `scripts/queue.mjs`); `bake_job.mjs` đọc cỡ khung khi có wipe; mục ở đầu Màu → Nâng cao (`studio/features/86_wipe.js`), xác nhận quyền lần đầu, phát thử lặp + giữ xem gốc. Đo chuỗi giả 1080x1920: PSNR vùng logo 8,6 → 28,6 dB (`delogo`), làm mờ chỉ che (9,3 dB); job thật 91 khung thử / 118 khung cả clip ~1,3 s. Spec `references/wipe.md`, test `scripts/tests/s42_wipe_bake.test.mjs` (9). Thử trên Studio (dữ liệu tạm, cổng riêng): xác nhận quyền → kéo vẽ vùng trên khung → Thử 3 giây (xếp việc → phát lặp qua `/p/<mã>/`, vùng logo sáng 255 → 170, giữ nút thấy khung gốc) → Áp cho cả clip → "Đã xử lý xong: Xoá 1 vùng · 118 khung", khung xem trước hết logo; console không lỗi. Chưa dựng lại video mẫu ở `sample/` (đường render đọc chuỗi nướng không đổi từ `M212`).
+- [ ] **`M272`** (`area/export`): engine ngoài videowipe (người dùng tự cài, khoá `wipe.cmd` trong config): job `wipe` detect / trial / full, route `94_wipe.mjs`, thẻ track Xoá / Giữ từ `wipe_plan.json` (đọc phòng vệ), kết quả vào chuỗi nướng `.studio/bake/<hash>/` giữ âm thanh gốc; chưa cài thì hướng dẫn, không tự cài. Test dùng lệnh giả, CI không chạy videowipe.
+- [ ] **`M273`** (`area/voice`): bước "Xoá phụ đề gốc" tuỳ chọn trong hộp Dịch & lồng tiếng, đề xuất vị trí phụ đề mới theo vùng phụ đề cũ; `references/wipe.md`, dòng ở `SKILL.md` và `references/studio.md`.
 
 ## 4. Bị chặn: cần quyết định
 
@@ -582,7 +582,7 @@ Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S42-xoa-ch
 21. **`S26`**: duyệt 2026-11-19; `M181` ∥ `M182` ∥ `M183` ∥ `M184` (khác vùng file; `M184` sửa `studio/server.mjs` một mình), rồi `M185` sau `M182` + `M184`.
 22. **`S27`**: duyệt 2026-11-19; `M189` trước (nền dữ liệu `brand_id`), rồi `M193` → `M194` → (`M195` ∥ `M196`) → `M191` → `M192` (`docs/plans/S27-dung-theo-kich-ban.md` mục 6); `M190` sau `M189`, song song được với cả chuỗi (khác file). `scripts/ai_qc.mjs` chỉ `M194`; `scripts/queue.mjs` `M196` rồi `M191`; không mục nào sửa `studio/server.mjs`.
 23. **`S28`**: duyệt 2026-11-21; đợt 1 song song `M202` ∥ `M207` ∥ `M210` (ba session, khác vùng file; `M210` chưa làm phần hiệu ứng theo nhịp); đợt 2 sau `M202`: `M206` ∥ `M204` ∥ `M205`; rồi `S29`: `M211`, `M203`, `M208` → `M209`, cuối `M212`. `scripts/queue.mjs` chỉ `M210`, `M212` và job trích 540p của `M207`, làm nối tiếp; không mục nào sửa `studio/server.mjs`, `scripts/ai_qc.mjs`.
-24. **`S42`**: `C54` chốt 2026-11-23; `M267` → `M268` (sửa `scripts/queue.mjs`, High: `detect_changes` + reviewer độc lập); `M269` song song với `M268`. Không mục nào sửa `studio/server.mjs`.
+24. **`S42`**: `C54` chốt 2026-11-23; `M271` → `M272` (sửa `scripts/queue.mjs`, High: `detect_changes` + reviewer độc lập); `M273` song song với `M272`. Không mục nào sửa `studio/server.mjs`.
 
 ## 6. Không làm
 

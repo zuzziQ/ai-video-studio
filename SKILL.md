@@ -22,6 +22,7 @@ Gồm 3 lớp:
 | Bám mặt đổi khung (`face_track.py`, `clip.reframe`), xuất nhiều khổ, dịch + lồng tiếng (`dub.py`, `TL.sub2`) | `references/reframe-dub.md` |
 | Giọng đọc `say` / edge-tts / VieNeu (tiếng Việt, máy chủ trên 127.0.0.1, `scripts/tts.py`, cài Windows `scripts/install_vieneu.ps1`) | `references/voice.md` |
 | Keyframe (`kf`), mặt nạ (`mask`), tách nền, b-roll AI/stock (`ai_broll.mjs`) | `references/keyframes-mask-broll.md` |
+| Xoá chữ / logo cố định chỗ trên video của mình (`clip.bake.wipe`, ffmpeg `delogo` / làm mờ, Thử 3 giây) | `references/wipe.md` |
 | Làm hàng loạt từ CSV/XLSX (`batch.mjs`), brand kit (`~/.ai-video-studio/brands.json`), gói đăng mạng xã hội | `references/batch-brands-publish.md` |
 | Render song song (`render.mjs --workers N --fast`), app Mac (`scripts/make_app.sh`) | `references/app-render.md` |
 | Clone style từ video bất kỳ / tạo style từ mô tả bằng Claude CLI → gói `u_*` + template + skill `video-style-*` (`scripts/style_lab.mjs clone|describe|apply`, panel "Tạo style") | `references/style-lab.md` |
