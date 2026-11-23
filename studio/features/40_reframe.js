@@ -146,7 +146,7 @@
     if (k === 'on') { setSub2(x => (x.on = t.checked)); return; }
     if (k === 'dubon') { const trk = (Studio.TL.audio?.tracks || []).find(x => x.id === 'dub'); if (trk) { Studio.pushUndo(); trk.mute = !t.checked; Studio.changed(); } }
   });
-  Studio.addPanel('dub', 'ti-language', 'Lồng tiếng', render);
+  Studio.addPanel('dub', 'ti-language', 'Dịch & lồng tiếng', render);
   try { PANEL_TITLE.dub = 'Dịch & lồng tiếng'; } catch {}
 
   const st = document.createElement('style');

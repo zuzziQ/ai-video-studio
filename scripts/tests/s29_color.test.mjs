@@ -163,7 +163,8 @@ test('engine: b-roll / ảnh phủ có filter được lọc; phủ một lần 
 
 test('Studio: tab Màu cho clip, b-roll / ảnh phủ, khối Điều chỉnh dùng một panel (82_color.js)', () => {
   const st = read('studio/studio.js'), fx = read('studio/features/81_fxtrack.js'), col = read('studio/features/82_color.js');
-  assert.match(st, /\['color', 'Màu', Studio\.colorPanel \? Studio\.colorPanel\(o, thumb, 'clip'\)/);
+  assert.match(st, /\['color', 'Màu', colorTab\(c, thumb\)\]/); // S41 M264: Màu = Cơ bản (82_color) | Nâng cao (86_bake)
+  assert.match(st, /const base = Studio\.colorPanel \? Studio\.colorPanel\(c\.obj, thumb, 'clip'\)/);
   assert.match(st, /\['photo', 'broll'\]\.includes\(o\.type\) \? \[\['color', 'Màu', Studio\.colorPanel\(o, null, 'scene'\)\]\]/);
   assert.match(fx, /d\?\.color && S\.colorPanel \? \[\['color', 'Màu', S\.colorPanel\(o, null, 'efx'\)\]\]/);
   assert.match(col, /FX\.ADJ\.map/); assert.match(col, /data-col="\$\{id\}"/); assert.match(col, /S\.assist\('color'/);

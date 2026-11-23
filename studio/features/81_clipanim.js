@@ -1,5 +1,5 @@
 // S28 M204: tab Hoạt ảnh trong Thuộc tính của clip Video chính và cảnh b-roll / ảnh phủ: 3 tab con Vào / Ra / Combo, lưới preset
-// (mục "Không" bỏ slot), thanh thời lượng (Vào / Ra) hoặc tốc độ (Combo), Áp cho tất cả. Dữ liệu: obj.anim = {in, out, combo}
+// (mục "Không" bỏ slot), thanh thời lượng (Vào / Ra) hoặc tốc độ (Combo), "Áp cho mọi clip (N)" (S41 M264: mẫu nhãn chung S.allLabel). Dữ liệu: obj.anim = {in, out, combo}
 // (engine/fx_registry.js nhóm clip_anim, FX.clipAnimSet; engine ghép ở engine.js animWrap). studio.js gọi Studio.animTab(c).
 // Xem thử như M202 (79_transpeek.js): rê / focus một ô → khung chính phát lặp đúng đoạn có hoạt ảnh bằng TL TẠM (Studio.previewTL),
 // không pushUndo, không markDirty; rời ô / bấm phát là Studio.redraw() dựng lại từ timeline thật.
@@ -33,8 +33,8 @@
     const v = cur ? (slot === 'combo' ? cur.speed : cur.dur) : p.def, max = slot === 'combo' ? p.max : Math.min(p.max, Math.max(p.min, r2(D)));
     const slider = cur ? S.slider('data-caval', v, p.min, max, slot === 'combo' ? .05 : .1, slot === 'combo' ? 'Tốc độ' : 'Thời lượng', `${r2(v)}${slot === 'combo' ? '×' : 's'}`) : ''; // S41 M263: thanh trượt dùng chung (Studio.slider)
     const help = slot === 'combo' ? `Chạy suốt ${r2(D)}s của ${T.scope === 'clip' ? 'clip' : 'cảnh'}, cộng với Vào / Ra.` : `${slot === 'in' ? 'Chạy ở đầu' : 'Chạy ở cuối'}. Vào + Ra dài hơn clip thì tự chia theo tỉ lệ.`;
-    const all = T.scope === 'clip' ? 'Áp cho tất cả clip' : 'Áp cho mọi b-roll và ảnh phủ';
-    return `<div id="capanel">${tabs}${sect(`Hoạt ảnh ${SLOTS.find(s => s[0] === slot)[1].toLowerCase()}`, `${grid}${slider}
+    const all = S.allLabel(T.scope === 'clip' ? 'clip' : 'b-roll / ảnh phủ', T.scope === 'clip' ? (S.TL.clips || []).length : (S.TL.scenes || []).filter(s => SCENES.has(s.type)).length);
+    return `<div id="capanel"><p class="lsub"><i class="ti ti-movie"></i>Một lớp, không cần clip kề ${tip('Khác Chuyển cảnh: Chuyển cảnh nằm ở chỗ nối giữa 2 clip; Hoạt ảnh chạy lúc lớp này vào / ra / lặp.')}</p>${tabs}${sect(`Hoạt ảnh ${SLOTS.find(s => s[0] === slot)[1].toLowerCase()}`, `${grid}${slider}
       <div class="help">${help} ${tip('Rê chuột lên một ô để xem thử trên khung. Hoạt ảnh cộng với keyframe; thuộc tính nào keyframe đã đặt (vị trí, cỡ, xoay, độ mờ) thì keyframe thắng.')}</div>
       <div class="acts"><button data-caall ${a[slot] ? '' : 'disabled'}><i class="ti ti-copy-check"></i> ${all}</button></div>`, 'ti-movie')}</div>`;
   };

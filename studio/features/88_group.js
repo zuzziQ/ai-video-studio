@@ -12,7 +12,7 @@
   function insp(el) {
     const gid = S.grp.sel(), list = S.grp.list(), r = S.grp.rect(), sp = G.span(list), name = G.nameOf(S.TL.scenes || [], gid);
     const lk = list.some(c => c.obj.locked), n = G.scenesOf(list).length;
-    el.innerHTML = `<div class="itop"><div class="ihead"><span class="iic"><i class="ti ti-box-multiple"></i></span><div class="it"><h3>${esc(name)}</h3>
+    el.innerHTML = `<div class="itop">${S.scopeChip ? S.scopeChip(S.scopeInfo(null, n)) : ''}<div class="ihead"><span class="iic"><i class="ti ti-box-multiple"></i></span><div class="it"><h3>${esc(name)}</h3>
         <div class="sub"><span class="pill">Nhóm · ${n} element</span><a class="time" data-gact="seek"><i class="ti ti-clock-play"></i> ${fmt(sp.t0)} – ${fmt(sp.t1)}</a></div></div>
         <div class="ihbtn"><button class="icon" data-gact="desel" title="Bỏ chọn (Esc)" aria-label="Bỏ chọn"><i class="ti ti-x"></i></button></div></div></div>
       <div class="ibody ginsp">

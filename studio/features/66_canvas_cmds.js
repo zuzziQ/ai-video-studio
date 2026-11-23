@@ -73,7 +73,7 @@
   const setField = (f, v) => { const o = sel().obj; S.touch(o, f); if (v === '' || v == null) delete o[f]; else o[f] = v; S.changed(true); };
   function focusNote() {
     if (S.right?.tab && S.right.tab !== 'props') S.right.show('props');
-    const n = $('#insp [data-f="note"]'); // S21 M146: Ghi chú cho Claude luôn ở cuối Thuộc tính
+    const n = $('#insp [data-f="note"]'); // S21 M146: Chú thích cho Claude luôn ở cuối Thuộc tính
     if (n) { n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.focus({ preventScroll: true }); }
   }
   function run(id, el) {

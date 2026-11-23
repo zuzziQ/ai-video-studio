@@ -93,7 +93,7 @@ test('giao diện nối đúng: thanh bước có popover aria-describedby + Esc
   assert.match(NS, /list\(st, 'data-nsx-i', true\)/, 'hộp cảnh báo Xuất vẫn liệt kê chỗ thiếu');
   assert.match(NS, /async function guardExport\(\)/, 'giữ cảnh báo Xuất C17');
   assert.match(NS, /S\.nextStep = \{[^}]*\bfix\b[^}]*_paint: onPaint/);
-  assert.match(ASK, /S\.ask = \{ open, run,/);
+  assert.match(ASK, /S\.ask = \{ open, (fill, )?run,/);
   assert.match(CSS, /\/\* S23 M164[\s\S]*#wf-steps button b\.sp-ring::after/);
   assert.match(CSS, /@media \(max-width: 1180px\) \{ #wf-steps button span \{ display: none; \}/);
   // thứ tự nạp (server đọc features theo tên): lõi trước giao diện, sau 02_score.core / 03_nextstep

@@ -2,7 +2,7 @@
 // của clip trong Thuộc tính (studio.js clipTabs, ô data-ctr):
 //   Studio.transUI.grid(cur, attr, q)  → tab theo nhóm của registry (FX.GROUPS.trans) + ô "Không" + lưới loại (lọc theo q)
 //   Studio.transUI.insp(c)             → inspector chỗ nối: lưới, thời lượng 0.1–3 s, nhịp (5 preset), tham số riêng của loại
-//                                         (hướng / màu / cường độ, đọc từ params của mục), Áp cho tất cả giữ nguyên tham số
+//                                         (hướng / màu / cường độ, đọc từ params của mục), "Áp cho mọi chỗ nối (N)" giữ nguyên tham số
 // Dữ liệu: clip.transition = { type, dur, params?: { ease, dir, color, intensity } } — chỉ lưu giá trị khác mặc định.
 // Ô lưới: rê chuột thì hình demo chạy bằng chính fn của registry (cùng tham số của chỗ nối đang chọn), không phải CSS chép tay;
 // khung xem trước chính vẫn do 79_transpeek.js phát trên footage thật.
@@ -56,9 +56,9 @@
       const P = d?.params || { dur: FX.TRANS[0].params.dur }, v = FX.params('trans', tr.type, tr.params);
       body += `<div class="trp">${control('dur', P.dur, tr.dur ?? P.dur.def)}${Object.entries(P).filter(([n]) => n !== 'dur').map(([n, s]) => control(n, s, v[n])).join('')}</div>
         <div class="help">${esc(d?.ai.khi_nao || '')}. ${tip('Rê chuột lên một ô để xem thử trên khung với tham số đang đặt. Nhịp "Mặc định" giữ đường cong riêng của từng loại.')}</div>
-        <div class="acts"><button data-trpall><i class="ti ti-copy-check"></i> Áp cho tất cả chỗ nối</button></div>`;
+        <div class="acts"><button data-trpall><i class="ti ti-copy-check"></i> ${S.allLabel('chỗ nối', Math.max(0, (S.TL.clips || []).length - 1))}</button></div>`;
     }
-    return `<div id="trinsp">${sect('Chuyển cảnh vào clip này', body, 'ti-transition-right')}</div>`;
+    return `<div id="trinsp">${sect(`${esc(window.RightCore?.joinLabel?.(c.idx) || 'Chuyển cảnh vào clip này')} ${tip('Chuyển cảnh = giữa 2 clip trên track chính (clip ' + c.idx + ' sang clip ' + (c.idx + 1) + ').')}`, body, 'ti-transition-right')}</div>`;
   }
 
   // tham số chỉ giữ giá trị khác mặc định của loại; đổi loại thì giữ phần loại mới cũng có (ease luôn có)

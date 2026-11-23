@@ -12,6 +12,7 @@
   const css = document.createElement('style');
   css.textContent = `
   #modalbox.pub-wide { width: min(820px, 94vw); }
+  #libbody .pub > h3, #libbody .pub > .actions { display: none; } #libbody .pub-body, #libbody .pub-top { grid-template-columns: minmax(0, 1fr); }
   .pub-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: end; }
   .pub .lbl.pub-mt0 { margin-top: 0; }
   .pub-honest { background: rgb(var(--color-warning) / .08); border: 1px solid rgb(var(--color-warning) / .3); color: rgb(var(--color-warning-text)); border-radius: var(--radius-control); padding: var(--space-2) var(--space-3); font-size: var(--text-xs); line-height: 1.5; margin: var(--space-3) 0; }
@@ -32,20 +33,23 @@
   .pub-side img { width: 100%; max-height: 220px; object-fit: contain; background: rgb(var(--color-black)); border-radius: var(--radius-control); border: 1px solid rgb(var(--color-line-strong)); margin-top: var(--space-2); }
   .pub-side .acts { padding-top: var(--space-2); } .pub-side .acts button { width: 100%; justify-content: center; }`;
   document.head.appendChild(css);
-  const box = () => $('#modalbox');
+  // S41 M264: panel Đăng của bước Xuất và đăng vẽ thẳng nội dung vào HOST (#libbody); nút Đăng trên thanh đầu vẫn mở hộp
+  let HOST = null;
+  const box = () => (HOST?.isConnected ? HOST : $('#modalbox'));
   const copy = async (txt, what) => { try { await navigator.clipboard.writeText(txt); } catch { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); } Studio.toast('Đã chép ' + what); };
   const LIM = { tiktok: 4000, youtube: 5000, facebook: 2200, instagram: 2200, zalo: 2000 };
 
   // S12 M100: video ở out/ của dự án hoặc trong Thanh pham/ của Kho (src 'kho', đường dẫn tuyệt đối)
   const vlabel = v => v.src === 'kho' ? `Thành phẩm · ${v.name || v.path}${v.own ? '' : ' · dự án khác'}` : `${v.path}${v.delivered ? ' · đã giao Thành phẩm' : ''}`;
   const other = () => S.videos.some(v => v.path === S.video && v.src === 'kho' && !v.own);
-  async function open(video) {
+  async function open(video, host = null) {
+    HOST = host;
     const [plats, videos, data] = await Promise.all([Studio.api('/api/publish/platforms'), Studio.api('/api/publish/videos'), Studio.api('/api/publish/data')]);
     S.plats = plats; S.videos = Array.isArray(videos) ? videos : []; S.data = data;
     S.sel = S.sel || Object.fromEntries(Object.keys(plats).map(k => [k, true]));
     S.video = video || (data?.video && S.videos.some(v => v.path === data.video) ? data.video : S.videos[0]?.path) || null;
     if (S.coverT == null) S.coverT = data?.platforms?.tiktok?.thumb_time ?? +(Studio.T || 1).toFixed(1);
-    render(); box().classList.add('pub-wide');
+    render(); if (!HOST) box().classList.add('pub-wide');
     if (S.video) check();
   }
   async function check() { S.check = await Studio.api('/api/publish/check?video=' + encodeURIComponent(S.video)); render(); }
@@ -70,9 +74,9 @@
   }
   function render() {
     const P = S.plats || {}, d = S.data?.platforms?.[S.tab], chk = S.check?.checks?.[S.tab] || [];
-    Studio.modal(`<div class="pub"><h3><i class="ti ti-send"></i> Đăng mạng xã hội</h3>
+    (HOST?.isConnected ? h => { HOST.innerHTML = h; } : Studio.modal)(`<div class="pub"><h3><i class="ti ti-send"></i> Đăng mạng xã hội</h3>
       <div class="pub-top"><div><label class="lbl pub-mt0">Video đã xuất</label><select id="pub-vid">${S.videos.length ? S.videos.map(v => `<option value="${esc(v.path)}" ${v.path === S.video ? 'selected' : ''}>${esc(vlabel(v))}</option>`).join('') : '<option value="">— chưa có video, bấm Xuất trước —</option>'}</select></div>
-        <button class="primary" id="pub-gen" ${S.busy || !S.video || other() ? 'disabled' : ''} ${other() ? 'title="Video của dự án khác: mở dự án đó để AI viết nội dung"' : ''}>${S.busy ? '<i class="ti ti-loader-2 spin"></i> Đang viết…' : `<i class="ti ti-sparkles"></i> ${S.data ? 'Viết lại' : 'Viết nội dung'} bằng AI`}</button></div>
+        <button class="primary aib" id="pub-gen" ${S.busy || !S.video || other() ? 'disabled' : ''} ${other() ? 'title="Video của dự án khác: mở dự án đó để AI viết nội dung"' : ''}>${S.busy ? '<i class="ti ti-loader-2 spin"></i> Đang viết…' : `<span class="aib-i" aria-hidden="true">✦</span> ${S.data ? 'Viết lại' : 'Viết nội dung'} bằng AI`}</button></div>
       <label class="lbl">Ghi chú cho AI (tuỳ chọn)</label><input id="pub-notes" placeholder="VD: nhấn mạnh ưu đãi tháng này, giọng vui vẻ, kêu gọi inbox" value="${esc(S.notes)}">
       <div class="pub-honest"><i class="ti ti-info-circle"></i> Studio <b>không tự đăng</b> lên TikTok/Facebook/Instagram/Zalo — việc đó cần ứng dụng OAuth được từng nền tảng duyệt. Bấm <b>Chép</b> từng phần, <b>Mở trang đăng</b> rồi kéo file MP4 vào, hoặc <b>Lên lịch</b> để Studio nhắc đúng giờ (YouTube: tự tải lên nếu đã <b>Kết nối YouTube</b> ở mục Lịch đăng). Thông số kiểm tra là tham khảo (nền tảng đổi thường xuyên).</div>
       ${S.busy ? `<div class="muted" id="pub-busy"><i class="ti ti-loader-2 spin"></i> ${esc(S.busy)}</div><div class="bar"><i class="pub-ind"></i></div>` : ''}
@@ -99,7 +103,7 @@
         <div class="help">${esc(P[S.tab]?.note || '')}</div>
       </div></div>
       <div class="actions"><button onclick="closeModal()">Đóng</button></div></div>`);
-    box().classList.add('pub-wide');
+    if (!HOST?.isConnected) box().classList.add('pub-wide');
     bind();
   }
   async function exportCover() {
@@ -140,6 +144,7 @@
   }).observe(document.getElementById('modalbox'), { childList: true, subtree: true });
   Studio.onReady(() => Studio.addTopButton('<button class="ghost" id="pub-btn" title="Gói đăng mạng xã hội: caption, hashtag, ảnh bìa"><i class="ti ti-send"></i> Đăng</button>', () => open()));
   window.openPublish = open;
+  Studio.publishPanel = el => open(undefined, el); // S41 M264
   // S22 M154: thanh Hỏi Claude (75_ask.js), bước Xuất và đăng — mở hộp Đăng rồi chạy đúng nút của hộp; kết quả hiện trong hộp như khi bấm tay.
   //   write({ platform: 'all' | id, notes }) → viết tiêu đề / caption / hashtag (job publish) · cover() → ô Gợi ý khung bìa (assistPanel)
   //   → { started } | { need } (chưa có video đã xuất)

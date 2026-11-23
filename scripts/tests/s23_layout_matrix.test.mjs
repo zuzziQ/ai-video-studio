@@ -80,5 +80,5 @@ test('bấm chỗ nối chuyển cảnh mở tab Thuộc tính khi cột phải 
   const src = read('studio/studio.js');
   const fn = src.match(/function openSect\(key\) \{[^\n]*\}/)?.[0] || '';
   assert.match(fn, /RT\.tab !== 'props' && sel\) showRightTab\('props'\)/);
-  assert.match(src, /select\(compOf\(TL\.clips\[i\]\)\); openSect\('trans'\)/);
+  assert.match(src, /selectJoin\(i\); openSect\('trans'\)/); // S41 M264: chọn chỗ nối (chip "Chỗ nối i→i+1")
 });

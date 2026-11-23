@@ -63,7 +63,7 @@
     const body = $('#libbody'); if (!body) return;
     const BR = S.brands || [];
     body.innerHTML = `<label class="lf-lbl">Thương hiệu (Kho lấy video và lưu kết quả)</label><select id="lf-brand"><option value="">Chung (không thương hiệu)</option>${BR.map(b => `<option value="${esc(b.id)}" ${b.id === S.brand ? 'selected' : ''}>${esc(b.title || b.name || b.id)}</option>`).join('')}</select>
-      <div class="seg" id="lf-tabs"><button data-t="long" class="${S.tab === 'long' ? 'on' : ''}"><i class="ti ti-scissors"></i> Cắt clip</button>
+      <div class="seg" id="lf-tabs"><button data-t="long" class="${S.tab === 'long' ? 'on' : ''}"><i class="ti ti-scissors"></i> Tách clip</button>
       <button data-t="topic" class="${S.tab === 'topic' ? 'on' : ''}"><i class="ti ti-bulb"></i> Chủ đề</button></div>
       <div id="lf-body">${S.tab === 'long' ? longHTML() : topicHTML()}</div>`;
     body.querySelectorAll('#lf-tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; LSset('tab', S.tab); render(); });
@@ -227,5 +227,5 @@
       return { started: true };
     },
   };
-  Studio.addPanel('longform', 'ti-scissors', 'Cắt clip từ video dài', () => { render(); refresh(); });
+  Studio.addPanel('longform', 'ti-scissors', 'Tách từ video dài', () => { render(); refresh(); });
 })();

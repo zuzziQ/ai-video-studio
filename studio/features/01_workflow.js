@@ -38,17 +38,17 @@
   // (#rail [data-p=x] còn trong DOM, chỉ ẩn); mục trên thanh trái mở lại tab dùng gần nhất.
   const GROUPS = [
     { id: 'audio', name: 'Âm thanh', icon: 'ti-music', tabs: [['audio', 'Nhạc & SFX'], ['audioplus', 'Giọng & trộn']] },
-    { id: 'broll', name: 'B-roll', icon: 'ti-movie', tabs: [['aibroll', 'Kho & AI'], ['wf-broll', 'B-roll động'], ['autofill', 'Tự động']] },
+    { id: 'broll', name: 'B-roll', icon: 'ti-movie', tabs: [['aibroll', 'Stock & ảnh AI'], ['wf-broll', 'B-roll động'], ['autofill', 'Tự động']] },
     { id: 'speech', name: 'Lời thoại', icon: 'ti-file-text', tabs: [['words', 'Lời thoại'], ['ai', 'Làm sạch lời nói']] },
     // S35 M239: tab Graphic (khối của gói chia theo chức năng) đứng đầu, Hiệu ứng chỉ còn hiệu ứng khung hình.
     // S34 M236: bốn mục chèn đồ hoạ và ba mục hiệu ứng hình gộp thành hai mục có tab (bước Dựng còn 9 mục thay vì 15)
-    { id: 'gfx', name: 'Đồ hoạ', icon: 'ti-mood-smile-beam', tabs: [['gfx', 'Graphic'], ['sticker', 'Sticker'], ['icons', 'Icon'], ['shapes', 'Hình khối'], ['celem', 'Element riêng']] },
-    { id: 'look', name: 'Hiệu ứng', icon: 'ti-sparkles', tabs: [['fx', 'Hiệu ứng'], ['trans', 'Chuyển cảnh'], ['filter', 'Bộ lọc']] },
+    { id: 'gfx', name: 'Đồ hoạ', icon: 'ti-mood-smile-beam', tabs: [['gfx', 'Graphic'], ['sticker', 'Sticker'], ['icons', 'Icon'], ['shapes', 'Hình khối'], ['celem', 'Element Claude tạo']] },
+    { id: 'look', name: 'Hiệu ứng', icon: 'ti-sparkles', tabs: [['fx', 'Hiệu ứng khung'], ['trans', 'Chuyển cảnh'], ['filter', 'Bộ lọc']] },
   ];
   // S34 M236: Thành phần (danh sách element) gộp vào tab Lớp của cột phải (67_layers.js: Tại playhead / Tất cả / Đã chỉnh); panel
   // vẫn mở được bằng id (⌘K, liên kết cũ), chỉ không có nút trên thanh trái
   const OFF_RAIL = new Set(['comp']);
-  const SHORT = { longform: 'Cắt clip' }; // nhãn thanh trái (60px) của panel tên dài
+  const SHORT = { longform: 'Tách clip' }; // nhãn thanh trái (60px) của panel tên dài
   const LONG_SRC = 300; // giây: video nguồn dài hơn thì gợi ý Cắt clip từ video dài
   const srcDur = () => (TL ? (META.frames ? META.frames / (TL.fps || 30) : TL.duration || 0) : 0);
   const groupOf = id => GROUPS.find(g => g.tabs.some(t => t[0] === id));
@@ -162,7 +162,7 @@
   const lvBar = document.createElement('span'); lvBar.id = 'wf-lvbar'; lvBar.className = 'wf-seg'; lvBar.dataset.wf = 'lv';
   lvBar.setAttribute('role', 'group'); lvBar.setAttribute('aria-label', 'Chế độ giao diện'); moreBtn.before(lvBar);
   more.innerHTML = `<hr data-wf="tail">
-    <button data-wf="longform"><i class="ti ti-scissors"></i> Cắt clip từ video dài…</button>
+    <button data-wf="longform"><i class="ti ti-scissors"></i> Tách từ video dài…</button>
     <button data-wf="settings"><i class="ti ti-settings"></i> Cài đặt…</button><hr>
     <div class="wf-ver">AI Video Studio <span data-wf="ver"></span></div>`;
   document.body.appendChild(more);
@@ -414,7 +414,7 @@
       <div class="wf-card"><h4><i class="ti ti-arrow-right"></i>Tiếp theo: kịch bản</h4><p>Có kịch bản thì thêm vào để phụ đề đúng chữ và AI dựng theo dấu. Không có thì bỏ qua, sang chọn việc cần làm.</p>
         <div class="wf-acts"><button class="primary" data-wf="src-next"><i class="ti ti-file-text"></i>Thêm kịch bản</button><button data-wf="src-skip"><i class="ti ti-list-check"></i>Bỏ qua, chọn việc cần làm</button></div></div>
       ${d > LONG_SRC ? `<div class="wf-card"><h4><i class="ti ti-scissors"></i>Video dài ${Math.round(d / 60)} phút</h4><p>Cắt thành nhiều clip ngắn: AI chọn đoạn hay, mỗi đoạn thành một dự án.</p>
-        <button data-wf="src-long"><i class="ti ti-scissors"></i>Cắt clip từ video dài</button></div>` : ''}
+        <button data-wf="src-long"><i class="ti ti-scissors"></i>Tách từ video dài</button></div>` : ''}
       ${S.mergeTakes?.card ? S.mergeTakes.card() : ''}
       <p class="wf-hint"><i class="ti ti-stack-2"></i> Nhiều video cho nhiều clip riêng? Thả vào <code>Nguon/Tha vao day/</code>${SRC?.kho ? ` trong Kho ${esc(SRC.kho.title)}` : ''} để Tự lái làm mỗi video một clip.</p>`;
   }
@@ -483,10 +483,11 @@
   });
   S.addPanel('wf-export', 'ti-upload', 'Xuất', () => (S.exports ? S.exports.render() : card('ti-upload', 'Xuất video', // M112: bản xuất + lịch sử ở 55_exports.js
     'Chọn khổ hình (9:16, 1:1, 16:9) và chất lượng, rồi dựng ra file MP4.', 'Xuất video', clickEl('export', 'Chưa có nút Xuất'))));
-  S.addPanel('wf-publish', 'ti-send', 'Đăng', () => card('ti-send', 'Gói đăng mạng xã hội',
-    'Caption, hashtag và ảnh bìa cho TikTok, YouTube, Facebook từ video vừa xuất.', 'Mở gói đăng', clickEl('pub-btn', 'Tính năng Đăng chưa sẵn sàng')));
-  S.addPanel('wf-engines', 'ti-cpu', 'Mô hình', () => card('ti-cpu', 'Mô hình & giọng',
-    'Chọn mô hình viết chữ (Claude hoặc Ollama chạy trên máy) và giọng đọc VieNeu.', 'Mở cài đặt mô hình', clickEl('eng-btn', 'Tính năng Mô hình & giọng chưa sẵn sàng')));
+  // S41 M264: Đăng và Mô hình vẽ thẳng nội dung trong panel (52_publish.js / 28_engines.js), không còn thẻ bấm hộ nút trên thanh đầu
+  S.addPanel('wf-publish', 'ti-send', 'Đăng', () => (S.publishPanel ? S.publishPanel($('#libbody')) : card('ti-send', 'Gói đăng mạng xã hội',
+    'Caption, hashtag và ảnh bìa cho TikTok, YouTube, Facebook từ video vừa xuất.', 'Mở gói đăng', clickEl('pub-btn', 'Tính năng Đăng chưa sẵn sàng'))));
+  S.addPanel('wf-engines', 'ti-cpu', 'Mô hình AI & giọng đọc', () => (S.enginesPanel ? S.enginesPanel($('#libbody')) : card('ti-cpu', 'Mô hình AI & giọng đọc',
+    'Chọn mô hình viết chữ (Claude hoặc Ollama chạy trên máy) và giọng đọc VieNeu.', 'Mở cài đặt mô hình', clickEl('eng-btn', 'Tính năng Mô hình chưa sẵn sàng'))));
   S.addPanel('wf-mode', 'ti-adjustments', 'Giao diện', () => {
     const opt = (k, ic, t, d) => `<div class="wf-card pick ${level === k ? 'on' : ''}" data-lv="${k}"><h4><i class="ti ${ic}"></i>${t}</h4><p>${d}</p></div>`;
     $('#libbody').innerHTML = `<p class="wf-hint">Đổi lúc nào cũng được, lưu trên máy này.</p><div data-wf="lv">

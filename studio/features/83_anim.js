@@ -30,7 +30,7 @@
     const paneLoop = `<div class="angrid">${none('loop', 'Không', !cloop)}${FX.ANIM_LOOP.map(x => cell('loop', x.id, x.label, cloop === x.id, `<i class="ti ${x.icon}"></i>`)).join('')}</div>
       ${cloop ? rng('speed', numOf(o.anim_loop, 'speed') || 1, .25, 3, .05, 'Tốc độ', v => `${v}×`) : ''}`;
     const tabs = [['in', 'Vào', cin], ['out', 'Ra', cout], ['loop', 'Lặp', cloop], ...(S.presets ? [['mine', 'Của tôi', '']] : [])]; // S29 M211
-    return sect('Hoạt ảnh', `<div class="antabs" role="tablist">${tabs.map(([k, l, cur]) => `<button role="tab" data-antab="${k}" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}">${l}${cur ? ' <i class="ti ti-point-filled"></i>' : ''}</button>`).join('')}</div>
+    return sect(`Hoạt ảnh (vào / ra) ${S.tip('Một lớp, không cần clip kề. Khác Chuyển cảnh: Chuyển cảnh nằm ở chỗ nối giữa 2 clip.')}`, `<div class="antabs" role="tablist">${tabs.map(([k, l, cur]) => `<button role="tab" data-antab="${k}" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''}">${l}${cur ? ' <i class="ti ti-point-filled"></i>' : ''}</button>`).join('')}</div>
       <div data-anpane="in" ${tab === 'in' ? '' : 'hidden'}>${paneIn}</div><div data-anpane="out" ${tab === 'out' ? '' : 'hidden'}>${paneOut}</div><div data-anpane="loop" ${tab === 'loop' ? '' : 'hidden'}>${paneLoop}</div>${S.presets ? `<div data-anpane="mine" ${tab === 'mine' ? '' : 'hidden'}>${S.presets.block('anim')}</div>` : ''}
       <div class="help">Thời lượng hoạt ảnh riêng, không đổi thời lượng hiển thị của lớp. Lặp chạy sau khi vào xong.</div>`, 'ti-sparkles');
   }

@@ -33,7 +33,7 @@
     const sw = FILTERS.map(([v, l]) => `<button class="${(f.preset || '') === v ? 'on' : ''}" data-colpreset="${v}"><span data-dbg="${esc(thumb || '')}" data-dfx="${esc(v ? FX.lutAt(v, k / 100) || 'none' : 'none')}"></span><small>${esc(l)}</small></button>`).join('');
     const str = f.preset ? slider('strength', k, 0, 100, 1, 'Cường độ', '%') : '<div class="help">Chọn một bộ lọc để chỉnh cường độ.</div>';
     const adj = FX.ADJ.map(a => slider(a.id, f[a.id] ?? a.def, a.min, a.max, a.step, a.label, a.unit)).join('');
-    const all = scope === 'clip' ? 'Áp cho tất cả clip' : scope === 'scene' ? 'Áp cho mọi b-roll và ảnh phủ' : '';
+    const all = scope === 'clip' ? S.allLabel('clip', (S.TL.clips || []).length) : scope === 'scene' ? S.allLabel('b-roll / ảnh phủ', (S.TL.scenes || []).filter(s => SCENES.has(s.type)).length) : ''; // S41 M264: mẫu nhãn chung
     const help = scope === 'efx' ? `<div class="help">Áp lên mọi lớp bên dưới trong đoạn. ${S.tip('Phủ lên chọn ở tab Hiệu ứng; thanh Cường độ của khối kéo cả bộ về gốc.')}</div>` : '';
     return `<div id="colpanel">${sect('Bộ lọc', `<div class="flmini">${sw}</div>${str}`, 'ti-color-filter')}${sect('Điều chỉnh', `${adj}${help}
       <div class="acts"><button data-colreset><i class="ti ti-restore"></i> Đặt lại màu</button>${all ? `<button data-colall ${o.filter ? '' : 'disabled'}><i class="ti ti-copy-check"></i> ${all}</button>` : ''}</div>`, 'ti-adjustments')}${S.presets ? sect('Của tôi', S.presets.block('color'), 'ti-bookmark') : ''}</div>`;

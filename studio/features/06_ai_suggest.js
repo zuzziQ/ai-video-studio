@@ -122,6 +122,8 @@
     if (!ta || $('#insp .ais-rw')) return;
     const o = c.obj, wrap = document.createElement('div');
     wrap.className = 'ais-rw';
+    // S41 M264 (C36): Thuộc tính chỉ chỉnh tay — Viết lại đi qua tab Claude (việc elem_edit), một nút ✦ điền sẵn câu hỏi
+    if (S.ask?.fill && S.aiBtn) { wrap.innerHTML = S.aiBtn({ label: 'Viết lại với Claude', ask: 'Viết lại chữ này ngắn gọn, hấp dẫn hơn: ', cls: 'mini ais-rw-btn' }); ta.after(wrap); return; }
     wrap.innerHTML = `<button class="mini ais-rw-btn" data-rw="menu" aria-haspopup="menu" aria-expanded="false"><i class="ti ti-sparkles"></i> Viết lại <i class="ti ti-chevron-down"></i></button>
       <div class="ais-menu" role="menu" hidden>${MODES.map(([k, l, ic]) => `<button role="menuitem" data-rw="${k}"><i class="ti ${ic}"></i> ${esc(l)}</button>`).join('')}</div><div class="ais-out"><div></div></div>`;
     ta.after(wrap);

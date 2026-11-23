@@ -40,7 +40,7 @@
     const x = noteOf(c); if (!x) return '';
     return `<div class="scn" data-scn-box><i class="ti ti-notes" aria-hidden="true"></i><div class="scn-tx"><b>Kịch bản: ${esc(label(x))}</b><small>${esc(did(x))}</small>
       <div class="scn-acts"><button data-scn="edit" title="Mở thuộc tính của khối này để sửa"><i class="ti ti-pencil"></i> Sửa tay</button>
-      <button data-scn="ask" title="Hỏi Claude sửa khối này theo kịch bản"><i class="ti ti-sparkles"></i> Hỏi Claude</button></div></div></div>`;
+      ${S.aiBtn({ label: 'Hỏi Claude', attrs: 'data-scn="ask"', title: 'Hỏi Claude sửa khối này theo kịch bản' })}</div></div></div>`;
   });
 
   function editHere() {
@@ -51,8 +51,7 @@
   function askHere() {
     const x = noteOf(S.sel); if (!x || !S.ask) return S.toast('Chưa có Hỏi Claude ở bước này');
     if (!S.ask.open(false)) return;
-    const q = `Kịch bản yêu cầu ${label(x)} ở đoạn này (${did(x).toLowerCase()}). Sửa khối này cho đúng yêu cầu: `;
-    const inp = S.ask.input; inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); inp.setSelectionRange(q.length, q.length);
+    S.ask.fill(`Kịch bản yêu cầu ${label(x)} ở đoạn này (${did(x).toLowerCase()}). Sửa khối này cho đúng yêu cầu: `); // S41 M264
   }
   document.addEventListener('click', e => {
     const b = e.target.closest?.('#insp [data-scn]'); if (!b) return;
