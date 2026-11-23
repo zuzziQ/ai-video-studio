@@ -20,8 +20,11 @@
   // ô màu thương hiệu: ghi '@khoá' (không ghi hex) để element theo bộ thương hiệu đang dùng
   const tokRow = (f, cur) => { const B = brand(); return `<div class="eltok">${BRAND.map(([k, l]) => `<button data-elt="${f}" data-v="@${k}" class="${cur === '@' + k ? 'on' : ''}" title="${l} (thương hiệu)"><i style="background:${esc(hex(B[k], '#888'))}"></i>${l}</button>`).join('')}</div>`; }; // design-token-ok: ô màu thương hiệu (màu của video)
   const secs = v => `${r2(+v)}s`;
-  const SHOW = { w: v => (+v ? `${v}px` : 'Tự co'), lh: v => `${v}×`, count: v => (+v ? secs(v) : 'Tắt'), r: v => `${v}px`, border_w: v => `${v}px`, ox: v => `${v}%`, oy: v => `${v}%`, anim_delay: secs, sw: v => `${v}`, size: v => `${v}px` };
+  const SHOW = { ls: v => `${v}px`, w: v => (+v ? `${v}px` : 'Tự co'), lh: v => `${v}×`, count: v => (+v ? secs(v) : 'Tắt'), r: v => `${v}px`, border_w: v => `${v}px`, ox: v => `${v}%`, oy: v => `${v}%`, anim_delay: secs, sw: v => `${v}`, size: v => `${v}px` };
 
+  // S39 M256: bóng chữ (L.shadow của engine/vertical.js textLine): hai kiểu dựng sẵn, bóng riêng (từ rã element riêng) giữ nguyên
+  const SHADOWS = { drop: { x: 3, y: 4, blur: 0, color: 'rgba(0,0,0,.55)' }, glow: [{ x: 0, y: 0, blur: 8, color: '@accent' }, { x: 0, y: 0, blur: 24, color: '@accent' }] };
+  const shadowKind = sh => (!sh ? '' : JSON.stringify(sh) === JSON.stringify(SHADOWS.drop) ? 'drop' : JSON.stringify(sh) === JSON.stringify(SHADOWS.glow) ? 'glow' : 'own');
   const isLine = c => c?.kind === 'line';
   const isPhoto = c => c?.kind === 'scene' && c.obj.type === 'photo';
   const isIcon = c => c?.kind === 'scene' && c.obj.type === 'icon';
@@ -32,6 +35,8 @@
     const h = sect('Hộp chữ', `${rng('w', w, 0, Math.round(S.DW || 720), 2, 'Rộng hộp', SHOW.w)}
       <span class="lbl">Căn chữ</span>${seg('align', o.align || 'center', [['left', 'Trái', 'ti-align-left'], ['center', 'Giữa', 'ti-align-center'], ['right', 'Phải', 'ti-align-right']])}
       ${rng('lh', +o.lh || 1.05, .7, 2.5, .05, 'Giãn dòng', SHOW.lh)}
+      ${rng('ls', Number.isFinite(+o.ls) ? +o.ls : 0, -10, 40, 1, 'Giãn chữ', SHOW.ls)}
+      <span class="lbl">Bóng chữ</span>${seg('tshadow', shadowKind(o.shadow), [['', 'Tắt'], ['drop', 'Đổ bóng'], ['glow', 'Phát sáng'], ...(shadowKind(o.shadow) === 'own' ? [['own', 'Riêng']] : [])])}
       <div class="help">Có rộng hộp thì chữ tự xuống dòng. ${S.tip('Enter ở ô Nội dung là xuống dòng. X là mép trái (căn trái), tâm (giữa) hoặc mép phải (căn phải).')}</div>`, 'ti-text-wrap') +
       sect('Màu và font thương hiệu', `${tokRow('color', o.color)}<span class="lbl">Font</span>${seg('font', o.font === '@font' || o.font === '@disp' ? o.font : '', [['@disp', 'Tiêu đề'], ['@font', 'Nội dung']])}
       <div class="help">Gắn với bộ thương hiệu: đổi màu, font của bộ là chữ đổi theo.</div>`, 'ti-palette') +
@@ -106,6 +111,7 @@
           o.mode = v;
           if (v === 'card' && !o.card && window.StageCore) o.card = StageCore.cardOf(o, S.DW > S.DH);
         } else if (f === 'fit') { if (v === 'cover') delete o.fit; else o.fit = v; }
+        else if (f === 'tshadow') { if (!v) delete o.shadow; else if (SHADOWS[v]) o.shadow = structuredClone(SHADOWS[v]); }
       });
     }
     if ((b = e.target.closest('[data-elt]'))) { const f = b.dataset.elt, v = b.dataset.v; return set(f, o => { if (o[f] === v) delete o[f]; else o[f] = v; if (f === 'border_color' && o.border_w == null) o.border_w = 3; }); }
@@ -119,6 +125,7 @@
       return set(f, o => {
         if (f === 'r') o.card = { ...(o.card || StageCore.cardOf(o, S.DW > S.DH) || {}), r: v };
         else if (f === 'lh') { if (Math.abs(v - 1.05) < .001) delete o.lh; else o.lh = v; }
+        else if (f === 'ls') { if (v === 0) delete o.ls; else o.ls = v; }
         else if (f === 'ox' || f === 'oy' || f === 'border_w' || f === 'sw') o[f] = v;
         else num(o, f, v);
       }, 'el' + f);

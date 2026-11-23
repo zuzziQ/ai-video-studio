@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { parseTime, parseRange, isUrl, segmentArgs, ytdlpArgs, productList, prepareSource } from '../style_segment.mjs';
+import { parseTime, parseRange, isUrl, segmentArgs, ytdlpArgs, ytdlpStale, productList, prepareSource } from '../style_segment.mjs';
 import { productPrompt } from '../style_lab.mjs';
 
 test('parseTime: giây, mm:ss, h:mm:ss, dấu phẩy, hậu tố s', () => {
@@ -43,6 +43,14 @@ test('segmentArgs: seek trước -i, -t = độ dài đoạn, mã hoá lại, â
 test('ytdlpArgs: link đứng sau "--" (không bị hiểu là tuỳ chọn), không tải cả playlist', () => {
   const a = ytdlpArgs('https://youtu.be/x', '/w/source');
   assert.equal(a.at(-2), '--'); assert.equal(a.at(-1), 'https://youtu.be/x'); assert.ok(a.includes('--no-playlist'));
+  const j = a.indexOf('--js-runtimes'); assert.ok(j > 0 && a[j + 1].startsWith('node:'), 'chỉ rõ node để giải challenge của YouTube');
+});
+
+test('ytdlpStale: bản quá 90 ngày là cũ, chuỗi lạ thì không báo', () => {
+  const now = Date.UTC(2026, 10, 23);
+  assert.equal(ytdlpStale('2026.03.17', now), true);
+  assert.equal(ytdlpStale('2026.10.26', now), false);
+  assert.equal(ytdlpStale('nightly', now), false);
 });
 
 test('productList tối đa 3 ảnh; productPrompt dặn tham số image + ctx.opts.products', () => {

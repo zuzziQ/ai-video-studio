@@ -33,7 +33,15 @@ const TEXT_STYLE = {
 // S31 M217: w (hộp rộng cố định, px: chữ xuống dòng trong hộp, Enter = xuống dòng) · align left|center|right (x là mép trái / tâm /
 // mép phải; y vẫn là tâm dọc) · lh (giãn dòng) · color / font nhận '@primary…' / '@font' | '@disp' (FX.brandTok) · anim_delay
 // (giây sau L.t, cộng trễ của cảnh) · count (đếm số: true | giây). Không có trường mới → đúng chuỗi cũ.
+// S39 M256: ls (giãn chữ, px, −50…100; không có = −.01em như cũ) · shadow (bóng chữ: {x, y, blur, color} hoặc mảng ≤ 4 lớp,
+// nhiều lớp = glow; thay text-shadow của style). Rã element riêng (engine/explode/celem.js) ghi hai trường này để không mất chữ.
 const ALIGN_TX = { left: '0', center: '-50%', right: '-100%' };
+const numIn = (v, a, b) => (Number.isFinite(+v) && v !== '' && v != null ? Math.min(b, Math.max(a, +v)) : null);
+function lineShadow(sh) {
+  const list = (Array.isArray(sh) ? sh : sh && typeof sh === 'object' ? [sh] : []).slice(0, 4).filter(o => o && typeof o === 'object');
+  const one = o => `${numIn(o.x, -200, 200) ?? 0}px ${numIn(o.y, -200, 200) ?? 0}px ${numIn(o.blur, 0, 200) ?? 0}px ${FX.cssVal(FX.brandTok(o.color || 'rgba(0,0,0,.5)', 'color')) || 'rgba(0,0,0,.5)'}`;
+  return list.length ? `text-shadow:${list.map(one).join(',')};` : '';
+}
 function textLine(L, t, sceneOut, d0 = 0) {
   const dl = d0 + FX.delayOf(L);
   if (t < L.t + dl || L.hidden) return '';
@@ -49,7 +57,7 @@ function textLine(L, t, sceneOut, d0 = 0) {
   const ws = box ? `width:${Math.round(+L.w)}px;white-space:pre-line;overflow-wrap:break-word;text-align:${al};` : `white-space:nowrap;${L.align && al !== 'center' ? `text-align:${al};` : ''}`;
   const font = L.font ? FX.cssVal(FX.brandTok(L.font, 'font')) : 'var(--disp)', col = L.color ? FX.cssVal(FX.brandTok(L.color, 'color')) : '';
   const base = `position:absolute;left:${x}px;top:${y}px;font-family:${font || 'var(--disp)'};font-weight:${L.weight || 900};font-style:${L.italic === false ? 'normal' : 'italic'};
-    font-size:${size}px;line-height:${lh};${ws}letter-spacing:-.01em;${style};${col ? `color:${col};` : ''}${cd ? 'font-variant-numeric:tabular-nums;' : ''}`;
+    font-size:${size}px;line-height:${lh};${ws}letter-spacing:${numIn(L.ls, -50, 100) != null ? `${numIn(L.ls, -50, 100)}px` : '-.01em'};${style};${col ? `color:${col};` : ''}${lineShadow(L.shadow)}${cd ? 'font-variant-numeric:tabular-nums;' : ''}`;
   const chars = [...txt];
   const r = FX.animAt(an, lt, tout != null ? tout - t : Infinity,
     { x, y, from_x: L.from_x, from_y: L.from_y, from_scale: L.from_scale, hold: L.hold, stagger: L.stagger, n: chars.length, text: true });

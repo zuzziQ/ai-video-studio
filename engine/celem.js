@@ -20,7 +20,10 @@
   const BRAND_COLORS = ['primary', 'accent', 'dark', 'light', 'muted'];
   const MAX_LAYERS = 20, MAX_VARS = 8, MAX_TEXT = 200;
   // khoá cho phép theo tầng; [kiểu, min, max] cho số
-  const TOP = { v: 'v', name: 'str40', w: ['n', 40, 2000], h: ['n', 20, 2000], vars: 'vars', in: 'anim', out: 'out', dur: ['n', 0.1, 2], layers: 'layers' };
+  // S39 M256: pivot {x, y, w, h} = hộp của khối gốc theo toạ độ spec (rã một lớp ra element riêng 1 lớp): hoạt ảnh vào / ra của khối
+  // (dời %, scale quanh tâm, lộ dần) tính theo hộp này thay vì hộp spec, nên từng lớp rã ra chạy đúng như khi còn chung khối.
+  const TOP = { v: 'v', name: 'str40', w: ['n', 1, 2000], h: ['n', 1, 2000], vars: 'vars', in: 'anim', out: 'out', dur: ['n', 0.1, 2], layers: 'layers', pivot: 'pivot' };
+  const PIVOT = { x: ['n', -4000, 4000], y: ['n', -4000, 4000], w: ['n', 1, 4000], h: ['n', 1, 4000] };
   const LAYER = {
     k: 'kind', x: ['n', -4000, 4000], y: ['n', -4000, 4000], w: ['n', 0, 4000], h: ['n', 0, 4000],
     fill: 'paint', stroke: 'color', sw: ['n', 0, 60], dash: 'bool', r: ['n', 0, 2000], opacity: ['n', 0, 1], rot: ['n', -180, 180],
@@ -69,6 +72,7 @@
       case 'text': if (typeof v !== 'string' || BAD_TEXT.test(v)) { errs.push(`${at}: chữ có thẻ / mã`); return undefined; } return v.slice(0, MAX_TEXT);
       case 'paint': if (isObj(v)) return obj(GRAD, v, at, errs, ['from', 'to']); return val('color', v, at, errs);
       case 'shadow': if (!isObj(v)) { errs.push(`${at}: bóng phải là object`); return undefined; } return obj(SHADOW, v, at, errs, ['color']);
+      case 'pivot': if (!isObj(v)) { errs.push(`${at}: phải là object`); return undefined; } return obj(PIVOT, v, at, errs, ['x', 'y', 'w', 'h']);
     }
     errs.push(`${at}: kiểu lạ`); return undefined;
   }
@@ -191,6 +195,17 @@
       (a.rev < 1 ? `clip-path:inset(0 ${f1((1 - a.rev) * 100)}% 0 0);` : '');
   }
 
+  // như animCss nhưng theo hộp khối gốc P (toạ độ spec): dời % của P, scale quanh tâm P, lộ dần tới mép phải của P
+  const pivotOrigin = (P, sx, sy) => `${f1((P.x + P.w / 2) * sx)}px ${f1((P.y + P.h / 2) * sy)}px`;
+  function pivotCss(a, P, sx, sy, b) {
+    const tr = [];
+    if (a.tx || a.ty) tr.push(`translate(${f1(a.tx / 100 * P.w * sx)}px,${f1(a.ty / 100 * P.h * sy)}px)`);
+    if (a.s !== 1) tr.push(`scale(${a.s.toFixed(3)})`);
+    if (a.sx !== 1) tr.push(`scaleX(${a.sx.toFixed(3)})`);
+    const right = a.rev < 1 ? Math.max(0, b.w - (P.x + P.w * a.rev) * sx) : 0;
+    return (tr.length ? `transform:${tr.join(' ')};transform-origin:${a.sx !== 1 ? `${f1(P.x * sx)}px 50%` : pivotOrigin(P, sx, sy)};` : '') +
+      (a.rev < 1 ? `clip-path:inset(0 ${f1(right)}px 0 0);` : '');
+  }
   let GC = 0; // bộ đếm id chuyển màu SVG: duy nhất giữa các lớp / các cảnh trong cùng trang
   function layerHTML(L, spec, B, sx, sy, lt, text) {
     const sm = Math.min(sx, sy), x = f1((L.x || 0) * sx), y = f1((L.y || 0) * sy), w = f1((L.w ?? spec.w) * sx), h = f1((L.h ?? spec.h) * sy);
@@ -259,8 +274,8 @@
     const a = { o: aIn.o * aOut.o, tx: aIn.tx + aOut.tx, ty: aIn.ty + aOut.ty, s: aIn.s * aOut.s, sx: aIn.sx * aOut.sx, rev: Math.min(aIn.rev, aOut.rev) };
     const rf = an ? FXR.animAt({ in: regIn ? an.in : null, out: an.out, loop: an.loop }, lt, end - t, {}) : null;
     if (rf) { a.o *= rf.o; a.rev = Math.min(a.rev, rf.clip); }
-    let css = animCss(a);
-    if (rf?.tr) css = css.includes('transform:') ? css.replace('transform:', `transform:${rf.tr} `) : `transform:${rf.tr};` + css;
+    let css = spec.pivot ? pivotCss(a, spec.pivot, sx, sy, b) : animCss(a);
+    if (rf?.tr) css = css.includes('transform:') ? css.replace('transform:', `transform:${rf.tr} `) : `transform:${rf.tr};` + css + (spec.pivot ? `transform-origin:${pivotOrigin(spec.pivot, sx, sy)};` : '');
     if (rf?.fl) css += `filter:${rf.fl};`;
     const text = typeof s.text === 'string' ? s.text : '';
     const inner = spec.layers.map(L => layerHTML(L, spec, B, sx, sy, lt, text)).join('');

@@ -1,10 +1,10 @@
 // Style Lab (references/style-lab.md): clone a style from an edited reference video, or create one from a description,
 // with the Claude Code CLI. Work folders live in ~/.ai-video-studio/stylelab/<w>/ (analysis, prompt, Claude output, checks).
-//   GET  /api/stylelab/check                     → { ok, version } | { error }  (is `claude` installed?)
+//   GET  /api/stylelab/check                     → { ok, version, stale, update } | { error }  (is `claude` installed?)
 //   POST /api/stylelab/upload?name=…             → raw body saved to stylelab/uploads/ → { path }
 //   POST /api/stylelab/analyze {path|url, from?, to?} → job "stylelab": scripts/style_analyze.py → { ok, w }  (S38 M255: url cần
 //                                yt-dlp trên máy, from/to = khoảng giây cắt trước khi phân tích)
-//   GET  /api/stylelab/ytdlp                     → { ok, version } | { error } (có yt-dlp để tải link không)
+//   GET  /api/stylelab/ytdlp                     → { ok, version, stale, update } | { error } (có yt-dlp để tải link không)
 //   GET  /api/stylelab/analysis?w=               → analysis.json
 //   GET  /api/stylelab/file?w=&f=                → a file inside the work folder (sheets, stills, compare.jpg)
 //   POST /api/stylelab/generate {w?, mode:'clone'|'describe', desc, orient, industry, colors, font, images[], name, model,
@@ -19,7 +19,7 @@ import { rmSync } from '../../scripts/fs_rm.mjs';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { loadBrand, cleanColors, cleanFont, cleanText } from '../../scripts/style_brand.mjs';
-import { parseRange, isUrl, findYtDlp, YTDLP_MISSING, MAX_PRODUCTS } from '../../scripts/style_segment.mjs';
+import { parseRange, isUrl, findYtDlp, ytdlpStale, YTDLP_UPDATE, YTDLP_MISSING, MAX_PRODUCTS } from '../../scripts/style_segment.mjs';
 
 // S27 M190: phần tham số thương hiệu chung cho clone và describe (hàm thuần, test ở scripts/tests/s27_m190.test.mjs).
 // Thương hiệu lạ → { error }. Giá trị đã làm sạch ở đây (màu chỉ #hex, font không ngoặc), CLI làm sạch lần nữa.
@@ -124,7 +124,7 @@ export default ctx => {
       await new Promise((ok, bad) => { const s = fs.createWriteStream(f); req.pipe(s); s.on('finish', ok); s.on('error', bad); });
       return ctx.json(res, { path: f, size: fs.statSync(f).size }), true;
     }
-    if (p === '/api/stylelab/ytdlp') { const y = findYtDlp(); return ctx.json(res, y ? { ok: true, version: y.version } : { error: YTDLP_MISSING }), true; }
+    if (p === '/api/stylelab/ytdlp') { const y = findYtDlp(); return ctx.json(res, y ? { ok: true, version: y.version, stale: ytdlpStale(y.version), update: YTDLP_UPDATE } : { error: YTDLP_MISSING }), true; }
     if (p === '/api/stylelab/analyze' && req.method === 'POST') {
       const b = await ctx.body(req);
       const raw = String(b.url || b.path || '').trim();
