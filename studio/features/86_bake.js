@@ -2,7 +2,7 @@
 // (C39): lõi engine/bake.js (window.BakeCore), route studio/routes/86_bake.mjs, job nền `bake` của scripts/queue.mjs.
 // Kéo thanh: tham số đổi ngay trên clip.bake, engine thấy hash lệch nên đọc chuỗi gốc + CSS gần đúng (HSL / curves). Thả tay: xếp việc
 // nướng; xong thì gắn clip.bake.seq / hash (/p540) cho mọi clip cùng hash. Tiến độ + Huỷ ở ô trạng thái của tab (việc nằm trong hàng đợi).
-// Studio.bake = { tab(c), run(idx), state(idx) } — 75_ask.js gọi run sau khi người dùng Nhận đề xuất của Claude (clip_bake).
+// Studio.bake = { tab(c), run(idx), state(idx), job(idx), cancel(idx) } — 75_ask.js gọi run sau khi người dùng Nhận đề xuất của Claude (clip_bake).
 'use strict';
 (() => {
   const S = window.Studio, BK = window.BakeCore;
@@ -196,5 +196,8 @@
     }
   }
   S.bakeTab = tab;
-  S.bake = { tab, run, state: idx => BK.state(S.TL?.clips?.[idx], fps()) };
+  // S42 M276: việc nướng đang chạy của clip idx (tiến độ) và Huỷ — 95_wipeall.js nướng lần lượt nhiều clip ở bước Dựng
+  const jobOf = idx => { const sp = BK.spec(S.TL?.clips?.[idx], fps()); return sp ? JOBS.get(sp.hash) || null : null; };
+  async function cancel(idx) { const j = jobOf(idx); if (j?.id) await S.api('/api/autopilot/item', { id: j.id, action: 'cancel' }).catch(() => {}); }
+  S.bake = { tab, run, cancel, job: jobOf, state: idx => BK.state(S.TL?.clips?.[idx], fps()) };
 })();
