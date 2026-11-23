@@ -7,6 +7,8 @@
   // kind: 'run' = Studio làm rồi báo kết quả (vẫn hoàn tác được) · 'list' = dò rồi đưa danh sách để bạn tự chọn chỗ cắt ·
   // 'open' = mở công cụ để bạn tự chỉnh. need: điều kiện để chọn được. claude: việc này đi qua một lượt AI dựng của Claude.
   const TASKS = [
+    // S42 M276 (C55): xoá chữ / logo in sẵn trên video của mình — vẽ vùng một lần, áp cho mọi clip cùng khổ hình (95_wipeall.js)
+    { id: 'wipe', icon: 'ti-eraser', label: 'Xoá chữ / logo in sẵn', hint: 'Vẽ vùng một lần trên khung, áp cho mọi clip cùng khổ hình', kind: 'run', need: 'video' },
     { id: 'cut', icon: 'ti-scissors', label: 'Cắt chỗ thừa', hint: 'Dò lỗi nói, từ đệm, khoảng lặng dài; bạn chọn chỗ cắt', kind: 'list', need: 'captions' },
     // S41 M267: dự án mới có lời thoại nhưng phụ đề chưa hiện (caption_style 'none'): bật là một việc người dùng chọn, sau khi cắt
     { id: 'subs', icon: 'ti-badge-cc', label: 'Thêm phụ đề lên video', hint: 'Hiện phụ đề từ lời thoại; đổi kiểu ở mục Chữ', kind: 'run', need: 'captions', off: 'subsOn' },
@@ -35,12 +37,13 @@
   // Thứ tự chạy các việc đã chọn (mỗi bước một việc nền, lần lượt): cắt nhịp chỉ dò (bạn tự cắt) → bám mặt → một lượt Claude cho
   // graphic / phụ đề (nhạc đi kèm lượt đó khi có, để nhạc theo dấu MOOD của kịch bản) → B-roll → nhạc tự động khi không có lượt Claude
   // → A-roll (danh sách) → mở Bộ lọc cuối cùng (mở panel khác nên để sau mọi việc chạy nền).
-  // → [{ step: 'cut'|'face'|'subs'|'claude'|'broll'|'music'|'aroll'|'look', parts?: ['graphic','caption','music'] }]
+  // → [{ step: 'wipe'|'cut'|'face'|'subs'|'claude'|'broll'|'music'|'aroll'|'look', parts?: ['graphic','caption','music'] }]
   function steps(sel) {
     const s = new Set((Array.isArray(sel) ? sel : [...(sel || [])]).filter(byId));
     const parts = ['graphic', 'caption'].filter(k => s.has(k));
     if (parts.length && s.has('music')) parts.push('music');
     const out = [];
+    if (s.has('wipe')) out.push({ step: 'wipe' }); // M276: nướng khung trước, các việc sau thấy hình đã sạch
     if (s.has('cut')) out.push({ step: 'cut' });
     if (s.has('face')) out.push({ step: 'face' });
     if (s.has('subs')) out.push({ step: 'subs' }); // trước lượt Claude: Sửa lỗi phụ đề / graphic thấy phụ đề đang hiện

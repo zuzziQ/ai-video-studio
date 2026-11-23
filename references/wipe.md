@@ -1,6 +1,6 @@
 # Xoá chữ / logo trên video của mình (S42)
 
-Kế hoạch và ràng buộc: `docs/plans/S42-xoa-chu-cung.md`, quyết định `C54`. Chỉ dùng cho video bạn có quyền chỉnh (phụ đề in sẵn trước khi đặt phụ đề mới, logo cũ, giờ quay, thanh app quay màn hình). Không có chế độ hàng loạt hay bước tự lái.
+Kế hoạch và ràng buộc: `docs/plans/S42-xoa-chu-cung.md`, quyết định `C54`. Chỉ dùng cho video bạn có quyền chỉnh (phụ đề in sẵn trước khi đặt phụ đề mới, logo cũ, giờ quay, thanh app quay màn hình). Không có bước tự lái hay làm hàng loạt từ Excel/CSV; trong một dự án có thể áp một bộ vùng cho mọi clip cùng khổ ở bước Dựng (`M276`, `C55`, xem dưới).
 
 ## Tầng ffmpeg (`M271`, không cần cài thêm)
 
@@ -12,7 +12,7 @@ Thao tác nướng `wipe` của `engine/bake.js`, chạy chung job `bake` (`scri
 
 | Trường | Ý nghĩa |
 |---|---|
-| `mode` | `delogo` (bộ lọc `delogo` của ffmpeg: lấp vùng từ điểm ảnh viền quanh) hoặc `blur` (`crop` + `boxblur` + `overlay`: chỉ che, vùng vẫn thấy mờ). Lạ → `delogo` |
+| `mode` | `delogo` (bộ lọc `delogo` của ffmpeg: lấp vùng từ điểm ảnh viền quanh) , `soft` (`delogo` rồi `boxblur` bán kính ≤ 3 chỉ trong vùng: hết sọc dọc delogo để lại trên nền có vân), hoặc `blur` (`crop` + `boxblur` + `overlay`: chỉ che, vùng thấy rõ là dải mờ). Lạ → `delogo` |
 | `boxes` | tối đa 8 vùng, `x y w h` theo % khung nguồn, kẹp trong khung |
 | `t0` / `t1` | giây nguồn vùng có hiệu lực (tuỳ chọn, thiếu = cả đoạn clip). Đổi thành `enable='between(n,a,b)'` theo số khung của đầu vào (khung `n0` là 0); vùng nằm ngoài in–out bị bỏ |
 
@@ -25,6 +25,11 @@ Thao tác nướng `wipe` của `engine/bake.js`, chạy chung job `bake` (`scri
 Giao diện: `studio/features/86_wipe.js`, mục **Xoá chữ / logo** đầu phần Nâng cao của tab Màu ở Thuộc tính clip (panel `86_bake.js` gọi `Studio.bakeWipe(c)`). Lần đầu phải tích "Tôi có quyền chỉnh video này" (`localStorage` `avs.wipeOk`). Kéo trên ảnh khung gốc tại playhead để vẽ vùng; mỗi vùng có Từ đây / Đến đây / cả clip / bỏ. **Thử 3 giây** phát lặp kết quả trong panel (giữ "Giữ xem gốc" để so). **Áp cho cả clip** = `Studio.bake.run(idx)`.
 
 Đo (chuỗi giả 1080x1920, hộp trắng 200x80 trên `testsrc2`): PSNR vùng logo so với bản sạch tăng từ 8,6 lên 28,6 dB với `delogo`; `blur` 9,3 dB (che, không xoá); 118 khung nướng ~0,4 s bằng ffmpeg, cả job ~1,3 s.
+
+Đo trên video thật của chủ repo (2026-11-23, 576x1024, 24 fps, 44 s, 1059 khung; phụ đề tiếng Trung in sẵn đổi theo câu ở y ≈ 17–20 %, chữ kênh viền mờ đứng yên ở y ≈ 78–81 %): hai vùng cố định (dải phụ đề gộp mọi câu + dải chữ kênh), cả job ~1,8–2,1 s.
+- Phụ đề trên nền xa mờ: `delogo` sạch, gần như không thấy vết.
+- Chữ kênh trên nền gỗ có vân: `delogo` hết chữ nhưng để lại sọc dọc khi nhìn kỹ; `soft` hết sọc, còn một dải mịn liền nền; `blur` thấy rõ hai dải chữ nhật xám.
+- Phụ đề đổi độ dài theo câu: vẽ một vùng phủ câu dài nhất là đủ (chữ luôn canh giữa cùng hàng), không cần tầng `M272`.
 
 Giới hạn: `delogo` chỉ hợp với vùng nhỏ trên nền đơn giản. Phụ đề chạy theo thời gian, nhiều dòng hay nền động cần tầng phát hiện và tô nền của `M272` (videowipe, engine ngoài).
 
@@ -82,3 +87,7 @@ Test: `scripts/tests/s42_wipe_plan.test.mjs`, `scripts/tests/s42_wipe_route.test
 Cắt lại in/out sau khi Áp: `B.spec` thấy `wipe.vw.d` khác `vwRange` của đoạn hiện tại thì bỏ `vw` (trả `vwStale: true`), chỉ giữ vùng vẽ tay; LUT, phông xanh, ổn định vẫn nướng được, thẻ trở về chưa áp.
 
 Giới hạn: Thử 3 giây dò lại đoạn ngắn nên track có thể lệch với lần dò cả clip (ghép theo IoU ≥ 0,3; track của đoạn thử không khớp track Xoá nào là Giữ). Chưa thử với videowipe thật trên máy này; hình dạng CLI / JSON lấy từ đọc mã bản 0.11.1.
+
+## Áp cho mọi clip ở bước Dựng (`M276`, `C55`)
+
+Ở bước Dựng, ô AI dựng giúp có việc tuỳ chọn "Xoá chữ / logo" (chạy đầu tiên). Xác nhận quyền như trên, chọn video để vẽ khung, vẽ tối đa 8 vùng, chọn chế độ (`delogo`, `soft`, làm mờ), Thử 3 giây. Bấm Làm: một bước hoàn tác gắn cùng `clip.bake.wipe` cho mọi clip có cùng width × height nguồn với video đã vẽ (giữ `vw` / `auto` sẵn có của clip), rồi nướng lần lượt qua job `bake`, có tiến độ và Huỷ. Clip khác khổ, ảnh tĩnh, clip khoá hay chưa đo được cỡ thì bỏ qua và báo trong câu "Áp cho N clip khổ W×H · bỏ qua …". Lõi `studio/features/95_wipeall.core.js`, giao diện `95_wipeall.js`, test `scripts/tests/s42_wipe_all.test.mjs`.

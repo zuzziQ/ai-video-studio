@@ -24,7 +24,9 @@
 
   // S42 M271: xoá chữ / logo cố định chỗ. clip.bake.wipe = { mode: 'delogo' | 'blur', boxes: [{ x, y, w, h, t0?, t1? }] }
   // x, y, w, h = % khung nguồn; t0 / t1 = giây nguồn (vùng chỉ hiện một đoạn), thiếu = cả đoạn clip
-  const WIPE_MODES = ['delogo', 'blur'], WIPE_MODES_VI = { delogo: 'Xoá (lấp từ viền)', blur: 'Làm mờ' }, WIPE_MAX = 8;
+  // soft (2026-11-23, đo trên video thật của chủ repo): delogo trên nền có vân (gỗ) để lại sọc dọc; làm mịn nhẹ trong vùng xoá sọc.
+  // Chế độ mới thay vì đổi delogo: hash của clip đã nướng delogo / blur không đổi, không phải nâng V
+  const WIPE_MODES = ['delogo', 'soft', 'blur'], WIPE_MODES_VI = { delogo: 'Xoá (lấp từ viền)', soft: 'Xoá + làm mịn', blur: 'Làm mờ' }, WIPE_MAX = 8;
   function wipeBox(v) {
     if (!v || typeof v !== 'object' || !(+v.w > 0) || !(+v.h > 0)) return null;
     const x = r2(num(v.x, 0, 99)), y = r2(num(v.y, 0, 99));
@@ -179,6 +181,10 @@
       if (wp.mode === 'blur') {
         const lr = Math.max(1, Math.min(24, Math.floor(Math.min(p.w, p.h) / 4))), cr = Math.max(1, Math.floor(lr / 2));
         f.push(`split[wa${i}][wb${i}];[wb${i}]crop=${p.w}:${p.h}:${p.X}:${p.Y},boxblur=luma_radius=${lr}:luma_power=3:chroma_radius=${cr}:chroma_power=3[wc${i}];[wa${i}][wc${i}]overlay=${p.X}:${p.Y}${en}`);
+      } else if (wp.mode === 'soft') {
+        // bán kính 3 (đo: 3 hết sọc, 6 phẳng hẳn); kẹp ≤ nửa cạnh ngắn của vùng, chroma ≤ nửa luma (yuv420)
+        const lr = Math.max(1, Math.min(3, Math.floor(Math.min(p.w, p.h) / 2) - 1)), cr = Math.max(1, Math.min(2, Math.floor(lr / 2) + 1, Math.floor(Math.min(p.w, p.h) / 4) - 1));
+        f.push(`delogo=x=${p.X}:y=${p.Y}:w=${p.w}:h=${p.h}${en},split[wa${i}][wb${i}];[wb${i}]crop=${p.w}:${p.h}:${p.X}:${p.Y},boxblur=luma_radius=${lr}:luma_power=2:chroma_radius=${cr}:chroma_power=2[wc${i}];[wa${i}][wc${i}]overlay=${p.X}:${p.Y}${en}`);
       } else f.push(`delogo=x=${p.X}:y=${p.Y}:w=${p.w}:h=${p.h}${en}`);
     });
     return f;
@@ -230,7 +236,7 @@
   // tóm tắt cho Claude / thẻ: "Phông xanh, LUT 80%, HSL"
   function label(o) {
     if (!o) return '';
-    return [o.wipe && o.wipe.vw && 'Xoá chữ (videowipe)', o.wipe && o.wipe.boxes.length && `Xoá ${o.wipe.boxes.length} vùng${o.wipe.mode === 'blur' ? ' (mờ)' : ''}`, o.chroma && 'Phông xanh', o.lut && `LUT${o.lut.mix < 100 ? ' ' + o.lut.mix + '%' : ''}`, o.hsl && `HSL ${BAND_VI[o.hsl.band].toLowerCase()}`,
+    return [o.wipe && o.wipe.vw && 'Xoá chữ (videowipe)', o.wipe && o.wipe.boxes.length && `Xoá ${o.wipe.boxes.length} vùng${o.wipe.mode === 'blur' ? ' (mờ)' : o.wipe.mode === 'soft' ? ' (mịn)' : ''}`, o.chroma && 'Phông xanh', o.lut && `LUT${o.lut.mix < 100 ? ' ' + o.lut.mix + '%' : ''}`, o.hsl && `HSL ${BAND_VI[o.hsl.band].toLowerCase()}`,
       o.curves && `Đường cong${o.curves.preset !== 'none' ? ' ' + CURVES_VI[o.curves.preset].toLowerCase() : ''}`, o.stab && 'Ổn định hình'].filter(Boolean).join(', ');
   }
   // .cube hợp lệ: có LUT_3D_SIZE 2–65 và đủ dòng số (size³)
