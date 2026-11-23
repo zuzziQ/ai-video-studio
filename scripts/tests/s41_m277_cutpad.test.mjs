@@ -86,7 +86,7 @@ test('kéo dài khúc hình cuối (ext) không vượt vùng dùng được', (
   const a = C.assemble(plan, [voice, src]);
   const muted = a.clips.filter(c => c.mute);
   assert.ok(muted.length, 'có hình tắt tiếng');
-  assert.ok(muted[0].out <= 2.4 + 0.001, `hình lấy tới ${muted[0].out} (lời src hết 1,8, tiếng 1,9 + 0,5)`);
+  for (const c of muted.filter(c => !c.stretch)) assert.ok(c.out <= 2.4 + 0.001, `hình lấy tới ${c.out} (lời src hết 1,8, tiếng 1,9 + 0,5)`); // S41 M279: hết hình → khúc lặp đánh dấu stretch
   assert.ok(a.warn.some(w => /thiếu/.test(w)), 'thiếu hình thì cảnh báo, không kéo sang phần sau lời: ' + a.warn);
 });
 

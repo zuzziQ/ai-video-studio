@@ -32,6 +32,11 @@ export const planFile = dir => path.join(mergeDir(dir), 'plan.json');
 export const readPlan = dir => rd(planFile(dir));
 const VID = /\.(mp4|mov|m4v|webm|mkv)$/i;
 const frameOf = (seq, n) => String(seq).replace(/%0(\d)d/, (_, w) => String(n).padStart(+w, '0'));
+/**
+ * S41 M279: file do app sinh ra (bản xuất out/, .studio/, work/) không làm nguồn Ghép cảnh quay; riêng work/aroll.mp4 = A-roll của
+ * video gốc dự án (audio.voice, có source.json) vẫn là nguồn.
+ */
+export const appMade = (file, tl, hasSource) => { const f = String(file || '').replace(/\\/g, '/').replace(/^\.\//, ''); if (!f) return false; if (hasSource && f === tl?.audio?.voice) return false; return /^(?:work|out|exports?|renders?|\.studio)\//i.test(f) || /(?:^|\/)\.studio\//.test(f); };
 
 /**
  * Video của dự án cho bảng Ghép cảnh quay: nguồn có tiếng khác nhau trên track chính (theo thứ tự), rồi video trong media/ đã tách
@@ -51,6 +56,7 @@ export function listVideos(dir, tl) {
   for (const c of clips) {
     if (c.hidden || !c.src || typeof c.src !== 'object' || !c.src.seq || c.hold != null) continue;
     const file = typeof c.audio === 'string' ? c.audio : null, n = +c.src.count || 0, fps = +c.src.fps || 30;
+    if (appMade(file, tl, !!main)) continue;
     const name = file && file === tl?.audio?.voice && main ? main : c._mt ? path.basename(c._mt) : file && /^media\//.test(file) ? path.basename(file) : main || (file ? path.basename(file) : 'video gốc');
     const probe = file && file === tl?.audio?.voice && orig && fs.existsSync(orig) ? orig : null;
     add({ name, file, seq: { seq: c.src.seq, fps, count: n }, dur: r2(n / fps), thumb: frameOf(c.src.seq, 1), thumbEnd: frameOf(c.src.seq, Math.max(1, n)), onTrack: true, ...(probe ? { probe } : {}) });
