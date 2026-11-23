@@ -230,7 +230,7 @@
     const o = c.obj, vars = Object.entries(o.spec?.vars || {}).filter(([, v]) => HEX6.test(v));
     let h = '';
     if (hasText(o.spec)) h += sect('Chữ', `<input data-cetext value="${esc(o.text || '')}" maxlength="120" placeholder="Chữ trong element">`, 'ti-typography');
-    if (vars.length) h += sect('Màu chung', `<div class="ce-vrow">${vars.map(([n, v]) => `<label><input type="color" data-cevar="${esc(n)}" value="${esc(v)}"><small>${esc(n)}</small></label>`).join('')}</div>`, 'ti-palette');
+    if (vars.length) h += sect('Màu chung', `<div class="ce-vrow">${vars.map(([n, v]) => `<label>${S.colorCell(`data-cevar="${esc(n)}"`, v, n)}<small>${esc(n)}</small></label>`).join('')}</div>`, 'ti-palette');
     h += sect('Các lớp', layersHTML(o), 'ti-stack-2');
     if (S.animPick) h += S.animPick(o, { def: '', inNone: 'Theo thiết kế' }); // S28 M205: Vào / Ra / Lặp của cả element (thay spec.in / out)
     h += sect('Claude sửa', `<div class="row"><input data-ceask maxlength="300" placeholder="Ví dụ: nền đỏ, chữ to hơn"><button data-ce="edit"><i class="ti ti-sparkles"></i> Sửa</button></div>
@@ -252,8 +252,8 @@
     if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + [...v.slice(1)].map(c => c + c).join('');
     return HEX6.test(v) ? v : d;
   }
-  const rngL = (i, f, v, a, b, st, l, u = '') => `<div class="slrow"><span>${l}</span><input type="range" data-cel="${i}" data-f="${f}" min="${a}" max="${b}" step="${st}" value="${v}"><b>${v}${u}</b></div>`;
-  const colL = (i, f, v, l) => `<label class="ce-col"><input type="color" data-cel="${i}" data-f="${f}" value="${v}"><small>${l}</small></label>`;
+  const rngL = (i, f, v, a, b, st, l, u = '') => S.slider(`data-cel="${i}" data-f="${f}"`, v, a, b, st, l, `${v}${u}`); // S41 M263: thanh trượt + ô màu 22px dùng chung
+  const colL = (i, f, v, l) => `<label class="ce-col">${S.colorCell(`data-cel="${i}" data-f="${f}"`, v, l)}<small>${l}</small></label>`;
   function layersHTML(o) {
     const spec = o.spec || {}, sm = Math.min((o.card?.w || spec.w) / spec.w, (o.card?.h || spec.h) / spec.h) || 1;
     return (spec.layers || []).map((L, i) => {
@@ -314,8 +314,8 @@
     if (t.dataset.cetext != null) return set(o => { o.text = t.value.replace(/[<>]/g, ''); }, 'cetext');
     if (t.dataset.cevar && HEX6.test(t.value)) return set(o => { o.spec.vars[t.dataset.cevar] = t.value; }, 'cevar' + t.dataset.cevar);
     if (t.dataset.cel != null) {
-      const i = +t.dataset.cel, f = t.dataset.f, v = t.type === 'color' ? t.value : +t.value;
-      if (t.type === 'color' && !HEX6.test(v)) return;
+      const col = t.type === 'color' || t.type === 'hidden', i = +t.dataset.cel, f = t.dataset.f, v = col ? t.value : +t.value; // hidden: ô màu colorCell
+      if (col && !HEX6.test(v)) return;
       const lab = t.nextElementSibling; if (t.type === 'range' && lab) lab.textContent = v + (f === 'opacity' ? '%' : f === 'r' || f === 'sw' ? 'px' : '');
       return set(o => setLayer(o, i, f, v), `cel${i}${f}`);
     }
@@ -404,7 +404,6 @@ button.ce-addref { background:none; border:0; justify-content:flex-start; }
 #cepanel .ce-col { display:flex; flex-direction:column; align-items:center; gap:var(--space-050); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
 #cepanel .ce-vrow { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 #cepanel .ce-vrow label { display:flex; flex-direction:column; align-items:center; gap:var(--space-050); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
-#cepanel input[type=color] { width:44px; height:var(--h-md); padding:var(--space-050); }
 #cepanel .row { display:flex; gap:var(--space-1); align-items:center; }
 #cepanel .row input { flex:1; min-width:0; }`;
   document.head.appendChild(st);

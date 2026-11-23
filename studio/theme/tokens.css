@@ -166,6 +166,7 @@
   --h-sm: 28px;
   --h-md: 32px;
   --h-lg: 40px;
+  --swatch: 22px; /* S41 M263: ô màu vuông (colorCell) */
 
   /* --- Elevation (on dark, shadows are black, not neutral-900) --- */
   --shadow-xs: 0 1px 2px rgb(var(--color-shadow) / 0.35);

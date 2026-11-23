@@ -31,7 +31,7 @@
   .bk-kho span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; } .bk-kho small { color: rgb(var(--color-warning-text)); }
   .bk-form label { display: block; font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); margin: var(--space-2) 0 var(--space-1); }
   .bk-intro { margin-top: var(--space-1); }
-  .bk-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-2); } .bk-g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 var(--space-2); }
+  .bk-g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-2); } .bk-cols { gap: var(--space-2) var(--space-3); margin-top: var(--space-2); } .bk-form .bk-cols label { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; } /* S41 M263: ô màu 22px một hàng */
   .bk-up { display: flex; gap: var(--space-2); align-items: center; }
   .bk-up .bk-pick { padding: 0; border: 1px dashed rgb(var(--color-line-strong)); cursor: pointer; } .bk-up .bk-pick:hover { border-color: rgb(var(--color-accent-text)); }
   .bk-up small { color: rgb(var(--color-fg-subtle)); font-size: var(--text-2xs); }
@@ -102,11 +102,11 @@
   }
   function form() {
     const b = EDIT, inp = (k, l, ph = '') => `<div><label>${l}</label><input data-bk="${k}" value="${esc(b[k] || '')}" placeholder="${esc(ph)}"></div>`;
-    const col = (k, l) => `<div><label>${l}</label><input type="color" data-bk="${k}" value="${esc(b[k] || DEF[k])}"></div>`;
+    const col = (k, l) => `<label>${Studio.colorCell(`data-bk="${k}"`, b[k] || DEF[k], l)}${l}</label>`; // S41 M263: ô màu 22px + popover
     const sel = (k, l, opts) => `<div><label>${l}</label><select data-bk="${k}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${(b[k] || '') === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
     return `<div class="bk-card bk-form"><b class="bk-title">${b.id ? 'Sửa thương hiệu' : 'Thương hiệu mới'}</b>
       ${inp('title', 'Tên bộ nhận diện (chỉ để bạn phân biệt)', 'VD: Kênh BĐS Sài Gòn')}
-      <div class="bk-g4">${col('primary', 'Màu chính')}${col('accent', 'Màu nhấn')}${col('dark', 'Nền tối')}${col('light', 'Chữ sáng')}</div>
+      <div class="ccrow bk-cols">${col('primary', 'Màu chính')}${col('accent', 'Màu nhấn')}${col('dark', 'Nền tối')}${col('light', 'Chữ sáng')}</div>
       <div class="bk-g2">${sel('font', 'Font chữ', FONTS)}${sel('disp', 'Font tiêu đề', FONTS)}</div>
       <label>Logo (PNG nền trong là đẹp nhất)</label><div class="bk-up"><button type="button" class="bk-logo bk-pick" id="bk-logo-pv" title="Chọn logo" aria-label="Chọn logo">${b.logoUrl ? `<img src="${esc(avsUrl(b.logoUrl))}" alt="">` : '<i class="ti ti-photo"></i>'}</button>
         <button type="button" id="bk-logo"><i class="ti ti-upload"></i> ${b.logoUrl ? 'Đổi logo' : 'Tải logo'}</button><input type="file" id="bk-file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>${b.id ? '' : '<small>Thương hiệu sẽ được lưu khi bạn chọn logo</small>'}</div>

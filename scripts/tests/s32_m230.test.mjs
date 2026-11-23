@@ -61,7 +61,7 @@ test('studio.js: mặc định theo SectCore.defaults, vạch Nâng cao, nút G�
 test('studio.css: đầu mục là thẻ 40px, tiêu đề con nhỏ hơn, chip một hàng 28px, ô ≥ 32px, núm thanh trượt 16px', () => {
   const css = read('studio/studio.css');
   const rule = sel => { const i = css.indexOf(sel + ' {'); assert.ok(i >= 0, `thiếu ${sel}`); return css.slice(i, css.indexOf('}', i)); };
-  assert.match(rule('.isec-h'), /min-height: var\(--h-lg\)/);
+  assert.match(rule('.isec-h'), /min-height: var\(--h-sm\)/); // S41 M263: đầu mục 28px
   assert.match(rule('.isec-h'), /background: rgb\(var\(--color-surface-muted\)\)/);
   assert.match(rule('.isec'), /border: 1px solid rgb\(var\(--color-line-strong\)\)/);
   assert.match(rule('.isec:focus-within'), /--color-accent-text/);

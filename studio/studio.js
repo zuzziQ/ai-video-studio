@@ -344,6 +344,7 @@ function setTimes(c, t0, t1, moved) {
 
 function select(c, seek) {
   if (!c || gidOf(c) !== ingrp) ingrp = null; // S31 M216: chọn ra ngoài nhóm đang vào trong
+  window.CompactCore?.close?.(); // S41 M263: popover màu bám element cũ
   sel = c; multi = c && GC() ? GC().selectionOf(c, comps, ingrp).multi : [];
   if (seek && c && (T < c.t0 || T >= c.t1)) setTime(c.t0 + Math.min(.4, (c.t1 - c.t0) / 2));
   renderList(); renderTimeline(); renderInspector(); drawOverlay();
@@ -354,6 +355,12 @@ function select(c, seek) {
 const opt = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}" ${String(cur ?? '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('');
 const fontOpt = cur => (window.KnobsCore ? KnobsCore.fontOptions(FONTS, TL?.brand, cur, esc) : opt(FONTS, cur)); // S21 M148
 const num = (f, v, step = 1) => `<input type="number" data-f="${f}" value="${v ?? ''}" step="${step}">`;
+// S41 M263: control gọn dùng chung (features/00_compact.core.js); chưa nạp thì ô màu / thanh trượt thô như trước
+const colorCell = (attr, v, label, o) => (window.CompactCore ? CompactCore.colorCell(attr, v, label, o) : `<input type="color" ${attr} value="${esc(v || '#FFFFFF')}">`); // design-token-ok: default colour of the video
+const slider = (attr, v, a, b, st, label, shown, o = {}) => (window.CompactCore ? CompactCore.slider(attr, v, a, b, st, label, shown, o)
+  : `<div class="slrow"><span>${label}</span><input type="range" ${attr} min="${a}" max="${b}" step="${st}" value="${v}"><b ${o.vattr || ''}>${shown ?? v}</b></div>`);
+const slPair = (...rows) => (window.CompactCore ? CompactCore.pair(...rows) : rows.join(''));
+const iconBtn = (attrs, icon, label, cls = '') => `<button type="button" class="ib${cls ? ' ' + cls : ''}" ${attrs} title="${esc(label)}" aria-label="${esc(label)}"><i class="ti ${icon}"></i></button>`;
 const sect = (title, body, ic = '') => `<section>${title ? `<div class="sh">${ic ? `<i class="ti ${ic}"></i>` : ''}${title}</div>` : ''}${body}</section>`;
 // S17 M124: QC nhanh trên vị trí hiện tại (vùng an toàn, tràn khung, che mặt đang nói), đo ngay trong preview, không gọi server.
 function qcOf(c) {
@@ -363,7 +370,7 @@ function qcOf(c) {
 }
 function qcHtml(c) {
   const q = qcOf(c); if (!q) return '';
-  return q.length ? q.map(i => `<div class="warn"><i class="ti ti-alert-triangle"></i> ${esc(i.msg)}</div>`).join('') : '<div class="ok"><i class="ti ti-circle-check"></i> Trong vùng an toàn, không che mặt</div>';
+  return q.map(i => `<div class="warn"><i class="ti ti-alert-triangle"></i> ${esc(i.msg)}</div>`).join(''); // S41 M263: chỉ hiện khi có cảnh báo
 }
 function refreshQc() { const el = $('#insp .stqc'); if (el && sel) el.innerHTML = qcHtml(sel); }
 // Rộng / cao: hộp engine đọc được (StageCore.boxOf) hoặc hộp đo trên preview (đổi thì phóng đều).
@@ -374,68 +381,57 @@ function sizeOf(c) {
 function alignBlock() {
   const B = [['left', 'ti-layout-align-left', 'Trái'], ['hcenter', 'ti-layout-align-center', 'Giữa ngang'], ['right', 'ti-layout-align-right', 'Phải'],
     ['top', 'ti-layout-align-top', 'Trên'], ['vcenter', 'ti-layout-align-middle', 'Giữa dọc'], ['bottom', 'ti-layout-align-bottom', 'Dưới']];
-  return sect(`Căn ${multi.length + 1} element`, `<div class="algrid">${B.map(([k, ic, l]) => `<button data-align="${k}" title="${l}"><i class="ti ${ic}"></i></button>`).join('')}</div>
-    <div class="help">Shift + bấm trên preview để thêm / bỏ element. ${tip('Kéo một element là dời cả nhóm.')}</div><div class="acts"><button data-align="none"><i class="ti ti-x"></i> Bỏ chọn nhóm</button></div>`, 'ti-layout-align-center');
+  return sect(`Căn ${multi.length + 1} element ${tip('Shift + bấm trên preview để thêm / bỏ element. Kéo một element là dời cả nhóm.')}`, `<div class="algrid">${B.map(([k, ic, l]) => `<button data-align="${k}" title="${l}"><i class="ti ${ic}"></i></button>`).join('')}</div>
+    <div class="acts"><button data-align="none"><i class="ti ti-x"></i> Bỏ chọn nhóm</button></div>`, 'ti-layout-align-center');
 }
 function posBlock(c) {
   const p = getPos(c); if (!p) return '';
   const os = origSize(c) || p.size, pct = Math.round(p.size / os * 100), sz = sizeOf(c), rot = window.StageCore?.canRotate(c.kind);
   return sect('Vị trí và cỡ', `<div class="row"><div><span class="lbl">X</span>${num('x', Math.round(p.x))}</div><div><span class="lbl">Y</span>${num('y', Math.round(p.y))}</div><div><span class="lbl">Cỡ %</span>${num('pct', pct)}</div></div>
     ${sz ? `<div class="row"><div><span class="lbl">Rộng</span>${num('w', sz.w)}</div><div><span class="lbl">Cao</span>${num('h', sz.h)}</div>${rot ? `<div><span class="lbl">Xoay °</span>${num('rot', c.obj.rot || 0, 1)}</div>` : ''}</div>` : ''}
-    <div class="slrow"><span>Cỡ</span><input type="range" data-f="pct" min="20" max="300" value="${pct}"><b>${pct}%</b></div>
     <div class="stqc">${qcHtml(c)}</div>`, 'ti-arrows-move');
 }
-// S21 M148: thương hiệu trước tiên — màu của TL.brand (bộ đang dùng) thành hàng "Thương hiệu" đứng đầu ô màu; font của bộ đứng đầu ô font.
-function colorBlock(cur) {
-  const bc = window.KnobsCore?.brandColors(TL.brand) || [], up = String(cur || '').toUpperCase();
-  const brand = bc.length ? `<span class="lbl">Thương hiệu</span><div class="sw sw-brand">${bc.map(c => `<button data-dfill="${c.v}" class="${up === c.v ? 'on' : ''}" data-color="${c.v}" title="${c.label} ${c.v}" aria-label="${c.label} ${c.v}"></button>`).join('')}</div>` : '';
-  return `${brand}<span class="lbl">Màu</span><div class="sw"><button class="orig ${cur ? '' : 'on'}" data-color="">Gốc</button>
-    ${SWATCH.map(c => `<button data-dfill="${c}" class="${cur === c ? 'on' : ''}" data-color="${c}" title="${c}"></button>`).join('')}
-    <input type="color" data-f="color" value="${cur || '#ffffff'}"></div>`; // design-token-ok: default text colour of the video
-}
+// S41 M263: màu chữ = một ô 22px; màu thương hiệu, bảng màu, picker, hex và "Gốc" nằm trong popover (CompactCore). Trả một cột
+// để đặt cạnh Font / Độ đậm trong cùng hàng .row.
+const colorBlock = cur => `<div class="cc-col"><span class="lbl">Màu</span>${colorCell('data-f="color"', cur, 'Màu chữ', { orig: '' })}</div>`;
 function timeBlock(c) {
   return sect('Thời gian (giây)', `<div class="row"><div><span class="lbl">Bắt đầu</span>${num('t0', r2(c.t0), .01)}</div>
     ${c.kind === 'sfx' ? '' : `<div><span class="lbl">Kết thúc</span>${num('t1', r2(c.t1), .01)}</div>`}</div>`, 'ti-clock');
 }
-const noteBlock = o => sect('Ghi chú cho Claude', `<textarea data-f="note" placeholder="Ví dụ: đổi chữ này sang màu cam, to hơn…">${esc(o.note || '')}</textarea>
-  <div class="help">Lưu cùng chỉnh sửa. Lần sau nói với Claude “xem ghi chú trong editor”.</div>`, 'ti-message-2');
-const actions = c => `<div class="acts"><button data-act="hide"><i class="ti ${c.obj.hidden ? 'ti-eye' : 'ti-eye-off'}"></i> ${c.obj.hidden ? 'Hiện' : 'Ẩn'}</button><button data-act="dup"><i class="ti ti-copy"></i> Nhân bản</button>
-  <button data-act="del" class="danger"><i class="ti ti-trash"></i> Xoá</button>${c.obj._orig ? '<button data-act="reset"><i class="ti ti-restore"></i> Về thiết kế</button>' : ''}</div>`;
+const noteBlock = o => sect(`Ghi chú cho Claude ${tip('Lưu cùng chỉnh sửa. Lần sau nói với Claude “xem ghi chú trong editor”.')}`, `<textarea data-f="note" placeholder="Ví dụ: đổi chữ này sang màu cam, to hơn…">${esc(o.note || '')}</textarea>`, 'ti-message-2');
+// S41 M263: hàng lệnh cuối = nút icon 28px + tooltip
+const actions = c => `<div class="acts acts--icons">${iconBtn('data-act="hide"', c.obj.hidden ? 'ti-eye' : 'ti-eye-off', c.obj.hidden ? 'Hiện' : 'Ẩn')}${iconBtn('data-act="dup"', 'ti-copy', 'Nhân bản')}${c.obj._orig ? iconBtn('data-act="reset"', 'ti-restore', 'Về thiết kế') : ''}${iconBtn('data-act="del"', 'ti-trash', 'Xoá', 'danger')}</div>`;
 function textBlock(o, withStyle) {
   return sect('Nội dung', `<textarea data-f="text" rows="2" class="big">${esc(o.text || '')}</textarea>`, 'ti-letter-t') +
     sect('Chữ', `<div class="row"><div><span class="lbl">Font</span><select data-f="font">${fontOpt(o.font || '')}</select></div>
-    <div><span class="lbl">Độ đậm</span><select data-f="weight">${opt([['', 'Mặc định'], ['500', '500'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900']], o.weight || '')}</select></div></div>
+    <div><span class="lbl">Độ đậm</span><select data-f="weight">${opt([['', 'Mặc định'], ['500', '500'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900']], o.weight || '')}</select></div>${colorBlock(o.color)}</div>
     ${withStyle ? `<span class="lbl">Kiểu chữ</span><div class="pills">${STYLES.map(([v, l]) => `<button class="${(o.style || 'white') === v ? 'on' : ''}" data-sty="${v}">${l}</button>`).join('')}</div>
-    <label class="check"><input type="checkbox" data-f="italic" ${o.italic === false ? '' : 'checked'}> Nghiêng</label>` : ''}
-    ${colorBlock(o.color)}`, 'ti-typography') + (window.Studio?.presets ? sect('Kiểu chữ của tôi', Studio.presets.block('text'), 'ti-bookmark') : ''); // S29 M211
+    <label class="check"><input type="checkbox" data-f="italic" ${o.italic === false ? '' : 'checked'}> Nghiêng</label>` : ''}`, 'ti-typography') + (window.Studio?.presets ? sect('Kiểu chữ của tôi', Studio.presets.block('text'), 'ti-bookmark') : ''); // S29 M211
 }
 function animBlock(c) {
   const o = c.obj, cur = o.anim || 'pop', d = r2(c.t1 - c.t0);
   // S28 M205: khối Vào / Ra / Lặp dùng chung (features/83_anim.js); chưa nạp thì lưới Vào cũ
   return (window.Studio?.animPick ? Studio.animPick(o) : sect('Hoạt ảnh vào', `<div class="angrid">${ANIM_LIST.map(([k, l]) => `<button class="an ${cur === k ? 'on' : ''}" data-anim="${k}"><span class="ad"><b class="an-${k}">Aa</b></span><small>${l}</small></button>`).join('')}</div>`, 'ti-sparkles')) +
-    sect('Thời lượng', `<div class="slrow"><span>Hiển thị</span><input type="range" data-f="dur" min=".3" max="10" step=".1" value="${d}"><b>${d}s</b></div>
-    <div class="help">Chữ hiện từ ${fmt(c.t0)}. Kéo mép khối trên timeline để chỉnh chính xác.</div>`, 'ti-clock');
+    sect(`Thời lượng ${tip(`Chữ hiện từ ${fmt(c.t0)}. Kéo mép khối trên timeline để chỉnh chính xác.`)}`, slider('data-f="dur"', d, .3, 10, .1, 'Hiển thị', d + 's'), 'ti-clock');
 }
 function capText(c) { return c.words.map(w => (w.hl ? `*${w.w}*` : w.w) + (w.br ? ' /' : '')).join(' '); }
 
 // Clip inspector (main track): Cơ bản / Tốc độ / Âm thanh / Màu / Chuyển cảnh.
 function clipTabs(c) {
   const o = c.obj, k = clipLayout()[c.idx], still = typeof o.src === 'string';
-  const rng = (fld, v, a, b, st, lab, unit = '', show = x => x) => `<div class="slrow"><span>${lab}</span><input type="range" data-cf="${fld}" min="${a}" max="${b}" step="${st}" value="${v}"><b data-v="${fld}">${show(v)}${unit}</b></div>`;
+  const rng = (fld, v, a, b, st, lab, unit = '', half = false) => slider(`data-cf="${fld}"`, v, a, b, st, lab, v + unit, { vattr: `data-v="${fld}"`, half });
   const thumb = clipFrameUrl(o, srcAt(k, k.t0 + Math.min(.5, (k.t1 - k.t0) / 2)));
   return [
     ['basic', 'Cơ bản', `<div class="clipcard"><span class="cth" data-dbg="${esc(thumb)}" data-dfx="${esc(clipFilterCss(o))}"></span><div><b>Clip ${c.idx + 1} / ${TL.clips.length}</b>
         <small>${still ? 'Ảnh tĩnh' : 'Video'} · nguồn ${r2(o.in || 0)}–${r2(o.out ?? 3)}s</small><small>Trên timeline ${fmt(k.t0)} – ${fmt(k.t1)}</small></div></div>` +
-      sect('Khung hình', `<div class="seg3">${[['cover', 'Lấp đầy', 'ti-arrows-maximize'], ['contain', 'Vừa khung', 'ti-box-padding'], ['blurfill', 'Nền mờ', 'ti-blur']].map(([v, l, ic]) => `<button class="${(o.fit || 'cover') === v ? 'on' : ''}" data-cfit="${v}"><i class="ti ${ic}"></i>${l}</button>`).join('')}</div>
-        ${rng('zoom', o.zoom || 1, 1, 3, .05, 'Phóng to', '×')}${rng('ox', o.ox ?? 50, 0, 100, 1, 'Tâm X', '%')}${rng('oy', o.oy ?? 45, 0, 100, 1, 'Tâm Y', '%')}
-        <div class="acts"><button data-cact="flip" class="${o.flip ? 'on' : ''}"><i class="ti ti-flip-vertical"></i> Lật ngang</button></div>`, 'ti-crop') +
-      sect('Cắt nguồn (giây)', `<div class="row"><div><span class="lbl">Vào</span><input type="number" step=".05" data-cf="in" value="${r2(o.in || 0)}"></div><div><span class="lbl">Ra</span><input type="number" step=".05" data-cf="out" value="${r2(o.out ?? 3)}"></div></div>
-        <div class="help">Đổi điểm vào/ra sẽ tự dồn phụ đề, graphic, SFX phía sau (ripple).</div>`, 'ti-cut') +
-      `<div class="acts"><button data-cact="split"><i class="ti ti-scissors"></i> Tách tại playhead</button><button data-cact="dup"><i class="ti ti-copy"></i> Nhân bản</button><button data-cact="del" class="danger"><i class="ti ti-trash"></i> Xoá (dồn)</button></div>`],
+      sect('Khung hình', `<div class="seg3 seg--icon">${[['cover', 'Lấp đầy', 'ti-arrows-maximize'], ['contain', 'Vừa khung', 'ti-box-padding'], ['blurfill', 'Nền mờ', 'ti-blur']].map(([v, l, ic]) => `<button class="${(o.fit || 'cover') === v ? 'on' : ''}" data-cfit="${v}" title="${l}" aria-label="${l}"><i class="ti ${ic}"></i></button>`).join('')}</div>
+        ${rng('zoom', o.zoom || 1, 1, 3, .05, 'Phóng to', '×')}${slPair(rng('ox', o.ox ?? 50, 0, 100, 1, 'Tâm X', '%', true), rng('oy', o.oy ?? 45, 0, 100, 1, 'Tâm Y', '%', true))}`, 'ti-crop') +
+      sect(`Cắt nguồn (giây) ${tip('Đổi điểm vào/ra sẽ tự dồn phụ đề, graphic, SFX phía sau (ripple).')}`, `<div class="row"><div><span class="lbl">Vào</span><input type="number" step=".05" data-cf="in" value="${r2(o.in || 0)}"></div><div><span class="lbl">Ra</span><input type="number" step=".05" data-cf="out" value="${r2(o.out ?? 3)}"></div></div>`, 'ti-cut') +
+      `<div class="acts acts--icons">${iconBtn('data-cact="flip"', 'ti-flip-vertical', 'Lật ngang', o.flip ? 'on' : '')}${iconBtn('data-cact="split"', 'ti-scissors', 'Tách tại playhead')}${iconBtn('data-cact="dup"', 'ti-copy', 'Nhân bản')}${iconBtn('data-cact="del"', 'ti-trash', 'Xoá (dồn)', 'danger')}</div>`],
     ['speed', 'Tốc độ', (h => (Studio.speedTab ? Studio.speedTab(o, k, h) : h))(sect('Tốc độ phát', `<div class="seg4">${[.5, 1, 1.5, 2].map(v => `<button class="${(o.speed || 1) === v ? 'on' : ''}" data-cspeed="${v}">${v}×</button>`).join('')}</div>
         ${rng('speed', o.speed || 1, .25, 4, .05, 'Tốc độ', '×')}
         <div class="stat"><span>Thời lượng</span><b>${r2(k.t1 - k.t0)}s</b><span class="muted">gốc ${r2((o.out ?? 3) - (o.in || 0))}s</span></div>
-        <div class="help">Phụ đề, graphic giãn/co theo clip; phía sau tự dồn. ${tip('Tiếng đổi tốc độ theo clip nhưng giữ cao độ.')}</div>`, 'ti-brand-speedtest'))],
+        ${tip('Phụ đề, graphic giãn/co theo clip; phía sau tự dồn. Tiếng đổi tốc độ theo clip nhưng giữ cao độ.')}`, 'ti-brand-speedtest'))],
     ['audio', 'Âm thanh', sect('Âm lượng clip', still || !o.audio ? '<div class="help">Clip này không có tiếng.</div>'
       : `${rng('volume', Math.round((o.volume ?? 1) * 100), 0, 200, 1, 'Âm lượng', '%')}<div class="acts"><button data-cact="mute" class="${o.mute ? 'on' : ''}"><i class="ti ${o.mute ? 'ti-volume-off' : 'ti-volume'}"></i> ${o.mute ? 'Đang tắt tiếng' : 'Tắt tiếng'}</button></div>`, 'ti-volume')],
     ['color', 'Màu', Studio.colorPanel ? Studio.colorPanel(o, thumb, 'clip') : ''], // S29 M208: features/82_color.js (bộ lọc + cường độ + Adjust)
@@ -452,28 +448,27 @@ function inspTabs(c) {
   if (c.kind === 'clip') return clipTabs(c);
   if (c.tabs) return c.tabs(c); // feature components bring their own inspector tabs
   if (c.kind === 'line') return [['basic', 'Cơ bản', textBlock(o, true)], ['anim', 'Hoạt ảnh', animBlock(c)], ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
-  if (c.kind === 'cap') return [['basic', 'Cơ bản', sect('Nội dung', `<textarea data-f="captext" rows="2" class="big">${esc(capText(o))}</textarea>
-      <div class="help">*từ* = từ khoá nổi bật · dấu / = xuống dòng. ${tip('Bấm một từ bên dưới để bật/tắt nổi bật, Shift+bấm để xuống dòng sau từ đó.')}</div>
+  if (c.kind === 'cap') return [['basic', 'Cơ bản', sect(`Nội dung ${tip('*từ* = từ khoá nổi bật · dấu / = xuống dòng. Bấm một từ bên dưới để bật/tắt nổi bật, Shift+bấm để xuống dòng sau từ đó.')}`, `<textarea data-f="captext" rows="2" class="big">${esc(capText(o))}</textarea>
       <div class="wchips">${o.words.map((w, i) => `<span data-w="${i}" class="${w.hl ? 'hl' : ''} ${w.br ? 'br' : ''}">${esc(w.w)}</span>`).join('')}</div>`, 'ti-badge-cc') +
     sect('Chữ', `<div class="row"><div><span class="lbl">Font</span><select data-f="font">${fontOpt(o.font || '')}</select></div>
-      <div><span class="lbl">Độ đậm</span><select data-f="weight">${opt([['', 'Mặc định'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900']], o.weight || '')}</select></div></div>
-      ${colorBlock(o.color)}<div class="acts"><button data-act="capall"><i class="ti ti-copy-check"></i> Áp dụng font/cỡ/màu/vị trí cho mọi phụ đề</button></div>`, 'ti-typography')],
+      <div><span class="lbl">Độ đậm</span><select data-f="weight">${opt([['', 'Mặc định'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900']], o.weight || '')}</select></div>${colorBlock(o.color)}</div>
+      <div class="acts"><button data-act="capall"><i class="ti ti-copy-check"></i> Áp dụng font/cỡ/màu/vị trí cho mọi phụ đề</button></div>`, 'ti-typography')],
     ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
   if (c.kind === 'node') return [['basic', 'Cơ bản', sect('Nút sơ đồ', `<div class="row"><div><span class="lbl">Loại</span><select data-f="nkind">${opt(Object.keys(NODE_SIZE).map(k => [k, k]), o.kind)}</select></div>
       <div><span class="lbl">Icon</span><input data-f="icon" value="${esc(o.icon || '')}" placeholder="si:openai / 🚀"></div></div>
       <span class="lbl">Nội dung</span><input data-f="text" value="${esc(o.text || '')}">
       ${o.keys ? `<div class="help">Nút này di chuyển theo ${o.keys.length} mốc; kéo trên khung hình sẽ sửa mốc đang hiệu lực (${fmt(activeKey(o).t)}).</div>` : ''}`, 'ti-hierarchy')],
     ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
-  if (c.kind === 'badge') return [['basic', 'Cơ bản', sect('Huy hiệu', `<span class="lbl">Icon (si:slug, emoji, ảnh)</span><input data-f="icon" value="${esc(o.icon || 'si:claude')}"><span class="lbl">Màu nền</span><input type="color" data-f="bg" value="${o.bg || '#D97757'}">`) + posBlock(c)]]; // design-token-ok: default badge colour of the video
+  if (c.kind === 'badge') return [['basic', 'Cơ bản', sect('Huy hiệu', `<span class="lbl">Icon (si:slug, emoji, ảnh)</span><input data-f="icon" value="${esc(o.icon || 'si:claude')}"><div class="ccrow"><span class="cc-l">Màu nền</span>${colorCell('data-f="bg"', o.bg || '#D97757', 'Màu nền')}</div>`) + posBlock(c)]]; // design-token-ok: default badge colour of the video
   if (c.kind === 'sfx') return [['basic', 'Cơ bản', sect('Hiệu ứng âm thanh', `<span class="lbl">Tiếng</span><div class="row"><select data-f="sfxname">${opt(LIB.sfx.map(f => [f.replace(/\.\w+$/, ''), f.replace(/\.\w+$/, '')]), o.name)}</select><button data-act="audition" class="fixed"><i class="ti ti-player-play-filled"></i></button></div>
     <span class="lbl">Âm lượng (dB)</span>${num('gain', o.gain ?? -12, 1)}`, 'ti-bell') + timeBlock(c)]];
   if (c.kind === 'music') return [['basic', 'Cơ bản', sect('Nhạc nền', `<span class="lbl">Nhạc</span><select data-f="mood">${opt([...(o.file ? [['', o.file]] : []), ...LIB.music.map(f => [f.replace('.mp3', ''), f.replace('.mp3', '')])], o.mood || '')}</select>
     <span class="lbl">Âm lượng (dB)</span>${num('gain', o.gain ?? -16, 1)}`, 'ti-music') + timeBlock(c)]];
   // scene
   let basic = '';
-  if (o.text != null || ['led_text', 'neon_text'].includes(o.type)) basic += sect('Nội dung', `<input data-f="text" value="${esc(o.text || '')}">${colorBlock(o.color)}`, 'ti-letter-t');
+  if (o.text != null || ['led_text', 'neon_text'].includes(o.type)) basic += sect('Nội dung', `<div class="row"><div><span class="lbl">Chữ</span><input data-f="text" value="${esc(o.text || '')}"></div>${colorBlock(o.color)}</div>`, 'ti-letter-t');
   if (o.type === 'sticker' && window.Studio?.animPick) basic += Studio.animPick(o, { def: '', inNone: 'Theo hướng bay' }); // S28 M205
-  if (o.type === 'emoji_pop') basic += sect('Emoji', `<input data-f="emoji" value="${esc(o.src || '')}"><div class="help">Dán một emoji bất kỳ. Thư viện Sticker bên trái có sẵn emoji 3D.</div>`, 'ti-mood-smile');
+  if (o.type === 'emoji_pop') basic += sect(`Emoji ${tip('Dán một emoji bất kỳ. Thư viện Sticker bên trái có sẵn emoji 3D.')}`, `<input data-f="emoji" value="${esc(o.src || '')}">`, 'ti-mood-smile');
   if (o.type === 'logo_row') basic += sect('Logo (cách nhau dấu phẩy)', `<input data-f="icons" value="${esc((o.icons || []).map(i => (typeof i === 'object' ? i.icon : i)).join(', '))}"><div class="help">si:openai, si:claude, si:googlegemini, emoji 🤖…</div>`, 'ti-brand-apple');
   if (o.type === 'title_card') basic += sect('Thẻ kết', `<span class="lbl">Câu hỏi</span><input data-f="question" value="${esc(o.question ?? '')}"><span class="lbl">Chữ trong nhãn</span><input data-f="pilltext" value="${esc(o.pill?.text || 'Claude')}">`);
   if (o.type === 'photo') { const cur = o.media || o.src, list = (typeof MEDIA !== 'undefined' ? MEDIA : []).filter(m => m.kind !== 'audio');
@@ -585,7 +580,7 @@ function renderInspector() {
   for (const h of Studio._insp) { const t = h(c); if (t) tabs.push(...(Array.isArray(t[0]) ? t : [t])); }
   const SC = window.SectCore, kind = sectKind(c), st = sectState();
   // S22 M151: Cơ bản chỉ hiện Núm + mục chính (S24 M172: bỏ Hỏi Claude); mục khác thu sau "Thêm thuộc tính" (bấm mở, nhớ trong phiên: SECT.more)
-  const all = SC ? SC.normalize(tabs) : tabs.map(([key, label, html]) => ({ key, label, html, icon: 'ti-point' }));
+  const all = SC ? SC.normalize(tabs).map(s => (SC.dedupe ? { ...s, html: SC.dedupe(s.label, s.html) } : s)) : tabs.map(([key, label, html]) => ({ key, label, html, icon: 'ti-point' }));
   const sp = SC?.split ? SC.split(all, uiLevel() === 'basic') : { main: all, more: [] };
   if (SECT.go && sp.more.some(s => s.key === SECT.go)) SECT.more = true; // mở mục ẩn từ chỗ khác (chuyển cảnh, dải mục): mở luôn phần thêm
   const secs = SECT.more ? [...sp.main, ...sp.more] : sp.main, nMore = sp.more.length;
@@ -613,7 +608,8 @@ function renderInspector() {
 // + dựng tự động theo gói, hiện từng từ, ghi chú cho Claude; vị trí mặt vào "Nâng cao".
 function projectPanel() {
   const B = TL.brand || {};
-  const bf = (k, label, type = 'text', ph = '') => `<div><span class="lbl">${label}</span><input ${type === 'color' ? 'type="color"' : ''} data-brand="${k}" value="${esc(B[k] ?? (type === 'color' ? (k === 'primary' ? '#FF5A36' : '#FFD84A') : ''))}" placeholder="${esc(ph)}"></div>`; // design-token-ok: brand-kit defaults are video colours
+  const bf = (k, label, type = 'text', ph = '') => (type === 'color' ? `<label>${colorCell(`data-brand="${k}"`, B[k] ?? (k === 'primary' ? '#FF5A36' : '#FFD84A'), label, { orig: '' })} ${label}</label>` // S41 M263: ô màu 22px; design-token-ok: brand-kit defaults are video colours
+    : `<div><span class="lbl">${label}</span><input data-brand="${k}" value="${esc(B[k] ?? '')}" placeholder="${esc(ph)}"></div>`); // design-token-ok: brand-kit defaults are video colours
   const capLabel = TL.caption_style === 'none' ? 'Tắt phụ đề' : !TL.caption_style ? 'Karaoke cơ bản' : ((win && win.CAPTION_LABELS || {})[TL.caption_style] || TL.caption_style);
   const pk = packs().find(p => p.id === TL.pack);
   const brandName = B.name || B.title || '';
@@ -621,8 +617,7 @@ function projectPanel() {
       <div class="pp-bn"><b>${esc(brandName || 'Chưa có thương hiệu')}</b><small>${esc([B.handle, B.website].filter(Boolean).join(' · ') || (B.kit ? 'bộ thương hiệu đang dùng' : 'video này chưa dùng bộ thương hiệu nào'))}</small></div></div>
     <div class="acts"><button data-pact="brandkit" class="primary"><i class="ti ti-pencil"></i> ${B.kit ? 'Sửa bộ thương hiệu' : 'Chọn thương hiệu'}</button></div>
     <details class="pp-more"><summary><i class="ti ti-adjustments"></i>Chỉnh riêng cho video này</summary>
-      <div class="help">Chỉ đổi ở video này, bộ thương hiệu dùng chung không đổi.</div>
-      <div class="row">${bf('primary', 'Màu chính', 'color')}${bf('accent', 'Màu nhấn', 'color')}</div>
+      <div class="ccrow">${bf('primary', 'Màu chính', 'color')}${bf('accent', 'Màu nhấn', 'color')}${tip('Chỉ đổi ở video này, bộ thương hiệu dùng chung không đổi.')}</div>
       <div class="row">${bf('name', 'Tên hiển thị', 'text', 'Kiệm AI')}${bf('handle', 'Kênh', 'text', '@kiem.ai')}</div>
       <div class="row">${bf('phone', 'Điện thoại', 'text', '09xx…')}${bf('website', 'Website', 'text', 'nguyentatkiem.com')}</div>
       ${bf('logo', 'Logo (đường dẫn trong dự án, si:tên-biểu-tượng hoặc emoji; tải ảnh logo ở bộ thương hiệu)', 'text', 'media/logo.png')}</details>`, 'ti-palette');
@@ -701,7 +696,7 @@ function applyField(f, v, el) {
   if (f === 'text') o.text = v;
   else if (f === 'font' || f === 'weight' || f === 'style' || f === 'anim') { if (v === '') delete o[f]; else o[f] = f === 'weight' ? +v : v; }
   else if (f === 'italic') o.italic = el.checked;
-  else if (f === 'color') o.color = v;
+  else if (f === 'color') { if (v) o.color = v; else delete o.color; } // S41 M263: "Gốc" trong popover màu = bỏ màu riêng
   else if (f === 'icon') o.icon = v;
   else if (f === 'emoji') o.src = v;
   else if (f === 'bg') o.bg = v;
@@ -2056,7 +2051,8 @@ const Studio = window.Studio = {
   // S28 M202: xem thử trên khung chính bằng TL tạm (79_transpeek.js): previewTL(tl) = bản engine của tl; redraw() = dựng lại từ TL thật
   previewTL: src => previewTL(src), redraw() { needInit = true; draw(); },
   get K() { return K; }, get playing() { return playing; }, get dragging() { return !!drag; }, get editing() { return !!inEdit; }, get multi() { return multi; },
-  FONTS, SWATCH, ANIM_LIST, fontOpt, setTimes: (c, t0, t1) => setTimes(c, t0, t1, false), rectOf: obj => rectOf(obj), pick: (x, y) => pick(x, y), getPos: c => getPos(c), setPos: (c, p) => setPos(c, p), touch,
+  FONTS, SWATCH, ANIM_LIST, fontOpt, colorCell, slider, slPair, iconBtn, // S41 M263: control gọn cho tính năng
+  setTimes: (c, t0, t1) => setTimes(c, t0, t1, false), rectOf: obj => rectOf(obj), pick: (x, y) => pick(x, y), getPos: c => getPos(c), setPos: (c, p) => setPos(c, p), touch,
   removeSel, duplicateSel, splitAtPlayhead,
   // S36 M244–M246: timeline gọn (92_tlgroup.js). view() = { dense, filter }; setView(patch) nhớ theo máy rồi vẽ lại; toggleGroup(gid, open?)
   tlv: { view: () => ({ dense: TLV.dense, filter: TLV.filter }), setView(p) { Object.assign(TLV, p); try { localStorage.setItem('avs.tlview', JSON.stringify({ dense: TLV.dense, filter: TLV.filter })); } catch { /* không lưu được: chỉ phiên này */ } lastTrackSig = ''; renderTimeline(); }, toggleGroup: (g, o) => tlToggle(g, o), get groups() { return TGROUPS; } },

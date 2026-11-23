@@ -132,7 +132,7 @@ test('mục Núm đứng đầu Thuộc tính (mở sẵn như mục đầu)', (
 
 test('chỗ nối: studio.js / thanh nổi dùng màu + font thương hiệu, Studio có setTimes, giao diện núm không gọi API', () => {
   const studio = read('studio/studio.js'), cmds = read('studio/features/66_canvas_cmds.js'), ui = read('studio/features/71_knobs.js');
-  assert.match(studio, /KnobsCore\?\.brandColors\(TL\.brand\)/);
+  assert.match(read('studio/features/00_compact.core.js'), /KnobsCore\?\.brandColors\?\.\(S\?\.TL\?\.brand\)/); // S41 M263: màu thương hiệu nằm trong popover ô màu
   assert.match(studio, /fontOpt\(o\.font/);
   assert.match(studio, /setTimes: \(c, t0, t1\) =>/);
   assert.match(cmds, /brandColors\(S\.TL\?\.brand\)/);

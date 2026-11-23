@@ -99,7 +99,7 @@
   function tab(c) {
     if (!able(c)) return null;
     const o = c.obj, t = lt(c), ks = o.kf || [], k = prevKey(o, t), clip = c.kind === 'clip';
-    const rng = p => { const d = KF.prop(p), v = cur(o, p, t); return `<div class="slrow"><span>${esc(d.label)}</span><input type="range" data-kfx="${p}" min="${d.min}" max="${d.max}" step="${d.step}" value="${v}"><b>${lab(p, v)}</b></div>`; };
+    const rng = p => { const d = KF.prop(p), v = cur(o, p, t); return S.slider(`data-kfx="${p}"`, v, d.min, d.max, d.step, esc(d.label), lab(p, v)); }; // S41 M263: thanh trượt dùng chung (Studio.slider)
     const html = (clip ? sect('Biến đổi', KF.TR.map(rng).join('') + `<div class="help">${S.tip('Bấm hình thoi cạnh thuộc tính để đặt keyframe tại playhead; dời playhead rồi kéo thanh để tạo chuyển động. Hình thoi còn có ở Mặt nạ, Màu và Âm lượng.')}</div>`, 'ti-arrows-move') : '') +
       sect('Keyframe tại playhead', `<div class="kfbar"><button data-kfnav="-1" title="Keyframe trước"><i class="ti ti-chevron-left"></i></button>
         <span class="muted">${fmt(S.T)} · ${ks.length} keyframe</span><button data-kfnav="1" title="Keyframe sau"><i class="ti ti-chevron-right"></i></button></div>

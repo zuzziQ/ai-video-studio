@@ -98,29 +98,28 @@
   const UNIT = { opacity: '%', inner: '%', tail_at: '%', 'fill.angle': '°', sides: '', points: '' }, SCALE = { opacity: 100, inner: 100, tail_at: 100 };
   const unit = f => (f in UNIT ? UNIT[f] : 'px');
   const setPath = (o, path, v) => { const a = path.split('.'); let t = o; for (const k of a.slice(0, -1)) { if (!t[k] || typeof t[k] !== 'object') t[k] = {}; t = t[k]; } t[a[a.length - 1]] = v; };
-  const rng = (f, v, a, b, st, l) => `<div class="slrow"><span>${l}</span><input type="range" data-shr="${f}" min="${a}" max="${b}" step="${st}" value="${v}"><b data-shv="${f}">${v}${unit(f)}</b></div>`;
+  const rng = (f, v, a, b, st, l, half = false) => S.slider(`data-shr="${f}"`, v, a, b, st, l, `${v}${unit(f)}`, { vattr: `data-shv="${f}"`, half }); // S41 M263: thanh trượt dùng chung (Studio.slider)
   const seg = (attr, items, cur) => `<div class="seg3">${items.map(([v, l]) => `<button ${attr}="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   function tab(c) {
     if (!isShape(c)) return null;
     const o = c.obj, kind = o.shape || 'rect', outl = OUTL.has(kind), sw = o.stroke_w ?? (DSW[kind] ?? 0), grad = isGrad(o);
-    const br = brand(), sws = [...new Set([br.primary, br.accent, br.dark, br.light].map(v => hex(v, '')).filter(Boolean))];
-    const swatch = f => (sws.length ? `<div class="shsw">${sws.map(v => `<button data-shsw="${f}" data-v="${v}" title="Màu thương hiệu ${v}" style="background:${v}"></button>`).join('')}</div>` : ''); // design-token-ok: ô màu thương hiệu (màu của video)
+    const cc = (attr, v, l, o) => S.colorCell(attr, v, l, o); // S41 M263: ô màu 22px, màu thương hiệu nằm trong popover
     let h = sect('Loại hình', grid('data-shk', idOf(o)), 'ti-shape');
     if (!outl) {
       const g = grad ? o.fill : null;
       h += sect('Màu nền', seg('data-shfm', [['solid', 'Một màu'], ['grad', 'Chuyển màu']], grad ? 'grad' : 'solid') + (grad
-        ? `<div class="row"><input type="color" data-shgc="from" value="${hex(g.from, DFILL)}" title="Màu đầu"><input type="color" data-shgc="to" value="${hex(g.to, DTO)}" title="Màu cuối"></div>${rng('fill.angle', Math.round(g.angle ?? 90), 0, 360, 1, 'Góc')}`
-        : `<div class="row"><input type="color" data-shc="fill" value="${hex(o.fill, DFILL)}" ${o.fill === 'none' ? 'disabled' : ''}>
-      <label class="check"><input type="checkbox" data-shnofill ${o.fill === 'none' ? 'checked' : ''}> Không nền</label></div>${swatch('fill')}`), 'ti-palette');
+        ? `<div class="ccrow"><span class="cc-l">Đầu</span>${cc('data-shgc="from"', hex(g.from, DFILL), 'Màu đầu')}<span class="cc-l">Cuối</span>${cc('data-shgc="to"', hex(g.to, DTO), 'Màu cuối')}</div>${rng('fill.angle', Math.round(g.angle ?? 90), 0, 360, 1, 'Góc')}`
+        : `<div class="ccrow">${cc('data-shc="fill"', hex(o.fill, DFILL), 'Màu nền', { disabled: o.fill === 'none' })}
+      <label class="check"><input type="checkbox" data-shnofill ${o.fill === 'none' ? 'checked' : ''}> Không nền</label></div>`), 'ti-palette');
     }
-    h += sect(outl ? 'Nét' : 'Viền', `<div class="row"><input type="color" data-shc="stroke" value="${hex(o.stroke, DSTROKE)}"></div>${swatch('stroke')}
+    h += sect(outl ? 'Nét' : 'Viền', `<div class="ccrow">${cc('data-shc="stroke"', hex(o.stroke, DSTROKE), outl ? 'Màu nét' : 'Màu viền')}</div>
       ${rng('stroke_w', sw, outl ? 1 : 0, 60, 1, 'Độ dày')}${seg('data-shd', [['solid', 'Liền'], ['dash', 'Đứt'], ['dot', 'Chấm']], o.dash || 'solid')}
       ${RADK.has(kind) ? rng('radius', o.radius ?? (kind === 'frame' ? 0 : kind === 'tag' ? 12 : kind === 'bubble' ? 28 : 32), 0, 300, 1, 'Bo góc') : ''}
       ${kind === 'polygon' ? rng('sides', o.sides ?? 6, 3, 12, 1, 'Số cạnh') : ''}${kind === 'star' ? rng('points', o.points ?? 5, 4, 12, 1, 'Số cánh') + rng('inner', Math.round((o.inner ?? .5) * 100), 20, 90, 1, 'Độ lõm') : ''}
       ${kind === 'bubble' ? `<div class="help">Đuôi</div>${seg('data-sht', [['left', 'Trái'], ['bottom', 'Dưới'], ['right', 'Phải']], o.tail || 'bottom')}${rng('tail_at', Math.round((o.tail_at ?? ((o.tail || 'bottom') === 'bottom' ? .1 : .85)) * 100), 0, 100, 1, 'Vị trí đuôi')}` : ''}`, 'ti-border-outer');
     const shd = o.shadow && typeof o.shadow === 'object' ? o.shadow : null;
-    h += sect('Đổ bóng', `<label class="check"><input type="checkbox" data-shshadow ${shd ? 'checked' : ''}> Bật đổ bóng</label>` + (shd
-      ? `${rng('shadow.x', shd.x ?? 0, -60, 60, 1, 'Lệch x')}${rng('shadow.y', shd.y ?? 8, -60, 60, 1, 'Lệch y')}${rng('shadow.blur', shd.blur ?? 16, 0, 100, 1, 'Độ mờ')}<div class="row"><input type="color" data-shc="shadow.color" value="${hex(shd.color, DSHADOW)}" title="Màu bóng"></div>` : ''), 'ti-shadow');
+    h += sect('Đổ bóng', `<div class="ccrow"><label class="check"><input type="checkbox" data-shshadow ${shd ? 'checked' : ''}> Bật đổ bóng</label>${shd ? cc('data-shc="shadow.color"', hex(shd.color, DSHADOW), 'Màu bóng') : ''}</div>` + (shd
+      ? `${S.slPair(rng('shadow.x', shd.x ?? 0, -60, 60, 1, 'Lệch x', true), rng('shadow.y', shd.y ?? 8, -60, 60, 1, 'Lệch y', true), rng('shadow.blur', shd.blur ?? 16, 0, 100, 1, 'Mờ', true))}` : ''), 'ti-shadow');
     h += sect('Hiển thị', rng('opacity', Math.round((o.opacity ?? (kind === 'marker' ? .85 : 1)) * 100), 0, 100, 1, 'Độ mờ'), 'ti-eye');
     // S28 M205: Vào / Ra / Lặp dùng chung (83_anim.js); fade / pop / wipe giữ hình cũ của engine/shape.js
     if (S.animPick) h += S.animPick(o, { def: 'fade', extra: ANIMS.map(([k, l]) => [k, l]) });
@@ -135,7 +134,6 @@
     if ((b = e.target.closest('#libbody [data-shadd]'))) return add(b.dataset.shadd);
     if (!e.target.closest('#shpanel')) return;
     if ((b = e.target.closest('[data-shk]'))) return set(o => setKind(o, b.dataset.shk));
-    if ((b = e.target.closest('[data-shsw]'))) return set(o => { o[b.dataset.shsw] = b.dataset.v; if (b.dataset.shsw === 'stroke' && !OUTL.has(o.shape) && !o.stroke_w) o.stroke_w = 6; });
     if ((b = e.target.closest('[data-shfm]'))) return set(o => { // Một màu <-> Chuyển màu: giữ màu đầu
       const was = isGrad(o);
       if (b.dataset.shfm === 'grad' && !was) { const from = hex(o.fill, DFILL), to = hex(brand().primary, DTO); o.fill = { from, to: to === from ? DSTROKE : to, angle: 90 }; }
@@ -196,10 +194,9 @@
 #shpanel .seg3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:var(--space-1); }
 #shpanel .seg3 button { flex-direction:column; gap:var(--space-050); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); }
 #shpanel .seg3 button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
-#shpanel input[type=color] { width:44px; height:var(--h-md); padding:var(--space-050); }
+#shpanel .ccrow label.check { margin-top:0; }
 #shpanel .row { align-items:center; gap:var(--space-2); }
 #shpanel .seg3 { margin:var(--space-1) 0; }
-#shpanel .shsw { display:flex; gap:var(--space-1); margin:var(--space-1) 0 var(--space-2); }
-#shpanel .shsw button { width:22px; height:22px; min-height:0; padding:0; border-radius:var(--radius-control); }`;
+`;
   document.head.appendChild(st);
 })();

@@ -28,7 +28,7 @@
   const get = (o, k) => k.split('.').reduce((x, p) => (x == null ? x : x[p]), o);
   const DEF = { 'chroma.strength': 40, 'chroma.edge': 10, 'chroma.spill': 50, 'lut.mix': 100 };
   const val = (b, k) => get(b, k) ?? DEF[k] ?? 0;
-  const slider = (b, k, a, z, lab, unit = '') => `<div class="slrow"><span>${esc(lab)}</span><input type="range" data-bk="${k}" min="${a}" max="${z}" step="1" value="${val(b, k)}"><b>${val(b, k)}${unit}</b></div>`;
+  const slider = (b, k, a, z, lab, unit = '') => S.slider(`data-bk="${k}"`, val(b, k), a, z, 1, esc(lab), `${val(b, k)}${unit}`); // S41 M263: thanh trượt dùng chung (Studio.slider)
   // ảnh khung gốc của clip tại playhead (nằm trong clip) hoặc giữa clip — để hút màu nền
   function frameUrl(c) {
     try {

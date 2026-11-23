@@ -10,7 +10,7 @@
   const BG = [['', 'Tắt', 'ti-ban'], ['blur', 'Làm mờ', 'ti-blur'], ['color', 'Màu', 'ti-palette'], ['image', 'Ảnh', 'ti-photo'], ['none', 'Trong suốt', 'ti-background']];
   const ok = c => c && (c.kind === 'clip' || c.kind === 'scene');
   const DW = () => Studio.DW, DH = () => Studio.DH;
-  const rng = (f, v, a, b, st, l, u = '') => `<div class="slrow"><span>${l}</span><input type="range" data-mk="${f}" min="${a}" max="${b}" step="${st}" value="${v}"><b data-mkv="${f}">${v}${u}</b></div>`;
+  const rng = (f, v, a, b, st, l, u = '', half = false) => Studio.slider(`data-mk="${f}"`, v, a, b, st, l, `${v}${u}`, { vattr: `data-mkv="${f}"`, half }); // S41 M263: thanh trượt dùng chung (Studio.slider)
   const images = () => (typeof MEDIA !== 'undefined' ? MEDIA : []).filter(m => m.kind === 'image');
 
   function defaults(c, shape) {
@@ -28,10 +28,10 @@
     const o = c.obj, m = o.mask || {}, clip = c.kind === 'clip';
     let h = sect('Hình mặt nạ', `<div class="mkgrid">${SHAPES.map(([k, l, svg]) => `<button data-mshape="${k}" class="${(m.shape || '') === k ? 'on' : ''}">
         <svg viewBox="0 0 24 24">${svg || '<line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2"/>'}</svg><small>${l}</small></button>`).join('')}</div>`, 'ti-shape');
-    if (m.shape) h += sect('Vị trí và cỡ (% khung)', rng('x', m.x ?? 50, 0, 100, .5, 'Tâm X', '%') + rng('y', m.y ?? 50, 0, 100, .5, 'Tâm Y', '%') + rng('w', m.w ?? 80, 5, 200, .5, 'Rộng', '%') + rng('h', m.h ?? 60, 5, 200, .5, 'Cao', '%') +
+    if (m.shape) h += sect('Vị trí và cỡ (% khung)', Studio.slPair(rng('x', m.x ?? 50, 0, 100, .5, 'Tâm X', '%', true), rng('y', m.y ?? 50, 0, 100, .5, 'Tâm Y', '%', true)) + Studio.slPair(rng('w', m.w ?? 80, 5, 200, .5, 'Rộng', '%', true), rng('h', m.h ?? 60, 5, 200, .5, 'Cao', '%', true)) +
       rng('feather', m.feather ?? 0, 0, 20, .5, 'Viền mềm') + (m.shape === 'rounded' ? rng('r', m.r ?? 14, 0, 50, 1, 'Bo góc') : '') +
       `<label class="check"><input type="checkbox" data-mkc="invert" ${m.invert ? 'checked' : ''}> Đảo ngược (khoét lỗ)</label>
-      ${clip ? `<span class="lbl">Màu nền ngoài mặt nạ</span><div class="row"><input type="color" data-mkbg value="${m.bg || MASK_BG0}"><button data-mka="nobg" class="${m.bg ? '' : 'on'}">Đen (mặc định)</button></div>` : ''}`, 'ti-arrows-move');
+      ${clip ? `<div class="ccrow"><span class="cc-l">Màu nền ngoài mặt nạ</span>${Studio.colorCell('data-mkbg', m.bg || MASK_BG0, 'Màu nền ngoài mặt nạ')}<button data-mka="nobg" class="${m.bg ? '' : 'on'}">Đen (mặc định)</button></div>` : ''}`, 'ti-arrows-move');
     if (clip) {
       const has = !!o.cutouts, b = o.bg || {};
       h += sect('Tách nền (thay phông)', `${has ? `<div class="ok"><i class="ti ti-circle-check"></i> Đã tách nền (${esc(String(o.cutouts).split('/').slice(-2, -1)[0] || 'ảnh')})</div>` : ''}
@@ -40,7 +40,7 @@
         <div class="help">Tách nền trên máy cho đoạn ${(+o.in || 0).toFixed(2)}–${(+(o.out ?? 3)).toFixed(2)}s của clip. ${Studio.tip('Chạy rembg (u2net_human_seg) trên máy, khoảng 0,2–0,5 s mỗi khung. Sticker lấy khung tại playhead.')}</div>
         ${has ? `<span class="lbl">Nền phía sau người</span><div class="seg5">${BG.map(([k, l, ic]) => `<button data-mbg="${k}" class="${(b.type || '') === k ? 'on' : ''}"><i class="ti ${ic}"></i>${l}</button>`).join('')}</div>
           ${b.type === 'blur' ? rng('bgblur', b.blur ?? 26, 4, 60, 1, 'Độ mờ', 'px') : ''}
-          ${b.type === 'color' ? `<span class="lbl">Màu nền</span><input type="color" data-mbgc value="${b.color || CUT_BG0}">` : ''}
+          ${b.type === 'color' ? `<div class="ccrow"><span class="cc-l">Màu nền</span>${Studio.colorCell('data-mbgc', b.color || CUT_BG0, 'Màu nền')}</div>` : ''}
           ${b.type === 'image' ? `<span class="lbl">Ảnh nền (từ Media)</span>${Studio.mediaField ? Studio.mediaField({ attr: 'data-mbgi', value: b.src || '', kinds: ['image'], title: 'Chọn ảnh nền', empty: '— Chọn ảnh —' }) : `<select data-mbgi><option value="">— chọn ảnh —</option>${images().map(i => `<option value="${esc(i.path)}" ${b.src === i.path ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}</select>`}
             ${images().length || Studio.mediaField ? '' : '<div class="help">Chưa có ảnh trong Media — tải ảnh lên ở thư viện Media trước.</div>'}` : ''}
           ${b.type === 'none' ? `<div class="help">Phần nền trong suốt. ${Studio.tip('Thấy màu nền của khung (đen) hoặc thứ nằm dưới track chính.')}</div>` : ''}` : ''}`, 'ti-user-scan');
@@ -115,7 +115,6 @@
 #mkpanel .seg5 { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--space-1); }
 #mkpanel .seg5 button { flex-direction:column; gap:var(--space-050); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); }
 #mkpanel .seg5 button.on, #mkpanel .row button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
-#mkpanel input[type=color] { width:44px; height:var(--h-md); padding:var(--space-050); }
 #mkpanel .ok { color:rgb(var(--color-success)); font-size:var(--text-xs); margin-bottom:var(--space-2); }`;
   document.head.appendChild(st);
 })();

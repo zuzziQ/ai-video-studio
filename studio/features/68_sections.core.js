@@ -79,7 +79,20 @@
     return k;
   }
 
-  const T = { PRO, FIRST, ICON, RANK, MAIN_RANK, ADV_RANK, iconOf, rankOf, normalize, defaults, setAll, visible, split, parse, isOpen, setOpen, active };
+  // S41 M263: đầu mục đã ghi tên, nên bỏ tiêu đề khối (.sh của sect()) đầu tiên khi mục chỉ có một khối hoặc tiêu đề trùng tên mục
+  // ("Vị trí & cỡ" / "Vị trí và cỡ"). Biểu tượng (i) giải thích trong tiêu đề được giữ (.sh--bare, nổi bên phải).
+  const norm = s => String(s ?? '').toLowerCase().replace(/&/g, ' và ').replace(/\([^)]*\)/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  function dedupe(label, html) {
+    const s = String(html ?? ''), n = (s.match(/<section>/g) || []).length;
+    if (!n) return s;
+    return s.replace(/<div class="sh">([\s\S]*?)<\/div>/, (m, inner) => {
+      const at = inner.indexOf('<span class="tip"'), head = (at < 0 ? inner : inner.slice(0, at)).replace(/<[^>]+>/g, '');
+      if (n > 1 && norm(head) !== norm(label)) return m;
+      return at < 0 ? '' : `<div class="sh sh--bare">${inner.slice(at)}</div>`;
+    });
+  }
+
+  const T = { PRO, FIRST, ICON, RANK, MAIN_RANK, ADV_RANK, iconOf, rankOf, normalize, defaults, setAll, visible, split, parse, isOpen, setOpen, active, dedupe, norm };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.SectCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
