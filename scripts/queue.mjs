@@ -126,6 +126,8 @@ export function holderLacks(kind, l = readLock()) {
   const knows = Array.isArray(l.kinds) ? l.kinds.includes(kind) : !PRE_LIST_KINDS.has(kind);
   if (knows) return '';
   const port = l.port || portOf(l.pid);
+  // khoá không có `kinds` (trước M275): bản M266–M274 đã biết merge_takes, bản trước S41 thì không; không phân biệt được → vẫn chặn, nói "có thể"
+  if (!Array.isArray(l.kinds)) return `Một Studio bản cũ (pid ${l.pid}${port ? `, cổng ${port}` : ''}) đang giữ hàng đợi, có thể chưa biết việc “${KINDS[kind]?.name || kind}”. Tắt Studio đó (đóng cửa sổ dòng lệnh của nó) rồi bấm lại; Studio này sẽ nhận hàng đợi.`;
   return `Một Studio bản cũ (pid ${l.pid}${port ? `, cổng ${port}` : ''}) đang giữ hàng đợi và chưa biết việc “${KINDS[kind]?.name || kind}”. Tắt Studio đó (đóng cửa sổ dòng lệnh của nó) rồi bấm lại; Studio này sẽ nhận hàng đợi.`;
 }
 export function addItem({ kind, input, opts = {}, source = 'ui', batch }) {

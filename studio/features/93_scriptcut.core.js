@@ -306,7 +306,7 @@
    */
   function cutPieces(t, cuts) {
     if (!Array.isArray(cuts) || !cuts.length) return null;
-    const C = cuts.map(c => (Array.isArray(c) ? c : c && [c.from ?? c.s ?? c.in, c.to ?? c.e ?? c.out]).map(Number)).filter(c => c && c.length === 2 && c.every(Number.isFinite) && c[1] - c[0] >= 0.1 && c[0] >= t.s - .1 && c[1] <= t.e + .1);
+    const C = cuts.filter(c => c && typeof c === 'object').map(c => (Array.isArray(c) ? c : [c.from ?? c.s ?? c.in, c.to ?? c.e ?? c.out]).map(Number)).filter(c => c.length === 2 && c.every(Number.isFinite) && c[1] - c[0] >= 0.1 && c[0] >= t.s - .1 && c[1] <= t.e + .1);
     if (!C.length) return null;
     let P = t.pieces.map(p => ({ in: p.in, out: p.out }));
     for (const [a, b] of C) P = P.flatMap(p => (b <= p.in || a >= p.out ? [p] : [...(a > p.in ? [{ in: p.in, out: r2(a) }] : []), ...(b < p.out ? [{ in: r2(b), out: p.out }] : [])]));

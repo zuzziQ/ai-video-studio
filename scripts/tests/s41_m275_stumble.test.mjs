@@ -60,6 +60,8 @@ test('Claude ghi "cut" trong lần nói: áp vào pieces, khoảng sai hoặc b�
   const Q = C.fromClaude({ picks: [{ frame: 1, sent: 1, take: 1, cut: [[20, 25]] }] }, plan, JSON.parse);
   assert.deepEqual(Q.frames[0].sents[0].takes[0].pieces, t0.pieces);
   assert.equal(C.cutPieces(t0, [[1, 3.8]]), null);
+  assert.equal(C.cutPieces(t0, [null, 0, 'x']), null); // phần tử hỏng: không ném lỗi
+  assert.equal(C.fromClaude({ picks: [{ frame: 1, sent: 1, take: 1, cut: [null] }] }, plan, JSON.parse).frames[0].sents[0].take, 0);
   // đề bài có giờ từng chữ và hướng dẫn cut
   const p = C.prompt(plan, [v]);
   assert.match(p, /"cut"/);
