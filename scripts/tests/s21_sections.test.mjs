@@ -53,7 +53,7 @@ test('studio.js vẽ mục xếp chồng, bỏ tab con; tính năng nối đúng
   assert.doesNotMatch(s, /data-itab|class="itabs"|ITAB\[/);
   for (const x of ['window.SectCore', 'class="isecbar"', 'data-secgo=', 'data-sect=', 'class="isec-h"', "'avs.isec'", 'data-act="more"', "Studio.cmdMenu?.(", "if (a === 'lock') toggleLock();", "openSect('trans')", 'addInspectorTab(fn) { Studio._insp.push(fn); }'])
     assert.ok(s.includes(x), `studio.js thiếu ${x}`);
-  // Ghi chú cho Claude + hàng Ẩn / Nhân bản / Xoá vẫn ở cuối thân
+  // Chú thích cho Claude (S41 M264, trước là Ghi chú) + hàng Ẩn / Nhân bản / Xoá vẫn ở cuối thân
   // (S22 M151: nút "Thêm thuộc tính" của chế độ Cơ bản đứng ngay trước hàng này)
   assert.match(s, /\.join\(''\)\}\$\{moreBtn\}\$\{clip \? '' : actions\(c\) \+ noteBlock\(o\)\}<\/div>`;/);
   const wf = read('studio/features/01_workflow.js');

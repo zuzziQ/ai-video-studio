@@ -494,6 +494,15 @@ body[data-focus] #lib, body[data-focus] #right { display: none; }
 /* S21 M146: đầu Thuộc tính + dải mục dính chung một khối; thân là các mục xếp chồng thu gọn được */
 .itop { position: sticky; top: var(--rtabs-h); z-index: 2; background: rgb(var(--color-surface)); border-bottom: 1px solid rgb(var(--color-line)); }
 .itop .ihead { position: static; padding-right: var(--space-2); }
+/* S41 M264: chip phạm vi "Đang sửa: …" (RightCore.scope) + tầng Cơ bản / Nâng cao của tab Màu */
+.iscope { display: flex; align-items: center; gap: var(--space-1); min-width: 0; padding: var(--space-1) var(--space-3) 0; font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
+.iscope b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: rgb(var(--color-accent-soft) / .24); color: rgb(var(--color-accent-text-strong)); font-weight: 600; line-height: 18px; }
+.coltier .seg--tier { margin-bottom: var(--space-2); }
+.aib { gap: var(--space-1); }
+.aib .aib-i { color: rgb(var(--color-accent-text)); font-weight: 700; line-height: 1; }
+.aib.primary .aib-i { color: inherit; }
+.coltier[data-tier="base"] .coltier-a, .coltier[data-tier="adv"] .coltier-b { display: none; }
+.lsub { margin: 0 0 var(--space-2); font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); display: flex; align-items: center; gap: var(--space-1); }
 .ihbtn { display: flex; gap: 0; flex: none; }
 .ihbtn button.icon { width: var(--h-sm); height: var(--h-sm); }
 /* S32 M230: dải mục một hàng cuộn ngang (chip 28px) + nút Gập hết / Mở hết; trước đây chip 24px xuống 2–3 hàng */

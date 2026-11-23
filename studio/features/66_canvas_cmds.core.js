@@ -73,7 +73,7 @@
     if (ctx.grouped) out.push({ id: 'ungroup', label: 'Bỏ nhóm', icon: 'ti-box-off', key: '⇧⌘G' });
     out.push('-', { id: 'lock', label: ctx.locked ? 'Mở khoá' : 'Khoá', icon: ctx.locked ? 'ti-lock-open' : 'ti-lock', key: '⌥⇧L' });
     if (ctx.hasOrig) out.push({ id: 'reset', label: 'Về thiết kế', icon: 'ti-restore' });
-    out.push({ id: 'note', label: 'Ghi chú cho Claude', icon: 'ti-message-2' }, { id: 'seek', label: 'Tua tới đầu', icon: 'ti-clock-play' }, '-',
+    out.push({ id: 'note', label: 'Chú thích cho Claude', icon: 'ti-message-2' }, { id: 'seek', label: 'Tua tới đầu', icon: 'ti-clock-play' }, '-',
       { id: 'del', label: 'Xoá', icon: 'ti-trash', key: 'Del', danger: true, off: !!ctx.locked });
     return out;
   }

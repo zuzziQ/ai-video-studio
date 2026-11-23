@@ -116,5 +116,5 @@
     if (t.dataset.act) { const r = await post('/api/agent/act', { id: t.dataset.sid, action: t.dataset.act }, t.dataset.act === 'apply' ? 'Đang áp dụng…' : ''); if (r.msg) Studio.toast(r.msg); }
   });
   document.addEventListener('input', e => { const k = e.target.dataset?.cm; if (k && S.rate[k]) S.rate[k].comment = e.target.value; });
-  Studio.addPanel('agent', 'ti-robot-face', 'Agent', () => { render(); load(); });
+  Studio.addPanel('agent', 'ti-robot-face', 'Telegram & phản hồi', () => { render(); load(); });
 })();

@@ -110,7 +110,7 @@
     return resources(c) + apCard() + `<div class="bt" id="bt-box"><h4><i class="ti ti-list-check"></i> Bạn muốn làm gì?</h4>
       <p>Chọn việc cần làm cho video này. Studio chỉ làm việc bạn chọn, lần lượt, mỗi việc hoàn tác được (⌘Z).</p>
       <div class="bt-list">${items}</div>
-      ${needClaude ? `<textarea id="bt-extra" placeholder="Ghi chú cho Claude (không bắt buộc): vd. nhấn mạnh giá, giọng vui" ${P.busy ? 'disabled' : ''}>${esc(P.extra)}</textarea>` : ''}
+      ${needClaude ? `<textarea id="bt-extra" placeholder="Chú thích cho Claude (không bắt buộc): vd. nhấn mạnh giá, giọng vui" ${P.busy ? 'disabled' : ''}>${esc(P.extra)}</textarea>` : ''}
       <button class="wide primary" data-bt-run ${n && !P.busy ? '' : 'disabled'}>${P.busy ? '<i class="ti ti-loader-2 spin"></i> Đang làm…' : `<i class="ti ti-player-play"></i> ${n ? `Làm ${n} việc đã chọn` : 'Chọn ít nhất một việc'}`}</button>
       ${aroll}</div>`;
   }

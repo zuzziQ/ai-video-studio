@@ -56,7 +56,7 @@ const TYPE_VI = {
   diagram: 'Sơ đồ', text: 'Chữ thêm', spotlight: 'Spotlight', bubble_screen: 'Bubble + màn hình', hook_card: 'Thẻ mở đầu', grid_bg: 'Nền lưới',
   icon_tap: 'Logo + tay bấm', sticker: 'Sticker', follow_cta: 'Nút Follow', broll: 'B-roll', emoji_pop: 'Emoji', photo: 'Ảnh / clip phủ',
   shape: 'Hình khối', // S20 M144 (engine/shape.js), track Graphic qua trackOf
-  celem: 'Element riêng', // S27 M199 (engine/celem.js, features/72_celem.js)
+  celem: 'Element Claude tạo', // S27 M199 (engine/celem.js, features/72_celem.js)
   icon: 'Icon', // S31 M217 (engine/icon.js, features/89_elem.js)
 };
 const FONTS = [['', 'Mặc định'], ['var(--sans)', 'Be Vietnam Pro'], ['var(--disp)', 'Montserrat'], ["'Inter'", 'Inter'], ["'Playfair Display',serif", 'Playfair Display'],
@@ -342,7 +342,11 @@ function setTimes(c, t0, t1, moved) {
   else if (c.setTimes) c.setTimes(t0, t1, moved);
 }
 
+// S41 M264: clip đang chọn để sửa chỗ nối vào nó (bấm chỗ nối trên timeline, áp từ thư viện Chuyển cảnh): chip "Chỗ nối i→i+1"
+let JN = null;
+const selectJoin = i => { JN = TL.clips?.[i] || null; select(compOf(TL.clips[i])); };
 function select(c, seek) {
+  if (c?.obj !== JN) JN = null;
   if (!c || gidOf(c) !== ingrp) ingrp = null; // S31 M216: chọn ra ngoài nhóm đang vào trong
   window.CompactCore?.close?.(); // S41 M263: popover màu bám element cũ
   sel = c; multi = c && GC() ? GC().selectionOf(c, comps, ingrp).multi : [];
@@ -398,7 +402,7 @@ function timeBlock(c) {
   return sect('Thời gian (giây)', `<div class="row"><div><span class="lbl">Bắt đầu</span>${num('t0', r2(c.t0), .01)}</div>
     ${c.kind === 'sfx' ? '' : `<div><span class="lbl">Kết thúc</span>${num('t1', r2(c.t1), .01)}</div>`}</div>`, 'ti-clock');
 }
-const noteBlock = o => sect(`Ghi chú cho Claude ${tip('Lưu cùng chỉnh sửa. Lần sau nói với Claude “xem ghi chú trong editor”.')}`, `<textarea data-f="note" placeholder="Ví dụ: đổi chữ này sang màu cam, to hơn…">${esc(o.note || '')}</textarea>`, 'ti-message-2');
+const noteBlock = o => sect(`Chú thích cho Claude ${tip('Lưu cùng chỉnh sửa. Lần sau nói với Claude “xem ghi chú trong editor”.')}`, `<textarea data-f="note" placeholder="Ví dụ: đổi chữ này sang màu cam, to hơn…">${esc(o.note || '')}</textarea>`, 'ti-message-2');
 // S41 M263: hàng lệnh cuối = nút icon 28px + tooltip
 const actions = c => `<div class="acts acts--icons">${iconBtn('data-act="hide"', c.obj.hidden ? 'ti-eye' : 'ti-eye-off', c.obj.hidden ? 'Hiện' : 'Ẩn')}${iconBtn('data-act="dup"', 'ti-copy', 'Nhân bản')}${c.obj._orig ? iconBtn('data-act="reset"', 'ti-restore', 'Về thiết kế') : ''}${iconBtn('data-act="del"', 'ti-trash', 'Xoá', 'danger')}</div>`;
 function textBlock(o, withStyle) {
@@ -434,14 +438,41 @@ function clipTabs(c) {
         ${tip('Phụ đề, graphic giãn/co theo clip; phía sau tự dồn. Tiếng đổi tốc độ theo clip nhưng giữ cao độ.')}`, 'ti-brand-speedtest'))],
     ['audio', 'Âm thanh', sect('Âm lượng clip', still || !o.audio ? '<div class="help">Clip này không có tiếng.</div>'
       : `${rng('volume', Math.round((o.volume ?? 1) * 100), 0, 200, 1, 'Âm lượng', '%')}<div class="acts"><button data-cact="mute" class="${o.mute ? 'on' : ''}"><i class="ti ${o.mute ? 'ti-volume-off' : 'ti-volume'}"></i> ${o.mute ? 'Đang tắt tiếng' : 'Tắt tiếng'}</button></div>`, 'ti-volume')],
-    ['color', 'Màu', Studio.colorPanel ? Studio.colorPanel(o, thumb, 'clip') : ''], // S29 M208: features/82_color.js (bộ lọc + cường độ + Adjust)
+    ['color', 'Màu', colorTab(c, thumb)], // S29 M208 (82_color.js: bộ lọc + Adjust) + S29 M212 (86_bake.js: LUT, HSL, Curves…), S41 M264 gộp một tab
     ['trans', 'Chuyển cảnh', Studio.transUI ? Studio.transUI.insp(c) /* S29 M203: 83_transui.js */ : c.idx === 0 ? sect('', `<div class="help">Clip đầu tiên không có chuyển cảnh vào. ${tip('Chọn clip phía sau, hoặc kéo hiệu ứng từ thư viện Chuyển cảnh thả vào chỗ nối giữa hai clip.')}</div>`)
       : sect('Chuyển cảnh vào clip này', `<div class="trgrid sm"><button class="tr ${o.transition ? '' : 'on'}" data-ctr=""><span class="demo none"><i class="ti ti-ban"></i></span><small>Không</small></button>
         ${TRANS_TYPES.map(([kk, l, ic]) => `<button class="tr ${o.transition?.type === kk ? 'on' : ''}" data-ctr="${kk}"><span class="demo t-${kk}"><i class="a"></i><i class="b"></i><i class="ti ${ic} ic"></i></span><small>${l}</small></button>`).join('')}</div>
         ${o.transition ? rng('tdur', o.transition.dur ?? .4, .1, 3, .05, 'Thời lượng', 's') : ''}`, 'ti-transition-right')],
-    ...(Studio.animTab ? [['anim', 'Hoạt ảnh', Studio.animTab(c)]] : []), // S28 M204: 81_clipanim.js
-    ...(Studio.bakeTab ? [['bake', 'Hiệu chỉnh', Studio.bakeTab(c)]] : []), // S29 M212: 86_bake.js (phông xanh, LUT .cube, HSL, curves, ổn định — nướng bằng ffmpeg)
+    ...(Studio.animTab ? [['anim', 'Hoạt ảnh (vào / ra)', Studio.animTab(c)]] : []), // S28 M204: 81_clipanim.js
   ];
+}
+// S41 M264: tab Màu của clip = Cơ bản (bộ lọc, Adjust: 82_color.js) | Nâng cao (LUT .cube, HSL, Curves, phông xanh, ổn định — nướng bằng
+// ffmpeg: 86_bake.js Studio.bakeTab, trước là tab Hiệu chỉnh riêng). Tầng đang mở nhớ trong phiên (COLT); clip đã có hiệu chỉnh mở Nâng cao.
+const COLT = { adv: null };
+function colorTab(c, thumb) {
+  const base = Studio.colorPanel ? Studio.colorPanel(c.obj, thumb, 'clip') : '';
+  if (!Studio.bakeTab) return base;
+  const adv = COLT.adv ?? !!c.obj.bake, b = (k, l) => `<button data-coltier="${k}" class="${(k === 'adv') === adv ? 'on' : ''}" aria-pressed="${(k === 'adv') === adv}">${l}</button>`;
+  return `<div class="coltier" data-tier="${adv ? 'adv' : 'base'}"><div class="seg seg--tier">${b('base', 'Cơ bản')}${b('adv', 'Nâng cao')}</div>
+    <div class="coltier-b">${base}</div><div class="coltier-a">${tip('LUT .cube, HSL, Curves, phông xanh, ổn định hình: xử lý từng khung bằng ffmpeg (chạy nền).')}${Studio.bakeTab(c)}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('#insp [data-coltier]'); if (!b) return;
+  COLT.adv = b.dataset.coltier === 'adv'; const w = b.closest('.coltier'); w.dataset.tier = COLT.adv ? 'adv' : 'base';
+  for (const x of w.querySelectorAll('[data-coltier]')) { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }
+});
+// S41 M264: chip phạm vi "Đang sửa: …" (lõi RightCore.scope) + mẫu nhãn áp mọi
+const allLabel = (what, n) => (window.RightCore?.allLabel ? RightCore.allLabel(what, n) : `Áp cho mọi ${what} (${n})`);
+const capsOf = () => comps.filter(x => x.kind === 'cap');
+function scopeInfo(c, grp = 0) {
+  if (grp) return { grp };
+  if (!c) return null;
+  const o = c.obj, text = c.kind === 'cap' ? capText(o).replace(/[*/]/g, '') : c.kind === 'line' || o.text != null ? o.text : '';
+  return { kind: c.kind, idx: c.idx, junc: c.kind === 'clip' && (JN === o || panel === 'trans'), text, label: c.label };
+}
+function scopeChip(x) {
+  const s = window.RightCore?.scope?.(x); if (!s) return '';
+  return `<div class="iscope" data-scope="${s.kind}" role="status"><span>Đang sửa:</span><b title="${esc(s.label)}">${esc(s.label)}</b></div>`;
 }
 function inspTabs(c) {
   const o = c.obj;
@@ -452,7 +483,7 @@ function inspTabs(c) {
       <div class="wchips">${o.words.map((w, i) => `<span data-w="${i}" class="${w.hl ? 'hl' : ''} ${w.br ? 'br' : ''}">${esc(w.w)}</span>`).join('')}</div>`, 'ti-badge-cc') +
     sect('Chữ', `<div class="row"><div><span class="lbl">Font</span><select data-f="font">${fontOpt(o.font || '')}</select></div>
       <div><span class="lbl">Độ đậm</span><select data-f="weight">${opt([['', 'Mặc định'], ['600', '600'], ['700', '700'], ['800', '800'], ['900', '900']], o.weight || '')}</select></div>${colorBlock(o.color)}</div>
-      <div class="acts"><button data-act="capall"><i class="ti ti-copy-check"></i> Áp dụng font/cỡ/màu/vị trí cho mọi phụ đề</button></div>`, 'ti-typography')],
+      <div class="acts"><button data-act="capall" title="Chép font, cỡ, màu, vị trí sang mọi phụ đề"><i class="ti ti-copy-check"></i> ${allLabel('phụ đề', capsOf().length)}</button></div>`, 'ti-typography')],
     ['pos', 'Vị trí & cỡ', posBlock(c)], ['time', 'Thời gian', timeBlock(c)]];
   if (c.kind === 'node') return [['basic', 'Cơ bản', sect('Nút sơ đồ', `<div class="row"><div><span class="lbl">Loại</span><select data-f="nkind">${opt(Object.keys(NODE_SIZE).map(k => [k, k]), o.kind)}</select></div>
       <div><span class="lbl">Icon</span><input data-f="icon" value="${esc(o.icon || '')}" placeholder="si:openai / 🚀"></div></div>
@@ -560,6 +591,14 @@ function sectSpy() {
 }
 $('#right')?.addEventListener('scroll', sectSpy, { passive: true });
 for (const ev of ['wheel', 'touchmove', 'keydown']) $('#right')?.addEventListener(ev, () => { SECT.pin = 0; }, { passive: true });
+// S41 M264: một kiểu nút AI ✦ cho mọi panel. ask = câu điền sẵn vào ô hỏi của tab Claude (Studio.ask.fill, không tạo thanh Claude
+// mới); không có ask thì nút giữ việc riêng của panel qua attrs (data-as, data-abact…). label là chữ thường, hàm tự escape.
+const aiBtn = ({ label = 'Hỏi Claude', ask = '', attrs = '', cls = '', title = '' } = {}) => `<button type="button" class="aib${cls ? ' ' + cls : ''}"${ask ? ` data-aiask="${esc(ask)}"` : ''} ${attrs} title="${esc(title || (ask ? 'Mở tab Claude, câu hỏi điền sẵn' : label))}"><span class="aib-i" aria-hidden="true">✦</span><span>${esc(label)}</span></button>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-aiask]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if (!Studio.ask?.fill?.(b.dataset.aiask)) toast('Chưa có Hỏi Claude ở bước này');
+});
 // S24 M172 (C36): Thuộc tính chỉ chỉnh tay. Một lối vào Claude cho element / clip đang chọn, ở đầu thân Thuộc tính (chỗ mục
 // "Hỏi Claude" cũ của 72_elem_ai.js): mở tab Claude, chip phạm vi lấy theo S.sel (75_ask.js selInfo). Âm thanh không có chip riêng.
 const askRow = c => (Studio.ask && (c.kind === 'clip' || window.AskCore?.ELEM_KINDS?.includes(c.kind))
@@ -589,7 +628,7 @@ function renderInspector() {
   SECT.keys = secs.map(s => s.key);
   const moreBtn = nMore ? `<button class="isec-more" data-act="secmore" aria-expanded="${!!SECT.more}"><i class="ti ${SECT.more ? 'ti-chevron-up' : 'ti-dots-circle-horizontal'}"></i><span>${SECT.more ? 'Ẩn bớt thuộc tính' : `Thêm thuộc tính (${nMore})`}</span></button>` : '';
   const clip = c.kind === 'clip', ic = (act, on, icn, tip) => `<button class="icon ${on ? 'on' : ''}" data-act="${act}" aria-pressed="${on}" title="${tip}" aria-label="${tip}"><i class="ti ${icn}"></i></button>`;
-  el.innerHTML = `<div class="itop"><div class="ihead"><span class="iic"><i class="ti ${KIND_IC[c.kind]}"></i></span><div class="it"><h3>${esc(c.kind === 'line' && c.scene.type === 'text' ? (o.text || 'Chữ thêm') : c.label)}</h3>
+  el.innerHTML = `<div class="itop">${scopeChip(scopeInfo(c))}<div class="ihead"><span class="iic"><i class="ti ${KIND_IC[c.kind]}"></i></span><div class="it"><h3>${esc(c.kind === 'line' && c.scene.type === 'text' ? (o.text || 'Chữ thêm') : c.label)}</h3>
       <div class="sub"><span class="pill">${esc(tag)}</span><a class="time" data-act="seek"><i class="ti ti-clock-play"></i> ${fmt(c.t0)} – ${fmt(c.t1)}</a></div></div>
       <div class="ihbtn">${clip ? '' : ic('lock', !!o.locked, o.locked ? 'ti-lock' : 'ti-lock-open', o.locked ? 'Mở khoá (⌥⇧L)' : 'Khoá (⌥⇧L)') + ic('hide', !!o.hidden, o.hidden ? 'ti-eye-off' : 'ti-eye', o.hidden ? 'Hiện' : 'Ẩn')}
       <button class="icon" data-act="more" title="Lệnh khác" aria-label="Lệnh khác" aria-haspopup="menu"><i class="ti ti-dots"></i></button>
@@ -621,13 +660,14 @@ function projectPanel() {
       <div class="row">${bf('name', 'Tên hiển thị', 'text', 'Kiệm AI')}${bf('handle', 'Kênh', 'text', '@kiem.ai')}</div>
       <div class="row">${bf('phone', 'Điện thoại', 'text', '09xx…')}${bf('website', 'Website', 'text', 'nguyentatkiem.com')}</div>
       ${bf('logo', 'Logo (đường dẫn trong dự án, si:tên-biểu-tượng hoặc emoji; tải ảnh logo ở bộ thương hiệu)', 'text', 'media/logo.png')}</details>`, 'ti-palette');
-  const style = sect('Gói style' + tip('Dựng tự động: thêm intro, graphic theo từ khoá trong lời nói, CTA cuối, nhạc. Bám lời thoại: canh các graphic của mẫu đúng lúc nói, viết lại chữ và thay ảnh mẫu theo nội dung clip. Hoàn tác được.'), `<select data-pf="pack">${opt([['', '— chọn —'], ...packs().map(p => [p.id, p.icon + ' ' + p.name])], TL.pack || '')}</select>
-      <div class="help">${esc(pk?.desc || 'Gói quyết định kiểu phụ đề, graphic gợi ý và bản dựng tự động.')}</div>
-      <div class="acts"><button data-pact="recipe" class="primary"><i class="ti ti-wand"></i> Dựng tự động theo gói</button><button data-pact="tplfit"><i class="ti ti-text-recognition"></i> Bám lời thoại</button></div>`, 'ti-layout-grid');
+  // S41 M264: gói style chọn một chỗ (panel Mẫu); ở đây chỉ hiện gói đang dùng + đường tắt
+  const style = sect('Gói style' + tip('Dựng tự động: thêm intro, graphic theo từ khoá trong lời nói, CTA cuối, nhạc. Bám lời thoại: canh các graphic của mẫu đúng lúc nói, viết lại chữ và thay ảnh mẫu theo nội dung clip. Hoàn tác được.'), `<div class="pp-line"><span>Đang dùng: <b>${esc(pk ? pk.icon + ' ' + pk.name : 'Chưa chọn gói')}</b></span><button data-pact="open-tpl" class="ghost"><i class="ti ti-arrow-right"></i> Đổi ở Mẫu</button></div>
+      ${pk?.desc ? `<div class="help">${esc(pk.desc)}</div>` : ''}
+      <div class="acts"><button data-pact="recipe" class="primary" ${pk ? '' : 'disabled'}><i class="ti ti-wand"></i> Dựng tự động theo gói</button><button data-pact="tplfit"><i class="ti ti-text-recognition"></i> Bám lời thoại</button></div>`, 'ti-layout-grid');
   const caps = sect('Phụ đề', `<div class="pp-line"><span>Kiểu: <b>${esc(capLabel)}</b></span><button data-pact="open-text" class="ghost"><i class="ti ti-arrow-right"></i> Đổi ở panel Chữ</button></div>
       <label class="check"><input type="checkbox" data-pf="caption_reveal" ${TL.caption_reveal === false ? '' : 'checked'}> Hiện từng từ theo lời nói</label>`, 'ti-badge-cc');
   const sfx = sect('Âm thanh', `<div class="pp-line"><span>${(TL.audio?.sfx || []).length} SFX · ${(TL.audio?.music || []).length} nhạc nền</span><button data-pact="open-audio" class="ghost"><i class="ti ti-arrow-right"></i> Mở panel Âm thanh</button></div>`, 'ti-volume');
-  const note = sect('Ghi chú chung cho Claude', `<textarea data-pf="note" placeholder="Ví dụ: thêm b-roll ở đoạn 0:12, nhạc sôi động hơn…">${esc(TL.note || '')}</textarea>
+  const note = sect('Chú thích chung cho Claude', `<textarea data-pf="note" placeholder="Ví dụ: thêm b-roll ở đoạn 0:12, nhạc sôi động hơn…">${esc(TL.note || '')}</textarea>
       <div class="help">Bấm chữ / khung trên preview hoặc khối timeline để chỉnh. ${tip('Kéo để di chuyển, kéo góc để đổi cỡ.')}</div>`, 'ti-message-2');
   const adv = `<details class="pp-more pp-adv"><summary><i class="ti ti-settings-2"></i>Nâng cao</summary>${sect('Vị trí mặt (bubble / PIP / vùng mặt)', `<div class="row"><div><span class="lbl">X</span><input type="number" data-pf="facex" value="${TL.face?.x ?? 360}"></div><div><span class="lbl">Y</span><input type="number" data-pf="facey" value="${TL.face?.y ?? 520}"></div></div>`, 'ti-face-id')}</details>`;
   const meta = `<div class="meta"><span><i class="ti ti-movie"></i> ${(TL.clips || []).length} clip</span><span><i class="ti ti-photo"></i> ${META.frames} khung</span><span><i class="ti ti-clock"></i> ${fmt(TL.duration)}</span><span><i class="ti ti-aspect-ratio"></i> ${DW > DH ? '16:9' : '9:16'}</span></div>`;
@@ -655,6 +695,7 @@ function mountProject(root) {
     // đường tắt của Cài đặt dự án sang nơi sửa duy nhất (S19 M137)
     if (pa === 'brandkit') return TL.brand?.kit && Studio.nextStep?.editBrand ? Studio.nextStep.editBrand('name') : Studio.workflow?.focus('brands', ['.bk-card.cur', '.bk-card', '#bk-new2']);
     if (pa === 'open-text') return Studio.workflow?.focus('text', ['.cslist .on', '.cslist']);
+    if (pa === 'open-tpl') return Studio.workflow?.focus('tpl');
     if (pa === 'open-audio') return Studio.workflow?.focus('audio');
   });
 }
@@ -1302,7 +1343,7 @@ let PPS = 60, lastTrackSig = '';
 const RULER_H = 28, VIDEO_H = 64, WAVE_H = 40;
 const lanes = list => { const ends = []; for (const c of list) { let l = ends.findIndex(e => e <= c.t0 + .001); if (l < 0) { l = ends.length; ends.push(0); } ends[l] = c.t1; c.lane = l; } return Math.max(1, ends.length); };
 // S36 M244–M246: timeline gọn (lõi features/92_tlgroup.core.js, nút 92_tlgroup.js). Nhóm element thu thành một khối trên track
-// "Mẫu"; mở nhóm (▸, bấm đúp, hoặc vào trong nhóm trên preview) thì phần của nhóm hiện ở hàng con ngay dưới. TLV.dense = hàng gọn,
+// "Nhóm"; mở nhóm (▸, bấm đúp, hoặc vào trong nhóm trên preview) thì phần của nhóm hiện ở hàng con ngay dưới. TLV.dense = hàng gọn,
 // TLV.filter = lọc theo loại (nhớ theo máy); exp = nhóm đang mở (mỗi lúc một nhóm), own = nhóm mở chỉ hiện phần có giờ riêng
 // (nút ≡, chỉ trong phiên; mặc định hàng con hiện mọi phần).
 const TGC = () => window.TlGroupCore;
@@ -1364,7 +1405,7 @@ function renderTimeline() {
         return `<div class="blk gblk ${g.gid === gs ? 'sel' : ''} ${op ? 'open' : ''} ${g.hidden ? 'off' : ''} ${g.locked ? 'lockd' : ''} ${TG.blkFit(bw)}" data-gid="${esc(g.gid)}" data-dl="${g.t0 * PPS}" data-dw="${bw}" data-dt="${top0 + g.lane * M.lane}"
           title="${esc(g.name)} · ${g.n} phần · ${fmt(g.t0)}–${fmt(g.t1)} · kéo để dời cả nhóm, kéo mép để co giãn, bấm đúp để mở"><span class="h l"></span><button class="gx" data-gx="${esc(g.gid)}" title="${op ? 'Thu nhóm' : 'Mở nhóm'}" aria-label="${op ? 'Thu nhóm' : 'Mở nhóm'} ${esc(g.name)}"><i class="ti ${op ? 'ti-chevron-down' : 'ti-chevron-right'}"></i></button><i class="ti ti-box-multiple"></i><span class="gt">${esc(g.name)}</span><span class="gn">${g.n} phần</span><span class="gk">${kinds}</span><span class="h r"></span></div>`;
       }).join('') + '</div>';
-      lh += label('grp', 'Mẫu', 'ti-box-multiple', h, false);
+      lh += label('grp', 'Nhóm', 'ti-box-multiple', h, false);
     }
     for (const g of TGROUPS) {
       if (!tlOpen(g.gid) || !show('g:' + g.gid)) continue;
@@ -1579,7 +1620,7 @@ window.addEventListener('blur', () => { if (tdrag) tEnd(); });
 $('#tlinner').addEventListener('dblclick', e => { const gb = e.target.closest('.gblk'); if (gb) { if (!e.target.closest('[data-gx]')) tlToggle(gb.dataset.gid); return; } const b = e.target.closest('.blk,.clip'); if (b) { const c = b.dataset.ci != null ? compOf(TL.clips[+b.dataset.ci]) : compByCid(b.dataset.cid); if (c) setTime(c.t0); } });
 $('#tlinner').addEventListener('click', e => {
   const tb = e.target.closest('.tb'); if (!tb) return;
-  const i = +tb.dataset.tbi; select(compOf(TL.clips[i])); openSect('trans');
+  const i = +tb.dataset.tbi; selectJoin(i); openSect('trans');
 });
 // Transitions dragged from the library onto a clip boundary.
 function nearestBoundary(clientX) {
@@ -1597,7 +1638,7 @@ $('#tlinner').addEventListener('drop', e => {
   const ty = e.dataTransfer.getData('text/x-trans'); if (ty == null || ![...e.dataTransfer.types].includes('text/x-trans')) return;
   e.preventDefault(); e.stopPropagation();
   const k = nearestBoundary(e.clientX); if (!k) return toast('Cần ít nhất 2 clip để có chuyển cảnh');
-  setTransition(k.i, ty, transDur); select(compOf(TL.clips[k.i])); toast('Đã thêm chuyển cảnh');
+  setTransition(k.i, ty, transDur); selectJoin(k.i); toast(`Đã áp chuyển cảnh vào ${window.RightCore?.joinLabel?.(k.i) || 'chỗ nối'}`);
 });
 // resizable timeline height
 (() => {
@@ -2052,6 +2093,7 @@ const Studio = window.Studio = {
   previewTL: src => previewTL(src), redraw() { needInit = true; draw(); },
   get K() { return K; }, get playing() { return playing; }, get dragging() { return !!drag; }, get editing() { return !!inEdit; }, get multi() { return multi; },
   FONTS, SWATCH, ANIM_LIST, fontOpt, colorCell, slider, slPair, iconBtn, // S41 M263: control gọn cho tính năng
+  scopeChip, scopeInfo, allLabel, selectJoin, aiBtn, // S41 M264: chip phạm vi, mẫu nhãn áp mọi, chọn chỗ nối
   setTimes: (c, t0, t1) => setTimes(c, t0, t1, false), rectOf: obj => rectOf(obj), pick: (x, y) => pick(x, y), getPos: c => getPos(c), setPos: (c, p) => setPos(c, p), touch,
   removeSel, duplicateSel, splitAtPlayhead,
   // S36 M244–M246: timeline gọn (92_tlgroup.js). view() = { dense, filter }; setView(patch) nhớ theo máy rồi vẽ lại; toggleGroup(gid, open?)

@@ -485,16 +485,16 @@
     switch (pick.action) {
       case 'answer': return setOut('reply', { reply: pick.reply || 'Chưa có việc nào khớp.', warnings: pick.warnings });
       case 'elem_create': { // S27 M199: dựng element riêng ở panel Element riêng (72_celem.js)
-        if (!S.celem) return setOut('error', { err: 'Chưa có Element riêng' });
+        if (!S.celem) return setOut('error', { err: 'Chưa có Element Claude tạo' });
         const ok = await S.celem.make(p.ask, { refs: S.celem.takeAskRefs?.() || [] });
-        return setOut(ok ? 'idle' : 'error', ok ? { note: 'Claude đang dựng element: 3 phương án hiện ở panel Element riêng, bấm Nhận để chèn.' } : { err: 'Chưa gửi được (Claude đang dựng element khác?)' });
+        return setOut(ok ? 'idle' : 'error', ok ? { note: 'Claude đang dựng element: 3 phương án hiện ở panel Element Claude tạo, bấm Nhận để chèn.' } : { err: 'Chưa gửi được (Claude đang dựng element khác?)' });
       }
       case 'elem_edit': case 'elem_variants': case 'elem_knobs': {
         if (!S.elemAi || !S.sel || S.sel.obj.cid !== sc.cid) return setOut('error', { err: 'Element đã bỏ chọn. Chọn lại rồi hỏi.' });
         if (S.sel.obj.type === 'celem' && S.celem) { // element riêng: Claude dựng lại spec (3 phương án), không vá trường
-          if (pick.action === 'elem_knobs') return setOut('reply', { reply: 'Element riêng chưa có Gợi ý núm; dùng núm Cỡ / Thời lượng hoặc nhờ Claude sửa.' });
+          if (pick.action === 'elem_knobs') return setOut('reply', { reply: 'Element Claude tạo chưa có Gợi ý núm; dùng núm Cỡ / Thời lượng hoặc nhờ Claude sửa.' });
           const ok = await S.celem.make(pick.action === 'elem_edit' ? p.ask : 'ba biến thể khác hẳn nhau của element này', { cid: sc.cid, refs: S.celem.takeAskRefs?.() || [] });
-          return setOut(ok ? 'idle' : 'error', ok ? { note: 'Claude đang sửa element: 3 phương án hiện ở panel Element riêng.' } : { err: 'Chưa gửi được (Claude đang dựng element khác?)' });
+          return setOut(ok ? 'idle' : 'error', ok ? { note: 'Claude đang sửa element: 3 phương án hiện ở panel Element Claude tạo.' } : { err: 'Chưa gửi được (Claude đang dựng element khác?)' });
         }
         setOut('idle', { note: 'Đề xuất hiện ngay bên dưới: xem trước trên khung rồi Nhận hoặc Bỏ.' });
         return S.elemAi.go(pick.action === 'elem_edit' ? 'edit' : pick.action === 'elem_variants' ? 'variants' : 'knobs', p.ask);
@@ -665,6 +665,13 @@
     if (focus) { inp.focus(); inp.select(); }
     return true;
   }
+  // S41 M264: nút ✦ của các panel (Studio.aiBtn ask): mở tab Claude, điền sẵn câu hỏi (phạm vi = mục đang chọn / bước), chưa gửi
+  function fill(q) {
+    if (!open(false)) return false;
+    q = String(q || ''); inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.focus(); inp.setSelectionRange(q.length, q.length);
+    return true;
+  }
   // M173: Hỏi ngay từ ô hỏi nổi trên khung. o.region { x, y, w, h, t } = hỏi về vùng; không có = phạm vi đang hiện (element vừa
   //   chọn). Mở tab Claude rồi gửi như gõ (C23: người dùng đã bấm). false khi đang bận / không có Hỏi Claude ở bước này.
   function askNow(text, o = {}) {
@@ -687,7 +694,7 @@
   }
   // M170: thân tab Claude. renderInspector gọi mỗi lần vẽ cột phải; chỉ gắn lại khi tab vừa mở (giữ chữ đang gõ và focus)
   S.right?.addTab?.('claude', el => { if (bar.parentNode !== el || none.parentNode !== el) el.replaceChildren(bar, none); paint(); });
-  S.ask = { open, run, askNow, refresh: () => paint(true), get range() { return AS.range; }, get region() { return AS.region; }, clearRange, place, bar, input: inp,
+  S.ask = { open, fill, run, askNow, refresh: () => paint(true), get range() { return AS.range; }, get region() { return AS.region; }, clearRange, place, bar, input: inp,
     notes: bar.querySelector('.ask-notes'), get log() { return TH.items; } };
   requestAnimationFrame(() => paint(true));
   // M171: lịch sử của dự án đang mở (mỗi trang một dự án). Lượt vừa xong trước khi tải về đứng sau (cùng id: bản ở đây thắng)

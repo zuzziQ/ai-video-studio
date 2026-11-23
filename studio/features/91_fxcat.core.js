@@ -18,7 +18,7 @@
     { id: 'frame', name: 'Khung & bố cục', icon: 'ti-frame' },
     { id: 'trust', name: 'Niềm tin & chốt đơn', icon: 'ti-shield-check' },
     { id: 'cta', name: 'Kêu gọi & kết', icon: 'ti-speakerphone' },
-    { id: 'trans', name: 'Chuyển cảnh phủ', icon: 'ti-transition-right' },
+    { id: 'trans', name: 'Lớp phủ chớp / gạt', icon: 'ti-transition-right' },
     { id: 'bg', name: 'Nền & lớp phủ', icon: 'ti-texture' },
     { id: 'deco', name: 'Trang trí', icon: 'ti-confetti' },
   ];

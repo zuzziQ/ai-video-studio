@@ -102,7 +102,7 @@
     variants: ['Tạo 3 phiên bản'], fillers: ['Dò lỗi nói'], transcribe: ['Tạo lời thoại', 1], tplfit: ['Mẫu khớp lời thoại', 1], tplplace: ['Mẫu né mặt và phụ đề', 1],
     autofill: ['Tự thêm b-roll / âm thanh', 1], dub: ['Dịch & lồng tiếng', 1], mix: ['Trộn âm thanh'], reframe: ['Dò mặt'], segment: ['Tách nền'],
     sticker: ['Tạo sticker người'], broll_suggest: ['Claude gợi ý b-roll'], genimage: ['Tạo ảnh AI'], brolltag: ['Claude gắn thẻ thư viện'],
-    'kho-migrate': ['Chuyển file cũ vào Kho'], highlights: ['Cắt clip từ video dài'], topic: ['Tạo video từ chủ đề'], 'longform-export': ['Xuất các clip'],
+    'kho-migrate': ['Chuyển file cũ vào Kho'], highlights: ['Tách từ video dài'], topic: ['Tạo video từ chủ đề'], 'longform-export': ['Xuất các clip'],
   };
   const kindInfo = kind => (Object.hasOwn(KINDS, kind) ? { kind, title: KINDS[kind][0], lock: !!KINDS[kind][1] } : null);
   // Lúc khởi động (GET /api/job): việc đang chạy mà khay chưa có thẻ thì nhận lại; loại có màn riêng hay đã xong thì thôi

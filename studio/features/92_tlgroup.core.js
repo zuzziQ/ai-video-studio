@@ -1,4 +1,4 @@
-// S36 M244: lõi thuần của timeline gọn. Nhóm element (grp, S31) thu thành một khối trên track "Mẫu"; mở ra thì các phần của
+// S36 M244: lõi thuần của timeline gọn. Nhóm element (grp, S31) thu thành một khối trên track "Nhóm"; mở ra thì các phần của
 // nhóm hiện ở hàng con ngay dưới (mặc định mọi phần; nút ≡ lọc chỉ phần có giờ riêng). Thêm: co giãn cả nhóm theo hộp thời gian, cắt nhóm tại playhead,
 // hàng gọn, lọc theo loại. Studio (studio/studio.js renderTimeline, kéo / cắt / nam châm) gọi các hàm ở đây; nút ở 92_tlgroup.js.
 // Không DOM. Chạy trong trình duyệt (window.TlGroupCore) và trong Node (module.exports) cho scripts/tests/s36_tlgroup.test.mjs.
@@ -93,13 +93,13 @@
     return { left, right, id: right.length >= 2 ? nid : null };
   }
 
-  // Lọc theo loại: track nào hiện. Video chính luôn hiện (mốc để canh). 'grp' = track Mẫu và hàng con của nhóm đang mở.
+  // Lọc theo loại: track nào hiện. Video chính luôn hiện (mốc để canh). 'grp' = track Nhóm và hàng con của nhóm đang mở.
   const FILTERS = [
     ['all', 'Tất cả', null],
-    ['grp', 'Mẫu', ['grp']],
+    ['grp', 'Nhóm', ['grp']],
     ['text', 'Chữ', ['cap', 'add', 'gline']],
     ['gfx', 'Graphic', ['gfx', 'scene', 'efx']],
-    ['media', 'Ảnh', ['broll']],
+    ['media', 'B-roll', ['broll']],
     ['audio', 'Âm thanh', ['audio', 'wave']],
   ];
   function showTrack(filter, key) {

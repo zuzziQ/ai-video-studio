@@ -18,7 +18,7 @@
   .eng-seg label:hover { border-color: rgb(var(--color-line-hover)); }
   .eng-seg label.on { border-color: rgb(var(--color-accent-text)); background: rgb(var(--color-accent-soft) / .14); }
   .eng-seg small { display: block; color: rgb(var(--color-fg-subtle)); font-size: var(--text-2xs); }
-  #modal .eng input[type=text], #modal .eng select { width: 100%; min-width: 0; box-sizing: border-box; }
+  :is(#modal, #libbody) .eng input[type=text], :is(#modal, #libbody) .eng select { width: 100%; min-width: 0; box-sizing: border-box; }
   .eng-res { margin-top: var(--space-2); overflow-wrap: anywhere; line-height: 1.45; } .eng-res > div { min-width: 0; }
   .eng-voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--space-2); max-height: 300px; overflow-y: auto; margin-top: var(--space-1); }
   .eng-voice { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border: 1px solid rgb(var(--color-line-strong)); border-radius: var(--radius-control); min-width: 0; cursor: pointer; }
@@ -30,22 +30,27 @@
   .eng-clone { border: 1px dashed rgb(var(--color-line-strong)); border-radius: var(--radius-control); padding: var(--space-3); margin-top: var(--space-3); min-width: 0; }
   .eng-clone h4 { margin: 0 0 var(--space-2); font-size: var(--text-sm); }
   .eng-clone .row2 > div { min-width: 0; }
-  #modal .eng-clone input[type=file] { width: 100%; min-width: 0; font-size: var(--text-xs); }
-  #modal .eng-clone input[type=number] { width: 100%; box-sizing: border-box; }
+  :is(#modal, #libbody) .eng-clone input[type=file] { width: 100%; min-width: 0; font-size: var(--text-xs); }
+  :is(#modal, #libbody) .eng-clone input[type=number] {
+  #libbody .eng .actions [data-eng="close"] { display: none; } #libbody .eng > h3 { display: none; } width: 100%; box-sizing: border-box; }
   .eng-clone label.check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: var(--text-xs); margin-top: var(--space-2); line-height: 1.4; }`;
   document.head.appendChild(css);
 
-  const box = () => $('#modalbox');
-  const isOpen = () => !!box()?.querySelector('.eng') && !$('#modal').hidden;
+  // S41 M264: panel "Mô hình AI & giọng đọc" của bước Cài đặt vẽ thẳng nội dung vào HOST (#libbody); nút trên thanh đầu vẫn mở hộp
+  let HOST = null;
+  const inPanel = () => !!HOST?.isConnected && !!HOST.querySelector('.eng');
+  const box = () => (HOST?.isConnected ? HOST : $('#modalbox'));
+  const isOpen = () => (HOST?.isConnected ? inPanel() : !!box()?.querySelector('.eng') && !$('#modal').hidden);
+  const paint = h => { if (HOST?.isConnected) HOST.innerHTML = h; else Studio.modal(h); };
   async function load(withStatus = true) {
     S.cfg = await Studio.api('/api/engines').catch(e => ({ error: e.message }));
     if (S.cfg?.tts) Studio.ttsDefault = S.cfg.tts.default_engine || '';
     if (withStatus) { S.loading = true; if (isOpen()) render(); S.st = await Studio.api('/api/engines/status').catch(() => null); S.loading = false; }
   }
-  async function open(tab) {
-    if (tab) S.tab = tab;
+  async function open(tab, host = null) {
+    HOST = host; if (tab) S.tab = tab;
     S.err = ''; S.tryRes = null;
-    Studio.modal('<div class="eng"><div class="ui-state ui-state--loading" role="status"><i class="ti ti-loader-2 ui-state__icon"></i> Đang đọc cấu hình…</div></div>');
+    paint('<div class="eng"><div class="ui-state ui-state--loading" role="status"><i class="ti ti-loader-2 ui-state__icon"></i> Đang đọc cấu hình…</div></div>');
     await load(false); render(); await load(true); if (isOpen()) render();
   }
   const dot = ok => `<i class="dot ${ok == null ? '' : ok ? 'ok' : 'bad'}"></i>`;
@@ -151,14 +156,14 @@
 
   function render() {
     if (!S.cfg) return;
-    if (S.cfg.error) return Studio.modal(`<div class="eng"><h3>Mô hình & giọng</h3><div class="ui-banner ui-banner--err eng-res" role="alert">${esc(S.cfg.error)}</div><div class="actions"><button data-eng="close">Đóng</button></div></div>`);
+    if (S.cfg.error) return paint(`<div class="eng"><h3>Mô hình & giọng</h3><div class="ui-banner ui-banner--err eng-res" role="alert">${esc(S.cfg.error)}</div><div class="actions"><button data-eng="close">Đóng</button></div></div>`);
     // giữ những gì người dùng đang nhập/chọn mà chưa lưu (render lại sau lỗi, sau khi kiểm trạng thái…)
     const keep = { url: $('#eng-url')?.value, model: $('#eng-model')?.value, vurl: $('#eng-vurl')?.value, ptext: $('#eng-ptext')?.value,
       cname: $('#eng-cname')?.value, cnote: $('#eng-cnote')?.value, cstart: $('#eng-cstart')?.value };
     const cfile = $('#eng-cfile')?.files, cconsent = $('#eng-cconsent')?.checked;
     const radios = Object.fromEntries(['eng-text', 'eng-voice', 'eng-de'].map(n => [n, box()?.querySelector(`.eng input[name="${n}"]:checked`)?.value]));
     const fb = $('#eng-fb')?.checked;
-    Studio.modal(`<div class="eng"><h3><i class="ti ti-cpu"></i> Mô hình & giọng</h3>
+    paint(`<div class="eng"><h3><i class="ti ti-cpu"></i> Mô hình & giọng</h3>
       <div class="ui-tabs eng-tabs" role="tablist">${[['llm', 'ti-message-chatbot', 'Mô hình chữ (LLM)'], ['voice', 'ti-microphone', 'Giọng VieNeu']].map(([k, i, n]) => `<button role="tab" data-engtab="${k}" class="ui-tab" aria-selected="${S.tab === k}"><i class="ti ${i}"></i> ${n}</button>`).join('')}</div>
       ${S.tab === 'llm' ? llmTab() : voiceTab()}</div>`);
     for (const [id, k] of [['#eng-url', 'url'], ['#eng-model', 'model'], ['#eng-vurl', 'vurl'], ['#eng-ptext', 'ptext'], ['#eng-cname', 'cname'], ['#eng-cnote', 'cnote'], ['#eng-cstart', 'cstart']])
@@ -200,7 +205,7 @@
   }
 
   document.addEventListener('click', async e => {
-    if (!e.target.closest?.('#modalbox .eng')) return;
+    if (!e.target.closest?.('#modalbox .eng, #libbody .eng')) return;
     let b;
     if ((b = e.target.closest('[data-engtab]'))) { S.tab = b.dataset.engtab; S.err = ''; return render(); }
     if (!(b = e.target.closest('[data-eng]'))) return;
@@ -235,12 +240,13 @@
     }
   });
   document.addEventListener('change', e => {
-    const t = e.target; if (!t.closest?.('#modalbox .eng') || t.type !== 'radio') return;
+    const t = e.target; if (!t.closest?.('#modalbox .eng, #libbody .eng') || t.type !== 'radio') return;
     t.closest('.eng-seg, .eng-voices')?.querySelectorAll('label').forEach(l => l.classList.toggle('on', l.contains(t)));
   });
 
   Studio.onReady(() => {
     Studio.addTopButton('<button class="ghost" id="eng-btn" title="Mô hình chữ (Claude / Ollama) và giọng đọc VieNeu"><i class="ti ti-cpu"></i> Mô hình & giọng</button>', () => open());
+  Studio.enginesPanel = el => open(undefined, el); // S41 M264: panel Mô hình AI & giọng đọc vẽ thẳng nội dung
     load(false).catch(() => {});
   });
 })();

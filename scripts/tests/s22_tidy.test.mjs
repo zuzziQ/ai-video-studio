@@ -65,7 +65,7 @@ test('hướng dẫn đầu: không còn dòng giải thích dưới ô, lời g
 test('bước Kiểm tra: ô "Nhờ Claude xem khung hình" sát chữ, chữ giải thích một dòng', () => {
   const s = read('studio/features/16_qc.js');
   assert.match(s, /\.ai-row\.qc-click > input\.qc-nf \{ flex: none; width: auto;/);
-  assert.match(s, /<label class="ai-row qc-click"><input type="checkbox" id="qcclaude" class="qc-nf" checked><span>Nhờ Claude xem khung hình/);
+  assert.match(s, /<label class="ai-row qc-click"><input type="checkbox" id="qcclaude" class="qc-nf" checked><span>(?:<span class="aib-i" aria-hidden="true">✦<\/span> )?Nhờ Claude xem khung hình/);
   assert.doesNotMatch(s, /class="mini" data-qc="ads" class=/, 'trùng thuộc tính class');
   // C26: đoạn <p> của thẻ ≤ 1 dòng (≤ 60 ký tự chữ hiện, không tính tooltip)
   const ps = [...s.matchAll(/<p>([^<$]*)\$\{tip\(/g)].map(m => m[1]);

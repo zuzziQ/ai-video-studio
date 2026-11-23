@@ -137,7 +137,7 @@ test('xem thử mang tham số; Studio dùng giao diện chung, thời lượng 
   assert.equal(PC.durOf({ transition: { dur: 2.4 } }), 2.4);
   const lib = read('studio/library.js'), st = read('studio/studio.js'), ui = read('studio/features/83_transui.js'), peek = read('studio/features/79_transpeek.js');
   assert.match(lib, /Studio\.transUI\.grid\(cur, 'tr', query\)/);
-  assert.match(lib, /max="3" step="\.05" value="\$\{c\?\.obj\.transition\?\.dur/);
+  assert.match(lib, /max="3" step="\.05" value="\$\{c\?\.transition\?\.dur/);
   assert.match(st, /Studio\.transUI \? Studio\.transUI\.insp\(c\)/);
   assert.match(peek, /PC\.peekTL\(S\.TL, idx, type, dur, params\)/);
   assert.match(ui, /FX\.GROUPS\.trans/);

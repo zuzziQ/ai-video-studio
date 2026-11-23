@@ -173,7 +173,7 @@
       <input type="file" id="xaup" hidden accept="audio/*,video/*">`;
     $('#libbody').querySelectorAll('.trk[data-ci]').forEach(el => el.style.setProperty('--c', COLORS[+el.dataset.ci]));
   }
-  S.addPanel('audioplus', 'ti-adjustments-alt', 'Âm thanh+', render);
+  S.addPanel('audioplus', 'ti-adjustments-alt', 'Giọng & trộn', render);
   const rerender = () => { if ($('#libbody .ap')) render(); };
 
   async function makeAB() {
@@ -208,7 +208,7 @@
 
   function mixDone(j) {
     S.META.mixed = j.out + '?' + Date.now(); rerender();
-    return { text: 'Đã trộn xong', toast: 'Đã trộn xong · nghe trong panel Âm thanh+', acts: [{ label: 'Nghe thử', icon: 'ti-headphones', primary: true, on: () => S.jobs.open('audioplus') }] };
+    return { text: 'Đã trộn xong', toast: 'Đã trộn xong · nghe trong panel Giọng & trộn', acts: [{ label: 'Nghe thử', icon: 'ti-headphones', primary: true, on: () => S.jobs.open('audioplus') }] };
   }
   S.jobs.resumable('mix', () => ({ onDone: mixDone }));
   document.addEventListener('click', async e => {

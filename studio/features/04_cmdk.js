@@ -25,13 +25,15 @@
     ['Video mới từ file', 'ti-video-plus', 'new project du an moi tao', click('newproj'), () => !!document.getElementById('newproj')],
     ['Đổi nhanh thương hiệu', 'ti-palette', 'brand kit thuong hieu doi', click('bk-sw'), () => !!document.getElementById('bk-sw')],
     ['Gói đăng mạng xã hội', 'ti-send', 'publish dang tiktok youtube facebook caption hashtag', click('pub-btn'), () => !!document.getElementById('pub-btn')],
-    ['Mô hình & giọng', 'ti-cpu', 'llm claude ollama giong doc voice model', click('eng-btn'), () => !!document.getElementById('eng-btn')],
+    // S41 M264: Mô hình AI & giọng đọc = panel của bước Cài đặt (vẽ thẳng nội dung), không còn lệnh trùng mở hộp
     ['Vừa khung', 'ti-arrows-maximize', 'fit vua khung zoom', click('fitall'), () => !!document.getElementById('fitall')],
     // S25 M177: nền giao diện (00_theme.js)
     ['Nền sáng', 'ti-sun', 'theme light giao dien nen sang trang', () => S.theme.set('light'), () => !!S.theme && S.theme.pref !== 'light'],
     ['Nền tối', 'ti-moon', 'theme dark giao dien nen toi den', () => S.theme.set('dark'), () => !!S.theme && S.theme.pref !== 'dark'],
     ['Nền theo hệ thống', 'ti-device-desktop', 'theme system auto giao dien nen he thong tu dong', () => S.theme.set('system'), () => !!S.theme && S.theme.pref !== 'system'],
     ['Mẫu giao diện (design system)', 'ti-color-swatch', 'ui design system token mau giao dien', () => window.open('/studio/ui.html', '_blank', 'noopener'), () => true],
+    // S41 M264: panel Thành phần gộp vào tab Lớp của cột phải; ⌘K trỏ thẳng tới tab Lớp
+    ['Lớp (danh sách element)', 'ti-stack-2', 'layers lop thanh phan element danh sach', () => S.right?.show?.('layers'), () => !!S.TL && !!S.right?.show],
     ['Mở menu thêm (⋯)', 'ti-dots', 'more menu lich su history', () => W()?.openMore(), () => !!W()],
     ['Trang chủ', 'ti-home', 'home trang chu du an gan day recent', () => S.openHome?.(), () => !!S.openHome],
     ['Xem lại hướng dẫn', 'ti-school', 'onboarding huong dan bat dau', () => S.openOnboarding?.(), () => !!S.openOnboarding],
@@ -40,18 +42,23 @@
   // Words a new user types for a tool whose name differs (gõ không dấu, so khớp theo norm()).
   const ALIAS = {
     text: 'phu de caption kieu phu de chu tieu de font', tpl: 'template mau video', media: 'anh video tai len upload file',
-    audio: 'nhac nen sfx am nhac', audioplus: 'giong tron am luong ha nhac', brands: 'logo mau thuong hieu brand kit',
+    audio: 'nhac nen sfx am nhac', brands: 'logo mau thuong hieu brand kit',
     trans: 'chuyen canh transition', filter: 'loc mau lut', fx: 'hieu ung khung hinh', gfx: 'graphic khoi do hoa tieu de so lieu danh sach loi tieu de ten', words: 'loi thoai sua chu transcript',
     'wf-aihelp': 'ai dung giup claude broll am thanh', autopilot: 'tu lai hang doi nhieu video', autofill: 'tu dong broll am thanh sfx nhac',
-    longform: 'video dai cat clip ngan highlight', dub: 'long tieng dich', batch: 'hang loat excel csv', schedule: 'lich dang hen gio',
+    longform: 'video dai cat clip ngan highlight tach', celem: 'element rieng claude tao', agent: 'agent telegram phan hoi bot',
+    audioplus: 'am thanh+ giong tron am luong ha nhac lam sach', dub: 'long tieng dich phu de', 'wf-engines': 'mo hinh llm claude ollama giong doc voice model', batch: 'hang loat excel csv', schedule: 'lich dang hen gio',
   };
 
+  // S41 M264: không có trong ⌘K / Thêm — Thành phần (lệnh "Lớp" bên trên mở tab Lớp), Giao diện (nằm ở bước Cài đặt; nền sáng / tối
+  // vẫn có lệnh riêng)
+  const NO_CK = new Set(['comp', 'wf-mode']);
   function items() {
     const out = [];
     const steps = W()?.STEPS || [];
     steps.forEach(([k, l, ic], i) => out.push({ label: `Bước ${i + 1}: ${l}`, ic, kind: 'Bước', kw: 'buoc step ' + k, run: () => W().goStep(k) }));
     const rail = typeof RAIL !== 'undefined' ? RAIL : [];
     for (const [id, ic, name] of rail) {
+      if (NO_CK.has(id)) continue; // S41 M264
       const m = W()?.meta(id), g = W()?.groupOf(id);
       const pro = !!W()?.hidden?.(id);
       const tab = g?.tabs.find(t => t[0] === id)?.[1];

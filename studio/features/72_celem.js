@@ -221,7 +221,7 @@
       <div class="ce-box">${top}</div>
       <div class="lbl ce-libh">Thư viện của ${own}</div>${libHTML()}`;
   }
-  S.addPanel('celem', 'ti-box-model', 'Element riêng', panel, { step: 'build', level: 'basic' });
+  S.addPanel('celem', 'ti-box-model', 'Element Claude tạo', panel, { step: 'build', level: 'basic' });
 
   // ---------- tab Thuộc tính ----------
   const HEX6 = /^#[0-9a-f]{6}$/i;
@@ -234,8 +234,8 @@
     h += sect('Các lớp', layersHTML(o), 'ti-stack-2');
     if (S.animPick) h += S.animPick(o, { def: '', inNone: 'Theo thiết kế' }); // S28 M205: Vào / Ra / Lặp của cả element (thay spec.in / out)
     h += sect('Claude sửa', `<div class="row"><input data-ceask maxlength="300" placeholder="Ví dụ: nền đỏ, chữ to hơn"><button data-ce="edit"><i class="ti ti-sparkles"></i> Sửa</button></div>
-      <div class="help">Ra 3 phương án ở panel Element riêng, Nhận thì thay element này (⌘Z được).${o.elem_id ? ' ' + S.tip('Claude dùng lại ảnh ví dụ đã lưu cùng element trong thư viện (nếu có). Đính ảnh mới ở tab Claude để thay.') : ''}</div>`, 'ti-message-chatbot');
-    return ['celem', 'Element riêng', `<div id="cepanel">${h}</div>`];
+      <div class="help">Ra 3 phương án ở panel Element Claude tạo, Nhận thì thay element này (⌘Z được).${o.elem_id ? ' ' + S.tip('Claude dùng lại ảnh ví dụ đã lưu cùng element trong thư viện (nếu có). Đính ảnh mới ở tab Claude để thay.') : ''}</div>`, 'ti-message-chatbot');
+    return ['celem', 'Element Claude tạo', `<div id="cepanel">${h}</div>`];
   }
   S.addInspectorTab(tab);
 

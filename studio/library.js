@@ -2,7 +2,7 @@
 'use strict';
 
 const RAIL = [['tpl', 'ti-layout-grid', 'Mẫu'], ['media', 'ti-photo-video', 'Media'], ['audio', 'ti-music', 'Âm thanh'], ['text', 'ti-letter-t', 'Chữ'],
-  ['sticker', 'ti-mood-smile-beam', 'Sticker'], ['gfx', 'ti-layout-board', 'Graphic'], ['fx', 'ti-sparkles', 'Hiệu ứng'], ['trans', 'ti-transition-right', 'Chuyển cảnh'], ['filter', 'ti-color-filter', 'Bộ lọc'],
+  ['sticker', 'ti-mood-smile-beam', 'Sticker'], ['gfx', 'ti-layout-board', 'Graphic'], ['fx', 'ti-sparkles', 'Hiệu ứng khung'], ['trans', 'ti-transition-right', 'Chuyển cảnh'], ['filter', 'ti-color-filter', 'Bộ lọc'],
   ['comp', 'ti-stack-2', 'Thành phần']];
 let panel = 'media', gfxCat = '', gfxPack = '', stCat = '', mediaTab = 'kho', audioTab = 'music', tplCat = 'Tất cả', TEMPLATES = null, THUMBS = null, transDur = .4;
 const qOf = {};
@@ -361,8 +361,8 @@ function applyPendingTemplate() {
   });
 }
 
-// ---------- Media: tab Kho (tài nguyên của thương hiệu, S12 · M99) · Dự án này (media/) · B-roll động ----------
-let MEDIA = [], BRES = [], KHOM = null, khoGroup = '', khoBusy = '';
+// ---------- Media: tab Từ Kho thương hiệu (S12 · M99) · Dự án này (media/). S41 M264: b-roll động chỉ ở mục B-roll (wf-broll) ----------
+let MEDIA = [], KHOM = null, khoGroup = '', khoBusy = '';
 // Mới mở dự án (hoặc dự án khác): đọc lại cả Kho, vì Kho đi theo thương hiệu của dự án
 async function MEDIA_LOAD() { MEDIA = await api('/api/media'); KHOM = null; if (panel === 'media') renderPanel(); }
 async function KHO_LOAD() {
@@ -400,12 +400,8 @@ const khoList = () => {
   return (KHOM?.items || []).filter(it => (!khoGroup || it.group === khoGroup) && (!q || it.rel.toLowerCase().includes(q)));
 };
 function panelMedia() {
-  const seg = `<div class="seg">${[['kho', 'Kho'], ['here', 'Dự án này'], ['broll', 'B-roll động']].map(([k, l]) => `<button data-mtab="${k}" class="${mediaTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
-  if (mediaTab === 'broll') {
-    $('#libbody').innerHTML = seg + `<div class="help">Gõ chủ đề rồi Enter; bấm để chèn tại playhead. ${tip('Ví dụ: “tiền”, “AI”, “nhà đẹp”. Thư viện có 9.080 b-roll động.')}</div>
-      <div class="bres">${BRES.map((b, i) => `<div data-b="${i}"><i class="ti ti-movie"></i><div><b>${esc(b.text || b.id)}</b><small>${esc(b.template)} · ${esc(b.id)}</small></div><i class="ti ti-plus add"></i></div>`).join('')}</div>`;
-    return;
-  }
+  if (mediaTab !== 'kho' && mediaTab !== 'here') mediaTab = 'here'; // tab B-roll động cũ (S41 M264 bỏ)
+  const seg = `<div class="seg">${[['kho', 'Từ Kho thương hiệu'], ['here', 'Dự án này']].map(([k, l]) => `<button data-mtab="${k}" class="${mediaTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (mediaTab === 'kho') {
     $('#libact').innerHTML = '<button class="mini icon" data-kreload title="Đọc lại Kho"><i class="ti ti-refresh"></i></button>';
     if (!KHOM) { $('#libbody').innerHTML = seg + '<div class="loading"><i class="ti ti-loader-2 spin"></i> Đang đọc Kho…</div>'; KHOM = { loading: true }; KHO_LOAD(); return; }
@@ -523,8 +519,14 @@ function libItemOf(el) {
   for (const [k, a] of LIB_ITEMS) { const b = el.closest(`[${a}]`); if (b) return [k, b.getAttribute(a), b]; }
   return null;
 }
-// Hành vi chèn / áp của mục (cũng là hành vi bấm cũ). how = 'all': chuyển cảnh, bộ lọc cho mọi clip.
-function libAct(kind, id, how) {
+// Hành vi chèn / áp của mục (cũng là hành vi bấm cũ). S41 M264: thư viện chỉ áp vào mục đang chọn; "Áp cho mọi … (N)" chỉ ở cột phải.
+// Chỗ nối của thư viện Chuyển cảnh: clip đang chọn (không phải clip đầu), chưa chọn thì chỗ nối gần playhead (RightCore.joinTarget).
+function transTarget() {
+  const L = clipLayout(), idx = sel?.kind === 'clip' ? sel.idx : null;
+  return window.RightCore?.joinTarget ? RightCore.joinTarget(idx, L.map(k => k.t0), T) : idx > 0 ? idx : L.length > 1 ? 1 : -1;
+}
+const joinName = i => window.RightCore?.joinLabel?.(i) || `Chỗ nối ${i}→${i + 1}`;
+function libAct(kind, id) {
   if (kind === 'tpl') { const tp = (TEMPLATES || []).find(x => x.id === id); return tp && applyTemplate(tp); }
   if (kind === 'text') return addText(TEXT_PRESETS[+id]);
   if (kind === 'cs') { pushUndo(); TL.caption_style = id || undefined; changed(); return renderPanel(); }
@@ -534,20 +536,17 @@ function libAct(kind, id, how) {
   if (kind === 'music') return addMusic(id);
   if (kind === 'sfx') return addSfx(id);
   if (kind === 'trans') {
-    if (how === 'all') {
-      // S29 M203: chỗ nối đang chọn cùng loại thì chép nguyên { type, dur, params } (giữ tham số)
-      const src = sel?.kind === 'clip' && sel.obj.transition?.type === id ? sel.obj.transition : id ? { type: id, dur: r2(transDur) } : null;
-      pushUndo(); TL.clips.forEach((c, i) => { if (i) { if (src) c.transition = JSON.parse(JSON.stringify(src)); else delete c.transition; } }); changed(true); renderPanel();
-      return toast(id ? `Đã áp dụng “${id}” cho ${TL.clips.length - 1} chỗ nối` : 'Đã bỏ chuyển cảnh ở mọi chỗ nối');
-    }
-    if (sel?.kind !== 'clip') { const k = clipAtT(T); if (k && k.i > 0) { select(compOf(k.c)); } else return toast('Chọn một clip (không phải clip đầu)'); }
-    return setTransition(sel.idx, id, transDur);
+    const i = transTarget(); if (i < 1) return toast('Cần ít nhất 2 clip trên track chính để có chỗ nối');
+    selectJoin(i); // chip cột phải: "Đang sửa: Chỗ nối i→i+1"
+    setTransition(i, id, transDur);
+    const nm = id ? (window.FX?.get?.('trans', id)?.label || TRANS_TYPES.find(t => t[0] === id)?.[1] || id) : '';
+    return toast(id ? `Đã áp “${nm}” vào ${joinName(i)}` : `Đã bỏ chuyển cảnh ở ${joinName(i)}`);
   }
   if (kind === 'filter') {
-    if (how === 'all') { setFilter(0, id, true); return toast('Đã áp dụng cho mọi clip'); }
     const k = sel?.kind === 'clip' ? clipLayout()[sel.idx] : clipAtT(T); if (!k) return toast('Chưa có clip');
     if (sel?.kind !== 'clip') select(compOf(k.c));
-    return setFilter(k.i, id);
+    setFilter(k.i, id);
+    return toast(id ? `Đã áp “${FILTERS.find(f => f[0] === id)?.[1] || id}” cho Clip ${k.i + 1}` : `Đã bỏ bộ lọc ở Clip ${k.i + 1}`);
   }
 }
 $('#libbody').addEventListener('dblclick', e => { const it = libItemOf(e.target); if (it) { e.preventDefault(); e.stopPropagation(); libAct(it[0], it[1]); } });
@@ -698,7 +697,7 @@ async function loadThumbs() { try { const r = await fetch('/studio/thumbs/index.
 // S35 M239: panel Hiệu ứng chỉ còn hiệu ứng khung hình (track Hiệu ứng, 81_fxtrack.js); khối của gói sang panel Graphic bên dưới
 function panelFx() {
   const h = window.Studio?.fxtrack?.panelHtml(query.toLowerCase()) || '';
-  $('#libbody').innerHTML = h || empty('ti-search-off', 'Không tìm thấy hiệu ứng', '');
+  $('#libbody').innerHTML = h ? `<p class="lsub"><i class="ti ti-sparkles"></i>Một đoạn trên track Hiệu ứng, phủ mọi lớp bên dưới</p>${h}` : empty('ti-search-off', 'Không tìm thấy hiệu ứng', '');
 }
 // S35 M239: panel Graphic = mọi khối của các gói chia theo chức năng (Studio.fxcat, 91_fxcat.core.js), không theo gói; chọn gói để lọc
 const normQ = x => String(x || '').toLocaleLowerCase('vi').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
@@ -747,13 +746,12 @@ async function addPackItem(i, j, o = {}) {
 
 // ---------- Chuyển cảnh ----------
 function panelTrans() {
-  const c = sel?.kind === 'clip' ? sel : null, cur = c?.obj.transition?.type || '';
-  $('#libbody').innerHTML = `<div class="help">${c ? (c.idx === 0 ? 'Clip đầu tiên không có chuyển cảnh vào — chọn clip phía sau.' : `Áp dụng cho chuyển cảnh <b>vào clip ${c.idx + 1}</b>.`) : `Chọn một clip trên track chính. ${tip('Hoặc kéo hiệu ứng thả vào chỗ nối giữa hai clip.')}`}</div>
-    <div class="slrow"><span>Thời lượng</span><input type="range" min=".1" max="3" step=".05" value="${c?.obj.transition?.dur ?? transDur}" data-transdur><b id="tdv">${(c?.obj.transition?.dur ?? transDur).toFixed(2)}s</b></div>
+  const i = transTarget(), c = i > 0 ? TL.clips[i] : null, cur = c?.transition?.type || '', picked = sel?.kind === 'clip' && sel.idx === i;
+  const where = i < 1 ? 'Cần ít nhất 2 clip trên track chính.' : `Áp vào <b>${joinName(i)}</b>${picked ? '' : ' (gần playhead)'}. ${tip('Bấm ô để áp vào chỗ nối này, hoặc kéo ô thả vào chỗ nối khác trên timeline. Chỉnh nhịp, hướng và áp cho mọi chỗ nối ở cột Thuộc tính.')}`;
+  $('#libbody').innerHTML = `<p class="lsub"><i class="ti ti-transition-right"></i>Giữa 2 clip trên track chính</p><div class="help">${where}</div>
+    <div class="slrow"><span>Thời lượng</span><input type="range" min=".1" max="3" step=".05" value="${c?.transition?.dur ?? transDur}" data-transdur><b id="tdv">${(c?.transition?.dur ?? transDur).toFixed(2)}s</b></div>
     ${window.Studio?.transUI ? Studio.transUI.grid(cur, 'tr', query) /* S29 M203: tab nhóm + tìm (83_transui.js) */ : `<div class="trgrid"><button class="tr ${cur ? '' : 'on'}" data-tr=""><span class="demo none"><i class="ti ti-ban"></i></span><small>Không</small></button>
-    ${TRANS_TYPES.map(([k, l, ic]) => `<button class="tr ${cur === k ? 'on' : ''}" data-tr="${k}" draggable="true"><span class="demo t-${k}"><i class="a"></i><i class="b"></i><i class="ti ${ic} ic"></i></span><small>${l}</small></button>`).join('')}</div>`}
-    ${c?.obj.transition ? `<div class="help">Nhịp, hướng, màu, cường độ: mục Chuyển cảnh trong Thuộc tính của clip.</div>` : ''}
-    <button class="wide" data-trall><i class="ti ti-copy"></i> Áp dụng cho mọi clip</button>`;
+    ${TRANS_TYPES.map(([k, l, ic]) => `<button class="tr ${cur === k ? 'on' : ''}" data-tr="${k}" draggable="true"><span class="demo t-${k}"><i class="a"></i><i class="b"></i><i class="ti ${ic} ic"></i></span><small>${l}</small></button>`).join('')}</div>`}`;
 }
 function setTransition(i, type, dur = transDur) {
   const c = TL.clips?.[i]; if (!c || i === 0) return toast('Clip đầu tiên không có chuyển cảnh vào');
@@ -769,9 +767,8 @@ function panelFilter() {
   const k = sel?.kind === 'clip' ? clipLayout()[sel.idx] : clipAtT(T);
   const img = k ? clipFrameUrl(k.c, srcAt(k, Math.max(k.t0, Math.min(T, k.t1 - .05)))) : '';
   const cur = k?.c.filter?.preset || '';
-  $('#libbody').innerHTML = `<div class="help">${k ? `Áp dụng cho <b>clip ${k.i + 1}</b>${sel?.kind === 'clip' ? '' : ' (tại playhead)'}. Tinh chỉnh thêm ở tab Màu bên phải.` : 'Chưa có clip.'}</div>
-    <div class="flgrid">${FILTERS.map(([v, l]) => `<button class="fl ${cur === v ? 'on' : ''}" data-flt="${v}"><span data-dbg="${esc(img)}" data-dfx="${esc(v ? LUT_CSS[v] : 'none')}"></span><small>${l}</small></button>`).join('')}</div>
-    <button class="wide" data-flall><i class="ti ti-copy"></i> Áp dụng bộ lọc này cho mọi clip</button>`;
+  $('#libbody').innerHTML = `<p class="lsub"><i class="ti ti-color-filter"></i>Một clip trên track chính</p><div class="help">${k ? `Áp dụng cho <b>clip ${k.i + 1}</b>${sel?.kind === 'clip' ? '' : ' (tại playhead)'}. ${tip('Tinh chỉnh và áp cho mọi clip ở tab Màu của cột Thuộc tính.')}` : 'Chưa có clip.'}</div>
+    <div class="flgrid">${FILTERS.map(([v, l]) => `<button class="fl ${cur === v ? 'on' : ''}" data-flt="${v}"><span data-dbg="${esc(img)}" data-dfx="${esc(v ? LUT_CSS[v] : 'none')}"></span><small>${l}</small></button>`).join('')}</div>`;
 }
 function setFilter(i, preset, all) {
   pushUndo();
@@ -808,27 +805,19 @@ $('#libbody').addEventListener('click', async e => {
     const m = MEDIA[+b.dataset.m], how = q('[data-madd]')?.dataset.madd;
     return how === 'overlay' || how === 'music' ? insertMedia(m) : insertMediaClip(m);
   }
-  if ((b = q('[data-b]'))) { pushUndo(); const s = { type: 'media_card', t0: r2(T), t1: r2(Math.min(TL.duration, T + 3)), screen: { broll: { id: BRES[+b.dataset.b].id, ...(BRES[+b.dataset.b].text ? { text: BRES[+b.dataset.b].text } : {}) } } }; TL.scenes.push(s); changed(); return select(compOf(s)); }
   if ((b = q('[data-aud]'))) { const a = b.dataset.aud, i = a.indexOf(':'), kind = a.slice(0, i), n = a.slice(i + 1); return audition(kind === 'music' ? `/assets/music/${n}.mp3` : kind === 'kho' ? avsUrl('/api/media/kho/file?rel=' + encodeURIComponent(n)) : sfxUrl(n), a); }
   if ((b = q('[data-mymus]'))) return useMyMusic(b.dataset.rel, b.dataset.mymus);
   if ((b = q('[data-addmusic]'))) return addMusic(b.dataset.addmusic);
   if ((b = q('[data-addsfx]'))) return addSfx(b.dataset.addsfx);
   if (q('[data-pact="autosfx"]')) return autoSfx();
   if (q('#addtext')) return addText();
-  if (q('[data-trall]')) return libAct('trans', sel?.obj.transition?.type || 'fade', 'all');
-  if (q('[data-flall]')) { const k = sel?.kind === 'clip' ? clipLayout()[sel.idx] : clipAtT(T); setFilter(0, k?.c.filter?.preset || '', true); return toast('Đã áp dụng cho mọi clip'); }
 });
 $('#libbody').addEventListener('change', e => { if (e.target.dataset.gpack != null) { gfxPack = e.target.value; renderPanel(); } }); // S35 M239: chọn gói trong panel Graphic
 $('#libbody').addEventListener('input', e => {
   if (e.target.dataset.transdur != null) {
     transDur = +e.target.value; $('#tdv').textContent = transDur.toFixed(2) + 's';
-    if (sel?.kind === 'clip' && sel.obj.transition) { pushUndo('transdur'); sel.obj.transition.dur = r2(transDur); changed(); }
+    const c = TL.clips?.[transTarget()]; if (c?.transition) { pushUndo('transdur'); c.transition.dur = r2(transDur); changed(); }
   }
 });
 $('#libbody').addEventListener('dragstart', e => { const b = e.target.closest('[data-tr]'); if (b) { e.dataTransfer.setData('text/x-trans', b.dataset.tr); e.dataTransfer.effectAllowed = 'copy'; } });
-$('#search').addEventListener('input', e => { query = e.target.value; if (!(panel === 'media' && mediaTab === 'broll')) renderPanel(); });
-$('#search').addEventListener('keydown', async e => {
-  if (e.key !== 'Enter' || panel !== 'media' || mediaTab === 'kho') return;
-  mediaTab = 'broll'; $('#libbody').innerHTML = '<div class="loading"><i class="ti ti-loader-2 spin"></i> Đang tìm…</div>';
-  BRES = await api('/api/broll?q=' + encodeURIComponent(query)); renderPanel();
-});
+$('#search').addEventListener('input', e => { query = e.target.value; renderPanel(); });
