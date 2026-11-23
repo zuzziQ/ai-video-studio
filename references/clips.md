@@ -218,5 +218,8 @@ Combo:
 ## Âm thanh
 `mix_audio.py` thấy có `clips` thì dựng giọng từ các clip: cắt in/out, `atempo` theo tốc độ, áp âm lượng hoặc tắt tiếng, chèn im lặng cho ảnh tĩnh, nối lại, lưu ra `.studio/voice_clips.wav`. Đường cong: chia đoạn nguồn thành 16 đoạn, mỗi đoạn một `atempo`, đoạn nhanh hơn 4× im lặng; ngược: `areverse`; đứng hình: im lặng (`scripts/speed_curve.py`). Sau đó trộn nhạc và SFX như cũ.
 
+## Ghép nhiều video quay (S41 `M266`)
+Bảng **Ghép cảnh quay** (thẻ "Nhiều video quay" ở bước Nguồn, nút ở Media › Dự án này khi có ≥ 2 video, hoặc `Studio.mergeTakes.open(files)`) dựng `TL.clips` từ nhiều video của dự án: nguồn có trên track chính + video trong `media/` đã tách khung. Mỗi clip dựng ra mang `_mt` = đường dẫn file của video (vd `media/b_ket.mp4`) để biết clip thuộc video nào khi thêm video sau; giữ `filter`, `fit`, `flip`, `volume`, `mute`, `zoom`, `ox`, `oy`, `anim` của clip cũ cùng nguồn. "Dựng" thay cả track (một bước hoàn tác), phụ đề viết lại từ lời từng video theo giờ mới, thẻ kết dời theo cuối lời. Video thêm sau khi đã dựng: chèn bằng `insertClipAt` (ripple), chỗ chèn theo giờ quay / tên file hoặc Claude, không đổi thứ tự clip cũ. Lõi thuần ở `studio/features/93_mergetakes.core.js` (test `scripts/tests/s41_mergetakes.test.mjs`).
+
 ## Chuyển dự án cũ sang clip
 `{ src: {seq: TL.aroll.frames, fps: TL.fps, count: <số frame>}, audio: TL.audio.voice, in: 0, out: count / fps }`.

@@ -415,7 +415,8 @@
         <div class="wf-acts"><button class="primary" data-wf="src-next"><i class="ti ti-file-text"></i>Thêm kịch bản</button><button data-wf="src-skip"><i class="ti ti-list-check"></i>Bỏ qua, chọn việc cần làm</button></div></div>
       ${d > LONG_SRC ? `<div class="wf-card"><h4><i class="ti ti-scissors"></i>Video dài ${Math.round(d / 60)} phút</h4><p>Cắt thành nhiều clip ngắn: AI chọn đoạn hay, mỗi đoạn thành một dự án.</p>
         <button data-wf="src-long"><i class="ti ti-scissors"></i>Cắt clip từ video dài</button></div>` : ''}
-      <p class="wf-hint"><i class="ti ti-stack-2"></i> Có nhiều video? Thả vào <code>Nguon/Tha vao day/</code>${SRC?.kho ? ` trong Kho ${esc(SRC.kho.title)}` : ''} để Tự lái làm hết.</p>`;
+      ${S.mergeTakes?.card ? S.mergeTakes.card() : ''}
+      <p class="wf-hint"><i class="ti ti-stack-2"></i> Nhiều video cho nhiều clip riêng? Thả vào <code>Nguon/Tha vao day/</code>${SRC?.kho ? ` trong Kho ${esc(SRC.kho.title)}` : ''} để Tự lái làm mỗi video một clip.</p>`;
   }
   // S27 M201: mục Kịch bản (trước là thẻ trong Video nguồn): ô kịch bản của 19_script.js + nút sang bước Dựng (Bạn muốn làm gì?)
   function renderScript() {
