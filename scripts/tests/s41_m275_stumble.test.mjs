@@ -65,3 +65,8 @@ test('Claude ghi "cut" trong lần nói: áp vào pieces, khoảng sai hoặc b�
   assert.match(p, /"cut"/);
   assert.match(p, /một@1 hai@1\.4/);
 });
+
+test('đầu chữ bỏ dở: chữ một ký tự ("a" trước "anh") không bị coi là nói dở', () => {
+  const v = V('v1', W('cảm ơn a anh rất nhiều'));
+  assert.equal(heard(v, C.takesOf({ text: 'Cảm ơn anh rất nhiều.' }, v, null)[0]), 'cảm ơn a anh rất nhiều');
+});

@@ -328,7 +328,7 @@ export class Runner {
   }
   // passive: a queued item we know but the holder does not → ask for the queue (the holder reads WANT when idle)
   askHandover() {
-    const l = readLock(); if (!l || !alive(l.pid) || l.pid === process.pid) return;
+    const l = readLock(); if (!l || !alive(l.pid) || l.pid === process.pid || !Array.isArray(l.kinds)) return; // khoá không có kinds: bản trước M275, không đọc WANT
     if (loadQueue().items.some(x => x.state === 'queued' && isKind(x.kind) && holderLacks(x.kind, l)))
       this.safe(() => wr(WANT, { pid: process.pid, role: this.role, port: this.port || null, kinds: Object.keys(KINDS), t: Date.now() }), 'xin hàng đợi');
   }

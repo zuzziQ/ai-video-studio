@@ -109,7 +109,7 @@
   function piecesOf(words, wi, j0, j1, hit) {
     const keep = [], tk = x => norm(words[wi[x]] && words[wi[x]].w);
     // S41 M275: cụm chèn [j, k) lặp đúng cụm ngay sau (nói lại ngay) hoặc là đầu dở của chữ sau ("mu… mụn") → bỏ, giữ lần sau
-    const again = (j, k) => { const L = k - j; if (k + L - 1 > j1) return false; for (let x = 0; x < L; x++) if (!same(tk(j + x), tk(k + x))) return L === 1 && tk(k).startsWith(tk(j)) && tk(j).length < tk(k).length; return true; };
+    const again = (j, k) => { const L = k - j; if (k + L - 1 > j1) return false; for (let x = 0; x < L; x++) if (!same(tk(j + x), tk(k + x))) return L === 1 && tk(j).length >= 2 && tk(k).startsWith(tk(j)) && tk(j).length < tk(k).length; return true; };
     // cụm chèn [j, k) lặp đúng L chữ đã giữ ngay trước → bỏ lần trước (đã giữ), giữ cụm này
     const before = (j, k) => { const L = k - j, n = keep.length; if (n < L) return false; for (let x = 0; x < L; x++) { const y = keep[n - L + x]; if (y == null || y !== j - L + x || !same(tk(y), tk(j + x))) return false; } return true; };
     for (let j = j0; j <= j1;) {

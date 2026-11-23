@@ -367,7 +367,7 @@ let MEDIA = [], KHOM = null, khoGroup = '', khoBusy = '';
 async function MEDIA_LOAD() {
   MEDIA = await api('/api/media'); KHOM = null; if (panel === 'media') renderPanel();
   // S41 M275: nhóm "B-roll trám" (source không dùng sau Dựng theo kịch bản) đọc cùng trạng thái Ghép cảnh quay của dự án
-  window.Studio?.mergeTakes?.refresh?.().then(() => { if (panel === 'media') renderPanel(); }).catch(() => {});
+  Promise.resolve(window.Studio?.mergeTakes?.refresh?.()).then(() => { if (panel === 'media') renderPanel(); }).catch(() => {});
 }
 async function KHO_LOAD() {
   try { KHOM = await api('/api/media/kho'); } catch { KHOM = { error: 'Không đọc được Kho' }; }
