@@ -13,7 +13,7 @@ Lập 2026-11-23 từ yêu cầu của chủ repo: thêm tính năng lấy ý t�
 - xoá phụ đề in sẵn trên video **của chính mình** trước khi đặt phụ đề mới hoặc phụ đề song ngữ (luồng dịch + lồng tiếng `dub.py`, `TL.sub2`);
 - xoá logo cũ, giờ quay, khung app quay màn hình trên footage của mình.
 
-Giao diện không dùng chữ "xoá watermark". Lần đầu dùng phải tích "Tôi có quyền chỉnh video này" (như xác nhận ở nhái giọng `28_engines`), ghi vào `.studio/wipe/consent.json`. Không có chế độ hàng loạt trong `50_batch` và không có bước tự lái `15_autopilot` cho tính năng này.
+Giao diện không dùng chữ "xoá watermark". Lần đầu dùng phải tích "Tôi có quyền chỉnh video này" (như xác nhận ở nhái giọng `28_engines`), ghi vào `.studio/wipe/consent.json`. Không có chế độ hàng loạt trong `50_batch` và không có bước tự lái `15_autopilot` cho tính năng này. `C55` (2026-11-23) nới một điểm: trong **một** dự án, người dùng được áp một bộ vùng cho mọi clip cùng khổ (mục `M276`).
 
 ## 2. Nền dùng lại (không viết lại)
 
@@ -59,6 +59,10 @@ Tầng chất lượng: phụ đề chạy theo thời gian, nhiều dòng, nề
 - `references/wipe.md` (spec, giới hạn, bản videowipe đã thử, cách cài ngoài app), dòng mới ở `SKILL.md` và `references/studio.md`.
 - Test `scripts/tests/s42_wipe_dub.test.mjs`: hàm đề xuất vị trí phụ đề từ box (thuần).
 
+### `M276` Xoá chữ / logo ở bước Dựng, mọi clip cùng khổ (area/export, `C55`)
+
+Việc tuỳ chọn "Xoá chữ / logo" trong ô AI dựng giúp ở bước Dựng (`26_tasks`, chạy đầu tiên). Xác nhận quyền, chọn video để vẽ, vẽ vùng, chế độ, Thử 3 giây; Làm = một bước hoàn tác gắn `clip.bake.wipe` cho mọi clip cùng width × height nguồn rồi nướng lần lượt qua job `bake`, có tiến độ và Huỷ. Clip khác khổ / ảnh tĩnh / khoá / chưa đo cỡ: bỏ qua và báo. Lõi `95_wipeall.core.js` (test `s42_wipe_all`), giao diện `95_wipeall.js`. Không sửa `scripts/queue.mjs`, `studio/server.mjs`. Chưa có trong bảng Ghép cảnh quay.
+
 ## 4. Thứ tự và PR
 
 `C54` đã chốt 2026-11-23. Thứ tự:
@@ -71,5 +75,5 @@ Mỗi PR: `node .rag/sync.js --check`, `node --check` file đổi, `node --test`
 ## 5. Không làm
 
 - Không gộp mã hay model của videowipe vào repo, không đóng gói nó trong trình cài hay app Mac.
-- Không quảng bá, không đặt preset "xoá watermark", không xoá hàng loạt, không ghép vào luồng đăng tự động.
+- Không quảng bá, không đặt preset "xoá watermark", không xoá hàng loạt ngoài phạm vi một dự án (`C55`), không ghép vào luồng đăng tự động.
 - Không tự viết model tô nền bằng học sâu ở đợt này (đánh giá lại sau khi đo `M271` + `M272` trên máy).

@@ -1,6 +1,6 @@
 # Xoá chữ / logo trên video của mình (S42)
 
-Kế hoạch và ràng buộc: `docs/plans/S42-xoa-chu-cung.md`, quyết định `C54`. Chỉ dùng cho video bạn có quyền chỉnh (phụ đề in sẵn trước khi đặt phụ đề mới, logo cũ, giờ quay, thanh app quay màn hình). Không có chế độ hàng loạt hay bước tự lái.
+Kế hoạch và ràng buộc: `docs/plans/S42-xoa-chu-cung.md`, quyết định `C54`. Chỉ dùng cho video bạn có quyền chỉnh (phụ đề in sẵn trước khi đặt phụ đề mới, logo cũ, giờ quay, thanh app quay màn hình). Không có bước tự lái hay làm hàng loạt từ Excel/CSV; trong một dự án có thể áp một bộ vùng cho mọi clip cùng khổ ở bước Dựng (`M276`, `C55`, xem dưới).
 
 ## Tầng ffmpeg (`M271`, không cần cài thêm)
 
@@ -87,3 +87,7 @@ Test: `scripts/tests/s42_wipe_plan.test.mjs`, `scripts/tests/s42_wipe_route.test
 Cắt lại in/out sau khi Áp: `B.spec` thấy `wipe.vw.d` khác `vwRange` của đoạn hiện tại thì bỏ `vw` (trả `vwStale: true`), chỉ giữ vùng vẽ tay; LUT, phông xanh, ổn định vẫn nướng được, thẻ trở về chưa áp.
 
 Giới hạn: Thử 3 giây dò lại đoạn ngắn nên track có thể lệch với lần dò cả clip (ghép theo IoU ≥ 0,3; track của đoạn thử không khớp track Xoá nào là Giữ). Chưa thử với videowipe thật trên máy này; hình dạng CLI / JSON lấy từ đọc mã bản 0.11.1.
+
+## Áp cho mọi clip ở bước Dựng (`M276`, `C55`)
+
+Ở bước Dựng, ô AI dựng giúp có việc tuỳ chọn "Xoá chữ / logo" (chạy đầu tiên). Xác nhận quyền như trên, chọn video để vẽ khung, vẽ tối đa 8 vùng, chọn chế độ (`delogo`, `soft`, làm mờ), Thử 3 giây. Bấm Làm: một bước hoàn tác gắn cùng `clip.bake.wipe` cho mọi clip có cùng width × height nguồn với video đã vẽ (giữ `vw` / `auto` sẵn có của clip), rồi nướng lần lượt qua job `bake`, có tiến độ và Huỷ. Clip khác khổ, ảnh tĩnh, clip khoá hay chưa đo được cỡ thì bỏ qua và báo trong câu "Áp cho N clip khổ W×H · bỏ qua …". Lõi `studio/features/95_wipeall.core.js`, giao diện `95_wipeall.js`, test `scripts/tests/s42_wipe_all.test.mjs`.

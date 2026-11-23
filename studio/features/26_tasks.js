@@ -2,6 +2,7 @@
 // các bước rõ ràng: thêm video (Nguồn → Video nguồn) → thêm kịch bản (Nguồn → Kịch bản, mục riêng ngay dưới) → hỏi cần làm gì. Mỗi việc
 // một ô chọn, không tick sẵn; Studio chỉ làm việc đã chọn, lần lượt trong khay việc nền, mỗi việc một bước hoàn tác. Chỉ Tự lái làm hết.
 // Danh sách, điều kiện, thứ tự chạy: lõi 26_tasks.core.js (window.TasksCore). Việc gọi công cụ có sẵn, không thêm route:
+//   wipe    Studio.wipeAll.run() (95_wipeall.js, S42 M276): một bộ vùng cho mọi clip cùng khổ, job bake từng clip
 //   cut     Studio.ai.detect() → danh sách chỗ cắt ở panel Làm sạch lời nói (bạn tự chọn rồi Cắt)
 //   face    Studio.reframe.runMain() (40_reframe.js, POST /api/reframe)
 //   graphic / caption (+ music khi có lượt Claude)  Studio.ai.runParts({ only }) → applyPlan chỉ áp phần đã chọn
@@ -103,7 +104,8 @@
       const fix = fx ? ` <button class="wf-lnk bt-fix" data-bt-go="${fx[0]}">${esc(fx[1])}</button>` : '';
       const warn = on && t.id === 'broll' && P.keys && !P.keys.stockvid ? '<small class="bt-st"><i class="ti ti-info-circle"></i> Chưa có key video stock: chỉ chèn ảnh, chữ, graphic <button class="wf-lnk bt-fix" data-bt-go="aibroll">Thêm key</button></small>' : '';
       return `<label class="bt-it ${a.ok ? '' : 'is-off'}" title="${esc(a.ok ? t.hint : a.why)}"><input type="checkbox" data-bt="${t.id}" ${on ? 'checked' : ''} ${a.ok && !P.busy ? '' : 'disabled'}>
-        <i class="ti ${t.icon}"></i><span><b>${esc(t.label)}${t.claude ? ' <span class="muted">· Claude</span>' : ''}</b><small>${esc(a.ok ? t.hint : a.why)}${fix}</small>${warn}${stLine(t.id)}</span></label>`;
+        <i class="ti ${t.icon}"></i><span><b>${esc(t.label)}${t.claude ? ' <span class="muted">· Claude</span>' : ''}</b><small>${esc(a.ok ? t.hint : a.why)}${fix}</small>${warn}${stLine(t.id)}</span></label>`
+        + (t.id === 'wipe' && on && a.ok && S.wipeAll ? S.wipeAll.html() : ''); // S42 M276: vẽ vùng, chế độ, Thử 3 giây ngay dưới ô (95_wipeall.js)
     }).join('');
     const n = P.sel.size, needClaude = [...P.sel].some(id => C.byId(id)?.claude);
     const aroll = P.res.aroll?.st === 'ok' ? (S.aroll?.line() || '') : '';
@@ -117,6 +119,10 @@
 
   const ok = (text, extra) => ({ st: 'ok', text, ...extra }), err = text => ({ st: 'err', text });
   async function runStep(s, extra) {
+    if (s.step === 'wipe') { // S42 M276 (C55): gắn bộ vùng cho mọi clip cùng khổ (một bước hoàn tác), nướng lần lượt, có Huỷ
+      if (!S.wipeAll) return { wipe: err('Chưa có công cụ xoá chữ') };
+      return { wipe: await S.wipeAll.run() };
+    }
     if (s.step === 'cut') {
       if (!S.ai?.detect) return { cut: err('Chưa có công cụ cắt lỗi nói') };
       await S.ai.detect();
