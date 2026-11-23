@@ -14,10 +14,10 @@ const require = createRequire(import.meta.url);
 const B = require('../engine/bake.js'), PP = require('../engine/preview_proxy.js');
 const inside = (root, f) => { const r = path.relative(path.resolve(root), path.resolve(f)); return !!r && !r.startsWith('..') && !path.isAbsolute(r); };
 export const HASH = /^[0-9a-f]{16}$/;
-const SEQ = /^[\p{L}\p{N} _./-]+\/%05d\.jpg$/u;
+export const SEQ = /^[\p{L}\p{N} _./-]+\/%05d\.jpg$/u;
 
 /** spec từ route / dòng lệnh → spec đã kiểm lại từ đầu (hash tính lại từ tham số; đường dẫn phải nằm trong dự án) hoặc ném lỗi */
-export function checkSpec(dir, raw) {
+export function checkSpec(dir, raw, { vwPending = false } = {}) { // vwPending: job `wipe` (M272) sắp tự tạo MP4 sạch
   const s = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!s || typeof s.seq !== 'string' || !SEQ.test(s.seq) || s.seq.includes('..')) throw new Error('Khung hình của clip không nằm đúng chỗ trong dự án');
   const fps = +s.fps, n0 = Math.floor(+s.n0), n1 = Math.floor(+s.n1);
@@ -28,6 +28,12 @@ export function checkSpec(dir, raw) {
   if (s.hash && s.hash !== sp.hash) throw new Error('Thiết lập đã đổi trong lúc chờ, bấm Xử lý lại');
   const frames = path.resolve(dir, path.dirname(sp.seq));
   if (!inside(dir, frames) || !fs.existsSync(frames)) throw new Error('Không thấy thư mục khung của clip trong dự án');
+  // S42 M272: xoá bằng videowipe đọc MP4 sạch của job `wipe` (scripts/wipe_job.mjs); đoạn đã dò phải trùng đoạn clip hiện tại
+  if (sp.ops.wipe?.vw) {
+    const vw = sp.ops.wipe.vw, det = (() => { try { return JSON.parse(fs.readFileSync(path.join(dir, B.VW_DIR, vw.d, B.OK), 'utf8')); } catch { return null; } })();
+    if (!det || det.seq !== sp.seq || det.n0 !== sp.n0 || det.n1 !== sp.n1) throw new Error('Đoạn clip đã đổi sau khi tìm chữ: bấm Tự tìm chữ lại ở mục Xoá chữ / logo');
+    if (!vwPending && !fs.existsSync(path.join(dir, path.dirname(B.vwClean(vw)), B.OK))) throw new Error('Chưa có kết quả videowipe cho lựa chọn này: bấm Áp ở mục Xoá chữ / logo');
+  }
   if (sp.ops.lut) { const f = path.resolve(dir, sp.ops.lut.file); if (!inside(path.join(dir, B.DIR, 'luts'), f) || !fs.existsSync(f)) throw new Error('Không thấy file LUT đã nhập'); }
   return sp;
 }
@@ -74,11 +80,8 @@ async function bakeInto(dir, final, want, args, p0, p1, msg) {
   fs.renameSync(tmp, final);
 }
 
-async function main(args) {
-  const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
-  const dir = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
-  if (!dir || !fs.existsSync(path.join(dir, 'timeline.json'))) { console.log('LỖI: Không thấy dự án (thiếu timeline.json)'); process.exit(2); }
-  const sp = checkSpec(dir, opt('--spec'));
+/** nướng spec đã qua checkSpec vào .studio/bake/<hash>/ (+ bản 540p, .ok) → readResult. Job `wipe` (M272) gọi lại sau khi có MP4 sạch */
+export async function bake(dir, sp) {
   const want = sp.n1 - sp.n0 + 1, final = outDir(dir, sp.hash);
   // việc huỷ / hỏng để lại thư mục tạm: dọn trước
   try { for (const f of fs.readdirSync(path.join(dir, B.DIR))) if (/\.tmp-\d+$/.test(f) && f.startsWith(sp.hash)) rmSync(path.join(dir, B.DIR, f), { recursive: true, force: true }); } catch {}
@@ -101,8 +104,16 @@ async function main(args) {
   }
   // .ok của chuỗi chính ghi sau cùng (sau cả bản 540p): Studio thấy "xong" là đã đủ mọi bản
   if (!readResult(dir, sp.hash)) fs.writeFileSync(path.join(final, B.OK), JSON.stringify({ seq: sp.out, n: want, n0: sp.n0, n1: sp.n1, ops: sp.ops, ms: Date.now() - t0, at: new Date().toISOString() }));
-  const r = readResult(dir, sp.hash);
   console.log(`@@ 0.99 Xong ${want} khung trong ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  return readResult(dir, sp.hash);
+}
+
+async function main(args) {
+  const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
+  const dir = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
+  if (!dir || !fs.existsSync(path.join(dir, 'timeline.json'))) { console.log('LỖI: Không thấy dự án (thiếu timeline.json)'); process.exit(2); }
+  const sp = checkSpec(dir, opt('--spec'));
+  const r = await bake(dir, sp);
   console.log('RESULT ' + JSON.stringify({ hash: sp.hash, seq: r.seq, p540: r.p540, n: r.n }));
 }
 

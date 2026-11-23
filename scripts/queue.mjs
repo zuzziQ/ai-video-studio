@@ -103,6 +103,9 @@ export const KINDS = {
   // S40 M262: gói After Effects / Premiere (scripts/export_ae_job.mjs → export_ae.mjs, export_premiere.mjs): input = thư mục dự án,
   // opts.targets ['ae','premiere'], opts.bake false = không dựng cảnh baked; ghi <dự án>/out/<slug>_ae/. Bake chạy Chrome + ffmpeg: huỷ qua killTree
   export_ae: { name: 'Xuất gói After Effects / Premiere', script: 'export_ae_job.mjs' },
+  // S42 M272: xoá chữ / logo bằng videowipe (engine ngoài, người dùng tự cài; scripts/wipe_job.mjs): input = thư mục dự án,
+  // opts.mode detect|trial|full, opts.spec, opts.from (d của cả clip, trial), opts.actions; ghi .studio/wipe/ và .studio/bake/. Huỷ qua killTree
+  wipe: { name: 'Xoá chữ / logo (videowipe)', script: 'wipe_job.mjs' },
   // S41 M266: ghép nhiều video quay (scripts/merge_takes.mjs): input = thư mục dự án, danh sách video ở .studio/merge/input.json;
   // opts.ai false = không hỏi Claude; chỉ ghi .studio/merge/plan.json, Studio dựng track chính (một bước hoàn tác)
   merge_takes: { name: 'Ghép cảnh quay', script: 'merge_takes.mjs' },
@@ -175,6 +178,12 @@ export function argsFor(it) {
   else if (k === 'script_takes') { A.push(it.input); if (['small', 'medium', 'large-v3-turbo', 'large-v3'].includes(o.model)) A.push('--model', o.model); }
   else if (k === 'beats') { A.push(it.input); if (typeof o.file === 'string' && o.file) A.push('--file', o.file); else if (typeof o.mood === 'string' && o.mood) A.push('--mood', o.mood); }
   else if (k === 'bake') { A.push(it.input); if (o.spec && typeof o.spec === 'object') A.push('--spec', JSON.stringify(o.spec)); } // bake_job.mjs tự kiểm lại spec
+  else if (k === 'wipe') { // wipe_job.mjs kiểm lại spec, đường dẫn và lựa chọn
+    A.push(it.input, '--mode', ['detect', 'trial', 'full'].includes(o.mode) ? o.mode : 'detect');
+    if (o.spec && typeof o.spec === 'object') A.push('--spec', JSON.stringify(o.spec));
+    if (typeof o.from === 'string' && /^[0-9a-f]{16}$/.test(o.from)) A.push('--from', o.from);
+    if (o.actions && typeof o.actions === 'object') A.push('--actions', JSON.stringify(o.actions));
+  }
   else if (k === 'export_ae') { A.push(it.input, '--targets', (Array.isArray(o.targets) ? o.targets : ['ae']).filter(t => t === 'ae' || t === 'premiere').join(',') || 'ae'); if (o.bake === false) A.push('--no-bake'); } // export_ae_job.mjs lọc lại
   else if (k === 'merge_takes') { A.push(it.input); if (o.ai === false) A.push('--no-ai'); if (['small', 'medium', 'large-v3-turbo', 'large-v3'].includes(o.model)) A.push('--model', o.model); }
   else if (k === 'script_draft') A.push(it.input); // mọi tham số (kịch bản, thương hiệu, khổ, tốc độ đọc) nằm trong draft.json của thư mục nháp
@@ -327,7 +336,7 @@ export class Runner {
         if (code === 0) Object.assign(it, { state: 'done', progress: 1, step: 'Xong', finished: now, outputs, result, ...tail });
         else if (this.cancelled || it.cancel) Object.assign(it, { state: 'cancelled', step: 'Đã huỷ', finished: now, ...tail });
         else if (isGateStop(errLine)) Object.assign(it, { state: FAILED, blocked: true, step: 'Dừng ở bước QC: chặn xuất', error: errLine, finished: now, ...tail });
-        else if (attempt < 2 && !/chưa được cài|Chỉ nhận tệp|Không thấy /.test(errLine)) Object.assign(requeue(it, `Lỗi, sẽ thử lại: ${errLine}`.slice(0, 300)), { error: errLine, ...tail });
+        else if (attempt < 2 && !/chưa được cài|Chỉ nhận tệp|Không thấy |videowipe/.test(errLine)) Object.assign(requeue(it, `Lỗi, sẽ thử lại: ${errLine}`.slice(0, 300)), { error: errLine, ...tail });
         else Object.assign(it, { state: FAILED, step: 'Lỗi', error: errLine, finished: now, ...tail });
         return it.state;
       });

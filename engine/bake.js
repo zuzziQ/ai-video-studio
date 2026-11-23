@@ -33,6 +33,14 @@
     if (v.t0 != null && v.t1 != null && Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0 && t1 > 0) { bx.t0 = r2(Math.max(0, t0)); bx.t1 = r2(t1); }
     return bx;
   }
+  // S42 M272: kết quả videowipe (engine ngoài, người dùng tự cài) của đoạn clip. vw = { d, a }: d = mã đoạn đã dò
+  // (.studio/wipe/<d>/), a = mã bộ lựa chọn Xoá / Giữ đã duyệt. MP4 sạch ở vwClean(vw); job bake tách khung từ đó thay chuỗi gốc
+  const VW_DIR = '.studio/wipe', HEX16 = /^[0-9a-f]{16}$/;
+  const wipeVw = v => (v && typeof v === 'object' && HEX16.test(v.d || '') && HEX16.test(v.a || '') ? { d: v.d, a: v.a } : null);
+  const vwClean = vw => `${VW_DIR}/${vw.d}/full-${vw.a}/clean.mp4`;
+  // mã bộ lựa chọn: chỉ id của track chọn Xoá, sắp xếp (Giữ là mặc định) → cùng lựa chọn thì cùng mã
+  const vwRange = r => hashOf(JSON.stringify({ vw: 1, seq: r.seq, fps: r.fps, n0: r.n0, n1: r.n1 })); // mã đoạn d
+  const vwKey = act => hashOf(JSON.stringify(Object.keys(act || {}).filter(k => act[k] === 'remove').sort()));
 
   // tham số đã kẹp, chỉ thao tác có tác dụng; không còn gì → null (clip không cần nướng)
   function ops(b) {
@@ -40,9 +48,10 @@
     const o = {};
     // wipe đứng đầu: vùng tính theo khung gốc nên chạy trước ổn định hình. Clip không có wipe giữ nguyên chuỗi JSON → hash cũ, không nướng lại
     const wp = b.wipe;
-    if (wp && Array.isArray(wp.boxes)) {
-      const boxes = wp.boxes.slice(0, WIPE_MAX).map(wipeBox).filter(Boolean);
-      if (boxes.length) o.wipe = { mode: WIPE_MODES.includes(wp.mode) ? wp.mode : 'delogo', boxes };
+    if (wp && typeof wp === 'object') {
+      const boxes = (Array.isArray(wp.boxes) ? wp.boxes : []).slice(0, WIPE_MAX).map(wipeBox).filter(Boolean), vw = wipeVw(wp.vw);
+      // vw chỉ thêm khoá khi có: clip chỉ có vùng vẽ tay giữ nguyên JSON (hash) của M271
+      if (boxes.length || vw) o.wipe = { mode: WIPE_MODES.includes(wp.mode) ? wp.mode : 'delogo', boxes, ...(vw ? { vw } : {}) };
     }
     const k = b.chroma;
     if (k && HEX.test(k.color || '')) o.chroma = { color: k.color.toLowerCase(), strength: Math.round(num(k.strength, 0, 100, 40)), edge: Math.round(num(k.edge, 0, 100, 10)), spill: Math.round(num(k.spill, 0, 100, 50)) };
@@ -154,6 +163,7 @@
     return a <= 0 && (!n1 || b >= n1 - n0) ? '' : `:enable='between(n,${Math.max(0, a)},${b})'`;
   }
   function wipeVf(wp, { w: W = 0, h: H = 0, fps = 0, n0 = 1, n1 = 0 } = {}) {
+    if (!wp.boxes.length) return [];
     if (!(W > 16 && H > 16)) throw new Error('Thiếu cỡ khung gốc để xoá vùng');
     const f = [];
     wp.boxes.forEach((bx, i) => {
@@ -201,14 +211,19 @@
     return f.join(',');
   }
   // lệnh ffmpeg (đường dẫn tương đối theo thư mục dự án): chuỗi gốc n0…n1 → outPat, giữ số khung gốc
+  // S42 M272: có ops.wipe.vw thì đầu vào là MP4 sạch của videowipe (khung 0 = n0): tpad nhân khung cuối nếu MP4 hụt vài khung,
+  // crop về đúng cỡ khung gốc (MP4 tạm được độn lên cỡ chẵn cho libx264)
   function ffArgs(sp, outPat, dims = {}) {
-    return ['-v', 'error', '-y', '-start_number', String(sp.n0), '-i', sp.seq, '-frames:v', String(sp.n1 - sp.n0 + 1),
-      '-vf', vf(sp.ops, { ...dims, fps: sp.fps, n0: sp.n0, n1: sp.n1 }),...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', '3']), '-start_number', String(sp.n0), outPat];
+    const N = String(sp.n1 - sp.n0 + 1), vw = sp.ops.wipe && sp.ops.wipe.vw, f = vf(sp.ops, { ...dims, fps: sp.fps, n0: sp.n0, n1: sp.n1 });
+    const input = vw ? ['-i', vwClean(vw)] : ['-start_number', String(sp.n0), '-i', sp.seq];
+    const chain = vw ? ['tpad=stop=-1:stop_mode=clone', dims.w && dims.h ? `crop=${dims.w}:${dims.h}:0:0` : '', f].filter(Boolean).join(',') : f;
+    return ['-v', 'error', '-y', ...input, '-frames:v', N,
+      '-vf', chain, ...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', '3']), '-start_number', String(sp.n0), outPat];
   }
   // tóm tắt cho Claude / thẻ: "Phông xanh, LUT 80%, HSL"
   function label(o) {
     if (!o) return '';
-    return [o.wipe && `Xoá ${o.wipe.boxes.length} vùng${o.wipe.mode === 'blur' ? ' (mờ)' : ''}`, o.chroma && 'Phông xanh', o.lut && `LUT${o.lut.mix < 100 ? ' ' + o.lut.mix + '%' : ''}`, o.hsl && `HSL ${BAND_VI[o.hsl.band].toLowerCase()}`,
+    return [o.wipe && o.wipe.vw && 'Xoá chữ (videowipe)', o.wipe && o.wipe.boxes.length && `Xoá ${o.wipe.boxes.length} vùng${o.wipe.mode === 'blur' ? ' (mờ)' : ''}`, o.chroma && 'Phông xanh', o.lut && `LUT${o.lut.mix < 100 ? ' ' + o.lut.mix + '%' : ''}`, o.hsl && `HSL ${BAND_VI[o.hsl.band].toLowerCase()}`,
       o.curves && `Đường cong${o.curves.preset !== 'none' ? ' ' + CURVES_VI[o.curves.preset].toLowerCase() : ''}`, o.stab && 'Ổn định hình'].filter(Boolean).join(', ');
   }
   // .cube hợp lệ: có LUT_3D_SIZE 2–65 và đủ dòng số (size³)
@@ -230,7 +245,7 @@
     return { src: c.src, in: r2(s), out: r2(s + len), bake: c.bake };
   }
 
-  const api = { DIR, OK, V, BANDS, BAND_VI, CURVES, CURVES_VI, LUT_FILE, WIPE_MODES, WIPE_MODES_VI, WIPE_MAX, wipeBox, wipePx, trialClip, ops, range, hashOf, spec, active, state, approxCss, keyInfo, vf, ffArgs, label, cubeOk };
+  const api = { VW_DIR, wipeVw, vwClean, vwKey, vwRange, DIR, OK, V, BANDS, BAND_VI, CURVES, CURVES_VI, LUT_FILE, WIPE_MODES, WIPE_MODES_VI, WIPE_MAX, wipeBox, wipePx, trialClip, ops, range, hashOf, spec, active, state, approxCss, keyInfo, vf, ffArgs, label, cubeOk };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.BakeCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
