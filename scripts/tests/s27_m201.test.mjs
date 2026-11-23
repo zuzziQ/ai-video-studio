@@ -13,7 +13,7 @@ const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('đủ các việc chủ repo nêu, id không trùng', () => {
   const ids = C.TASKS.map(t => t.id);
-  assert.deepEqual(ids, ['cut', 'face', 'look', 'aroll', 'broll', 'music', 'graphic', 'caption']);
+  assert.deepEqual(ids, ['cut', 'subs', 'face', 'look', 'aroll', 'broll', 'music', 'graphic', 'caption']);
   assert.equal(new Set(ids).size, ids.length);
   for (const t of C.TASKS) assert.ok(t.label && t.hint && t.icon && ['run', 'list', 'open'].includes(t.kind), t.id);
 });

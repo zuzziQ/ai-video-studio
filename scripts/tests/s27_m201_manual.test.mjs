@@ -35,7 +35,9 @@ test('Video mới tự làm: giữ nguyên cả clip, không nhạc nền, đán
   assert.deepEqual(tl.audio.music, [], 'nhạc là việc người dùng chọn');
   assert.equal(tl.audio.voice, 'work/aroll.mp4');
   assert.equal(tl._starter.manual, true);
-  assert.equal(tl.captions, 'work/captions.json', 'vẫn có phụ đề nháp từ lời thoại');
+  assert.equal(tl.captions, 'work/captions.json', 'vẫn có lời thoại (phụ đề nháp) để cắt, B-roll, graphic dùng');
+  assert.equal(tl.caption_style, 'none', 'S41 M267: phụ đề chưa hiện trên video, bật ở bước Dựng');
+  assert.equal(tl.caption_prev, 'slate');
 });
 
 test('Tự lái / CLI (không manual): vẫn cắt khoảng lặng và có nhạc nền như cũ', async () => {
@@ -43,6 +45,8 @@ test('Tự lái / CLI (không manual): vẫn cắt khoảng lặng và có nhạ
   assert.ok(!cut.includes('--keep'));
   assert.equal(tl.audio.music.length, 1);
   assert.equal(tl._starter.manual, undefined);
+  assert.equal(tl.caption_style, 'slate', 'Tự lái giữ phụ đề hiện');
+  assert.equal(tl.caption_prev, undefined);
   const { cut: c2 } = await make({ manual: 'true' }); // chỉ true thật mới là tự làm
   assert.ok(!c2.includes('--keep'));
 });

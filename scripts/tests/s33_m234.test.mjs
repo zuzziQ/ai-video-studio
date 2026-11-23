@@ -9,12 +9,12 @@ import { readSrc } from './_src.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = f => readSrc(path.join(ROOT, f));
 
-// S41 M265: trang chủ không còn thẻ thương hiệu; "Dự án mới" hỏi khổ + thương hiệu rồi mở thẳng bước Dựng (OPEN_KEY = 'build').
+// S41 M265: trang chủ không còn thẻ thương hiệu; "Dự án mới" hỏi khổ + thương hiệu rồi mở dự án. S41 M267 (chủ repo 2026-11-23): mở ở bước Chuẩn bị (OPEN_KEY = 'prep'), đi lần lượt từng bước.
 // startNew (Chuẩn bị → Nguồn → Dựng) vẫn là lối của bước Chuẩn bị trong màn dựng.
-test('trang chủ: Dự án mới mở thẳng bước Dựng, không qua Chuẩn bị', () => {
+test('trang chủ: Dự án mới mở ở bước Chuẩn bị, không nhảy thẳng tới Dựng (M267)', () => {
   const js = read('studio/features/02_onboarding.js');
   assert.doesNotMatch(js, /a === 'bvid'/);
-  assert.match(js, /sessionStorage\.setItem\(Studio\.workflow\?\.OPEN_KEY \|\| 'avs-open-step', 'build'\)/);
+  assert.match(js, /sessionStorage\.setItem\(Studio\.workflow\?\.OPEN_KEY \|\| 'avs-open-step', 'prep'\)/);
 });
 
 test('startNew mở bước Chuẩn bị; Nguồn có thẻ Chọn video cho video mới; rời sang Dựng thì thôi', () => {

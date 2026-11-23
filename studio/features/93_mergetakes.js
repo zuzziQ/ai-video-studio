@@ -2,7 +2,8 @@
 // lõi thuần 93_mergetakes.core.js). Dựng thực tế thường có nhiều video quay: bảng này cho đưa nhiều video vào dự án, sắp thứ tự,
 // gom take nói lại, cắt đầu / cuối hỏng, rồi dựng track chính (TL.clips) một bước hoàn tác.
 //   Studio.mergeTakes.open(files?)  mở bảng; files (File[] / FileList) = video người dùng vừa thả: tải lên media/ của dự án đang mở
-//                                   (/api/upload tách khung) rồi mở. Trang chủ (M265) gọi hook này khi thả nhiều video.
+//                                   (/api/upload tách khung) rồi mở.
+//   Studio.mergeTakes.pend(files)   S41 M267: trang chủ cất video còn lại khi tạo dự án từ nhiều video; dự án mới mở thì tự thêm.
 //   Studio.mergeTakes.card()        thẻ ở bước Nguồn (01_workflow.js renderSource): "N video · Ghép cảnh quay" + Thêm video.
 //   Bảng: ảnh bìa đầu / cuối + thời lượng + giờ quay, kéo thả đổi thứ tự, bật / tắt từng video (take nói lại mặc định tắt, không xoá),
 //   bật / tắt đề xuất cắt, nghe thử từng dòng. "Claude sắp xếp" / "Đọc lại (không AI)" chạy job nền (chép lời nếu thiếu, giờ quay,
@@ -91,10 +92,10 @@
     try { if (typeof MEDIA !== 'undefined') MEDIA = await S.api('/api/media'); } catch { /* panel Media đọc lại khi mở */ } // eslint-disable-line no-global-assign
     return ok;
   }
-  // ---------- nhiều video thả ở trang chủ (M265 gọi open(files, { brand })): dự án mới từ video đầu, các video còn lại chờ ----------
-  // Video đầu đi qua luồng Dự án mới của trang chủ (thả lại đúng một file vào ô #onb-new, không sửa 02_onboarding.js); các video
-  // còn lại cất vào IndexedDB (File giữ được qua lần tải lại trang). Dự án mới mở xong (dự án khác lúc cất, ≤ 1 clip, trong 30 phút)
-  // thì hỏi rồi thêm chúng vào media/ và mở bảng. Không tạo dự án (huỷ hộp) thì lời hỏi không hiện ở dự án cũ.
+  // ---------- nhiều video thả ở trang chủ: dự án mới từ video đầu, các video còn lại chờ ----------
+  // S41 M267: hộp Dự án mới của trang chủ (02_onboarding.js) liệt kê đủ video, tạo dự án từ video đầu rồi gọi pend(còn lại): cất vào
+  // IndexedDB (File giữ được qua lần tải lại trang). Dự án mới mở xong (dự án khác lúc cất, ≤ 1 clip, trong 30 phút) thì tự thêm vào
+  // media/, không hỏi, không mở bảng, không dựng: người dùng đi lần lượt Chuẩn bị → Nguồn (Kịch bản, Ghép cảnh quay) → Dựng.
   const PKEY = 'avs-mt-pending', DB = 'avs-mergetakes';
   const idb = () => new Promise((ok, bad) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); });
   const tx = async (mode, fn) => { const db = await idb(); return new Promise((ok, bad) => { const t = db.transaction('files', mode), st = t.objectStore('files'), r = fn(st); t.oncomplete = () => { db.close(); ok(r?.result); }; t.onerror = () => { db.close(); bad(t.error); }; }); };
@@ -110,22 +111,11 @@
     try { sessionStorage.removeItem(PKEY); } catch { /* bỏ qua */ }
     let files = []; try { files = (await tx('readonly', st => st.getAll())) || []; await tx('readwrite', st => st.clear()); } catch { return; }
     if (!fresh || !files.length) return;
-    S.modal(`<h3><i class="ti ti-stack-2"></i> Còn ${files.length} video bạn thả ở trang chủ</h3><p class="muted">${files.map(f => esc(f.name)).join(' · ')}</p>
-      <p>Thêm vào dự án này rồi mở bảng Ghép cảnh quay để sắp thứ tự?</p><div class="acts"><button class="primary" data-mtp="yes"><i class="ti ti-stack-2"></i> Thêm và ghép</button><button data-mtp="no">Bỏ</button></div>`);
-    box().onclick = e => { const b = e.target.closest('[data-mtp]'); if (!b) return; box().onclick = null; if (b.dataset.mtp === 'yes') open(files); else S.closeModal(); };
+    const n = await upload(files); A.rows = null; await refresh();
+    S.toast(n ? `Đã thêm ${n} video vào dự án. Làm lần lượt: Chuẩn bị (sản phẩm) → Nguồn (Kịch bản, Ghép cảnh quay) → Dựng.` : 'Chưa thêm được video còn lại: thêm lại ở bước Nguồn');
   }
-  async function fromHome(files) {
-    const dz = document.querySelector('#onb-new');
-    if (!dz || typeof DataTransfer !== 'function') { S.toast('Tạo dự án từ một video trước, rồi thêm các video còn lại ở bước Nguồn'); return; }
-    try { await stash(files.slice(1)); } catch { S.toast(`Không giữ được ${files.length - 1} video còn lại: thêm lại ở bước Nguồn sau khi tạo dự án`); }
-    const dt = new DataTransfer(); dt.items.add(files[0]);
-    dz.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
-    S.toast(`Tạo dự án từ ${files[0].name}; ${files.length - 1} video còn lại được thêm khi dự án mở`);
-  }
-  async function open(files, opt) {
+  async function open(files) {
     const F = [...(files || [])];
-    const home = !!document.querySelector('#onb-home:not([hidden])') && !!document.querySelector('#onb-new');
-    if (F.length > 1 && (opt || !S.TL) && home) return fromHome(F); // trang chủ: dự án mới, không đổ vào dự án đang mở phía sau
     if (!S.TL) return S.toast('Mở hoặc tạo dự án trước rồi thêm video');
     if (F.length) { const n = await upload(F); if (n) S.toast(`Đã thêm ${n} video vào dự án`); }
     A.open = true; A.rows = null;
@@ -244,7 +234,7 @@
     S.build?.(); S.changed(true);
     close();
     const nAi = (TL.scenes || []).filter(s => s.type !== 'title_card' && !s._base).length;
-    S.toast(`Đã dựng ${clips.length} video thành track chính${nAi ? ' · graphic cũ giữ giờ cũ, bấm AI dựng lại nếu cần' : ''}${noWords ? ` · ${noWords} video chưa có lời: bấm Đọc lại để có phụ đề` : ''} (⌘Z để hoàn tác)`);
+    S.toast(`Đã dựng ${clips.length} video thành track chính${nAi ? ' · graphic cũ giữ giờ cũ, bấm AI dựng lại nếu cần' : ''}${noWords ? ` · ${noWords} video chưa có lời: bấm Đọc lại để có phụ đề` : ''}${TL.caption_style === 'none' ? ' · Tiếp: bước Dựng → Thêm phụ đề lên video' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
   function insert() {
@@ -271,5 +261,5 @@
     const files = [...f.files]; f.value = ''; open(files);
   });
   S.onReady?.(() => setTimeout(takePending, 1500));
-  S.mergeTakes = { open, card, refresh, get state() { return { st: A.st, plan: A.plan, rows: A.rows, by: A.by }; } };
+  S.mergeTakes = { open, card, refresh, pend: stash, get state() { return { st: A.st, plan: A.plan, rows: A.rows, by: A.by }; } };
 })();
