@@ -1,0 +1,44 @@
+# Xuất sang After Effects (gói chuyển đổi)
+
+`S40 M260`. Không ghi `.aep`; xuất một thư mục để After Effects tự dựng lại project bằng script, giữ layer sửa được.
+
+```
+node scripts/export_ae.mjs <dự án>/timeline.json [--out <thư mục>] [--no-bake] [--png]
+```
+
+Ra `<dự án>/out/<tên>_ae/` (hoặc `--out`):
+
+| File | Nội dung |
+|---|---|
+| `build.jsx` | ExtendScript ES3, chỉ ASCII (ký tự Việt thoát `\uXXXX`). AE → File → Scripts → Run Script File… |
+| `assets/` | footage đã chép (ảnh, video, nhạc, sfx), chuỗi khung clip mã hoá H.264, cảnh baked |
+| `manifest.json` | từng phần `native` / `approx` (gần đúng, kèm lý do) / `baked` / `skip`; font cần cài; codec bake |
+| `captions.srt` | phụ đề theo `captions.json` |
+| `README.txt` | cách mở, chỉ ASCII |
+
+## Ánh xạ
+
+Toạ độ engine là px thiết kế (720×1280 dọc / 1280×720 ngang, `TL.design` ghi đè); comp AE theo khung ra W×H, nhân `k = W / DW`.
+
+| Studio | After Effects |
+|---|---|
+| `text.lines[]` | text layer (font PostScript kiểu Google: `Montserrat-BlackItalic`); `w` → chữ trong hộp; kiểu `ink`/`fire` → stroke, bóng → Drop Shadow |
+| `shape` | shape layer: rect / ellipse / path từ `SHAPE.geomSVG` (Q → bezier, A → lấy mẫu); chuyển màu → Gradient Ramp (+ Linear Wipe khi alpha hai đầu khác) |
+| `celem` | pre-comp cỡ hộp, mỗi lớp spec một layer (rect/round/pill/line/text/image/hình) |
+| `grp` | pre-comp toàn khung chứa các phần của nhóm |
+| `photo` | footage; `full` cover + Ken Burns, `card` = pre-comp + mặt nạ bo góc + bóng |
+| `clips` | footage nối liền, `in`/`speed` qua startTime/stretch, cover/contain, zoom, flip; âm lượng → Audio Levels |
+| `audio` | nhạc (lặp = nhiều layer, fade bằng keyframe dB), sfx, `tracks[].items`, gain track; `mix.wav` là lớp tham chiếu đã tắt |
+| phụ đề | text layer trong pre-comp "Phụ đề", tránh khoảng cảnh `hideCaptions` |
+
+Hoạt ảnh vào / ra / lặp, `anim_delay`, phong bì cảnh (vào 0,2 s, ra 0,26 s, scale 0,97 quanh tâm khung) lấy mẫu mỗi khung từ chính hàm của engine (`FX.animAt`, `CELEM.animAt`, `SHAPE.shapeAnim`), gộp thành ma trận rồi tách ra vị trí / scale / xoay / độ mờ, bỏ điểm thẳng hàng. Phần lộ từ trái (wipe, clip) → Linear Wipe "Reveal".
+
+## Baked
+
+Cảnh không dịch được dựng riêng bằng engine (một Chrome, nền trong suốt, không clip / phụ đề) ra ProRes 4444 `yuva444p` có alpha; máy thiếu `prores_ks` hoặc `--png` → chuỗi PNG. Bake khi: module khác `text/shape/celem/photo` (icon, sticker, module gói, `hf`, `broll`…), cảnh có `kf` / `mask` / `filter`, dòng chữ có `kf`, ảnh là video hoặc chuỗi khung, celem lỗi spec. `--no-bake` bỏ phần này (layer báo thiếu file).
+
+## Chưa làm / gần đúng (ghi trong manifest)
+
+Hiệu ứng khung `fx`/`efx`, bám mặt đổi khung, keyframe / mặt nạ / bộ lọc của clip, nền `blurfill`, tốc độ cong, duck nhạc, lọc giọng; hoạt ảnh từng ký tự (`type`, sóng chữ) thành cả dòng; phụ đề chữ đều không nhấn từng từ. Chưa mở thử trên After Effects thật: test chạy `build.jsx` trong `vm` với AE giả (`scripts/tests/export_ae.test.mjs`).
+
+Mã: `scripts/export_ae_map.mjs` (thuần), `scripts/export_ae_jsx.mjs`, `scripts/export_ae.mjs` (CLI, chép / mã hoá / bake).

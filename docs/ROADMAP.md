@@ -464,6 +464,14 @@ Lập 2026-11-23 theo yêu cầu chủ repo: lấy đoạn 0:13–0:25 một cli
 
 - [x] **`M255`** (`area/infra`): clone theo đoạn, link, ảnh sản phẩm. Xong 2026-11-23: `--from/--to` (UI: ô Từ giây / Đến giây, nhận `13` hoặc `0:13`) cắt đoạn bằng ffmpeg ra `segment.mp4` trước `style_analyze.py`; `analysis.json` ghi `segment`, nhãn thời gian tính từ đầu đoạn. Link http(s) tải bằng `yt-dlp` nếu máy có (không bắt buộc, `GET /api/stylelab/ytdlp`; thiếu hoặc tải lỗi thì báo cần cài / cập nhật hoặc tải tay). `--product` ≤ 3 ảnh PNG tách nền → `product_N.png`, prompt dặn module slideshow sản phẩm nhận tham số `image`, recipe đọc `ctx.opts.products` và chạy khi không có lời; cài thì ảnh vào `examples/media/<id>_product_N.png`, template có `recipe_opts.products` (Studio chép vào `media/` khi áp mẫu qua `/api/templates/media`, CLI `apply` cũng chép). Đoạn ≤ 15 s lấy 4 khung/giây (≤ 6 contact sheet). Đo: `clone sample/video-goc.mov --from 0:13 --to 0:25 --product chai.png --dry` ra 47 khung trên 4 sheet, prompt có đủ mục đoạn, sản phẩm, không lời; link YouTube với yt-dlp 2026.03.17 bị 403 và báo lỗi đúng. Lõi `scripts/style_segment.mjs`, test `scripts/tests/s38_stylelab_segment.test.mjs`.
 
+### **`S40`** Xuất dự án sang After Effects và Premiere, giữ layer
+
+Lập 2026-11-23 theo yêu cầu chủ repo: mang dự án Studio sang After Effects / Premiere để chỉnh tiếp mà vẫn giữ layer. Theo `C53`. Mỗi mục một PR.
+
+- [~] **`M260`** (`area/export`): gói After Effects. Xong phần mã 2026-11-23: `node scripts/export_ae.mjs <timeline.json>` → `out/<tên>_ae/` gồm `build.jsx` (ES3, chỉ ASCII), `assets/`, `manifest.json` (từng phần native / gần đúng / baked / bỏ kèm lý do, font cần cài), `captions.srt`, `README.txt`. Chữ = text layer, hình = shape layer (path từ `SHAPE.geomSVG`), `celem` và nhóm `grp` = pre-comp, ảnh / clip = footage, nhạc lặp / sfx / track giữ dB; hoạt ảnh lấy mẫu từ hàm engine thành keyframe. Cảnh không dịch được dựng riêng bằng engine ra ProRes 4444 có alpha (thiếu encoder → PNG). Đo: `qa-main-1122` (72 cảnh) ra 32 comp, 57 phần native, 3 gần đúng, 15 baked (icon, re_map, title_card…), 1 bỏ (bám mặt), 1822 keyframe, 113 s trên máy; `sample/clip-mau` ra clip + 34 phụ đề + nhạc. Còn thiếu: chưa mở thử trên After Effects thật (test chạy `build.jsx` trong `vm` với AE giả). Lõi `scripts/export_ae_map.mjs`, `scripts/export_ae_jsx.mjs`, test `scripts/tests/export_ae.test.mjs`, spec `references/export-ae.md`.
+- [ ] **`M261`** (`area/export`): XML Premiere (FCP7 `xmeml`): track video / audio, clip, cắt, motion, độ mờ, âm lượng; overlay là video alpha baked trên track riêng; SRT; chung `assets/` với `M260`.
+- [ ] **`M262`** (`area/export`): nút trong hộp Xuất + loại job trong `scripts/queue.mjs` cho `M260` / `M261`.
+
 ## 4. Bị chặn: cần quyết định
 
 - [x] **`C01`** (`area/docs`): **giấy phép của AI Video Factory.** Repo không có LICENSE nên mặc định giữ mọi quyền. Một dòng trong `looks.py` gợi ý cùng tác giả với Studio nhưng không nói Factory là MIT. Cần: xác nhận bạn là tác giả hoặc đã được phép, hoặc xin phép tác giả. Ảnh hưởng tới `C02` và mọi mã chuyển từ Factory (hiện là `scripts/ad_gates.py`). Chốt 2026-11-13: chủ repo cho dùng mã Factory, không hạn chế.
@@ -517,6 +525,7 @@ Lập 2026-11-23 theo yêu cầu chủ repo: lấy đoạn 0:13–0:25 một cli
 - [x] **`C49`** (`area/infra`): **tên kiểu phụ đề (`S35`).** Chốt 2026-11-23: đặt tên theo dáng chữ, chia 5 nhóm, không hiện id gói; kiểu của gói đang dùng lên đầu.
 - [x] **`C50`** (`area/infra`): **nhóm element trên timeline (`S36`).** Chốt 2026-11-23: nhóm thu thành một khối là mặc định; mở nhóm trên timeline cũng là vào trong nhóm để sửa từng phần; kéo mép khối nhóm co giãn tuyến tính cả nhóm; cắt nhóm tạo nhóm mới cho nửa sau; lọc theo loại chỉ ẩn hàng trên timeline, không ẩn trên preview.
 - [x] **`C51`** (`area/infra`): **Claude copy element (`S37`).** Chốt 2026-11-23: chủ repo duyệt cả 6 đề xuất (màu theo ảnh mặc định, prompt chép sát, vòng tự sửa, rã celem thành nhóm element, lớp ảnh giữ chỗ, 20 lớp) sau bảng đo trước.
+- [x] **`C53`** (`area/export`): **xuất sang Adobe (`S40`).** Chốt 2026-11-23: không ghi `.aep` / `.prproj` (định dạng đóng); After Effects nhận gói `build.jsx` dựng layer thật + ProRes 4444 alpha cho phần không dịch được; Premiere nhận XML FCP7. Số `C52`, `M256`–`M259` để cho `S39`.
 
 ## 5. Ưu tiên tiếp theo
 
