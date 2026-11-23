@@ -1744,7 +1744,7 @@ async function api(path, body) {
 let saveQ = Promise.resolve(true);
 function saveNow(force, quiet) { const p = saveQ.then(() => saveOnce(force, quiet), () => saveOnce(force, quiet)); saveQ = p.catch(() => false); return p; }
 async function saveOnce(force, quiet) {
-  if (readOnly) { projectBusy(); return false; } // dự án đang mở ở tab khác (S18 M131)
+  if (readOnly) { if (!quiet) toast('Đang chỉ xem (dự án mở ở tab khác): bấm “Dùng ở tab này” để sửa và lưu'); return false; } // S18 M131, S41 M265
   if (newBusy) return false; // đang tạo video mới: dự án cũ đã đóng phía server (S17 M126)
   if (window.Studio?.jobs?.locked()) { if (!quiet) toast('Đang chạy ' + Studio.jobs.running() + ': lưu sau khi xong'); return false; } // S26 M185: việc nền sắp ghi lại timeline.json
   // dir: server từ chối khi đã sang dự án khác (S17 M126). base: mốc lưu lần cuối mà trang này biết (S18 M131: cùng dự án ở hai cửa sổ)
@@ -2116,27 +2116,54 @@ window.addEventListener('pagehide', saveTabUI);
 // tiếp). Khoá Web Locks theo mã dự án, giữ suốt đời trang; tab đóng, tải lại hay treo thì trình duyệt tự nhả nên không kẹt khoá.
 // Thử lại vài lần ~2 s: tải lại / "Tải bản mới nhất" có khi trang mới chạy trước khi trang cũ kịp nhả. Hai trình duyệt khác nhau
 // không chung khoá: chốt chặn còn lại là xung đột khi lưu (base, M131). Trình duyệt không có Web Locks thì cho mở như cũ.
+// S41 M265: tab sau không còn bị hộp chặn: vẫn mở dự án ở chế độ chỉ xem (không lưu) với thanh "Đang mở ở tab khác, chỉ xem" +
+// "Dùng ở tab này" (giành khoá bằng steal của Web Locks; tab kia mất khoá thì lưu nốt rồi tự chuyển sang chỉ xem). Nút nhà luôn dùng được.
 let readOnly = false;
+const lockName = id => 'avs-project:' + id;
 async function holdProject(id) {
   if (!navigator.locks || !id) return true;
-  const once = () => new Promise(ok => navigator.locks.request('avs-project:' + id, { ifAvailable: true }, lock => { ok(!!lock); return lock ? new Promise(() => {}) : null; }).catch(() => ok(true)));
+  const once = () => new Promise(ok => {
+    let held = false;
+    navigator.locks.request(lockName(id), { ifAvailable: true }, lock => { held = !!lock; ok(held); return lock ? new Promise(() => {}) : null; })
+      .catch(e => { if (held && e?.name === 'AbortError') lostProject(); else ok(true); }); // bị tab khác giành ("Dùng ở tab này")
+  });
   for (let i = 0; i < 8; i++) { if (await once()) return true; await new Promise(r => setTimeout(r, 250)); }
   return false;
 }
+async function lostProject() {
+  if (readOnly) return;
+  if (dirty) await saveNow(false, true).catch(() => false); // tab kia đợi một chút rồi mới tải lại: kịp ghi bản đang sửa
+  projectBusy();
+}
+async function takeOver(btn) {
+  const id = META?.pid || META?.dir; if (!navigator.locks || !id) return location.reload();
+  btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> Đang chuyển…';
+  await new Promise(ok => navigator.locks.request(lockName(id), { steal: true }, () => { ok(); return new Promise(() => {}); }).catch(() => ok()));
+  setTimeout(() => location.reload(), 900); // tải lại thì khoá nhả rồi trang mới giữ lại; 900 ms cho tab kia lưu nốt
+}
 function projectBusy() {
   readOnly = true; document.body.classList.add('proj-busy');
-  modal(`<h3><i class="ti ti-lock"></i> Dự án đang mở ở tab khác</h3>
-    <p><b>${esc(META.name || '')}</b> đang được sửa ở một tab hoặc cửa sổ khác của trình duyệt. Mỗi dự án chỉ sửa ở một chỗ để hai bên không ghi đè nhau.</p>
-    <p class="muted">Muốn làm thêm một bản khác từ cùng video nguồn: tạo dự án mới (bản sao, cùng Kho / thương hiệu, sửa độc lập). Hoặc quay lại tab kia, đóng nó rồi bấm Thử lại.</p>
-    <div class="actions"><button id="pb-dup" class="primary"><i class="ti ti-copy-plus"></i> Tạo dự án mới từ video này</button><button id="pb-retry">Thử lại</button><button id="pb-home">Mở dự án khác</button></div>`);
-  $('#pb-dup').onclick = async e => {
-    e.target.disabled = true; e.target.textContent = 'Đang tạo…';
+  if (!document.getElementById('ro-css')) {
+    const st = document.createElement('style'); st.id = 'ro-css';
+    st.textContent = `#ro-bar { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: var(--space-2); max-width: calc(100vw - 32px);
+      padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border-radius: var(--radius-control); background: rgb(var(--color-warning)); color: rgb(var(--color-warning-fg)); font-size: var(--text-xs); box-shadow: var(--shadow-overlay); }
+    #ro-bar b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #ro-bar button { height: 28px; font-size: var(--text-xs); flex: none; }
+    #ro-bar .ghost { color: inherit; border-color: transparent; }`;
+    document.head.appendChild(st);
+  }
+  document.getElementById('ro-bar')?.remove();
+  const bar = document.createElement('div'); bar.id = 'ro-bar'; bar.setAttribute('role', 'status');
+  bar.innerHTML = `<i class="ti ti-lock"></i><b title="${esc(META?.name || '')}">Đang mở ở tab khác, chỉ xem</b>
+    <button class="primary" id="ro-take" title="Sửa ở tab này; tab kia chuyển sang chỉ xem"><i class="ti ti-pencil"></i> Dùng ở tab này</button>
+    <button class="ghost" id="ro-dup" title="Bản sao cùng video nguồn, cùng Kho / thương hiệu, sửa độc lập"><i class="ti ti-copy-plus"></i> Tạo bản sao</button>`;
+  document.body.appendChild(bar);
+  $('#ro-take').onclick = e => takeOver(e.currentTarget);
+  $('#ro-dup').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true;
     const r = await api('/api/project/duplicate', {}).catch(err => ({ error: err.message }));
     if (r.ok && r.id && window.avsProject) return location.replace(window.avsProject.url(r.id));
-    e.target.disabled = false; e.target.textContent = 'Tạo dự án mới từ video này'; toast(r.error || 'Chưa tạo được dự án mới');
+    b.disabled = false; toast(r.error || 'Chưa tạo được dự án mới');
   };
-  $('#pb-retry').onclick = () => location.reload();
-  $('#pb-home').onclick = () => { if (!Studio.openHome) return toast('Trang chủ chưa sẵn sàng'); closeModal(); Studio.openHome(); }; // trang chủ che trình chỉnh sửa; mở dự án nào thì trang tải lại
 }
 async function boot() {
   renderRail();
@@ -2149,7 +2176,7 @@ async function boot() {
   const p = await r.json();
   TL = p.timeline; CAP = p.captions; META = p.meta;
   if (META.pid) window.avsProject?.set(META.pid); // S18 M129: mã tab lên thanh địa chỉ, các request sau mang X-AVS-Project
-  if (!await holdProject(META.pid || META.dir)) return projectBusy(); // S18 M131: một dự án chỉ sửa ở một tab
+  if (!await holdProject(META.pid || META.dir)) projectBusy(); // S18 M131: một dự án chỉ sửa ở một tab; S41 M265: vẫn mở để xem
   TL.scenes = TL.scenes || [];
   if ((TL.width || 1080) > (TL.height || 1920)) { DW = 1280; DH = 720; SAFE = { x: 60, y: 40, w: 1160, h: 620 }; document.body.classList.add('landscape'); }
   migrateClips();

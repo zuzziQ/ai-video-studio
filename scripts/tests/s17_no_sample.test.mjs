@@ -100,5 +100,5 @@ test('launcher không đối số không mở clip-mau; trình cài không tạo
 test('trang chủ: nút "Xem thử dự án mẫu", nhắc bước Chuẩn bị khi chưa có thương hiệu', () => {
   const js = read('studio/features/02_onboarding.js');
   assert.match(js, /data-h="sample"/); assert.match(js, /\/api\/onboarding\/sample/);
-  assert.match(js, /data-h="prep"/); assert.match(js, /const nb = await brandCount\(\);\s*if \(nb !== 0\) return;/); // S26 M188
+  assert.match(js, /data-h="prep"/); assert.match(js, /nb === 0 \? `<div class="prep">/); // S26 M188; S41 M265: dải nhắc, không tự mở hộp
 });

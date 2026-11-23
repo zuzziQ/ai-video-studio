@@ -202,11 +202,17 @@ test('server: /api/project/duplicate chép dự án của tab sang "<tên> (2)" 
   const r2 = await api('/api/project/duplicate', {}, id); assert.equal(r2.json.name, 'Clip A (3)');
 });
 
-test('trình duyệt: dự án giữ khoá Web Locks suốt đời trang; tab thứ hai bị chặn, chỉ xem, có nút tạo dự án mới', () => {
+test('trình duyệt: dự án giữ khoá Web Locks suốt đời trang; tab thứ hai chỉ xem (thanh, không hộp chặn), giành lại được, có nút tạo bản sao', () => {
   const js = readSrc(path.join(SKILL, 'studio/studio.js'));
-  assert.match(js, /if \(!await holdProject\(META\.pid \|\| META\.dir\)\) return projectBusy\(\);/);
-  assert.match(js, /navigator\.locks\.request\('avs-project:' \+ id, \{ ifAvailable: true \}/);
-  assert.match(js, /if \(readOnly\) \{ projectBusy\(\); return false; \}/, 'trang bị chặn không lưu được');
+  // S41 M265: không return: tab sau vẫn dựng trình chỉnh sửa để xem, nút nhà dùng được
+  assert.match(js, /if \(!await holdProject\(META\.pid \|\| META\.dir\)\) projectBusy\(\);/);
+  assert.match(js, /navigator\.locks\.request\(lockName\(id\), \{ ifAvailable: true \}/);
+  assert.match(js, /navigator\.locks\.request\(lockName\(id\), \{ steal: true \}/, '"Dùng ở tab này" giành khoá');
+  assert.match(js, /if \(held && e\?\.name === 'AbortError'\) lostProject\(\)/, 'tab bị giành khoá chuyển sang chỉ xem');
+  assert.match(js, /if \(readOnly\) \{ if \(!quiet\) toast\('[^']*'\); return false; \}/, 'trang chỉ xem không lưu được');
+  const busy = js.slice(js.indexOf('function projectBusy()'), js.indexOf('async function boot()'));
+  assert.match(busy, /Đang mở ở tab khác, chỉ xem/); assert.match(busy, /Dùng ở tab này/);
+  assert.doesNotMatch(busy, /modal\(/, 'không còn hộp chặn cả trang');
   assert.match(js, /api\('\/api\/project\/duplicate'/);
 });
 

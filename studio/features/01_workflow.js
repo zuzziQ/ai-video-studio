@@ -191,10 +191,12 @@
   for (const el of [...top.children]) if (el.matches('button.ghost:not(#export):not(#save)')) placeTop(el, {});
 
   const CK = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K';
+  const LV_DIFF = `Cơ bản: ít công cụ, Claude dựng giúp (công cụ khác mở bằng ${CK}). Chuyên nghiệp: đủ công cụ chỉnh từng element. Đổi lúc nào cũng được.`;
   const LV_TIP = { basic: `Cơ bản: Claude lái, ít công cụ. Công cụ khác vẫn mở bằng ${CK}`, pro: 'Chuyên nghiệp: đủ công cụ từng element' };
   function renderLv() {
     for (const seg of document.querySelectorAll('[data-wf="lv"]'))
-      seg.innerHTML = [['basic', 'Cơ bản', 'ti-user'], ['pro', 'Chuyên nghiệp', 'ti-user-star']].map(([k, l, ic]) => `<button data-lv="${k}" class="${level === k ? 'on' : ''}" aria-pressed="${level === k}" title="${esc(LV_TIP[k])}" aria-label="${l}"><i class="ti ${ic}"></i><span>${l}</span></button>`).join('');
+      seg.innerHTML = [['basic', 'Cơ bản', 'ti-user'], ['pro', 'Chuyên nghiệp', 'ti-user-star']].map(([k, l, ic]) => `<button data-lv="${k}" class="${level === k ? 'on' : ''}" aria-pressed="${level === k}" title="${esc(LV_TIP[k])}" aria-label="${l}"><i class="ti ${ic}"></i><span>${l}</span></button>`).join('')
+        + (S.tip ? S.tip(LV_DIFF, 'Cơ bản khác Chuyên nghiệp thế nào') : ''); // S41 M265: một câu nói khác biệt, ngay tại công tắc
   }
   // Công tắc nằm trên thanh đầu từ S22 M151: vẽ ngay khi mở Studio. Trước đây chỉ vẽ trong setLevel / openMore, nên máy đã lưu
   // avs.uiLevel (không gọi setLevel lúc mở) thấy công tắc rỗng 10 px tới khi mở menu ⋯.

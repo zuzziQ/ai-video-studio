@@ -9,12 +9,12 @@ import { readSrc } from './_src.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = f => readSrc(path.join(ROOT, f));
 
-test('thẻ thương hiệu: Video mới gọi startNew, không mở thẳng hộp tạo dự án', () => {
+// S41 M265: trang chủ không còn thẻ thương hiệu; "Dự án mới" hỏi khổ + thương hiệu rồi mở thẳng bước Dựng (OPEN_KEY = 'build').
+// startNew (Chuẩn bị → Nguồn → Dựng) vẫn là lối của bước Chuẩn bị trong màn dựng.
+test('trang chủ: Dự án mới mở thẳng bước Dựng, không qua Chuẩn bị', () => {
   const js = read('studio/features/02_onboarding.js');
-  const line = js.split('\n').find(l => l.includes("a === 'bvid'"));
-  assert.ok(line, 'có nhánh bvid');
-  assert.ok(line.indexOf('Studio.workflow.startNew(b.dataset.bid)') > -1);
-  assert.ok(line.indexOf('startNew') < line.indexOf('Studio.newProject('), 'startNew trước, newProject chỉ là dự phòng');
+  assert.doesNotMatch(js, /a === 'bvid'/);
+  assert.match(js, /sessionStorage\.setItem\(Studio\.workflow\?\.OPEN_KEY \|\| 'avs-open-step', 'build'\)/);
 });
 
 test('startNew mở bước Chuẩn bị; Nguồn có thẻ Chọn video cho video mới; rời sang Dựng thì thôi', () => {
