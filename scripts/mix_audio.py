@@ -8,6 +8,7 @@ timeline.audio = {
   "mix": "work/mix.wav",
   "duck": true | {"on": true, "amount_db": -10, "attack": 60, "release": 400},
   "clean": {"preset": "vua"},                       # voice enhance (scripts/voice_clean.py), cached in .studio/
+  "match": false | {"lufs": -16, "eq": true, "reverb": true, "xfade": 0.04},   # S41 M278 (scripts/voice_match.py), on by default
   "tracks": [{"id": "t1", "name": "Ambience", "gain": 0, "mute": false, "solo": false, "duck": false,
               "items": [{"file": "media/rain.mp3", "t0": 2, "in": 0, "out": 8, "gain": -12, "fade_in": .5, "fade_out": 1,
                          "eq": {"low": 0, "mid": 0, "high": 0}}]}]
@@ -48,9 +49,13 @@ def find(d, stem):
 # (in/out, speed via atempo, volume, mute; stills and silent clips become silence) and concatenating.
 # S29 M207: speed curve / reverse / freeze (hold) via speed_curve.clip_graph (same maths as engine/speed.js).
 # S29 M209: clip.kf volume keys -> volume envelope after the clip's chain (kf_env.py, same maths as engine/kf.js).
+SEGS = []  # S41 M278: (t0, t1) on the timeline of every clip with live sound, for per-clip loudness matching
+
+
 def clips_voice(clips):
     import speed_curve
     parts, ins, fc = [], [], []
+    t = 0.0
     for c in clips:
         if c.get("hidden"):
             continue
@@ -58,6 +63,9 @@ def clips_voice(clips):
         k = len(parts)
         src = c.get("audio")
         live = src and not c.get("mute") and c.get("hold") is None and os.path.exists(P(src))
+        if live:
+            SEGS.append((t, t + d))
+        t += d
         if live:
             ins += ["-i", P(src)]
         vf = kf_env.volume_filter(c.get("kf")) if live else None  # S29 M209: âm lượng theo keyframe (giây trong clip)
@@ -128,12 +136,29 @@ if voice_src:
             print("clean voice (cache) ->", clean)
         voice_src = clean
 
+# S41 M278: voice off / dub tracks are speech: same voice chain, matched in colour / room / level to the main voice.
+LEGACY = ("highpass=f=80,afftdn=nf=-25,acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=4,"
+          "equalizer=f=3500:t=q:w=1:g=2.5,equalizer=f=250:t=q:w=1:g=-2,alimiter=limit=0.89")
+import voice_match  # noqa: E402
+VM = voice_match.settings(A)
+speech_ids = set()
+if VM:
+    speech_ids = {i for i, tr in enumerate(A.get("tracks") or []) if not tr.get("mute") and voice_match.is_speech_track(tr, P)}
+    if not speech_ids:
+        VM = None
+vm_items, main_env = {}, None
+if VM:
+    vm_items, main_env, voice_src, clean = voice_match.apply(A, VM, speech_ids, voice_src, clean, LEGACY, SEGS if tl.get("clips") else None, dur, P)
+
 # No voice (b-roll montage, music-only piece): a silent bed keeps the graph identical.
 inputs = ["-i", voice_src] if voice_src else ["-f", "lavfi", "-t", str(dur), "-i", "anullsrc=r=48000:cl=stereo"]
 n_in = 1
-graph = [("[0:a]aresample=48000,aformat=channel_layouts=stereo[voice0]" if clean else
-          "[0:a]highpass=f=80,afftdn=nf=-25,acompressor=threshold=-20dB:ratio=4:attack=5:release=80:makeup=4,"
-          "equalizer=f=3500:t=q:w=1:g=2.5,equalizer=f=250:t=q:w=1:g=-2,alimiter=limit=0.89,aresample=48000[voice0]")]
+graph = [("[0:a]aresample=48000,aformat=channel_layouts=stereo[voice0]" if clean else f"[0:a]{LEGACY},aresample=48000[voice0]")]
+if main_env:  # S41 M278: per-clip gains + fades at voice off joints
+    inputs += ["-i", main_env]
+    graph[0] = graph[0].replace("[voice0]", "[voice00]")
+    graph.append(f"[{n_in}:a]aresample=48000,pan=stereo|c0=c0|c1=c0,apad[venv];[voice00][venv]amultiply,alimiter=limit=0.89:level=0[voice0]")
+    n_in += 1
 music_labels = []
 for i, m in enumerate(A.get("music", [])):
     if m.get("hidden"):
@@ -175,15 +200,24 @@ for ti, tr in enumerate(tracks):
         if it.get("hidden") or not f or not os.path.exists(f):
             print("skip track item", it.get("file"))
             continue
+        vm = vm_items.get((ti, ii))  # S41 M278: matched speech item (processed file, level gain, xfade overlap)
+        if vm:
+            f = vm["file"]
         inputs += ["-i", f]
         idx, n_in = n_in, n_in + 1
         a, b = float(it.get("in", 0)), it.get("out")
+        pre = vm["pre"] if vm else 0
+        t0 = max(0, it.get("t0", 0)) - pre
+        a -= pre
+        if vm and b is not None:
+            b = float(b) + vm["post"]
         d = (float(b) - a) if b is not None else None
         ch = [f"atrim=start={a}" + (f":end={b}" if b is not None else ""), "asetpts=PTS-STARTPTS", "aresample=48000", "aformat=channel_layouts=stereo"]
-        if it.get("fade_in"):
-            ch.append(f"afade=t=in:d={it['fade_in']}")
-        if it.get("fade_out") and d:
-            ch.append(f"afade=t=out:st={max(0, d - it['fade_out'])}:d={it['fade_out']}")
+        fi, fo = max(it.get("fade_in") or 0, vm["fade"] if vm else 0), max(it.get("fade_out") or 0, vm["fade"] if vm else 0)
+        if fi:
+            ch.append(f"afade=t=in:d={fi}")
+        if fo and d:
+            ch.append(f"afade=t=out:st={max(0, d - fo)}:d={fo}")
         eq = it.get("eq") or {}
         if eq.get("low"):
             ch.append(f"bass=g={eq['low']}:f=120")
@@ -191,7 +225,7 @@ for ti, tr in enumerate(tracks):
             ch.append(f"equalizer=f=1000:t=q:w=1:g={eq['mid']}")
         if eq.get("high"):
             ch.append(f"treble=g={eq['high']}:f=8000")
-        ch += [f"volume={float(it.get('gain', 0)) + float(tr.get('gain', 0))}dB", f"adelay={int(max(0, it.get('t0', 0)) * 1000)}:all=1"]
+        ch += [f"volume={float(it.get('gain', 0)) + float(tr.get('gain', 0)) + (vm['gain'] if vm else 0):.2f}dB", f"adelay={int(round(t0 * 1000))}:all=1"]
         lab = f"[x{ti}_{ii}]"
         graph.append(f"[{idx}:a]{','.join(ch)}{lab}")
         (trk_duck if tr.get("duck") else trk_labels).append(lab)
