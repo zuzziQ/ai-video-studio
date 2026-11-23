@@ -6,7 +6,10 @@
 //   · ΔE76 trung bình trong vùng element · SSIM độ sáng trong vùng element · số lớp.
 // Chạy trên máy (gọi Claude thật, không chạy trong CI):
 //   node scripts/elem_bench.mjs --out <thư mục> [--only vote_now,bong_bong] [--brand-first on|off] [--specs <variants.json>]
-//   --specs: đo lại phương án đã lưu (không gọi Claude). Kết quả: <out>/results.json, <out>/summary.md, ảnh <tên>_ref.png / _v<N>.png
+//   --specs: đo lại phương án đã lưu (không gọi Claude).
+// S39: ảnh mẫu có #stage[data-times="0.15,0.35,…"] là mẫu có hoạt ảnh (CSS animation, tua bằng Web Animations API): gửi Claude các khung
+//   ở những giây đó (≤ 4 ảnh), đo SSIM từng khung (motion SSIM) và đường tiến độ hoạt ảnh 0–1,5 s (lệch tiến độ, lệch giây đứng yên).
+//   Mỗi phương án còn được rã (engine/explode/celem.js, như nút "Rã thành element") rồi dựng lại để đo SSIM / ΔE của nhóm element. Kết quả: <out>/results.json, <out>/summary.md, ảnh <tên>_ref.png / _v<N>.png
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -16,6 +19,8 @@ import * as M from './elem_make.mjs';
 import * as X from './elem_metrics.mjs';
 import { renderSpecs } from './elem_render.mjs';
 import { rmSync } from './fs_rm.mjs';
+import { createRequire } from 'node:module';
+const XP = createRequire(import.meta.url)('../engine/explode.js');
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -35,6 +40,7 @@ async function refOf(page, file) {
   await page.setViewport({ width: DW, height: DH, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(file).href, { waitUntil: 'networkidle0', timeout: 30000 }).catch(() => {});
   await page.evaluate(() => document.fonts.ready);
+  await seek(page, 99);
   const m = await page.evaluate(() => {
     const st = document.getElementById('stage').getBoundingClientRect(), el = document.querySelector('[data-elem]');
     const rel = r => ({ x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height });
@@ -46,11 +52,24 @@ async function refOf(page, file) {
   });
   const png = Buffer.from(await page.screenshot({ type: 'png' }));
   // ảnh ví dụ gửi Claude: vùng element + lề 24 px, nét gấp đôi (như ảnh chụp màn hình người dùng dán)
-  const b = m.box, pad = 24;
-  await page.setViewport({ width: DW, height: DH, deviceScaleFactor: 2 });
-  const crop = Buffer.from(await page.screenshot({ type: 'png', clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: Math.min(DW, b.w + 2 * pad), height: Math.min(DH, b.h + 2 * pad) } }));
-  return { ...m, png, crop };
+  const b = m.box, pad = 24, clip = { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: Math.min(DW, b.w + 2 * pad), height: Math.min(DH, b.h + 2 * pad) };
+  const times = await page.evaluate(() => (document.getElementById('stage').dataset.times || '').split(',').map(Number).filter(t => t >= 0));
+  const frames = [], curve = [];
+  if (times.length) { // hoạt ảnh: khung ở từng giây (ảnh đủ khung để đo, ảnh nét gấp đôi để gửi Claude) + đường tiến độ 0–1,5 s
+    for (const t of [...times, ...GRID]) {
+      await seek(page, t); const full = Buffer.from(await page.screenshot({ type: 'png' }));
+      if (frames.length < times.length) frames.push({ t, png: full }); else curve.push({ t, png: full });
+    }
+    await page.setViewport({ width: DW, height: DH, deviceScaleFactor: 2 });
+    for (const fr of frames) { await seek(page, fr.t); fr.crop = Buffer.from(await page.screenshot({ type: 'png', clip })); }
+    await seek(page, 99);
+  } else await page.setViewport({ width: DW, height: DH, deviceScaleFactor: 2 });
+  const crop = Buffer.from(await page.screenshot({ type: 'png', clip }));
+  return { ...m, png, crop, frames, curve };
 }
+// tua mọi CSS animation của trang mẫu tới giây t (dừng tại đó)
+const seek = (page, t) => page.evaluate(t => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; } }, t);
+const GRID = Array.from({ length: 31 }, (_, i) => Math.round(i * 5) / 100); // 0–1,5 s, bước 0,05 s
 
 // RGBA vùng box của một ảnh PNG (giải mã bằng canvas của trình duyệt)
 async function pixels(page, png, b) {
@@ -69,8 +88,11 @@ async function askClaude(ref, brandFirst, E) {
   const L = await import('./llm.mjs');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-bench-'));
   try {
-    const input = M.checkMakeInput({ ask: 'Dựng lại element giống ảnh ví dụ', brand: BRAND, frame: { w: 1080, h: 1920 }, brand_first: brandFirst,
-      refine: REFINE, refs: ['data:image/png;base64,' + ref.crop.toString('base64')] });
+    const fr = ref.frames || [], ask = fr.length
+      ? `Dựng lại element giống ảnh ví dụ, cả hoạt ảnh vào: ảnh 1–${fr.length} là khung hình lúc ${fr.map(x => String(x.t).replace('.', ',')).join(' / ')} giây sau khi element bắt đầu hiện`
+      : 'Dựng lại element giống ảnh ví dụ';
+    const input = M.checkMakeInput({ ask, brand: BRAND, frame: { w: 1080, h: 1920 }, brand_first: brandFirst,
+      refine: REFINE, refs: (fr.length ? fr.map(x => x.crop) : [ref.crop]).map(b => 'data:image/png;base64,' + b.toString('base64')) });
     input.files = M.writeRefs(dir, input.refs);
     const t0 = Date.now();
     const opts = { shape: 'object', retries: 1, model: 'sonnet', task: 'vision', cwd: dir, args: ['--allowedTools', 'Read'], timeout: 240000, validate: v => M.normMake(v, input) };
@@ -80,14 +102,29 @@ async function askClaude(ref, brandFirst, E) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
+const BG_SCENE = { type: 'celem', t0: 0, t1: 6, card: { x: 0, y: 0, w: DW, h: DH }, spec: { v: 1, name: 'nền', w: DW, h: DH, in: 'none', layers: [{ k: 'rect', x: 0, y: 0, w: DW, h: DH, fill: BG }] } };
+const tlOf = scenes => ({ width: 1080, height: 1920, duration: 6, fps: 30, caption_style: 'none', brand: { ...BRAND, logo: LOGO }, scenes: [BG_SCENE, ...scenes] });
+const sceneOf = (ref, v) => ({ type: 'celem', t0: 0, t1: 6, card: { x: ref.box.x, y: ref.box.y, w: ref.box.w, h: ref.box.h }, spec: v.spec, text: v.text || '' });
+// giây chụp "đã đứng yên": sau mọi hoạt ảnh vào của spec (và ≥ 1,5 s cho element đã rã: hoạt ảnh vào của từng element)
+const restT = v => Math.min(5, Math.max(1.5, M.CELEM.settle(v.spec) + 0.3));
+// rã như nút "Rã thành element" (engine/explode.js → explode/celem.js), trả { scenes, missing, ok }
+export function explodeOf(ref, v) {
+  const r = XP.explode(sceneOf(ref, v), { W: DW, H: DH, brand: { ...BRAND, logo: LOGO }, grp: 'g1' });
+  return { ok: !!r.ok, scenes: r.elements || [], missing: r.missing || [] };
+}
+// chụp các giây ts của một timeline (cảnh đã dựng sẵn); trả [Buffer PNG]
+async function shots(E, scenes, ts) {
+  await E.page.bringToFront();
+  await engineInit(E, tlOf(scenes), []);
+  const out = [];
+  for (const t of ts) { await engineShot(E, t, null, false); out.push(Buffer.from(await E.page.screenshot({ type: 'png' }))); }
+  return out;
+}
 async function shoot(E, ref, v) {
-  const card = { x: ref.box.x, y: ref.box.y, w: ref.box.w, h: ref.box.h };
-  const tl = { width: 1080, height: 1920, duration: 6, fps: 30, caption_style: 'none', brand: { ...BRAND, logo: LOGO }, scenes: [
-    { type: 'celem', t0: 0, t1: 6, card: { x: 0, y: 0, w: DW, h: DH }, spec: { v: 1, name: 'nền', w: DW, h: DH, in: 'none', layers: [{ k: 'rect', x: 0, y: 0, w: DW, h: DH, fill: BG }] } },
-    { type: 'celem', t0: 0, t1: 6, card, spec: v.spec, text: v.text || '' }] };
+  const tl = tlOf([sceneOf(ref, v)]);
   await E.page.bringToFront();
   await engineInit(E, tl, []);
-  await engineShot(E, Math.min(5, M.CELEM.settle(v.spec) + 0.3), null, false);
+  await engineShot(E, restT(v), null, false);
   const layers = await E.page.evaluate(kinds => {
     const stage = document.getElementById('stage'), sr = stage.getBoundingClientRect(), k = sr.width / stage.offsetWidth;
     const root = document.querySelector('[data-qs="1"] > .abs'); if (!root) return [];
@@ -122,7 +159,29 @@ async function main() {
         const s = await shoot(E, ref, v), B = await pixels(refPage, s.png, ref.box), mp = X.matchParts(ref.parts, s.layers);
         const b = ref.box, pad = 24;
         await E.page.screenshot({ path: path.join(OUT, `${id}_${tag}${i + 1}.png`), clip: { x: Math.max(0, b.x - pad), y: Math.max(0, b.y - pad), width: Math.min(DW, b.w + 2 * pad), height: Math.min(DH, b.h + 2 * pad) } });
-        rows.push({ name: v.name, layers: v.spec.layers.length, iou: r2(mp.iou), kind: r2(mp.kind), font: r2(mp.font), dE: r2(X.deltaE(A, B)), ssim: r2(X.ssim(A, B, W, H)), parts: mp.rows.map(r => ({ ...r, iou: r2(r.iou) })) });
+        const row = { name: v.name, layers: v.spec.layers.length, iou: r2(mp.iou), kind: r2(mp.kind), font: r2(mp.font), dE: r2(X.deltaE(A, B)), ssim: r2(X.ssim(A, B, W, H)), parts: mp.rows.map(r => ({ ...r, iou: r2(r.iou) })) };
+        // rã thành nhóm element rồi dựng lại: so với ảnh mẫu và với chính element trước khi rã
+        const ex = explodeOf(ref, v);
+        if (ex.ok && ex.scenes.length) {
+          const [xp] = await shots(E, ex.scenes, [restT(v)]), C = await pixels(refPage, xp, ref.box);
+          Object.assign(row, { xN: ex.scenes.length, xMiss: ex.missing, xSsim: r2(X.ssim(A, C, W, H)), xdE: r2(X.deltaE(A, C)), xSelf: r2(X.ssim(B, C, W, H)) });
+          fs.writeFileSync(path.join(OUT, `${id}_${tag}${i + 1}_ra.png`), xp);
+        } else Object.assign(row, { xN: 0, xMiss: ex.missing.length ? ex.missing : ['không rã được'] });
+        // hoạt ảnh: SSIM ở từng giây mẫu + đường tiến độ (chỉ phương án 1)
+        if (ref.frames?.length && i === 0) {
+          const mo = async scenes => {
+            const fr = await shots(E, scenes, ref.frames.map(x => x.t)), cv = await shots(E, scenes, GRID);
+            const fs1 = []; for (const [j, b] of fr.entries()) { const P = await pixels(refPage, ref.frames[j].png, ref.box), Q = await pixels(refPage, b, ref.box); fs1.push(X.ssim(P, Q, W, H)); }
+            const px = []; for (const b of cv) px.push(await pixels(refPage, b, ref.box));
+            return { mSsim: fs1.reduce((a, b) => a + b, 0) / fs1.length, px };
+          };
+          const rpx = []; for (const c of ref.curve) rpx.push(await pixels(refPage, c.png, ref.box));
+          const pr = X.progress(rpx), one = await mo([sceneOf(ref, v)]), pc = X.progress(one.px);
+          Object.assign(row, { mSsim: r2(one.mSsim), mLag: r2(X.curveGap(pr, pc)), mSettle: r2(Math.abs(X.settleAt(pr, GRID) - X.settleAt(pc, GRID))) });
+          if (ex.ok && ex.scenes.length) { const two = await mo(ex.scenes), px2 = X.progress(two.px);
+            Object.assign(row, { xmSsim: r2(two.mSsim), xmLag: r2(X.curveGap(pr, px2)), xmSettle: r2(Math.abs(X.settleAt(pr, GRID) - X.settleAt(px2, GRID))) }); }
+        }
+        rows.push(row);
       }
       return rows; };
       const rows = await measure(res.variants, 'v'), first = res.first ? await measure(res.first, 'dau') : null;
@@ -134,19 +193,20 @@ async function main() {
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify({ brandFirst: BRAND_FIRST, results }, null, 1));
   // bảng: phương án 1 và phương án tốt nhất (theo SSIM) của mỗi ảnh mẫu, kèm trung bình
   const pick = (vs, best) => (best ? [...vs].sort((a, b) => b.ssim - a.ssim)[0] : vs[0]);
-  const lines = ['| Ảnh mẫu | Phần | PA | IoU phần | Đúng loại | Kiểu chữ | ΔE ↓ | SSIM | Lớp | Giây |', '|---|---|---|---|---|---|---|---|---|---|'];
+  const lines = ['| Ảnh mẫu | Phần | PA | IoU phần | Đúng loại | Kiểu chữ | ΔE ↓ | SSIM | Rã: SSIM | Rã: ΔE ↓ | Rã: mất | Motion SSIM | Lệch tiến độ ↓ | Lệch giây ↓ | Lớp | Giây |', '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|'];
+  const mv = v => (v.mSsim == null ? '– | – | –' : `${v.mSsim} | ${v.mLag} | ${v.mSettle}`);
   const agg = { 1: [], best: [] };
   for (const [id, r] of Object.entries(results)) {
     if (r.error) { lines.push(`| ${id} | lỗi: ${r.error.slice(0, 60)} |`); continue; }
     for (const best of [false, true]) {
       const v = pick(r.variants, best); agg[best ? 'best' : 1].push(v);
-      lines.push(`| ${r.name} | ${r.parts} | ${best ? 'tốt nhất' : '1'} | ${v.iou} | ${v.kind} | ${v.font ?? '–'} | ${v.dE} | ${v.ssim} | ${v.layers} | ${Math.round(r.ms / 1000)} |`);
+      lines.push(`| ${r.name} | ${r.parts} | ${best ? 'tốt nhất' : '1'} | ${v.iou} | ${v.kind} | ${v.font ?? '–'} | ${v.dE} | ${v.ssim} | ${v.xSsim ?? '–'} | ${v.xdE ?? '–'} | ${(v.xMiss || []).join('; ') || '0'} | ${mv(v)} | ${v.layers} | ${Math.round(r.ms / 1000)} |`);
     }
   }
   const avg = (a, k) => r2(a.filter(v => v[k] != null).reduce((s, v) => s + v[k], 0) / Math.max(1, a.filter(v => v[k] != null).length));
   const f1 = Object.values(results).filter(r => r.first).map(r => r.first[0]);
-  if (f1.length) lines.push(`| *Lượt đầu (trước tự sửa)* | | 1 | ${avg(f1, 'iou')} | ${avg(f1, 'kind')} | ${avg(f1, 'font')} | ${avg(f1, 'dE')} | ${avg(f1, 'ssim')} | | |`);
-  for (const k of [1, 'best']) lines.push(`| **Trung bình** | | ${k === 1 ? '1' : 'tốt nhất'} | ${avg(agg[k], 'iou')} | ${avg(agg[k], 'kind')} | ${avg(agg[k], 'font')} | ${avg(agg[k], 'dE')} | ${avg(agg[k], 'ssim')} | | |`);
+  if (f1.length) lines.push(`| *Lượt đầu (trước tự sửa)* | | 1 | ${avg(f1, 'iou')} | ${avg(f1, 'kind')} | ${avg(f1, 'font')} | ${avg(f1, 'dE')} | ${avg(f1, 'ssim')} | ${avg(f1, 'xSsim')} | ${avg(f1, 'xdE')} | | | | | | |`);
+  for (const k of [1, 'best']) lines.push(`| **Trung bình** | | ${k === 1 ? '1' : 'tốt nhất'} | ${avg(agg[k], 'iou')} | ${avg(agg[k], 'kind')} | ${avg(agg[k], 'font')} | ${avg(agg[k], 'dE')} | ${avg(agg[k], 'ssim')} | ${avg(agg[k], 'xSsim')} | ${avg(agg[k], 'xdE')} | | ${avg(agg[k], 'mSsim')} | ${avg(agg[k], 'mLag')} | ${avg(agg[k], 'mSettle')} | | |`);
   fs.writeFileSync(path.join(OUT, 'summary.md'), lines.join('\n') + '\n');
   console.log(lines.join('\n'));
 }

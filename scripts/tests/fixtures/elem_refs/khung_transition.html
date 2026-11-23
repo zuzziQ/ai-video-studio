@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=DM+Serif+Display&display=block" rel="stylesheet">
+<style>html,body{margin:0}#stage{position:relative;width:720px;height:1280px;overflow:hidden;background:linear-gradient(160deg,#3b4a5a,#8a6f5a)}[data-elem]{position:absolute}[data-elem] *{position:absolute;box-sizing:border-box;margin:0}.t{display:flex;align-items:center;white-space:nowrap}</style>
+<style>@keyframes wp{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes pp{0%{opacity:0;transform:scale(.6)}70%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+.w{animation:wp .5s ease-in-out both}.p{animation:pp .4s .45s ease-out both}</style>
+<div id="stage" data-times="0.2,0.45,0.7,1.2">
+<!-- Khung: viền trắng 3 px trên nền tối mờ lộ dần từ trái sang (wipe 0,5 s), góc khung vàng, tiêu đề serif bật vào (pop, trễ 0,45 s) -->
+<div data-elem data-name="Khung tiêu đề" style="left:80px;top:420px;width:560px;height:360px">
+ <div data-part="rect" class="w" style="left:0;top:0;width:560px;height:360px;border:3px solid #FFFFFF;background:rgba(0,0,0,.25)"></div>
+ <svg data-part="bracket" class="w" viewBox="0 0 560 360" style="left:0;top:0;width:560px;height:360px" fill="none" stroke="#FFC83D" stroke-width="8"><path d="M4 60V4H60M500 4H556V60M556 300V356H500M60 356H4V300"/></svg>
+ <div data-part="text" data-font="serif" class="t p" style="left:0;top:0;width:560px;height:360px;justify-content:center;font:700 64px/1 'Playfair Display',serif;color:#FFFFFF">Chương 2</div>
+</div></div>

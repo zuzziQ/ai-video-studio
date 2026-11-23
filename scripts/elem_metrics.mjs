@@ -62,3 +62,20 @@ export function matchParts(parts, layers) {
   const fonts = rows.filter(r => r.font != null);
   return { iou: mean(rows.map(r => r.iou)), kind: mean(rows.map(r => (r.kindOk ? 1 : 0))), font: fonts.length ? mean(fonts.map(r => (r.font ? 1 : 0))) : null, rows };
 }
+
+// S39: hoạt ảnh. frames = [RGBA vùng element] theo lưới giây (khung cuối = đã đứng yên).
+// progress → tiến độ 0–1 mỗi khung: 1 − ΔE(khung, khung cuối) / ΔE(khung đầu, khung cuối); không có chuyển động thì toàn 1.
+export function progress(frames) {
+  if (!frames.length) return [];
+  const last = frames[frames.length - 1], d = frames.map(f => deltaE(f, last)), d0 = d[0];
+  if (d0 < 1) return d.map(() => 1);
+  return d.map(v => Math.min(1, Math.max(0, 1 - v / d0)));
+}
+// lệch tiến độ trung bình giữa hai đường (cùng lưới giây)
+export const curveGap = (a, b) => { const n = Math.min(a.length, b.length); let s = 0; for (let i = 0; i < n; i++) s += Math.abs(a[i] - b[i]); return n ? s / n : 0; };
+// giây đầu tiên tiến độ đạt ≥ 0,95 và giữ tới cuối (element "đứng yên")
+export function settleAt(p, grid) {
+  let k = p.length - 1;
+  while (k > 0 && p[k - 1] >= 0.95) k--;
+  return grid[k] ?? 0;
+}

@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&family=DM+Serif+Display&display=block" rel="stylesheet">
+<style>html,body{margin:0}#stage{position:relative;width:720px;height:1280px;overflow:hidden;background:linear-gradient(160deg,#3b4a5a,#8a6f5a)}[data-elem]{position:absolute}[data-elem] *{position:absolute;box-sizing:border-box;margin:0}.t{display:flex;align-items:center;white-space:nowrap}</style>
+<style>@keyframes slr{from{transform:translateX(-120%)}to{transform:none}}@keyframes fd{from{opacity:0}to{opacity:1}}@keyframes su{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.a1{animation:slr .4s cubic-bezier(.2,.8,.2,1) both}.a2{animation:fd .3s .25s ease-out both}.a3{animation:su .35s .4s ease-out both}</style>
+<div id="stage" data-times="0.15,0.35,0.6,1.2">
+<!-- Lower third: thanh màu trượt vào từ trái (0–0,4 s), tên hiện mờ dần (trễ 0,25 s), chức danh trượt lên (trễ 0,4 s) -->
+<div data-elem data-name="Lower third" style="left:40px;top:960px;width:560px;height:150px">
+ <div data-part="rect" class="a1" style="left:0;top:0;width:12px;height:150px;background:#FFB400"></div>
+ <div data-part="rect" class="a1" style="left:12px;top:0;width:548px;height:92px;background:#10182B"></div>
+ <div data-part="text" data-font="sans" class="t a2" style="left:40px;top:0;height:92px;font:800 44px/1 'Be Vietnam Pro',sans-serif;color:#FFFFFF">Nguyễn Minh Anh</div>
+ <div data-part="rect" class="a3" style="left:12px;top:92px;width:340px;height:58px;background:#FFB400"></div>
+ <div data-part="text" data-font="sans" class="t a3" style="left:40px;top:92px;height:58px;font:700 28px/1 'Be Vietnam Pro',sans-serif;color:#10182B">Giám đốc sản phẩm</div>
+</div></div>
