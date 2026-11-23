@@ -27,3 +27,56 @@ Giao diện: `studio/features/86_wipe.js`, mục **Xoá chữ / logo** đầu ph
 Đo (chuỗi giả 1080x1920, hộp trắng 200x80 trên `testsrc2`): PSNR vùng logo so với bản sạch tăng từ 8,6 lên 28,6 dB với `delogo`; `blur` 9,3 dB (che, không xoá); 118 khung nướng ~0,4 s bằng ffmpeg, cả job ~1,3 s.
 
 Giới hạn: `delogo` chỉ hợp với vùng nhỏ trên nền đơn giản. Phụ đề chạy theo thời gian, nhiều dòng hay nền động cần tầng phát hiện và tô nền của `M272` (videowipe, engine ngoài).
+
+## Engine ngoài videowipe (`M272`, người dùng tự cài)
+
+Theo `C54`: videowipe (`KKenny0/videowipe`, GPL-3.0) là engine **tuỳ chọn, ngoài app**. Studio không chép mã, model hay prompt của nó, không đưa vào trình cài, không tự cài; chỉ gọi CLI bằng một tiến trình riêng (`execFile`, không qua shell) và đọc file JSON / MP4 nó ghi ra. Không có chế độ hàng loạt hay tự lái, mỗi lần chạy do người dùng bấm trên một clip.
+
+### Cài (ngoài app)
+
+```
+python -m venv %USERPROFILE%\videowipe-env
+%USERPROFILE%\videowipe-env\Scripts\activate
+git clone https://github.com/KKenny0/videowipe.git
+cd videowipe
+pip install -e ".[onnx]"
+```
+
+Bản 0.11.1 chưa lên PyPI nên cài từ mã nguồn. Rồi dán đường dẫn `videowipe.exe` vào mục (khoá `wipe.cmd` trong `~/.ai-video-studio/config.json`); không lưu thì Studio tìm `videowipe` trong PATH. Route chỉ nhận đường dẫn tuyệt đối tới file chạy được (`.exe`/`.com` trên Windows), không kèm tham số, và chỉ lưu khi lệnh trả lời như videowipe (CLI 0.11.1 không có `--version`, probe rơi về `--help`).
+
+### Định dạng `wipe_plan.json` đã đối chiếu (videowipe 0.11.1, `schema_version` 1–3)
+
+```json
+{ "kind": "wipe_plan", "schema_version": 3,
+  "source": { "basename": "src.mp4", "sha256": "…", "width": 674, "height": 1198, "fps": 30, "frame_count": 872 },
+  "tracks": [ { "id": "sub-1", "type": "subtitle", "label": "…", "action": "remove",
+                "bbox": [67, 958, 606, 1077], "segments": [[0, 872]], "mask_key": "…", "confidence": 0.93 } ] }
+```
+
+| Trường | Đọc thế nào (`scripts/wipe_plan.mjs`) |
+|---|---|
+| `type` | `subtitle` / `watermark` + `logo` → Logo / `timestamp` / khác → Chữ khác |
+| `action` | `remove` / `keep` / `protect` (protect hiện là Giữ; người dùng vẫn chọn Xoá được, giữ Giữ thì ghi lại là `protect`). Track không có trong lựa chọn là Giữ |
+| `bbox` | điểm ảnh `[x1, y1, x2, y2]` gồm cả mép → `box` % khung |
+| `segments` | `[[khung đầu, khung cuối)]` của MP4 đoạn clip → `t` giây nguồn |
+
+Đọc phòng vệ: tên trường lỏng, giá trị ngoài khung bị kẹp hoặc bỏ kèm cảnh báo, tối đa 64 track. Plan không nhận ra (`kind` khác, schema lạ, thiếu `tracks` hay cỡ khung) → lỗi "Bản videowipe này chưa được hỗ trợ", không đoán. Khi ghi lại plan đã duyệt chỉ đổi `action`, giữ nguyên mọi trường khác (videowipe kiểm `sha256` nguồn).
+
+### Job `wipe` (`scripts/wipe_job.mjs`, kind `wipe` của `scripts/queue.mjs`)
+
+| Chế độ | Việc |
+|---|---|
+| `detect` | xuất đoạn in–out ra `.studio/wipe/<d>/src.mp4`, `videowipe clean src.mp4 --preview -o plan/` → `wipe_plan.json` + `.ok`; chưa tô nền |
+| `trial` | ~3 s quanh playhead: plan gắn `sha256` video nguồn nên dò lại đoạn ngắn, ghép track với lựa chọn của cả clip theo IoU vùng, rồi tô nền; phát lặp bằng trình phát của `86_wipe.js` |
+| `full` | ghi plan đã duyệt, `videowipe clean src.mp4 --plan … -o full-<a>/` → `clean.mp4` (đường dẫn lấy từ `benchmark.json.output_path`), rồi job nướng tách khung đúng số khung gốc vào `.studio/bake/<hash>/` |
+
+- `clip.bake.wipe.vw = { d, a }` (hash đoạn nguồn + hash lựa chọn) vào hash nướng; clip không có `vw` giữ hash của `M271`. `engine/bake.js` đọc `full-<a>/clean.mp4` + `tpad` + `crop` để đủ số khung. `clip.bake.wipe.auto = { d, act }` nhớ lựa chọn trong timeline để mở lại vẫn thấy thẻ.
+- Âm thanh không đụng tới (chuỗi nướng chỉ là khung hình).
+- Lỗi giữa chừng: xoá thư mục tạm, clip giữ chuỗi gốc, lỗi của videowipe không thử lại. Huỷ: runner `killTree` cả cây; job nghe SIGTERM để giết con và dọn tạm; lần chạy sau dọn nốt `*.tmp-*`.
+- Route `studio/routes/94_wipe.mjs`: `status`, `config`, `detect`, `trial`, `full`, `plan` (xem đầu file). Lần đầu chạy phải có xác nhận quyền chỉnh video (`.studio/wipe/consent.json`).
+
+Giao diện `studio/features/94_wipe.js`, chèn vào mục Xoá chữ / logo qua `S.wipeAuto(c)`: chưa cài → hướng dẫn cài + ô dán đường dẫn (Lưu / Kiểm lại); đã cài → **Tự tìm chữ** → thẻ track (ảnh khung giữa đoạn + khung vùng, loại, thời gian, độ tin) với Xoá / Giữ / **Vùng tay** (đổi thành vùng `delogo` của `M271`) → **Thử 3 giây** → **Áp cho cả clip (n)**.
+
+Test: `scripts/tests/s42_wipe_plan.test.mjs`, `scripts/tests/s42_wipe_route.test.mjs` dùng lệnh giả `scripts/tests/fixtures/fake_videowipe.mjs` (tự viết, chỉ theo hình dạng CLI / JSON ở trên; tô đen vùng Xoá bằng `drawbox`). CI không chạy videowipe.
+
+Giới hạn: Thử 3 giây dò lại đoạn ngắn nên track có thể lệch với lần dò cả clip (ghép theo IoU ≥ 0,3; track của đoạn thử không khớp track Xoá nào là Giữ). Chưa thử với videowipe thật trên máy này; hình dạng CLI / JSON lấy từ đọc mã bản 0.11.1.

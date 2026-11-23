@@ -59,6 +59,7 @@ export default ctx => async (req, res, p, u) => {
       const b = (await ctx.body(req)) || {}, cmd = typeof b.cmd === 'string' ? b.cmd.trim().replace(/^"(.*)"$/, '$1') : null;
       if (cmd === null) return J({ error: 'Thiếu cmd' }, 400);
       if (cmd === '') { saveCmd(''); return J({ ok: true, cmd: '' }); }
+      if (path.isAbsolute(cmd) && !fs.existsSync(cmd)) return J({ error: 'Không thấy file ở đường dẫn này' }, 400);
       if (!isRunnable(cmd)) return J({ error: process.platform === 'win32' ? 'Cần đường dẫn đầy đủ tới videowipe.exe (không kèm tham số)' : 'Cần đường dẫn đầy đủ tới file chạy được videowipe (không kèm tham số)' }, 400);
       const v = await probe(cmd);
       if (!v.ok) return J({ error: v.error }, 400);

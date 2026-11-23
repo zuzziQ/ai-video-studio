@@ -45,6 +45,7 @@ test('config: chỉ nhận đường dẫn tuyệt đối tới file chạy đư
     const { code, j } = await call('/api/wipe/config', { cmd });
     assert.equal(code, 400, `${cmd} → ${JSON.stringify(j)}`);
   }
+  assert.match((await call('/api/wipe/config', { cmd: path.join(HOME, 'nope.exe') })).j.error, /Không thấy file/);
   // file chạy được nhưng không phải videowipe (node --version in số bản trơn)
   const { code, j } = await call('/api/wipe/config', { cmd: process.execPath });
   assert.equal(code, 400); assert.match(j.error, /không phải videowipe/);
