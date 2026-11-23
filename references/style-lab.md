@@ -4,7 +4,19 @@ Tạo **gói style mới** (module + kiểu phụ đề + recipe), **template**,
 Claude Code CLI (`claude -p`) chạy trên máy người dùng ngay lúc bấm. Không cần API key: dùng gói Claude của người dùng.
 
 ## 1. Clone từ video
-Đưa vào video bất kỳ đã edit (TikTok / Reels / YouTube).
+Đưa vào video bất kỳ đã edit (TikTok / Reels / YouTube): file, hoặc **link** http(s) khi máy có `yt-dlp` (tuỳ chọn, không bắt
+buộc cài; thiếu thì UI báo cần cài hoặc tải tay, tải lỗi thì gợi ý `yt-dlp -U`). S38 M255:
+- **Khoảng giây** `--from/--to` (UI: ô Từ giây / Đến giây; `13`, `13.5` hoặc `0:13`; trống = cả video): ffmpeg cắt đoạn ra
+  `<work>/segment.mp4` (mã hoá lại, chính xác theo khung) rồi mới phân tích. `analysis.json` ghi `segment {from, to, dur}` và
+  `source`; nhãn thời gian, cuts, transients tính từ đầu đoạn (prompt nói rõ). Đoạn ≤ 15 s lấy **4 khung/giây** (`frame_step 0.25`,
+  tối đa 6 contact sheet) để Claude đoán chuyển động; prompt dặn suy chuyển động từ chuỗi khung.
+- **Ảnh sản phẩm** `--product a.png,b.png` (≤ 3, PNG tách nền; UI: nút Ảnh sản phẩm) → `<work>/product_N.png` (giữ nền trong suốt,
+  cạnh dài ≤ 1280). Prompt yêu cầu style dạng **slideshow sản phẩm**: module slide full-frame nhận tham số `image`
+  (`<img src="${media(s.image, t)}">`, vẫn vẽ nền + chữ khi rỗng), recipe đọc `ctx.opts.products` chia slide theo nhịp, chạy được khi
+  captions rỗng (video chỉ nhạc). Kiểm tra trong engine chạy recipe với ảnh thật. Cài: ảnh vào `examples/media/<id>_product_N.png`
+  (+ bản lưu `~/.ai-video-studio/packs/`), template có `recipe_opts.products = ["media/<id>_product_N.png"]` và dòng trong `needs`;
+  Studio chép ảnh vào `media/` của dự án khi áp mẫu (`/api/templates/media`), `style_lab.mjs apply` cũng chép.
+- Video hầu như không lời (`speech_ratio < .15`) hoặc có ảnh sản phẩm: prompt thêm mục "Video chỉ có nhạc".
 1. **Phân tích offline** `scripts/style_analyze.py <video> <thư mục>` (~10 s cho 40 s video):
    - điểm cắt cảnh (ffmpeg `select=gt(scene,0.30)`), số cắt/phút, độ dài cảnh, độ chuyển động;
    - khung hình tại mọi điểm cắt + mỗi ~1 s (`keyframes/`), **3–4 contact sheet** `sheet_N.jpg` (lưới khung có nhãn thời gian, ô đỏ CUT);
@@ -48,6 +60,7 @@ hoàn tác được), **Mở trong thư viện mẫu**, **Xoá style**. Danh sá
 **CLI** (Claude trong chat dùng được):
 ```bash
 node scripts/style_lab.mjs clone ~/Downloads/video.mp4 [--name "Tên"] [--model sonnet|opus]
+node scripts/style_lab.mjs clone "https://www.youtube.com/watch?v=…" --from 13 --to 25 --product chai.png [--dry]   # link cần yt-dlp
 node scripts/style_lab.mjs describe "Video BĐS sang trọng đen–gold…" [--orient vertical|horizontal] [--industry "BĐS"] [--colors "#0B0B0B,#C9A44C"] [--font "Playfair Display"] [--images a.jpg,b.png]
 node scripts/style_lab.mjs describe "…" --brand <id> [--voice "…"] [--no-logo] [--dry]   # cả clone; --colors/--font/--voice thắng brand kit
 node scripts/style_lab.mjs apply <id> <thư mục dự án> [--title "…"]   # áp template của style vào timeline.json (có backup .studio/history)
@@ -69,7 +82,8 @@ Tiến độ in dạng `@@ <0..1> <bước>`; kết quả ở `<work>/result.jso
 | `~/.claude/skills/video-style-<slug>/SKILL.md` | skill Claude Code: mô tả + cụm từ kích hoạt, cách dùng (`apply`, render), spec. Có dòng `avs-style-id` để Xoá biết đúng skill của mình |
 
 API server (`studio/routes/70_stylelab.mjs`): `GET /api/stylelab/check|list|analysis?w=|result?w=|file?w=&f=`,
-`POST /api/stylelab/upload?name=|analyze {path}|generate {w|desc…, brand?, colors?, font?, voice?, logo?, dry?}|delete {id}`. Một tác vụ một lúc (job `stylelab`).
+`POST /api/stylelab/upload?name=|analyze {path|url, from?, to?}|generate {w|desc…, brand?, colors?, font?, voice?, logo?, dry?, products?}|delete {id}`,
+`GET /api/stylelab/ytdlp` (có yt-dlp không). Một tác vụ một lúc (job `stylelab`).
 
 ## 5. Giới hạn (nói thật)
 - Claude tái tạo **phong cách** từ ~40–48 khung hình tĩnh + số liệu đo, không xem chuyển động thật: hiệu ứng động, kiểu chuyển

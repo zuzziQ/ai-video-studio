@@ -3,9 +3,9 @@
 usage: python -I scripts/style_analyze.py <video> <out_dir> [--model large-v3-turbo] [--lang vi|auto] [--no-transcribe] [--sheets 4]
 Writes into <out_dir>:
   analysis.json          duration/aspect, cuts + cut rate, motion, palette, text zones, transcript, speech ratio, audio (music/BPM/transients)
-  sheet_1..4.jpg         contact sheets (grid of frames with timestamps, CUT marks)  → shown to Claude
+  sheet_1..4.jpg         (≤ 6 for a clip ≤ 15 s) contact sheets (grid of frames with timestamps, CUT marks)  → shown to Claude
   text_zones.jpg         crops of the detected caption / title bands from frames across the video
-  keyframes/*.jpg        frames at every cut + every ~1 s (270 px wide)
+  keyframes/*.jpg        frames at every cut + every ~1 s, every 0.25 s when the clip is ≤ 15 s (270 px wide)
   words.json             word timings (scripts/transcribe.py)
 Progress lines "@@ <0..1> <step>" on stdout (read by scripts/style_lab.mjs / studio route).
 Everything is heuristic (numpy only): text zones = rows dense in sharp horizontal edges, music = background level in speech gaps
@@ -30,6 +30,10 @@ SRC, OUT = os.path.abspath(pos[0]), os.path.abspath(pos[1])
 os.makedirs(os.path.join(OUT, "keyframes"), exist_ok=True)
 say = lambda p, s: print(f"@@ {p:.2f} {s}", flush=True)
 r2 = lambda v: round(float(v), 2)
+
+
+def frame_step(dur):
+    return 0.25 if dur <= 15 else 1.0 if dur <= 120 else dur / 120
 
 
 def probe(f):
@@ -64,10 +68,10 @@ shots = np.diff([0, *cuts, DUR])
 diff = np.abs(np.diff(F.astype(np.int16), axis=0)).mean(axis=(1, 2, 3)) if len(F) > 1 else np.zeros(1)
 motion = float(np.median(diff))
 
-# ---------- keyframes (270 px) at every cut + every ~1 s ----------
+# ---------- keyframes (270 px) at every cut + every ~1 s (S38 M255: đoạn ≤ 15 s → 4 khung/giây để Claude đoán chuyển động) ----------
 say(.2, "Lưu khung hình chính")
 KW = 270 if VERT else 480
-step = 1.0 if DUR <= 120 else DUR / 120
+step = frame_step(DUR)
 times = sorted({*(r2(x) for x in np.arange(.3, DUR - .1, step)), *(r2(min(DUR - .05, c + .12)) for c in cuts)})
 kdir = os.path.join(OUT, "keyframes")
 for f in os.listdir(kdir): os.remove(os.path.join(kdir, f))
@@ -83,6 +87,7 @@ say(.42, "Ghép contact sheet")
 NS = int(opt("--sheets", 4))
 cols, rows = (4, 3) if VERT else (3, 4)
 per = cols * rows
+if step < 1: NS = max(NS, min(6, -(-len(kf) // per)))  # đoạn ngắn: đủ sheet cho mọi khung (≤ 6 sheet = 72 khung)
 cutk = [k for k in kf if k[2]]
 pick = list(cutk)
 rest = [k for k in kf if not k[2]]
@@ -271,7 +276,7 @@ an = {
     "transcript": {"lang": lang, "n_words": len(words), "text": " ".join(w["w"] for w in words)[:3000],
                    "words_per_min": r2(len(words) / DUR * 60) if words else 0},
     "speech_ratio": r2(speech / DUR) if DUR else 0, "audio": audio,
-    "sheets": sheets, "text_zones_image": crop_file, "keyframes": len(kf),
+    "sheets": sheets, "text_zones_image": crop_file, "keyframes": len(kf), "frame_step": r2(step),
     "notes": "Heuristic numbers (numpy). Look at the contact sheets for the real look.",
 }
 json.dump(an, open(os.path.join(OUT, "analysis.json"), "w"), ensure_ascii=False, indent=1)

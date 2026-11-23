@@ -7,7 +7,10 @@
 //                                                [--images a.jpg,b.png] [--name …] [--model …] [--work dir] [--no-install]
 //   clone / describe thêm (S27 M190): [--brand <id>] (brand kit trong $AVS_HOME/brands.json: màu, font, giọng văn, logo; template ghi
 //     brand_id) · [--voice "…"] [--no-logo] (--colors/--font/--voice thắng brand kit) · [--dry] (chỉ ghi prompt.txt + result.json, không gọi Claude)
-//   node scripts/style_lab.mjs analyze <video> [--work dir]          (only the offline analysis: scripts/style_analyze.py)
+//   clone thêm (S38 M255): <video|link> (link cần yt-dlp, tuỳ chọn) · [--from 13 --to 25] (chỉ phân tích đoạn đó, ffmpeg cắt trước) ·
+//     [--product a.png,b.png] (≤ 3 ảnh sản phẩm tách nền → product_N.png: module slideshow sản phẩm nhận tham số image, recipe đọc
+//     ctx.opts.products; template lưu recipe_opts.products = media/<id>_product_N.png, chạy được khi video chỉ có nhạc)
+//   node scripts/style_lab.mjs analyze <video|link> [--from s --to s] [--work dir]   (only the offline analysis: scripts/style_analyze.py)
 //   node scripts/style_lab.mjs validate <pack.js> [--id u_x]         (engine check of a pack file)
 //   node scripts/style_lab.mjs apply <id> <project_dir> [--title …]  (apply the style's template to timeline.json)
 //   node scripts/style_lab.mjs list | sync [--no-skills] | delete <id> | check
@@ -24,6 +27,7 @@ import { findChrome, pyBin, claudeBin } from './platform.mjs';
 import { launchChrome } from './chrome_profile.mjs';
 import { runClaude } from './llm.mjs';
 import { loadBrand, brandHints, mergeBrand, brandPrompt, cleanText } from './style_brand.mjs';
+import { prepareSource, productList, copyProducts, isUrl } from './style_segment.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOME = process.env.AVS_HOME || path.join(os.homedir(), '.ai-video-studio');
@@ -32,10 +36,13 @@ const SKILLS = process.env.AVS_SKILLS_DIR || path.join(os.homedir(), '.claude', 
 const UPACK = path.join(SKILL, 'engine/packs/user');
 const TPL = path.join(process.env.AVS_TEMPLATES || path.join(SKILL, 'templates'));
 const UTPL = path.join(TPL, 'user'), UREF = path.join(SKILL, 'references/user');
+// S38 M255: ảnh sản phẩm của style ở examples/media/<id>_product_N.png (route /api/templates/media chép "media/…" vào dự án khi áp mẫu)
+const EXMEDIA = path.join(SKILL, 'examples/media');
+const prodFiles = (dir, id) => (fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.startsWith(id + '_product_') && /_product_\d\.png$/.test(f)) : []);
 const PY = pyBin(SKILL);
 const CHROME = findChrome();
 const args = process.argv.slice(2);
-const VAL = ['--name', '--model', '--work', '--footage', '--orient', '--industry', '--colors', '--font', '--images', '--id', '--title', '--rounds', '--category', '--whisper', '--lang', '--desc', '--brand', '--voice'];
+const VAL = ['--name', '--model', '--work', '--footage', '--orient', '--industry', '--colors', '--font', '--images', '--id', '--title', '--rounds', '--category', '--whisper', '--lang', '--desc', '--brand', '--voice', '--from', '--to', '--product'];
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const pos = args.filter((a, i) => !a.startsWith('--') && !(i && VAL.includes(args[i - 1])));
 const say = (p, s) => console.log(`@@ ${Math.max(0, Math.min(1, p)).toFixed(2)} ${s}`);
@@ -106,14 +113,40 @@ function compactAnalysis(an) {
   delete a.notes;
   return a;
 }
+// S38 M255: đoạn video (--from/--to), ảnh sản phẩm (slideshow sản phẩm) và video không lời
+function segmentPrompt(an) {
+  const sg = an?.segment;
+  const dense = an?.frame_step && an.frame_step < 1 ? `Contact sheet dày ~${Math.round(1 / an.frame_step)} khung/giây: đọc chuỗi khung liên tiếp để suy ra CHUYỂN ĐỘNG (vật trượt vào từ đâu, phóng/thu, xoay, chữ hiện kiểu gì, chuyển cảnh kiểu gì, bao lâu) và ghi rõ trong SPEC mục Chuyển cảnh & hiệu ứng.` : '';
+  if (!sg && !dense) return '';
+  return `${sg ? `Đây là ĐOẠN ${fmtS(sg.from)}–${sg.to != null ? fmtS(sg.to) : 'hết'} của video gốc (dài ${an.duration} s): nhãn thời gian trên contact sheet, cuts, transients và mọi số liệu tính từ đầu đoạn (0 s = ${fmtS(sg.from)} của video gốc). ` : ''}${dense}
+`;
+}
+const fmtS = v => `${Math.floor(v / 60)}:${String(Math.round((v % 60) * 100) / 100).padStart(2, '0')}`;
+export function productPrompt(products, kind) {
+  if (!products?.length) return '';
+  return `
+# Ảnh sản phẩm của người dùng (PNG đã tách nền)
+Thư mục hiện tại có ${products.join(', ')}. BẮT BUỘC dùng Read xem từng ảnh (hình dáng, màu bao bì, chữ trên nhãn) trước khi thiết kế; chọn màu nền/chữ hợp với bao bì.
+Thiết kế style dạng SLIDESHOW SẢN PHẨM (video quảng cáo sản phẩm)${kind === 'clone' ? ', lấy bố cục, kiểu chữ, chuyển động và nhịp của video tham chiếu' : ''}:
+- Có module slide chính (ví dụ \`\${P}_slide\`) vẽ FULL-FRAME: nền (khối màu / chia tông), chữ tiêu đề lớn, ảnh sản phẩm ĐÈ lên chữ, chữ phụ hoặc slogan ngắn; chuyển động sản phẩm (trượt vào, phóng hoặc trôi chậm, nghiêng nhẹ) chỉ phụ thuộc t.
+- Ảnh sản phẩm là tham số \`image\` của scene (đường dẫn ảnh), vẽ bằng \`<img src="\${media(s.image, t)}">\` (object-fit: contain, bóng đổ nhẹ). Đây là ngoại lệ duy nhất của luật "không dùng ảnh ngoài" (yêu cầu 6). make(T) để \`image: ''\`; khi image rỗng module VẪN vẽ nền + chữ (+ khung chỗ đặt sản phẩm) để nhìn thấy được.
+- recipe(ctx): \`const prods = (ctx.opts && ctx.opts.products) || [];\` chia ctx.dur thành các slide (nhịp theo cuts/BPM của video tham chiếu nếu có, thường 2,5–4 s/slide), slide thứ i dùng \`image: prods.length ? prods[i % prods.length] : ''\`, đổi màu chủ đạo/chữ mỗi slide; nối slide bằng fx (glitch / flash / whip / punch…) đúng kiểu video mẫu, đặt ngay điểm nối.
+- Ngoại lệ cho mục "Footage" bên dưới: slide sản phẩm được phủ kín khung suốt thời lượng (không cần chừa mặt người nói).
+`;
+}
+const silentPrompt = () => `
+# Video chỉ có nhạc (không lời)
+recipe PHẢI chạy tốt khi ctx.captions rỗng (video chỉ có nhạc): chia cảnh theo ctx.dur và nhịp, không phụ thuộc findWord; intro dùng ctx.title nếu có, không thì chữ mẫu. Kiểu phụ đề vẫn phải có (dùng khi video có lời).
+`;
 function buildPrompt(kind, o) {
-  const an = o.analysis, imgs = o.images || [];
+  const an = o.analysis, imgs = o.images || [], prods = o.products || [];
+  const silent = prods.length || (an && (!an.transcript?.n_words || an.speech_ratio < .15));
   const look = kind === 'clone'
     ? `# Video tham chiếu (đã phân tích tự động)
 Thư mục hiện tại chứa ảnh chụp từ video tham chiếu. BẮT BUỘC dùng tool Read mở và xem kỹ TẤT CẢ các ảnh sau trước khi thiết kế:
 ${an.sheets.map(s => `- ${s.file}: contact sheet ${s.frames} khung từ ${s.from}s đến ${s.to}s (nhãn thời gian ở góc, ô đỏ "CUT" = khung ngay sau điểm cắt cảnh)`).join('\n')}
 ${an.text_zones_image ? `- ${an.text_zones_image}: các dải chữ/phụ đề cắt từ nhiều khung (phóng to 2×) để xem kiểu chữ, màu, viền, nền hộp` : ''}
-Số liệu đo bằng máy (heuristic, có thể sai — ảnh mới là chuẩn):
+${segmentPrompt(an)}Số liệu đo bằng máy (heuristic, có thể sai — ảnh mới là chuẩn):
 \`\`\`json
 ${JSON.stringify(compactAnalysis(an), null, 1)}
 \`\`\`
@@ -128,7 +161,7 @@ Nhiệm vụ: thiết kế một style dựng video hoàn chỉnh đúng mô t�
   return `Bạn là motion designer kiêm lập trình viên engine video. Hãy tạo một GÓI STYLE mới cho engine AI Video Studio (HTML → MP4, mỗi khung là HTML render theo thời gian t).
 
 ${look}
-${brand}
+${productPrompt(prods, kind)}${silent ? silentPrompt() : ''}${brand}
 # Footage sẽ dùng style này
 Video người nói chính diện (talking head) ${o.vertical ? 'dọc 9:16 — mặt thường ở khoảng y 330–700 trong khung 720×1280' : 'ngang 16:9 — mặt ở khoảng giữa khung 1280×720'}. Video là một cú máy liền: nếu style gốc cắt cảnh nhanh, mô phỏng nhịp đó bằng fx (punch / zoom_in / whip / flash / glitch) và graphic xuất hiện theo nhịp. Graphic không được che mặt quá 2 giây liên tục (trừ khi là cảnh full-frame ngắn).
 
@@ -158,7 +191,7 @@ ${EXAMPLE()}
 # Trả lời
 Chỉ trả về đúng 3 phần theo thứ tự, mỗi phần bắt đầu bằng dòng đánh dấu riêng (không thêm gì khác):
 =====META=====
-{"name":"tên style tiếng Việt ≤ 28 ký tự","slug":"ten-ngan-khong-dau","desc":"1 câu mô tả","category":"${o.category || 'một trong ' + CATS.join('|')}","tags":["…"],"needs":["người dùng cần thay gì"],"title":"tiêu đề intro mẫu","music":"<mood>","seen":"${kind === 'clone' || imgs.length ? '2–3 câu mô tả CỤ THỂ những gì bạn thấy trong các ảnh (màu nền, vị trí và kiểu phụ đề, icon, bố cục…)' : 'để trống'}","skill_description":"mô tả skill Claude Code tiếng Việt ≤ 700 ký tự: style này là gì, dùng khi nào, có các cụm từ kích hoạt như 'edit video kiểu …', 'dựng theo style …'","summary":"2 câu tóm tắt style"}
+{"name":"tên style tiếng Việt ≤ 28 ký tự","slug":"ten-ngan-khong-dau","desc":"1 câu mô tả","category":"${o.category || 'một trong ' + CATS.join('|')}","tags":["…"],"needs":["người dùng cần thay gì"],"title":"tiêu đề intro mẫu","music":"<mood>","seen":"${kind === 'clone' || imgs.length || prods.length ? '2–3 câu mô tả CỤ THỂ những gì bạn thấy trong các ảnh (màu nền, vị trí và kiểu phụ đề, icon, bố cục…)' : 'để trống'}","skill_description":"mô tả skill Claude Code tiếng Việt ≤ 700 ký tự: style này là gì, dùng khi nào, có các cụm từ kích hoạt như 'edit video kiểu …', 'dựng theo style …'","summary":"2 câu tóm tắt style"}
 =====SPEC=====
 (STYLE SPEC markdown tiếng Việt: ## Bảng màu (hex + vai trò), ## Font, ## Phụ đề, ## Graphic (từng loại: khi nào dùng, thời lượng, vị trí), ## Chuyển cảnh & hiệu ứng, ## Nhạc & SFX, ## Nhịp dựng, ## Module của gói (type → tham số chính))
 =====PACK_JS=====
@@ -170,7 +203,7 @@ ${problems.map(p => '- ' + p).join('\n')}${warn.length ? `\nCảnh báo (nên s�
 Sửa toàn bộ lỗi trên (giữ nguyên phong cách và id P = '__ID__'). Trả về lại đầy đủ theo đúng định dạng: =====META===== (có thể giữ nguyên), =====SPEC===== (cập nhật nếu đổi module), =====PACK_JS===== (TOÀN BỘ mã đã sửa), =====END=====.`;
 
 // ---------- validation in the real engine ----------
-export async function validatePack(code, id, { outDir, vertical = true } = {}) {
+export async function validatePack(code, id, { outDir, vertical = true, products = [] } = {}) {
   const problems = [], warnings = [], stills = [];
   try { new vm.Script(code, { filename: 'pack.js' }); } catch (e) { return { ok: false, problems: ['Lỗi cú pháp JS: ' + e.message], warnings, stills }; }
   const bad = code.match(/Date\.now|Math\.random|performance\.now|setTimeout|setInterval|requestAnimationFrame|\bfetch\s*\(|XMLHttpRequest/g);
@@ -270,17 +303,17 @@ export async function validatePack(code, id, { outDir, vertical = true } = {}) {
       await save('caption.jpg');
     }
     // recipe on the real captions
-    const rec = await pg.evaluate((P) => {
+    const rec = await pg.evaluate((P, prods) => {
       try {
         const p = PACKS.filter(x => x.id === P).pop();
-        const r = p.recipe({ dur: TL.duration, captions: TL.captions, brand: BR(), vertical: VERT(), title: 'Tiêu đề thử', opts: {} });
+        const r = p.recipe({ dur: TL.duration, captions: TL.captions, brand: BR(), vertical: VERT(), title: 'Tiêu đề thử', opts: prods.length ? { products: prods } : {} });
         if (!r || !Array.isArray(r.scenes)) return { err: 'recipe phải trả về { scenes: [...] }' };
         const bad = r.scenes.filter(s => !MODULES[s.type]).map(s => s.type);
         const badT = r.scenes.filter(s => !(typeof s.t0 === 'number' && typeof s.t1 === 'number' && s.t1 > s.t0 && s.t0 >= 0 && s.t0 < TL.duration)).map(s => s.type);
         const empty = p.recipe({ dur: 12, captions: [], brand: BR(), vertical: VERT(), title: '', opts: {} });
         return { n: r.scenes.length, bad, badT, cap: r.caption_style, music: r.music, fx: (r.fx || []).length, emptyOk: !!empty?.scenes, r };
       } catch (e) { return { err: e.message }; }
-    }, id);
+    }, id, products);
     let recipe = null;
     if (rec.err) problems.push('recipe lỗi: ' + rec.err);
     else {
@@ -356,8 +389,13 @@ Nguồn: ${src}. Gói engine: \`${id}\` · template: \`${id}\` · spec: \`refere
 ${spec}
 ` };
 }
-export async function install(work, { id, code, spec, meta, kind, src, aspect, footageDir, brandId }) {
+export async function install(work, { id, code, spec, meta, kind, src, aspect, footageDir, brandId, products = [] }) {
   for (const d of [UPACK, STORE, UTPL, UREF, path.join(TPL, 'previews')]) fs.mkdirSync(d, { recursive: true });
+  const prods = products.map((f, i) => {
+    const n = `${id}_product_${i + 1}.png`;
+    fs.mkdirSync(EXMEDIA, { recursive: true }); fs.copyFileSync(path.join(work, f), path.join(EXMEDIA, n)); fs.copyFileSync(path.join(work, f), path.join(STORE, n));
+    return 'media/' + n;
+  });
   const head = `// Style Lab: "${meta.name}" (${kind === 'clone' ? 'clone từ video ' + src : 'tạo từ mô tả'}) — ${new Date().toISOString().slice(0, 10)}. Spec: references/user/${id}.md\n`;
   const js = head + code.trim() + '\n';
   fs.writeFileSync(path.join(UPACK, id + '.js'), js); fs.writeFileSync(path.join(STORE, id + '.js'), js);
@@ -367,7 +405,8 @@ export async function install(work, { id, code, spec, meta, kind, src, aspect, f
     id, name: String(meta.name || id).slice(0, 28), category: CATS.includes(meta.category) ? meta.category : 'khac', aspect, pack: id,
     desc: String(meta.desc || '').slice(0, 200), tags: [...(Array.isArray(meta.tags) ? meta.tags.slice(0, 6) : []), 'style của tôi'], title: String(meta.title || meta.name || 'Tiêu đề').slice(0, 60),
     ...(brandId ? { brand_id: brandId } : {}), caption_style: id, music: MOODS.includes(String(meta.music).replace(/_2$/, '')) ? meta.music : undefined, use_recipe: true, base_dur: 20.2,
-    needs: Array.isArray(meta.needs) ? meta.needs.slice(0, 5) : [], preview: { from: 0, to: 6, still: 2.2 },
+    ...(prods.length ? { recipe_opts: { products: prods } } : {}),
+    needs: [...(prods.length ? [`ảnh sản phẩm (${prods.join(', ')})`] : []), ...(Array.isArray(meta.needs) ? meta.needs.slice(0, 5) : [])].slice(0, 5), preview: { from: 0, to: 6, still: 2.2 },
     style_lab: { kind, src: String(src).slice(0, 300), created: new Date().toISOString(), seen: meta.seen || '', summary: meta.summary || '', skill: sk.name, skill_desc: String(meta.skill_description || '').slice(0, 800), work },
   };
   fs.writeFileSync(path.join(UTPL, id + '.json'), JSON.stringify(tpl, null, 1)); fs.writeFileSync(path.join(STORE, id + '.json'), JSON.stringify(tpl, null, 1));
@@ -398,6 +437,7 @@ export function sync(quiet) {
   if (fs.existsSync(STORE)) for (const f of fs.readdirSync(STORE).filter(f => /^u_.*\.js$/.test(f))) {
     const id = f.slice(0, -3);
     const pairs = [[f, path.join(UPACK, f)], [id + '.json', path.join(UTPL, id + '.json')], [id + '.md', path.join(UREF, id + '.md')], [id + '.mp4', path.join(TPL, 'previews', id + '.mp4')], [id + '.jpg', path.join(TPL, 'previews', id + '.jpg')]];
+    for (const n of prodFiles(STORE, id)) pairs.push([n, path.join(EXMEDIA, n)]);
     for (const [a, b] of pairs) if (fs.existsSync(path.join(STORE, a)) && !fs.existsSync(b)) { fs.mkdirSync(path.dirname(b), { recursive: true }); fs.copyFileSync(path.join(STORE, a), b); n++; }
   }
   if (n || !fs.existsSync(path.join(UPACK, '_all.js'))) rebuildAll();
@@ -420,6 +460,7 @@ export function removeStyle(id) {
   rm(path.join(UPACK, id + '.js')); rm(path.join(UTPL, id + '.json')); rm(path.join(UREF, id + '.md'));
   for (const e of ['mp4', 'jpg']) rm(path.join(TPL, 'previews', `${id}.${e}`));
   for (const e of ['js', 'json', 'md', 'mp4', 'jpg']) rm(path.join(STORE, `${id}.${e}`));
+  for (const d of [STORE, EXMEDIA]) for (const n of prodFiles(d, id)) rm(path.join(d, n));
   const sk = t?.style_lab?.skill && path.join(SKILLS, t.style_lab.skill, 'SKILL.md');
   if (sk && fs.existsSync(sk) && fs.readFileSync(sk, 'utf8').includes(`avs-style-id: ${id} `)) { rmSync(path.dirname(sk), { recursive: true, force: true }); gone.push(path.dirname(sk)); }
   rebuildAll();
@@ -432,6 +473,11 @@ async function applyToProject(id, dir, title) {
   if (!tl) throw new Error('Không đọc được ' + tlFile);
   if (!tpl) throw new Error('Không có style ' + id);
   const caps = typeof tl.captions === 'string' ? rd(path.join(path.dirname(tlFile), tl.captions), []) : tl.captions || [];
+  // ảnh sản phẩm của style (M255) vào media/ của dự án, không ghi đè (như /api/templates/media của Studio)
+  for (const m of tpl.recipe_opts?.products || []) {
+    const a = path.join(EXMEDIA, path.basename(m)), z = path.join(path.dirname(tlFile), 'media', path.basename(m));
+    if (fs.existsSync(a) && !fs.existsSync(z)) { fs.mkdirSync(path.dirname(z), { recursive: true }); fs.copyFileSync(a, z); }
+  }
   const { default: puppeteer } = await import('puppeteer-core');
   const b = await launchChrome(puppeteer, { executablePath: CHROME, headless: true, args: ['--allow-file-access-from-files'] });
   try {
@@ -469,12 +515,12 @@ async function generate(kind) {
   const result = { kind, work, ok: false, started: new Date().toISOString(), rounds: [] };
   const finish = r => { Object.assign(result, r, { sec: Math.round((Date.now() - T0) / 1000) }); fs.writeFileSync(path.join(work, 'result.json'), JSON.stringify(result, null, 1)); return result; };
   try {
-    let an = null, src, vertical, images = [];
+    let an = null, src, vertical, images = [], products = [];
     if (kind === 'clone') {
       src = pos[1];
       if (!args.includes('--skip-analyze') || !fs.existsSync(path.join(work, 'analysis.json'))) {
-        if (!src || !fs.existsSync(src)) throw new Error('Không thấy video tham chiếu: ' + src);
-        await analyze(src, work, 0, .22);
+        if (!src || (!isUrl(src) && !fs.existsSync(src))) throw new Error('Không thấy video tham chiếu: ' + src);
+        await analyzeSource(src, work, 0, .22);
       }
       an = rd(path.join(work, 'analysis.json'));
       src = src || an.src; vertical = an.height >= an.width;
@@ -489,16 +535,20 @@ async function generate(kind) {
         try { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', f, '-vf', "scale='min(1280,iw)':-2", '-frames:v', '1', '-q:v', '4', path.join(work, dst)]); images.push(dst); } catch { console.error('bỏ ảnh không đọc được: ' + f); }
       }
     }
+    // S38 M255: ảnh sản phẩm (PNG tách nền, ≤ 3) → product_N.png trong thư mục làm việc (Claude đọc bằng Read)
+    for (const f of fs.readdirSync(work).filter(f => /^product_\d\.png$/.test(f))) rmSync(path.join(work, f));
+    products = copyProducts(productList(opt('--product')), work);
     const model = opt('--model', 'default');
     // S27 M190: thương hiệu (--brand) + giá trị người dùng sửa (--colors/--font/--voice), tất cả qua làm sạch (style_brand.mjs)
     const kit = opt('--brand') ? loadBrand(HOME, opt('--brand')) : null;
     if (opt('--brand') && !kit) throw new Error('Không thấy thương hiệu ' + opt('--brand'));
     const brand = mergeBrand(brandHints(kit), { colors: opt('--colors'), font: opt('--font'), voice: opt('--voice'), logo: args.includes('--no-logo') ? false : undefined });
-    const o = { analysis: an, desc: src, orient: vertical ? 'vertical' : 'horizontal', industry: cleanText(opt('--industry') || '', 80), colors: brand.colors, font: brand.font, brand, images, vertical, category: opt('--category') };
+    const o = { analysis: an, desc: src, orient: vertical ? 'vertical' : 'horizontal', industry: cleanText(opt('--industry') || '', 80), colors: brand.colors, font: brand.font, brand, images, products, vertical, category: opt('--category') };
     const prompt = buildPrompt(kind, o);
     fs.writeFileSync(path.join(work, 'prompt.txt'), prompt);
     result.brand_id = brand.brand_id || undefined;
-    if (args.includes('--dry')) return finish({ ok: true, dry: true, installed: false, brand_id: brand.brand_id, colors: brand.colors, font: brand.font, voice: brand.voice, prompt: 'prompt.txt' });
+    if (products.length) result.products = products;
+    if (args.includes('--dry')) return finish({ ok: true, dry: true, installed: false, products, segment: an?.segment || undefined, brand_id: brand.brand_id, colors: brand.colors, font: brand.font, voice: brand.voice, prompt: 'prompt.txt' });
     say(.25, `Claude đang ${kind === 'clone' ? 'xem contact sheet và ' : ''}thiết kế style + viết gói (2–8 phút)`);
     const tick = (p0, p1, label) => (s, act) => say(p0 + (p1 - p0) * (1 - Math.exp(-s / 180)), `${label}: ${act} · ${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
     let res = await callClaude(prompt, { cwd: work, model, onTick: tick(.25, .6, 'Claude đang thiết kế style và viết gói') });
@@ -516,7 +566,7 @@ async function generate(kind) {
       say(.62 + r * .12, `Kiểm tra gói trong engine (vòng ${r + 1})`);
       fs.writeFileSync(path.join(work, `pack_${r + 1}.js`), code);
       for (const f of fs.readdirSync(path.join(work, 'check'))) rmSync(path.join(work, 'check', f));
-      v = await validatePack(code, id, { outDir: path.join(work, 'check'), vertical });
+      v = await validatePack(code, id, { outDir: path.join(work, 'check'), vertical, products: products.map(f => pathToFileURL(path.join(work, f)).href) });
       result.rounds[r] = { ...(result.rounds[r] || {}), problems: v.problems, warnings: v.warnings };
       fs.writeFileSync(path.join(work, 'validation.json'), JSON.stringify(v, null, 1));
       if (v.ok || r >= maxR) break;
@@ -537,13 +587,25 @@ async function generate(kind) {
     if (args.includes('--no-install')) return finish({ ...base, ok: true, installed: false });
     say(.88, 'Cài gói + tạo template, skill, video xem trước');
     const ft = footage();
-    const files = await install(work, { id, code, spec, meta, kind, src: kind === 'clone' ? path.basename(src) : src, aspect: vertical ? '9:16' : '16:9', footageDir: ft?.dir, brandId: brand.brand_id });
+    const files = await install(work, { id, code, spec, meta, kind, src: kind === 'clone' ? path.basename(src) : src, aspect: vertical ? '9:16' : '16:9', footageDir: ft?.dir, brandId: brand.brand_id, products });
     say(1, 'Xong');
     return finish({ ...base, ok: true, installed: true, files });
   } catch (e) {
     finish({ ok: false, error: e.message });
     throw e;
   }
+}
+// S38 M255: link → yt-dlp, --from/--to → ffmpeg cắt <work>/segment.mp4, rồi style_analyze.py; analysis.json ghi segment + src gốc
+async function analyzeSource(src, work, p0 = 0, p1 = 1) {
+  const range = opt('--from') != null || opt('--to') != null ? { from: opt('--from'), to: opt('--to') } : null;
+  if (isUrl(src)) say(p0, 'Tải video từ link (yt-dlp)');
+  else if (range) say(p0, 'Cắt đoạn video');
+  const prep = prepareSource(src, work, range);
+  if (range) say(p0 + (p1 - p0) * .05, `Cắt đoạn ${prep.segment.from}–${prep.segment.to ?? 'hết'} s`);
+  await analyze(prep.file, work, p0 + (p1 - p0) * .08, p1);
+  const f = path.join(work, 'analysis.json'), an = rd(f);
+  if (an) { an.source = isUrl(src) ? src : path.basename(src); if (prep.segment) an.segment = prep.segment; fs.writeFileSync(f, JSON.stringify(an, null, 1)); }
+  return an;
 }
 function analyze(video, work, p0 = 0, p1 = 1) {
   return new Promise((ok, bad) => {
@@ -564,7 +626,7 @@ async function main() {
   } else if (cmd === 'analyze') {
     const work = path.resolve(opt('--work', path.join(HOME, 'stylelab', new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '_clone')));
     fs.mkdirSync(work, { recursive: true });
-    await analyze(pos[1], work); console.log(work);
+    await analyzeSource(pos[1], work); console.log(work);
   } else if (cmd === 'validate') {
     const code = fs.readFileSync(pos[1], 'utf8'), id = opt('--id', (/const\s+P\s*=\s*['"]([^'"]+)/.exec(code) || [])[1]);
     const out = opt('--work'); if (out) fs.mkdirSync(out, { recursive: true });
