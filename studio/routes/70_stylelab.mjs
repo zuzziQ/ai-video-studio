@@ -2,11 +2,13 @@
 // with the Claude Code CLI. Work folders live in ~/.ai-video-studio/stylelab/<w>/ (analysis, prompt, Claude output, checks).
 //   GET  /api/stylelab/check                     → { ok, version } | { error }  (is `claude` installed?)
 //   POST /api/stylelab/upload?name=…             → raw body saved to stylelab/uploads/ → { path }
-//   POST /api/stylelab/analyze {path}            → job "stylelab": scripts/style_analyze.py → { ok, w }
+//   POST /api/stylelab/analyze {path|url, from?, to?} → job "stylelab": scripts/style_analyze.py → { ok, w }  (S38 M255: url cần
+//                                yt-dlp trên máy, from/to = khoảng giây cắt trước khi phân tích)
+//   GET  /api/stylelab/ytdlp                     → { ok, version } | { error } (có yt-dlp để tải link không)
 //   GET  /api/stylelab/analysis?w=               → analysis.json
 //   GET  /api/stylelab/file?w=&f=                → a file inside the work folder (sheets, stills, compare.jpg)
 //   POST /api/stylelab/generate {w?, mode:'clone'|'describe', desc, orient, industry, colors, font, images[], name, model,
-//                                brand?, voice?, logo?, dry?} → job → { ok, w }   (S27 M190: brand = id trong brands.json; cả hai mode
+//                                brand?, voice?, logo?, dry?, products?[]} → job → { ok, w }  (products: ≤ 3 ảnh đã tải lên, M255)   (S27 M190: brand = id trong brands.json; cả hai mode
 //                                nhận colors/font/voice/brand; dry = chỉ ghi prompt, không gọi Claude — scripts/style_lab.mjs --dry)
 //   GET  /api/stylelab/result?w=                 → result.json (also written when it failed)
 //   GET  /api/stylelab/list · POST /api/stylelab/delete {id}
@@ -17,6 +19,7 @@ import { rmSync } from '../../scripts/fs_rm.mjs';
 import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { loadBrand, cleanColors, cleanFont, cleanText } from '../../scripts/style_brand.mjs';
+import { parseRange, isUrl, findYtDlp, YTDLP_MISSING, MAX_PRODUCTS } from '../../scripts/style_segment.mjs';
 
 // S27 M190: phần tham số thương hiệu chung cho clone và describe (hàm thuần, test ở scripts/tests/s27_m190.test.mjs).
 // Thương hiệu lạ → { error }. Giá trị đã làm sạch ở đây (màu chỉ #hex, font không ngoặc), CLI làm sạch lần nữa.
@@ -121,12 +124,22 @@ export default ctx => {
       await new Promise((ok, bad) => { const s = fs.createWriteStream(f); req.pipe(s); s.on('finish', ok); s.on('error', bad); });
       return ctx.json(res, { path: f, size: fs.statSync(f).size }), true;
     }
+    if (p === '/api/stylelab/ytdlp') { const y = findYtDlp(); return ctx.json(res, y ? { ok: true, version: y.version } : { error: YTDLP_MISSING }), true; }
     if (p === '/api/stylelab/analyze' && req.method === 'POST') {
       const b = await ctx.body(req);
-      const src = path.resolve(String(b.path || '').replace(/^~(?=[\\/])/, os.homedir()));
-      if (!b.path || !fs.existsSync(src) || !fs.statSync(src).isFile()) return ctx.json(res, { error: 'Không thấy file video: ' + (b.path || '') }, 400), true;
+      const raw = String(b.url || b.path || '').trim();
+      let src, range = null;
+      try { range = parseRange(b.from, b.to); } catch (e) { return ctx.json(res, { error: e.message }, 400), true; }
+      if (isUrl(raw)) {
+        if (!findYtDlp()) return ctx.json(res, { error: YTDLP_MISSING, ytdlp: false }, 400), true;
+        src = raw;
+      } else {
+        src = path.resolve(raw.replace(/^~(?=[\\/])/, os.homedir()));
+        if (!raw || !fs.existsSync(src) || !fs.statSync(src).isFile()) return ctx.json(res, { error: 'Không thấy file video: ' + raw }, 400), true;
+      }
       const w = newW('clone'); fs.mkdirSync(wdir(w), { recursive: true }); fs.writeFileSync(path.join(wdir(w), 'src.txt'), src);
-      const ok = runLab(['analyze', src, '--work', wdir(w)], w);
+      const rg = range ? ['--from', String(range.from), ...(range.to != null ? ['--to', String(range.to)] : [])] : [];
+      const ok = runLab(['analyze', src, '--work', wdir(w), ...rg], w);
       return ctx.json(res, ok ? { ok, w } : { error: 'Đang có tác vụ khác chạy (xuất video, AI…). Đợi xong rồi thử lại.' }, ok ? 200 : 409), true;
     }
     if (p === '/api/stylelab/generate' && req.method === 'POST') {
@@ -144,6 +157,9 @@ export default ctx => {
         if (!d || !fs.existsSync(path.join(d, 'analysis.json'))) return ctx.json(res, { error: 'Chưa phân tích video tham chiếu' }, 400), true;
         const src = fs.existsSync(path.join(d, 'src.txt')) ? fs.readFileSync(path.join(d, 'src.txt'), 'utf8') : '';
         argv = ['clone', ...(src ? [src] : []), '--work', d, '--skip-analyze', ...extra];
+        // S38 M255: ảnh sản phẩm đã tải lên (chỉ file trong thư mục Style Lab)
+        const prods = (Array.isArray(b.products) ? b.products : []).filter(f => typeof f === 'string' && f.startsWith(ROOT) && fs.existsSync(f)).slice(0, MAX_PRODUCTS);
+        if (prods.length) argv.push('--product', prods.join(','));
       } else {
         if (!String(b.desc || '').trim()) return ctx.json(res, { error: 'Hãy mô tả style bạn muốn' }, 400), true;
         w = newW('describe'); const d = wdir(w); fs.mkdirSync(d, { recursive: true });

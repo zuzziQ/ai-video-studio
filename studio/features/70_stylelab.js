@@ -36,6 +36,7 @@
   .sl-brand { border-top: 1px solid rgb(var(--color-line)); margin-top: var(--space-2); padding-top: var(--space-2); }
   .sl-brand .sl-lg { flex: none; width: 32px; height: 32px; object-fit: contain; border-radius: var(--radius-xs); background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-line)); }
   .sl-brand .sl-sw i { height: 12px; } .sl-chk { display: flex; gap: var(--space-1); align-items: center; font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); margin: var(--space-2) 0 0; }
+  .sl-lab { flex: none !important; font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
   .sl-imgs { display: flex; gap: var(--space-1); flex-wrap: wrap; margin: var(--space-1) 0; } .sl-imgs img { width: 44px; height: 44px; object-fit: cover; border-radius: var(--radius-xs); }`;
   document.head.appendChild(css);
   // Data-driven values (progress width, swatches of the analysed video's palette) arrive as data-v="--w:40%" and are set with style.setProperty after insert.
@@ -44,7 +45,7 @@
   const FONTS = ['', 'Be Vietnam Pro', 'Montserrat', 'Inter', 'Playfair Display', 'DM Serif Display', 'Bungee', 'Lexend', 'Oswald', 'Nunito', 'Pacifico'];
   const STEPS = { clone: ['Phân tích video (cắt cảnh, màu, chữ, lời, nhạc)', 'Claude xem contact sheet + viết gói', 'Kiểm tra gói trong engine (sửa tối đa 2 vòng)', 'Cài gói, template, skill, video xem trước'],
     describe: ['Claude thiết kế style + viết gói', 'Kiểm tra gói trong engine (sửa tối đa 2 vòng)', 'Cài gói, template, skill, video xem trước'] };
-  const st = { tab: 'clone', w: null, an: null, sheet: 0, src: '', job: null, kind: null, result: null, styles: null, check: null, d: { desc: '', orient: 'vertical', industry: '', images: [] }, b: { brand: null, colors: '', font: '', voice: '', logo: true }, brands: null, name: '', model: 'default', timer: null };
+  const st = { tab: 'clone', w: null, an: null, sheet: 0, src: '', job: null, kind: null, result: null, styles: null, check: null, d: { desc: '', orient: 'vertical', industry: '', images: [] }, seg: { from: '', to: '' }, prods: [], yt: null, b: { brand: null, colors: '', font: '', voice: '', logo: true }, brands: null, name: '', model: 'default', timer: null };
   const $b = () => document.getElementById('libbody');
   const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const fileUrl = (w, f) => avsUrl(`/api/stylelab/file?w=${encodeURIComponent(w)}&f=${encodeURIComponent(f)}`);
@@ -99,6 +100,9 @@
     if (!r.ok) return S.toast('Lỗi: ' + (r.error || ''));
     await loadPacks(); render();
   }
+  // S38 M255: có yt-dlp để dán link video không (chỉ hỏi khi người dùng dán link)
+  async function checkYt() { st.yt = { wait: true }; st.yt = await S.api('/api/stylelab/ytdlp').catch(e => ({ error: e.message })); if (st.visible) render(); }
+  const isLink = v => /^https?:\/\//i.test(String(v || '').trim());
   async function checkCli() { st.check = await S.api('/api/stylelab/check').catch(e => ({ error: e.message })); if (st.visible) render(); }
 
   function render() {
@@ -127,14 +131,25 @@
     return `<div class="sl-card"><h4><i class="ti ti-movie"></i> Video mẫu đã edit (TikTok / Reels / YouTube)</h4>
       <p class="muted sl-sm">Đưa vào video bất kỳ có style bạn thích. Máy phân tích cắt cảnh, màu, vị trí chữ, lời nói, nhạc; Claude xem contact sheet rồi viết một gói style mới tái tạo phong cách đó (không chép logo/nội dung).</p>
       <div class="sl-drop" id="sldrop"><i class="ti ti-upload"></i> Kéo thả hoặc bấm để chọn video<input type="file" id="slfile" accept="video/*" hidden></div>
-      <div class="sl-row"><input id="slpath" placeholder="…hoặc đường dẫn: ~/Downloads/video.mp4" value="${S.esc(st.src)}" ${running ? 'disabled' : ''}><button id="slan" class="sl-nf" ${running ? 'disabled' : ''}><i class="ti ti-scan"></i> Phân tích</button></div>
-      ${an ? anCard(an) : ''}${brandBlock(running)}${an ? opts(running) + `<button class="primary sl-full" id="slgo" ${running || st.check?.error ? 'disabled' : ''}><i class="ti ti-sparkles"></i> Tạo style bằng Claude</button>
+      <div class="sl-row"><input id="slpath" placeholder="…hoặc đường dẫn / link YouTube: ~/Downloads/video.mp4" value="${S.esc(st.src)}" ${running ? 'disabled' : ''}><button id="slan" class="sl-nf" ${running ? 'disabled' : ''}><i class="ti ti-scan"></i> Phân tích</button></div>
+      ${isLink(st.src) && st.yt?.error ? `<p class="sl-xs sl-c-bad"><i class="ti ti-alert-triangle"></i> ${S.esc(st.yt.error)}</p>` : isLink(st.src) && st.yt?.ok ? `<p class="muted sl-xs">Tải link bằng yt-dlp ${S.esc(st.yt.version)} rồi mới phân tích (chỉ dùng video bạn được phép dùng).</p>` : ''}
+      <div class="sl-row" title="Chỉ phân tích một đoạn (để trống = cả video). Đoạn ≤ 15 s được lấy 4 khung/giây để Claude đoán chuyển động"><label class="sl-lab" for="slfrom">Từ giây</label><input id="slfrom" inputmode="decimal" placeholder="0 hoặc 0:13" value="${S.esc(st.seg.from)}" ${running ? 'disabled' : ''}>
+        <label class="sl-lab" for="slto">Đến giây</label><input id="slto" inputmode="decimal" placeholder="hết hoặc 0:25" value="${S.esc(st.seg.to)}" ${running ? 'disabled' : ''}></div>
+      ${an ? anCard(an) : ''}${brandBlock(running)}${prodBlock(running)}${an ? opts(running) + `<button class="primary sl-full" id="slgo" ${running || st.check?.error ? 'disabled' : ''}><i class="ti ti-sparkles"></i> Tạo style bằng Claude</button>
         <p class="muted sl-xs">Mất khoảng 2–8 phút (Claude CLI trên máy bạn, dùng gói Claude của bạn). Gói chỉ được cài khi qua kiểm tra trong engine.</p>` : ''}</div>`;
+  }
+  // S38 M255: ảnh sản phẩm (PNG tách nền, ≤ 3) → Claude dựng slideshow sản phẩm, ảnh là tham số image của module
+  function prodBlock(running) {
+    const P = st.prods;
+    return `<div class="sl-row"><span class="muted sl-xs">Ảnh sản phẩm (PNG tách nền, tối đa 3): có thì Claude dựng dạng slideshow sản phẩm, chạy được cả khi video chỉ có nhạc.</span>
+        <button id="slprod" class="sl-nf" ${running || P.length >= 3 ? 'disabled' : ''}><i class="ti ti-package"></i> Ảnh sản phẩm</button><input type="file" id="slprodf" accept="image/png,image/webp,image/*" multiple hidden></div>
+      ${P.length ? `<div class="sl-imgs">${P.map((f, i) => `<img src="${f.url}" title="${S.esc(f.name || '')} · bấm để bỏ" data-rmprod="${i}">`).join('')}</div>` : ''}`;
   }
   function anCard(an) {
     const sh = an.sheets || [], cur = sh[st.sheet] || sh[0];
     const tz = (an.text_zones || [])[0];
-    return `<div class="sl-wrap">${cur ? `<img class="sl-sheet" id="slsheet" src="${fileUrl(st.w, cur.file)}" title="Contact sheet ${cur.from}s–${cur.to}s (bấm để phóng to)">
+    const sg = an.segment;
+    return `<div class="sl-wrap">${sg ? `<p class="muted sl-xs">Đoạn ${sg.from}–${sg.to ?? 'hết'} s của video gốc${an.frame_step < 1 ? ` · ${Math.round(1 / an.frame_step)} khung/giây` : ''}; nhãn thời gian tính từ đầu đoạn.</p>` : ''}${cur ? `<img class="sl-sheet" id="slsheet" src="${fileUrl(st.w, cur.file)}" title="Contact sheet ${cur.from}s–${cur.to}s (bấm để phóng to)">
         <div class="sl-nav">${sh.map((s, i) => `<button data-sh="${i}" class="ui-chip ${i === st.sheet ? 'is-active' : ''}" aria-pressed="${i === st.sheet}">${Math.round(s.from)}–${Math.round(s.to)}s</button>`).join('')}</div>` : ''}
       <div class="sl-sw" title="Bảng màu chủ đạo">${(an.palette || []).slice(0, 6).map(p => `<i data-v="--sw:${S.esc(p.hex)}" title="${p.hex} · ${Math.round(p.share * 100)}%"></i>`).join('')}${(an.accents || []).slice(0, 3).map(p => `<i class="acc" data-v="--sw:${S.esc(p.hex)}" title="nhấn ${p.hex}"></i>`).join('')}</div>
       <div class="sl-kv"><span class="ui-chip">${S.fmt(an.duration)} · ${an.aspect}</span><span class="ui-chip">${an.n_cuts} cắt cảnh · ${an.cut_rate_per_min}/phút</span><span class="ui-chip">cảnh TB ${an.avg_shot_s}s</span>
@@ -191,6 +206,7 @@
       if ((x = e.target.closest('[data-trust]'))) return trustPack(x.dataset.trust);
       if ((x = e.target.closest('[data-sh]'))) { st.sheet = +x.dataset.sh; return render(); }
       if ((x = e.target.closest('[data-rmimg]'))) { save(); st.d.images.splice(+x.dataset.rmimg, 1); return render(); }
+      if ((x = e.target.closest('[data-rmprod]'))) { save(); st.prods.splice(+x.dataset.rmprod, 1); return render(); }
       if (e.target.matches('.sl-sheet, .sl-thumbs img')) return S.modal(`<img class="sl-zoom" src="${e.target.src}"><div class="actions"><button onclick="closeModal()">Đóng</button></div>`);
     };
     q('#slcancel') && (q('#slcancel').onclick = () => S.api('/api/job/cancel', {}).then(() => S.toast('Đã dừng')));
@@ -200,7 +216,10 @@
       fi.onchange = () => fi.files[0] && upload(fi.files[0]);
       drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); }; drop.ondragleave = () => drop.classList.remove('over');
       drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) upload(f); };
-      q('#slan').onclick = () => { st.src = q('#slpath').value.trim(); if (!st.src) return S.toast('Chọn video hoặc nhập đường dẫn'); analyze(st.src); };
+      q('#slan').onclick = () => { save(); if (!st.src) return S.toast('Chọn video, nhập đường dẫn hoặc dán link'); analyze(st.src); };
+      q('#slpath').onchange = () => { save(); if (isLink(st.src) && !st.yt) checkYt(); else render(); };
+      q('#slprod').onclick = () => q('#slprodf').click();
+      q('#slprodf').onchange = async () => { save(); for (const f of [...q('#slprodf').files].slice(0, 3 - st.prods.length)) { const r = await put(f); if (r.path) st.prods.push({ path: r.path, name: f.name, url: URL.createObjectURL(f) }); else S.toast('Tải ảnh lỗi: ' + (r.error || f.name)); } render(); };
     } else {
       q('#slor').onclick = e => { const x = e.target.closest('[data-o]'); if (x) { save(); st.d.orient = x.dataset.o; render(); } };
       q('#slimg').onclick = () => q('#slimgf').click();
@@ -215,7 +234,7 @@
     if (v('#slname') != null) st.name = v('#slname').trim(); if (v('#slmodel')) st.model = v('#slmodel');
     if (st.tab === 'describe' && b.querySelector('#sldesc')) Object.assign(st.d, { desc: v('#sldesc'), industry: v('#slind').trim() });
     if (b.querySelector(`.sl-brand[data-bv="${st.bv || 0}"]`)) Object.assign(st.b, { colors: v('#slcol').trim(), font: v('#slfont').trim(), voice: v('#slvoice').trim(), logo: b.querySelector('#sllogo') ? b.querySelector('#sllogo').checked : st.b.logo });
-    if (st.tab === 'clone' && b.querySelector('#slpath')) st.src = v('#slpath').trim();
+    if (st.tab === 'clone' && b.querySelector('#slpath')) { st.src = v('#slpath').trim(); st.seg = { from: v('#slfrom').trim(), to: v('#slto').trim() }; }
   }
   const put = f => fetch('/api/stylelab/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f }).then(r => r.json());
   async function upload(f) {
@@ -226,8 +245,8 @@
   }
   async function analyze(p) {
     st.result = null; st.an = null;
-    const r = await S.api('/api/stylelab/analyze', { path: p });
-    if (!r.ok) return S.toast(r.error || 'Không phân tích được');
+    const r = await S.api('/api/stylelab/analyze', { [isLink(p) ? 'url' : 'path']: p, from: st.seg.from, to: st.seg.to }).catch(e => ({ error: e.message }));
+    if (!r.ok) { if (r.ytdlp === false) { st.yt = { error: r.error }; render(); } return S.toast(r.error || 'Không phân tích được'); }
     st.w = r.w; st.kind = 'analyze'; st.sheet = 0; watch(async j => {
       if (j.state === 'done') { st.an = await S.api('/api/stylelab/analysis?w=' + encodeURIComponent(st.w)); st.job = null; }
       render();
@@ -238,7 +257,7 @@
   async function generate() {
     save();
     const body = { mode: st.tab, name: st.name, model: st.model, ...brandBody() };
-    if (st.tab === 'clone') { if (!st.w || !st.an) return S.toast('Phân tích video trước'); body.w = st.w; }
+    if (st.tab === 'clone') { if (!st.w || !st.an) return S.toast('Phân tích video trước'); body.w = st.w; if (st.prods.length) body.products = st.prods.map(f => f.path); }
     else { if (!st.d.desc?.trim()) return S.toast('Hãy mô tả style bạn muốn'); Object.assign(body, { desc: st.d.desc, orient: st.d.orient, industry: st.d.industry, images: st.d.images.map(i => i.path) }); }
     const r = await S.api('/api/stylelab/generate', body);
     if (!r.ok) return S.toast(r.error || 'Không chạy được');
