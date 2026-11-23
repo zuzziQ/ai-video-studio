@@ -54,39 +54,40 @@
     { id: 'press', name: 'Báo chí & tạp chí' },
     { id: 'anim', name: 'Hiệu ứng động' },
   ];
+  // S35 M245: tên đặt lại sau khi áp từng kiểu lên dự án mẫu và xem ảnh dựng thật (màu là màu mặc định khi chưa có thương hiệu)
   const CAPS = {
     // Cơ bản
-    slate: ['plain', 'Chữ trắng hiện dần từng từ'], tiktok: ['plain', 'Chữ đậm, từ đang đọc vàng'],
-    review: ['plain', 'Chữ dày viền đen, từ khoá hộp vàng'], greenscreen: ['plain', 'Chữ viền trắng dày trên đầu người'],
+    slate: ['plain', 'Chữ trắng nhỏ, hiện dần từng từ'], tiktok: ['plain', 'Chữ đậm, từ đang đọc vàng'],
+    review: ['plain', 'Chữ viền đen, từ đang đọc hộp xanh, từ khoá hộp vàng'], greenscreen: ['plain', 'Chữ viền dày, từ khoá hộp đỏ'],
     qa: ['plain', 'Chữ viền mực, từ đang đọc ô vàng'], luxury: ['plain', 'Chữ trắng nảy từng từ, số to'],
-    kinetic: ['plain', 'Chữ đậm trồi từng từ'], cinema: ['plain', 'Chữ nhỏ thanh lịch trong dải đen'],
+    kinetic: ['plain', 'Chữ đậm trồi từng từ'], cinema: ['plain', 'Chữ nhỏ mảnh, thanh lịch'],
     mt_seoul: ['plain', 'Chữ thường nhỏ mờ vào, nhấn serif nghiêng'], mt_vec: ['plain', 'Chữ thường trồi từ mờ, nhấn vàng nghiêng'],
     ex_os: ['plain', 'Chữ thường mờ vào, nhấn nghiêng'], ex_stan: ['plain', 'Chữ thường nhỏ, bóng nhẹ'],
-    ex_deck: ['plain', 'Cụm chữ lớn mọc dần trên đầu'], ex_pp: ['plain', 'Chữ đậm hai tầng, nhấn serif nghiêng'],
-    mt_pov: ['plain', 'Chữ đậm, từ đang đọc khối xanh chanh'], print_kdoc: ['plain', 'Chữ nhỏ và một từ HOA đậm'],
+    ex_deck: ['plain', 'Chữ nhỏ ở trên khung, mọc dần'], ex_pp: ['box', 'Thẻ tối mờ lớn, chữ trắng giữa'],
+    mt_pov: ['plain', 'Chữ đậm, từ đang đọc khối xanh chanh'], print_kdoc: ['plain', 'Chữ nhỏ giãn cách'],
     beatslide: ['plain', 'CHỮ HOA ĐẬM, từ nảy theo nhịp'], topn: ['plain', 'CHỮ HOA, từ đang đọc khối vàng'],
     // Có hộp nền
     course: ['box', 'Viên tối mờ, từ đang đọc ô màu'], keynote: ['box', 'Hộp tối bo tròn, từ khoá vàng'],
     podcast: ['box', 'Hộp tối bo tròn, từ đang đọc chuyển vàng'], multicam: ['box', 'Hộp tối, nhãn người đang nói'],
-    split: ['box', 'Thanh kính mờ, gạch chân từ đang đọc'], screencast: ['box', 'Hộp tối, thanh gạch dưới từ đang đọc'],
+    split: ['box', 'Thanh tối mờ, từ khoá ô vàng'], screencast: ['box', 'Hộp tối, thanh gạch dưới từ đang đọc'],
     realestate: ['box', 'Dải xanh đậm, từ khoá serif vàng'], ex_board: ['box', 'Viên trắng, quét vàng từ đang đọc'],
     mt_result: ['box', 'Thẻ xanh đậm, một từ to'], bc_tele: ['box', 'Thanh đen cạnh vàng, một dòng'],
-    print_dossier: ['box', 'Viên xanh đen, bóng đổ hồng'], print_paper: ['box', 'Viên đen cô đọng, đổi theo cụm'],
+    print_dossier: ['box', 'Viên xanh đen, bóng đổ hồng'], print_paper: ['box', 'Hộp đen chữ HOA, đổi theo cụm'],
     u_bds_den_gold: ['box', 'Hộp đen kẻ vàng, nhấn nghiêng ánh kim'], u_studio_luoi_ai: ['box', 'Hộp chọn nét đứt, từ khoá hộp vàng'],
     hf_pill_karaoke: ['box', 'Viên thuốc karaoke'], hf_highlight_sweep: ['box', 'Hộp đỏ quét theo từ'],
     // Phát sáng / neon
     neon: ['glow', 'Neon từng hàng, từ khoá vàng hồng'], glow: ['glow', 'Chữ trắng quầng vàng'],
     hf_neon_glow: ['glow', 'Neon phát sáng'], hf_neon_accent: ['glow', 'Neon nhấn màu'],
     // Báo chí & tạp chí
-    news: ['press', 'Dải xanh navy, thẻ đỏ, từ gạch đỏ'], bc_capnews: ['press', 'Dải tin tối, từ khoá hộp mật ong'],
-    share: ['press', 'Chữ kem mềm, nhấn serif nghiêng'], print_swiss: ['press', 'Căn trái, dòng xám + câu đậm'],
-    print_data: ['press', 'Chú thích hình trên giấy, serif'], hf_editorial_emphasis: ['press', 'Tạp chí nhấn chữ'],
+    news: ['press', 'Dải xanh navy, thẻ đỏ, từ gạch đỏ'], bc_capnews: ['press', 'Mỗi dòng một hộp đen'],
+    share: ['press', 'Chữ kem mềm, nhấn serif nghiêng'], print_swiss: ['press', 'Thẻ giấy sáng, chữ đen căn trái'],
+    print_data: ['press', 'Chú thích hình trên giấy, serif'], hf_editorial_emphasis: ['press', 'Chữ mảnh giãn cách kiểu tạp chí'],
     // Hiệu ứng động
     transform: ['anim', 'Từ đang đọc đổ màu hồng sang vàng'], bc_holo: ['anim', 'Bảng HUD, vạch giọng nhảy'],
-    hf_kinetic_slam: ['anim', 'Đập chữ từng từ'], hf_gradient_fill: ['anim', 'Chữ chuyển màu'], hf_emoji_pop: ['anim', 'Emoji bật'],
-    hf_glitch_rgb: ['anim', 'Nhiễu RGB'], hf_particle_burst: ['anim', 'Pháo hạt từ khoá'], hf_clip_wipe: ['anim', 'Lau chữ'],
-    hf_matrix_decode: ['anim', 'Giải mã Matrix'], hf_blend_difference: ['anim', 'Đảo màu theo nền'], hf_weight_shift: ['anim', 'Đổi độ đậm'],
-    hf_texture: ['anim', 'Chữ vân chất liệu'], hf_parallax_layers: ['anim', 'Lớp chữ chiều sâu'],
+    hf_kinetic_slam: ['anim', 'Một từ HOA to đập vào'], hf_gradient_fill: ['anim', 'Chữ chuyển màu hồng tím'], hf_emoji_pop: ['anim', 'Emoji bật trên chữ'],
+    hf_glitch_rgb: ['anim', 'Chữ HOA hộp đen, nhiễu RGB'], hf_particle_burst: ['anim', 'Pháo hạt từ khoá'], hf_clip_wipe: ['anim', 'Khối màu lau qua chữ'],
+    hf_matrix_decode: ['anim', 'Chữ HOA giải mã kiểu Matrix'], hf_blend_difference: ['anim', 'Đảo màu theo nền'], hf_weight_shift: ['anim', 'Từ đang đọc đậm lên'],
+    hf_texture: ['anim', 'Chữ HOA vân lửa cam'], hf_parallax_layers: ['anim', 'Chữ HOA nhiều lớp bóng'],
   };
   const capName = id => (CAPS[id] ? CAPS[id][1] : id);
   const capGroup = id => (CAPS[id] ? CAPS[id][0] : 'plain');
