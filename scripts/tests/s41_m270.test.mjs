@@ -22,6 +22,8 @@ test('moreVideos: bỏ video chính và bản trùng, chặn đuôi lạ / thi�
   assert.throws(() => moreVideos('a.mp4', a), /không hợp lệ/);
   assert.throws(() => moreVideos([a, 3], a), /không hợp lệ/);
   assert.throws(() => moreVideos(Array(61).fill(b), a), /tối đa 60/);
+  const old = process.env.AVS_HOME; process.env.AVS_HOME = d; // thư mục cấu hình (token): không lấy video từ đó
+  try { assert.throws(() => moreVideos([a, b], a), /Không lấy video từ/); } finally { if (old == null) delete process.env.AVS_HOME; else process.env.AVS_HOME = old; }
 });
 
 test('mediaName: như /api/upload, trùng tên thì thêm (2)', () => {
