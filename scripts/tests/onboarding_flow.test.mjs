@@ -45,18 +45,17 @@ test('trang chủ: bộ chọn thương hiệu + Thương hiệu mới ở đầ
   assert.doesNotMatch(home, /class="bc"|brandCard/, 'thẻ thương hiệu lớn thành bộ chọn');
 });
 
-test('Dự án mới: nhiều video → một hộp liệt kê đủ, còn lại cất chờ (M267); hộp khổ + thương hiệu; tạo xong mở bước Chuẩn bị', () => {
+test('Dự án mới: nhiều video → một hộp liệt kê đủ, chép đủ N video vào Kho, /api/new kèm files[] (M270); hộp khổ + thương hiệu; tạo xong mở bước Chuẩn bị', () => {
   const w = fn('function wireNew()', 'async function openDir(');
-  assert.match(w, /openNewProj\(\{ file: vids\[0\], more: Studio\.mergeTakes\?\.pend \? vids\.slice\(1\) : \[\] \}\)/);
+  assert.match(w, /openNewProj\(\{ file: vids\[0\], more \}\)/);
   assert.doesNotMatch(w, /mergeTakes\.open/, 'không mở bảng Ghép / không dựng từ trang chủ');
   const np = fn('async function openNewProj(', '// ---------- S41 M265: Thương hiệu mới');
   assert.match(np, /data-or=/); assert.match(np, /id="onb-np-br"/); assert.match(np, /\$\{xBtn\}/);
   assert.match(np, /\/api\/pick\/upload\?brand=/);
-  assert.match(np, /api\('\/api\/new', \{ video, pack: packFor\(brand\), title, orient,/);
+  assert.match(np, /api\('\/api\/new', \{ video, \.\.\.\(paths \? \{ files: paths \} : \{\}\), pack: packFor\(brand\), title, orient,/);
   assert.match(np, /sessionStorage\.setItem\(Studio\.workflow\?\.OPEN_KEY \|\| 'avs-open-step', 'prep'\)/);
   assert.match(np, /\+ \$\{more\.length\} video nữa/, 'hộp liệt kê các video còn lại');
-  assert.match(np, /await Studio\.mergeTakes\.pend\(more\)/);
-  assert.ok(np.indexOf('mergeTakes.pend(more)') < np.indexOf('closeNewProj();', np.indexOf('async function createProj')), 'cất trước khi đóng hộp (NP còn)');
+  assert.doesNotMatch(np, /mergeTakes\.pend/, 'M270: không cất IndexedDB chờ dự án mở; cả N video đã chép vào Kho');
   assert.match(np, /lock: open/, 'còn dự án cũ mở: khoá tự lưu trong lúc tạo');
 });
 

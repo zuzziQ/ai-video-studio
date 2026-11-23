@@ -801,16 +801,18 @@
     pollThumbs(); pollAp();
   }
   // S41 M265: ô Dự án mới: thả / chọn một hay nhiều video.
-  // S41 M267: nhiều video → một dự án; hộp Dự án mới liệt kê đủ, video đầu tạo dự án, các video còn lại tự thêm vào dự án khi mở
-  // (Studio.mergeTakes.pend / takePending, không hỏi, không dựng). Dự án mở ở bước Chuẩn bị; ghép thứ tự ở Nguồn, phụ đề / cắt ở Dựng.
+  // S41 M267/M270: nhiều video → một dự án chứa đủ N video (hộp Dự án mới chép cả N vào Kho, /api/new nhận files[]); lúc tạo không
+  // chép lời, không cắt, không phụ đề. Dự án mở ở bước Chuẩn bị; chép lời + ghép thứ tự ở Nguồn → Ghép cảnh quay, phụ đề / cắt ở Dựng.
   function wireNew() {
     const dz = HOME.querySelector('#onb-new'), inp = dz.querySelector('input[type=file]');
     const take = files => {
       const vids = files.filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm|avi|mts)$/i.test(f.name));
       if (vids.length < files.length) toast(`Bỏ qua ${files.length - vids.length} tệp không phải video`);
       if (!vids.length) return;
-      if (vids.length > 1 && !Studio.mergeTakes?.pend) toast(`Tạo dự án từ ${vids[0].name}. Thêm các video còn lại ở bước Nguồn.`);
-      openNewProj({ file: vids[0], more: Studio.mergeTakes?.pend ? vids.slice(1) : [] });
+      // video thêm vào media/ phải là đuôi Ghép cảnh quay đọc được (merge_takes VID, new_project moreVideos)
+      const more = vids.slice(1).filter(f => /\.(mp4|mov|m4v|webm|mkv)$/i.test(f.name));
+      if (more.length < vids.length - 1) toast(`Bỏ qua ${vids.length - 1 - more.length} video khác định dạng mp4 / mov / m4v / webm / mkv`);
+      openNewProj({ file: vids[0], more });
     };
     dz.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); dz.classList.add('over'); });
     dz.addEventListener('dragleave', () => dz.classList.remove('over'));
@@ -904,7 +906,7 @@
     if (!BR.length) BR = await api('/api/brands').then(b => (Array.isArray(b) ? b : [])).catch(() => []);
     NP = { file, more, brand: SEL, orient: { '16:9': 'horizontal', '9:16': 'vertical' }[ST?.aspect] || 'auto', path: '', vp: null, xhr: null, busy: false };
     const box = sheet('onb-np', closeNewProj);
-    const moreList = more.length ? `<div class="onb-nv onb-more"><i class="ti ti-stack-2"></i><span><b>+ ${more.length} video nữa</b> · thêm vào dự án khi mở, sắp thứ tự ở bước Nguồn<small title="${esc(more.map(f => f.name).join('\n'))}">${esc(more.map(f => f.name).join(' · '))}</small></span></div>` : '';
+    const moreList = more.length ? `<div class="onb-nv onb-more"><i class="ti ti-stack-2"></i><span><b>+ ${more.length} video nữa</b> · chép cả vào Kho, chưa chép lời; sắp thứ tự ở bước Nguồn<small title="${esc(more.map(f => f.name).join('\n'))}">${esc(more.map(f => f.name).join(' · '))}</small></span></div>` : '';
     box.innerHTML = `<div class="onb-head x"><h2 id="onb-np-t">Dự án mới${more.length ? ` · ${more.length + 1} video` : ''}</h2><p>Chọn khổ và thương hiệu. Sau đó làm lần lượt: Chuẩn bị (sản phẩm) → Nguồn (kịch bản${more.length ? ', ghép cảnh quay' : ''}) → Dựng (phụ đề, cắt, nhạc, graphic). Studio không tự dựng.</p></div>${xBtn}
       <div class="onb-body"><div class="onb-f"><label>Video</label>${file ? `<div class="onb-nv"><i class="ti ti-movie"></i><b title="${esc(file.name)}">${esc(file.name)}</b><span id="onb-np-up">Đang chép 0%</span></div>${moreList}` : '<div id="onb-nvp"></div>'}</div>
         <div class="onb-f"><label>Khổ hình${tip('Khổ soạn của dự án. Bản vuông 1:1 chọn thêm khi xuất.')}</label><div class="onb-seg">${ORIENTS.map(([v, l, s]) => `<button type="button" data-or="${v}" class="${v === NP.orient ? 'on' : ''}" aria-pressed="${v === NP.orient}">${l}<small>${s}</small></button>`).join('')}</div></div>
@@ -916,19 +918,30 @@
     box.querySelector('#onb-np-br').onchange = e => { NP.brand = e.target.value; NP.vp?.setBrand(NP.brand); };
     box.querySelector('[data-o=go]').onclick = createProj;
     if (!file) { NP.vp = Studio.videoPicker?.(box.querySelector('#onb-nvp'), { brand: NP.brand }); return; }
-    // thả từ trang chủ: chép ngay vào Nguon của Kho thương hiệu đang chọn (như "Chọn từ máy…" của bộ chọn video)
-    const my = NP, x = new XMLHttpRequest(), up = box.querySelector('#onb-np-up'), go = box.querySelector('[data-o=go]');
-    my.xhr = x;
-    x.open('POST', `/api/pick/upload?brand=${encodeURIComponent(my.brand)}&name=${encodeURIComponent(file.name)}`);
-    x.upload.onprogress = e => { if (e.lengthComputable && up) up.textContent = `Đang chép ${Math.round(e.loaded / e.total * 100)}%`; };
-    x.onload = () => {
+    // thả từ trang chủ: chép ngay vào Nguon của Kho thương hiệu đang chọn (như "Chọn từ máy…" của bộ chọn video).
+    // S41 M270: thả nhiều video thì chép lần lượt đủ N video (không cất IndexedDB chờ dự án mở); Kho cố định từ lúc chép
+    const my = NP, all = [file, ...more], up = box.querySelector('#onb-np-up'), go = box.querySelector('[data-o=go]'), sel = box.querySelector('#onb-np-br');
+    const total = all.reduce((a, f) => a + (f.size || 0), 0) || 1;
+    sel.disabled = true; sel.title = 'Video đang chép vào Kho của thương hiệu này';
+    my.paths = [];
+    const fail = m => { if (NP !== my) return; up.textContent = 'Chưa chép được'; sel.disabled = false; err(m); };
+    const next = (i, done) => {
       if (NP !== my) return;
-      let r = {}; try { r = JSON.parse(x.responseText); } catch { /* lỗi server không trả JSON */ }
-      if (!r.path) { up.textContent = 'Chưa chép được'; return err('Không chép được video: ' + (r.error || x.status)); }
-      my.path = r.path; up.textContent = 'Đã chép vào Kho'; go.disabled = false; go.focus();
+      if (i >= all.length) { my.path = my.paths[0]; up.textContent = 'Đã chép vào Kho'; go.disabled = false; go.focus(); return; }
+      const f = all[i], x = new XMLHttpRequest(), tag = all.length > 1 ? ` ${i + 1}/${all.length}` : '';
+      my.xhr = x;
+      x.open('POST', `/api/pick/upload?brand=${encodeURIComponent(my.brand)}&name=${encodeURIComponent(f.name)}`);
+      x.upload.onprogress = e => { if (e.lengthComputable && up) up.textContent = `Đang chép${tag} · ${Math.round((done + e.loaded) / total * 100)}%`; };
+      x.onload = () => {
+        if (NP !== my) return;
+        let r = {}; try { r = JSON.parse(x.responseText); } catch { /* lỗi server không trả JSON */ }
+        if (!r.path) return fail(`Không chép được ${all.length > 1 ? `video ${f.name}` : 'video'}: ${r.error || x.status}`);
+        my.paths.push(r.path); next(i + 1, done + (f.size || 0));
+      };
+      x.onerror = () => fail(`Không chép được ${all.length > 1 ? `video ${f.name}` : 'video'}`);
+      x.send(f);
     };
-    x.onerror = () => { if (NP === my) { up.textContent = 'Chưa chép được'; err('Không chép được video'); } };
-    x.send(file);
+    next(0, 0);
   }
   async function createProj() {
     if (!NP || NP.busy) return;
@@ -939,11 +952,10 @@
     // lưu dự án đang mở trước khi server đóng nó; lưu hỏng thì dừng, không bỏ mất chỉnh sửa
     if (canSave() && Studio.dirty) { await Studio.saveNow().catch(() => {}); if (Studio.dirty) { NP.busy = false; go.disabled = false; return err('Chưa lưu được dự án đang mở, chưa tạo dự án mới'); } }
     const title = video.split(/[\\/]/).pop().replace(/\.\w+$/, '');
-    const r = await api('/api/new', { video, pack: packFor(brand), title, orient, brand: brand || undefined, model: lsGet('newModel', 'large-v3-turbo'), manual: true }).catch(e => ({ ok: false, error: e.message }));
+    // S41 M270: nhiều video → files[] (đủ N, đã chép vào Kho): server không chép lời / cắt / phụ đề, đưa video còn lại vào media/
+    const paths = NP.file && NP.paths?.length > 1 ? NP.paths : null, more = paths ? paths.length - 1 : 0;
+    const r = await api('/api/new', { video, ...(paths ? { files: paths } : {}), pack: packFor(brand), title, orient, brand: brand || undefined, model: lsGet('newModel', 'large-v3-turbo'), manual: true }).catch(e => ({ ok: false, error: e.message }));
     if (!r.ok) { if (NP) { NP.busy = false; go.disabled = false; } return Studio.jobs?.refuse ? Studio.jobs.refuse(r) : err(r.error || 'Chưa tạo được dự án'); }
-    // S41 M267: các video còn lại cất lại (IndexedDB) tới khi dự án mới mở xong, rồi tự thêm vào media/ của nó
-    const more = NP.more || [];
-    if (more.length) await Studio.mergeTakes.pend(more).catch(() => toast(`Không giữ được ${more.length} video còn lại: thêm lại ở bước Nguồn`));
     const open = !!Studio.TL; closeNewProj();
     if (open) document.body.classList.add('np-busy'); // dự án cũ đã đóng phía server: che trình chỉnh sửa trong lúc tạo
     const b = BR.find(x => x.id === brand);
@@ -952,7 +964,7 @@
     Studio.jobs?.track({ kind: 'new', title: 'Tạo dự án mới', lock: open, note: b ? `Kho ${brName(b)}` : 'Kho Chung',
       onDone: () => { try { sessionStorage.setItem(Studio.workflow?.OPEN_KEY || 'avs-open-step', 'prep'); } catch { /* không có sessionStorage */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
       onFail: j => { document.body.classList.remove('np-busy'); return { text: j.step || 'Chưa tạo được dự án mới', acts: [{ label: 'Tải lại trang', icon: 'ti-refresh', on: () => location.reload() }] }; } });
-    toast(more.length ? `Đang tạo dự án từ video đầu; ${more.length} video còn lại tự thêm khi dự án mở.` : 'Đang tạo dự án: nhận giọng làm lời thoại, xong tự mở bước Chuẩn bị.');
+    toast(more ? `Đang chuẩn bị ${more + 1} video (chưa chép lời, chưa dựng), xong tự mở bước Chuẩn bị.` : 'Đang tạo dự án: nhận giọng làm lời thoại, xong tự mở bước Chuẩn bị.');
   }
 
   // ---------- S41 M265: Thương hiệu mới: hộp nhỏ (tên, logo, 2 màu, font). Không ghi gì trước khi bấm Tạo ----------

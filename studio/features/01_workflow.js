@@ -403,6 +403,8 @@
         <div class="wf-burn-opts">${Object.entries(BURN).map(([k, [ic, lb]]) => `<button data-wf="src-burn-${k}" class="${bm === k ? 'on' : ''}" aria-pressed="${bm === k}"
           title="${k === 'move' ? `Phụ đề mới nằm ${low ? 'trên' : 'dưới'} dải chữ cũ` : k === 'mask' ? 'Làm mờ dải chữ cũ, phụ đề mới giữ nguyên chỗ' : 'Chỉ còn chữ cũ của video gốc'}"><i class="ti ${ic}"></i>${k === 'move' ? `Dời phụ đề ${low ? 'lên trên' : 'xuống dưới'}` : lb}</button>`).join('')}</div>
         <button class="wf-lnk" data-wf="src-burn-scan">Dò lại</button></div>` : '';
+    // S41 M270: dự án tạo từ nhiều video, chưa ghép: không mời chép lời riêng video đầu; lời từng video chép ở Ghép cảnh quay (thẻ dưới)
+    const takes = (TL._starter?.takes || 0) > 1 && (TL.clips || []).filter(c => !c.hidden).length <= 1;
     $('#libbody').innerHTML = `<div class="wf-card wf-src"><h4 class="wf-name"><i class="ti ti-movie"></i>${esc(SRC?.name || META.name || 'Dự án')}</h4>
       <dl><dt>Độ dài</dt><dd>${mmss(d)}${SRC?.size ? ` · ${mb(SRC.size)}` : ''}</dd>
         <dt>Vị trí</dt><dd>${where}${SRC?.inKho && SRC.exists ? ` <button class="wf-lnk" data-wf="src-reveal">Mở thư mục</button>` : ''}</dd></dl>
@@ -410,7 +412,7 @@
       ${burnBox}
       <div class="wf-acts"><button data-wf="src-change" title="Chọn video khác: Studio tạo dự án mới, dự án này vẫn giữ trong Kho"><i class="ti ti-replace"></i>Đổi video</button>
         <button data-wf="src-new" title="Trang chủ: mẫu, video dài, hàng loạt, dự án gần đây"><i class="ti ti-plus"></i>Tạo dự án khác</button></div></div>
-      ${cap || mute || !S.ctaTranscribe ? '' : S.ctaTranscribe('')}
+      ${cap || mute || takes || !S.ctaTranscribe ? '' : S.ctaTranscribe('')}
       <div class="wf-card"><h4><i class="ti ti-arrow-right"></i>Tiếp theo: kịch bản</h4><p>Có kịch bản thì thêm vào để phụ đề đúng chữ và AI dựng theo dấu. Không có thì bỏ qua, sang chọn việc cần làm.</p>
         <div class="wf-acts"><button class="primary" data-wf="src-next"><i class="ti ti-file-text"></i>Thêm kịch bản</button><button data-wf="src-skip"><i class="ti ti-list-check"></i>Bỏ qua, chọn việc cần làm</button></div></div>
       ${d > LONG_SRC ? `<div class="wf-card"><h4><i class="ti ti-scissors"></i>Video dài ${Math.round(d / 60)} phút</h4><p>Cắt thành nhiều clip ngắn: AI chọn đoạn hay, mỗi đoạn thành một dự án.</p>
