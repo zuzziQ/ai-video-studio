@@ -22,6 +22,7 @@ import { rmSync } from './fs_rm.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const Core = createRequire(import.meta.url)('../studio/features/93_mergetakes.core.js');
+export const SC = createRequire(import.meta.url)('../studio/features/93_scriptcut.core.js'); // S41 M274: Dựng theo kịch bản
 const r2 = v => Math.round(v * 100) / 100;
 const rd = (f, d = null) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const wr = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = `${f}.${process.pid}.tmp`; fs.writeFileSync(t, JSON.stringify(o, null, 1)); fs.renameSync(t, f); };
@@ -135,7 +136,9 @@ async function main() {
   const inp = rd(inputFile(dir)) || {};
   const all = listVideos(dir, tl), want = Array.isArray(inp.files) && inp.files.length ? new Set(inp.files) : null;
   const videos = all.filter(v => !want || want.has(v.file));
-  if (videos.length < 2 && inp.mode !== 'insert') throw new Error('Cần ít nhất 2 video để ghép');
+  const scriptMode = inp.mode === 'script';
+  if (scriptMode && !readScript(dir)?.segments?.length) throw new Error('Chưa có kịch bản: nhập kịch bản (xlsx / docx) cho dự án trước');
+  if (!videos.length || (videos.length < 2 && inp.mode !== 'insert' && !scriptMode)) throw new Error('Cần ít nhất 2 video để ghép');
   const probes = await probeAll(dir, videos), captions = Array.isArray(tl.captions) ? tl.captions : rd(path.join(dir, typeof tl.captions === 'string' ? tl.captions : 'captions.json'), []) || [];
   const PY = pyBin(SKILL);
   for (let i = 0; i < videos.length; i++) {
@@ -152,8 +155,18 @@ async function main() {
         say(.05 + .7 * i / videos.length, `Chép lời video ${i + 1}/${videos.length} (${v.name})`);
         const wf = cache.replace(/\.json$/, '.words.json'); fs.mkdirSync(path.dirname(cache), { recursive: true });
         await run(PY, ['-I', '-X', 'utf8', path.join(SKILL, 'scripts', 'transcribe.py'), abs, wf, '--model', model]);
-        const words = rd(wf, []) || [];
-        rmSync(wf, { force: true }); rmSync(`${wf}.meta.json`, { force: true });
+        let words = rd(wf, []) || [];
+        if (!words.length && !rd(`${wf}.meta.json`)?.noAudio) { // S41 M274: nói nhỏ (máy quay để xa) whisper nghe thành câu bịa: chuẩn hoá âm lượng rồi chép lại
+          const nw = `${wf}.norm.wav`;
+          try {
+            await new Promise((ok, bad) => execFile('ffmpeg', ['-v', 'error', '-y', '-i', abs, '-vn', '-af', 'highpass=f=120,loudnorm', '-ar', '16000', '-ac', '1', nw], { timeout: 300000, windowsHide: true }, e => (e ? bad(e) : ok())));
+            say(.05 + .7 * i / videos.length, `Video ${i + 1}/${videos.length}: tiếng nhỏ, chép lại sau khi chuẩn hoá âm lượng`);
+            await run(PY, ['-I', '-X', 'utf8', path.join(SKILL, 'scripts', 'transcribe.py'), nw, wf, '--model', model]);
+            words = rd(wf, []) || [];
+          } catch { /* vẫn không lời */ }
+          rmSync(nw, { force: true }); rmSync(`${nw}.16k.wav`, { force: true });
+        }
+        for (const f of [wf, `${wf}.meta.json`, `${wf}.16k.wav`]) rmSync(f, { force: true });
         c = { file: v.name, model, words: words.map(w => ({ w: w.w, s: w.s, e: w.e })), dur: v.dur, face: null, at: new Date().toISOString() };
       }
       wr(cache, c); // cùng dạng cache với script_takes: A-roll theo kịch bản sau đó không chép lại
@@ -161,6 +174,7 @@ async function main() {
     v.words = (c.words || []).map(w => ({ w: w.w, s: r2(+w.s), e: r2(+w.e) }));
   }
   const sc = readScript(dir), segments = sc?.segments || null;
+  if (scriptMode) return scriptPlan({ dir, videos, sc, noAi, model, say });
   if (segments) {
     say(.78, 'Căn lời từng video với kịch bản');
     const rows = alignTakes(segments, videos);
@@ -195,5 +209,25 @@ async function main() {
   wr(planFile(dir), out);
   say(1, `Ghép cảnh quay: ${videos.length} video${plan.groups?.length ? ` · ${plan.groups.length} nhóm take` : ''}${aiError ? ' · Claude lỗi, dùng thứ tự theo luật' : noAi ? ' · không dùng AI' : ''}`);
   console.log('RESULT ' + JSON.stringify({ project: dir, videos: videos.length, by: out.by, ai: !aiError && !noAi }));
+}
+/** S41 M274 · mode `script`: frame kịch bản → câu → lần nói chọn (luật, rồi Claude trừ khi --no-ai) → plan.json { mode:'script', frames, voice, warn }. */
+async function scriptPlan({ dir, videos, sc, noAi, model, say }) {
+  say(.78, 'Đọc kịch bản thành frame, tìm các lần nói từng câu');
+  const frames = SC.framesOf(sc.segments, videos);
+  if (!frames.length) throw new Error('Kịch bản không có frame nào có lời');
+  const hint = /voice ?off\D{0,3}([a-z]*\d+)/i.exec(String(sc.text || ''))?.[1] || null;
+  let plan = SC.planScript(frames, videos, { voiceHint: hint }), aiError = null;
+  if (!noAi) {
+    say(.85, 'Claude chọn lần nói tốt nhất từng câu');
+    try { plan = await askJSON(SC.prompt(plan, videos), { shape: 'any', retries: 1, model: 'sonnet', cwd: os.tmpdir(), timeout: 300000, validate: v => SC.fromClaude(v, plan, Core.looseJSON) }); }
+    catch (e) { aiError = String(e.message || e).slice(0, 300); }
+  }
+  const st = SC.stats(plan);
+  const out = { version: 1, at: new Date().toISOString(), model, ...plan, mode: 'script', ...(aiError ? { aiError } : {}), noAi, script: true,
+    videos: videos.map(v => ({ id: v.id, name: v.name, file: v.file, seq: v.seq, dur: v.dur, thumb: v.thumb, thumbEnd: v.thumbEnd, shot: v.shot, onTrack: v.onTrack, words: v.words })) };
+  wr(planFile(dir), out);
+  const vn = plan.voice && videos.find(v => v.id === plan.voice)?.name;
+  say(1, `Dựng theo kịch bản: ${frames.length} frame · ${st.on}/${st.sents} câu có lời${vn ? ` · voice off ${vn}` : ''}${aiError ? ' · Claude lỗi, dùng lựa chọn theo luật' : noAi ? ' · không dùng AI' : ''}`);
+  console.log('RESULT ' + JSON.stringify({ project: dir, videos: videos.length, mode: 'script', frames: frames.length, ...st, voice: vn || null, ai: !aiError && !noAi }));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(path.resolve(process.argv[1]))).href) main().catch(e => { console.error('LỖI: ' + e.message); process.exit(1); });

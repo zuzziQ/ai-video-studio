@@ -118,3 +118,13 @@ test('Claude chọn lần nói: kiểm bằng luật, JSON lỏng, lần phủ t
   assert.equal(C.fromClaude({ picks: [{ frame: 1, sent: 1, take: null }, { frame: 1, sent: 1, take: 2 }] }, plan, M.looseJSON).frames[0].sents[0].on, true);
   assert.match(C.prompt(plan, [v]), /lần 3 \[luật chọn\]/);
 });
+
+test('Lời nói khác kịch bản: lấy lần cuối phủ ≥ 0,4, đánh dấu weak + cảnh báo', () => {
+  const v = V('v1', 'Duy1271.mp4', 'nhắn tin ngay tám hai để dinh em classic colagen chuẩn nhật |2 nhắn tin ngay tám hai để dinh em classic colagen chuẩn nhật này về');
+  const plan = C.planScript(C.framesOf([{ say: 'Nhắn ngay tám hai rinh em Classic Collagen chuẩn Nhật chăm sóc làn da từ sâu bên trong', broll: ['1271'] }], [v]), [v]);
+  const s = plan.frames[0].sents[0];
+  assert.equal(s.takes.length, 2); assert.equal(s.take, 1, 'lần sau'); assert.equal(s.weak, true); assert.equal(s.on, true);
+  assert.ok(plan.warn.some(w => /khác kịch bản/.test(w)));
+  assert.equal(C.stats(plan).weak, 1);
+  assert.equal(C.pickLoose([{ cov: 0.3 }]), -1);
+});

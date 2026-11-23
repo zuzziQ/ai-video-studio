@@ -5,8 +5,9 @@
 //                                 built: track chính đã dựng từ bảng này (clip mang _mt); job: việc `merge_takes` mới nhất của dự án;
 //                                 plan: tóm tắt .studio/merge/plan.json (at, mode, by, aiError, files).
 //   GET  /api/mergetakes/plan   → { plan }  kế hoạch đầy đủ (rows, groups, videos kèm lời) để Studio dựng một bước hoàn tác
-//   POST /api/mergetakes/run {ai, mode: 'order'|'insert', files?} → { ok, item }  ghi .studio/merge/input.json rồi xếp job nền
+//   POST /api/mergetakes/run {ai, mode: 'order'|'insert'|'script', files?} → { ok, item }  ghi .studio/merge/input.json rồi xếp job nền
 //                                 `merge_takes` cho dự án đang mở (chỉ thư mục của dự án, files lọc theo danh sách listVideos).
+//                                 S41 M274 mode 'script': Dựng theo kịch bản (cần kịch bản; plan có frames thay rows, đủ 1 video).
 // Không chạy trong Tự lái: thứ tự ghép cần người duyệt.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,7 @@ export function lastJob(dir) {
   try { return loadQueue().items.filter(x => x.kind === 'merge_takes' && same(x.input, dir)).pop() || null; } catch { return null; }
 }
 export function planSummary(plan) {
-  if (!plan?.rows) return null;
+  if (!plan?.rows && !plan?.frames) return null; // S41 M274: kế hoạch theo kịch bản có frames thay rows
   return { at: plan.at, mode: plan.mode, by: plan.by, aiError: plan.aiError || null, noAi: !!plan.noAi, files: (plan.videos || []).map(v => v.file) };
 }
 
@@ -42,8 +43,9 @@ export default ctx => async (req, res, p) => {
       const { timeline: tl } = ctx.readProject(), all = listVideos(dir, tl);
       const files = Array.isArray(b.files) ? all.filter(v => b.files.includes(v.file)).map(v => v.file) : [];
       if (Array.isArray(b.files) && b.files.length && !files.length) return J({ error: 'Không thấy các video đã chọn trong dự án' }, 400);
-      const mode = b.mode === 'insert' ? 'insert' : 'order';
-      if ((files.length || all.length) < 2) return J({ error: 'Cần ít nhất 2 video trong dự án (thả thêm vào Media › Dự án này)' }, 400);
+      const mode = ['insert', 'script'].includes(b.mode) ? b.mode : 'order';
+      if (mode === 'script' && !readScript(dir)?.segments?.length) return J({ error: 'Chưa có kịch bản: nhập kịch bản (xlsx / docx) ở bước Nguồn trước' }, 400);
+      if (!(files.length || all.length) || ((files.length || all.length) < 2 && mode !== 'script')) return J({ error: 'Cần ít nhất 2 video trong dự án (thả thêm vào Media › Dự án này)' }, 400);
       if (mode === 'insert' && !all.some(v => !v.onTrack)) return J({ error: 'Không có video mới nào ngoài track chính' }, 400);
       const j = lastJob(dir);
       if (j && ['queued', 'running'].includes(j.state)) return (j.opts?.mode || 'order') === mode ? J({ ok: true, item: j }) : J({ error: 'Đang có một lượt đọc video khác chạy, đợi xong rồi thử lại' }, 409);

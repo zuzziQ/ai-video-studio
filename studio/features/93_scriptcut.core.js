@@ -18,7 +18,7 @@
   const fold = s => String(s == null ? '' : s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, '');
   const norm = w => fold(w).replace(/[^a-z0-9]/g, '');
   const vdur = v => (+v.dur > 0 ? +v.dur : v.seq && v.seq.count && v.seq.fps ? v.seq.count / v.seq.fps : 0);
-  const K = { MATCH: 2, MISS: -1, GAP: -1, COVER: 0.6, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD: 0.08, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3 };
+  const K = { MATCH: 2, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD: 0.08, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3 };
 
   // ---------- kịch bản → frame ----------
   /** Lời một frame → câu: tách ở . ! ? … và xuống dòng; bỏ ngoặc kép bao ngoài. */
@@ -150,6 +150,13 @@
     return k;
   }
 
+  /** Dự phòng khi người nói diễn đạt khác kịch bản (không lần nào phủ ≥ 0,6): lần cuối phủ ≥ 0,4 và gần lần tốt nhất → chỉ số, -1. */
+  function pickLoose(takes) {
+    const T = takes || [], best = Math.max(0, ...T.map(t => t.cov)); let k = -1;
+    if (best >= K.LOOSE) T.forEach((t, i) => { if (t.cov >= best - K.NEAR) k = i; });
+    return k;
+  }
+
   // ---------- kế hoạch ----------
   /** File voice off: hint (số / tên trong kịch bản) nếu khớp; không thì video không frame nào dùng mà nhiều câu khớp nhất (≥ 2 câu). */
   function voiceOf(frames, videos, hint) {
@@ -184,10 +191,16 @@
           takes = [...direct, ...vt];
           if (take < 0) { const k = pickTake(vt); if (k >= 0) take = direct.length + k; }
         }
+        let weak = false;
+        if (take < 0) { // lời khác kịch bản: lấy lần gần nhất (file SOURCE trước), đánh dấu để người dùng nghe lại
+          const kd = pickLoose(direct), kv = kd < 0 ? pickLoose(takes.slice(direct.length)) : -1;
+          take = kd >= 0 ? kd : kv >= 0 ? direct.length + kv : -1; weak = take >= 0;
+        }
         const t = takes[take];
         if (t) { const w = vOf(t.vid).words; for (const p of t.pieces) w.forEach((x, i) => { if (+x.s >= p.in - .01 && +x.e <= p.out + .01) U(t.vid).add(i); }); }
-        else warn.push(`Frame ${f.n}: chưa thấy lời “${s0.text.slice(0, 40)}${s0.text.length > 40 ? '…' : ''}”`);
-        F[fi].sents.push({ text: s0.text, takes, take, on: take >= 0, kind: t ? t.kind : 'miss' });
+        const short = `“${s0.text.slice(0, 40)}${s0.text.length > 40 ? '…' : ''}”`;
+        if (!t) warn.push(`Frame ${f.n}: chưa thấy lời ${short}`); else if (weak) warn.push(`Frame ${f.n}: lời nói khác kịch bản, nghe lại ${short}`);
+        F[fi].sents.push({ text: s0.text, takes, take, on: take >= 0, kind: t ? t.kind : 'miss', ...(weak ? { weak: true } : {}) });
       }
     });
     if (!voice && F.some(f => f.hint === 'voice' || f.hint === 'mixed')) warn.push('Chưa nhận ra file voice off: thêm video thu lời vào dự án hoặc ghi số file ở tiêu đề cột (VOICE OFF: 1263)');
@@ -227,7 +240,7 @@
     };
     const wordsIn = (id, a, b, t) => { for (const w of (vOf(id) || {}).words || []) if (+w.s >= a - .01 && +w.e <= b + .01) out.words.push({ w: w.w, s: r2(t + +w.s - a), e: r2(t + +w.e - a) }); };
     let T = 0;
-    const pool = () => V.filter(v => v.id !== plan.voice && !frames.some(f => f.refs.includes(v.id))).map(v => v.id);
+    const pool = R => { const free = V.filter(v => v.id !== plan.voice && !R.includes(v.id)), unref = free.filter(v => !frames.some(f => f.refs.includes(v.id))); return [...unref, ...free.filter(v => !unref.includes(v))].map(v => v.id); }; // source không frame nào dùng trước, rồi phần không lời của source khác
     for (const f of frames) {
       const S = f.sents.map(s => ({ s, t: s.on ? s.takes[s.take] : null })).filter(x => x.t);
       for (let i = 0; i < S.length;) {
@@ -240,7 +253,7 @@
         let left = D;
         R.forEach((id, k) => { const share = left / (R.length - k); const g = grab(id, Math.min(left, share)); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); });
         for (const id of R) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); }
-        if (left > 0.05) { for (const id of pool()) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); } if (left < D) out.warn.push(`Frame ${f.n}: hình SOURCE thiếu, lấy thêm cảnh trám`); }
+        if (left > 0.05) { for (const id of pool(R)) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - g.reduce((n, x) => n + x.out - x.in, 0)); } if (left < D) out.warn.push(`Frame ${f.n}: hình SOURCE thiếu, lấy thêm cảnh trám`); }
         if (left > 0.05) {
           if (vis.length) { const L = vis[vis.length - 1], d = vdur(vOf(L.vid)); const ext = Math.min(left, d - L.out); L.out = r2(L.out + ext); left = r2(left - ext); }
           if (left > 0.05) { out.warn.push(`Frame ${f.n}: thiếu ${left.toFixed(1)} s hình cho voice off`); const src = vis[vis.length - 1] || (R[0] && { vid: R[0], in: 0, out: 0 }); if (src) vis.push({ vid: src.vid, in: Math.max(0, r2(src.out - left)), out: r2(Math.max(src.out, left)) }); }
@@ -257,7 +270,7 @@
   /** Tóm tắt kế hoạch cho UI: số câu đã khớp / thiếu, số khúc direct / voice. */
   function stats(plan) {
     const S = ((plan && plan.frames) || []).flatMap(f => f.sents);
-    return { sents: S.length, on: S.filter(s => s.on && s.takes[s.take]).length, miss: S.filter(s => !s.takes[s.take]).length, direct: S.filter(s => s.on && (s.takes[s.take] || {}).kind === 'direct').length, voice: S.filter(s => s.on && (s.takes[s.take] || {}).kind === 'voice').length };
+    return { sents: S.length, on: S.filter(s => s.on && s.takes[s.take]).length, miss: S.filter(s => !s.takes[s.take]).length, weak: S.filter(s => s.on && s.weak && s.takes[s.take]).length, direct: S.filter(s => s.on && (s.takes[s.take] || {}).kind === 'direct').length, voice: S.filter(s => s.on && (s.takes[s.take] || {}).kind === 'voice').length };
   }
 
   // ---------- Claude (robust-llm) ----------
@@ -273,7 +286,7 @@
   }
   /**
    * Văn bản Claude → kế hoạch mới (chỉ đổi take / on của câu, kèm why, by 'claude'), hoặc ném lỗi (askJSON hỏi lại). Kiểm bằng luật:
-   * lần nói Claude chọn phải phủ ≥ 0,5 câu, không thì giữ lần luật chọn; Claude bỏ câu mà luật thấy lần nói phủ ≥ 0,8 thì giữ.
+   * lần nói Claude chọn phải phủ ≥ 0,5 câu (hoặc bằng lần luật chọn khi lời khác kịch bản), không thì giữ lần luật chọn; Claude bỏ câu mà luật thấy lần nói phủ ≥ 0,8 thì giữ.
    */
   function fromClaude(raw, plan, looseJSON) {
     const o = typeof raw === 'string' ? looseJSON(raw) : raw, list = Array.isArray(o) ? o : pick(o, ['picks', 'choices', 'items', 'sentences', 'chon']);
@@ -288,14 +301,14 @@
         continue;
       }
       const k = (num(tv) || 0) - 1, t = s.takes[k];
-      if (!t || t.cov < 0.5) continue;
-      s.take = k; s.kind = t.kind; s.on = true; s.why = why; s.by = 'claude'; n++;
+      if (!t || t.cov < Math.min(0.5, s.takes[s.take] ? s.takes[s.take].cov : 0.5)) continue; // không kém 0,5 (hoặc lần luật chọn khi lời khác kịch bản)
+      s.take = k; s.kind = t.kind; s.on = true; s.why = why; s.by = 'claude'; if (t.cov >= K.COVER) delete s.weak; else s.weak = true; n++;
     }
     if (!n) throw new Error('danh sách "picks" không khớp câu nào (frame, sent, take)');
     return { ...P, by: 'claude', note: String(pick(o, ['note', 'summary', 'tom_tat']) || '').slice(0, 300) };
   }
 
-  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, voiceOf, planScript, freeSpans, assemble, stats, prompt, fromClaude };
+  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, freeSpans, assemble, stats, prompt, fromClaude };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.ScriptCutCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
