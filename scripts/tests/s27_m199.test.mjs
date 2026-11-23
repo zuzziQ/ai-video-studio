@@ -33,7 +33,7 @@ test('check: spec hợp lệ qua cổng, trả bản chuẩn hoá', () => {
 
 test('check: chặn thuộc tính lạ ở mọi tầng', () => {
   for (const mut of [s => { s.onclick = 'x'; }, s => { s.css = 'color:red'; }, s => { s.layers[0].style = 'x'; }, s => { s.layers[0].html = '<b>'; },
-    s => { s.layers[0].shadow.spread = 3; }, s => { s.layers[1].fill.stops = []; }, s => { s.layers[0].text = 'chữ ở lớp hình'; }]) {
+    s => { s.layers[0].shadow.glow = 3; }, s => { s.layers[1].fill.stops = []; }, s => { s.layers[0].text = 'chữ ở lớp hình'; }]) {
     const s = SPEC(); mut(s);
     const r = C.check(s); assert.equal(r.ok, false, JSON.stringify(s).slice(0, 80)); assert.equal(r.spec, null);
   }

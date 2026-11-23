@@ -40,14 +40,22 @@
       const vars = {}, Lx = { ...L, x: r1(ox), y: r1(oy), w: r1(lw), h: r1(lh) };
       const used = new Set(), name = n => { let k = n, j = 2; while (used.has(k)) k = `${n}${j++}`; used.add(k); return k; };
       // màu / font cụ thể → biến (panel "màu biến" của element riêng đổi được); '$x' lấy giá trị của biến gốc
-      const toVar = (o, f, n) => { const real = v(o[f]); if (typeof real !== 'string' || !real) return; const k = name(n); vars[k] = real; o[f] = '$' + k; };
+      // S39 M259: đủ 8 biến thì giữ màu cụ thể (bóng mảng của neon / sticker nhiều màu), không bỏ lớp
+      const toVar = (o, f, n) => {
+        const real = v(o[f]); if (typeof real !== 'string' || !real) return;
+        if (Object.keys(vars).length >= 8) { o[f] = real; return; }
+        const k = name(n); vars[k] = real; o[f] = '$' + k;
+      };
+      const paint = (f, n, a, z) => { // màu hoặc chuyển màu (nền, viền S39 M259)
+        if (!L[f] || typeof L[f] !== 'object') return toVar(Lx, f, n);
+        Lx[f] = { ...L[f] }; toVar(Lx[f], 'from', a); toVar(Lx[f], 'via', `${a}g`); toVar(Lx[f], 'to', z);
+      };
       if (L.k === 'text') { toVar(Lx, 'color', 'chu'); toVar(Lx, 'font', 'font'); }
       else if (L.k !== 'image') {
-        if (L.fill && typeof L.fill === 'object') { Lx.fill = { ...L.fill }; toVar(Lx.fill, 'from', 'tu'); toVar(Lx.fill, 'to', 'den'); }
-        else toVar(Lx, 'fill', 'nen');
-        toVar(Lx, 'stroke', 'vien');
+        paint('fill', 'nen', 'tu', 'den'); paint('stroke', 'vien', 'vtu', 'vden');
       }
-      if (L.shadow) { Lx.shadow = { ...L.shadow }; toVar(Lx.shadow, 'color', 'bong'); }
+      if (Array.isArray(L.shadow)) { Lx.shadow = L.shadow.map(x => ({ ...x })); Lx.shadow.forEach(x => toVar(x, 'color', 'bong')); }
+      else if (L.shadow) { Lx.shadow = { ...L.shadow }; toVar(Lx.shadow, 'color', 'bong'); }
       for (const k of Object.keys(vars)) if (/^@(font|disp)$/.test(vars[k]) && L.k !== 'text') delete vars[k];
       if (Object.keys(vars).length > 8) return miss.add(`lớp ${i + 1}: quá 8 biến`);
       // chữ cụ thể → '{text}' + s.text để sửa ở ô Chữ của element riêng
@@ -65,6 +73,7 @@
     // chữ chuẩn chỉ khi hoạt ảnh diễn tả đúng được bằng FX (mờ dần cùng công thức outCubic, anim_dur co thời gian)
     function nativeText(L) {
       if (hasFx || L.rot || L.opacity != null) return null;
+      if (L.blur || L.backdrop || (L.blend && L.blend !== 'normal') || Array.isArray(L.shadow)) return null; // S39 M259: chữ chuẩn không có
       if (!['none', 'fade'].includes(blockOut)) return null;
       const li = L.in && L.in !== 'none' ? L.in : null, bi = blockIn !== 'none' ? blockIn : null;
       if (li && bi) return null; // hai tầng hoạt ảnh nhân nhau

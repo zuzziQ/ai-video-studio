@@ -83,16 +83,24 @@ const SCHEMA = `Spec (JSON khai báo, KHÔNG phải mã; khoá lạ, CSS tự do
  "vars":{"<tên a-z>":"<màu hoặc font>"} (≤ 8, dùng lại bằng "$tên"),
  "in":"none|fade|pop|slide_l|slide_r|slide_u|slide_d|drop|wipe|grow_x","out":"none|fade|pop|slide_l|slide_r|slide_u|slide_d","dur":<0.1–2 giây>,
  "layers":[ ≤ 20 lớp, vẽ theo thứ tự, toạ độ trong hộp w×h:
-   {"k":"rect|round|pill|line","x","y","w","h","fill":<màu | {"from":<màu>,"to":<màu>,"angle":0–360}>,"stroke":<màu>,"sw":<viền 0–60>,"dash":true|false,
-    "r":<bo góc, chỉ round>,"opacity":0–1,"rot":-180–180,"shadow":{"x","y","blur","color"},"in":<hoạt ảnh của lớp>,"delay":0–3,"dur":0.1–2},
+   {"k":"rect|round|pill|line","x","y","w","h","fill":<màu | chuyển màu>,"stroke":<màu | chuyển màu (viền gradient)>,"sw":<viền 0–60>,"dash":true|false,
+    "r":<bo góc, chỉ round>,"opacity":0–1,"rot":-180–180,"shadow":<bóng | mảng ≤ 4 bóng>,"blur":<làm mờ chính lớp 0–100>,"backdrop":<làm mờ phía sau 0–60 (kính mờ)>,
+    "blend":"normal|multiply|screen|overlay|darken|lighten|color-dodge|color-burn|hard-light|soft-light|difference|exclusion|plus-lighter","in":<hoạt ảnh của lớp>,"delay":0–3,"dur":0.1–2},
    {"k":"text","x","y","w","h","text":"chữ; {text} = chữ người dùng sửa được","font":<font>,"size":6–600,"weight":100–900,"color":<màu>,
     "align":"left|center|right","valign":"top|middle|bottom","ls":<giãn chữ>,"lh":0.7–2.5,"upper":true|false,"italic":true|false, …các khoá chung},
    {"k":"image","src":"@logo|@ph","fit":"contain|cover","r":<bo góc>, …} ("@logo" = logo của thương hiệu; "@ph" = ảnh giữ chỗ cho ảnh người, QR, ảnh sản phẩm: người dùng thay ảnh của mình),
    lớp HÌNH (S35 M243; cũng nhận fill (màu | chuyển màu), stroke, sw, dash, opacity, rot, shadow, in/delay/dur như lớp rect):
    {"k":"ellipse"} tròn / elip theo hộp w×h · {"k":"tri"} tam giác · {"k":"poly","sides":3–12} đa giác đều · {"k":"star","points":4–12,"inner":0.2–0.9} sao (huy hiệu răng cưa = nhiều cánh, inner cao) ·
    {"k":"arrow"} mũi tên → · {"k":"arrow2"} mũi tên 2 đầu (hai loại này chỉ có nét: dùng "stroke", "sw") · {"k":"bubble","tail":"left|right|bottom","tail_at":<0–1, mũi đuôi tính từ trái (đuôi dưới) hoặc từ trên (đuôi trái/phải)>,"r":<bo góc>} bong bóng thoại ·
-   {"k":"bracket"} 4 góc khung (chỉ nét) · {"k":"marker"} dải bút dạ tô nổi chữ (đặt dưới lớp chữ) · {"k":"tag"} nhãn vát góc có lỗ tròn]}
+   {"k":"bracket"} 4 góc khung (chỉ nét) · {"k":"marker"} dải bút dạ tô nổi chữ (đặt dưới lớp chữ) · {"k":"tag"} nhãn vát góc có lỗ tròn ·
+   {"k":"path","d":"M10 0 L90 0 Q100 0 100 10 Z"} hình tự do khi không lớp nào khớp (tia sáng, vệt cọ, sticker cắt, sóng, dấu tick): d chỉ gồm lệnh M L H V C S Q T A Z
+     và số, toạ độ trong hộp w×h của chính lớp (giãn theo hộp), fill / stroke / sw / dash như hình; không fill = chỉ nét]}
+Chuyển màu: {"from":<màu>,"to":<màu>,"via":<màu giữa, tuỳ chọn>,"angle":0–360} (thẳng) hoặc {"type":"radial","from":<tâm>,"to":<mép>,"cx":0–1,"cy":0–1} (tròn: quầng sáng, lens flare,
+  chấm sáng mờ dần — "to" thường là màu trong suốt rgba(…,0)).
+Bóng: {"x","y","blur","color","spread":<chỉ hộp>,"inset":<chỉ hộp, bóng trong>}; mảng ≤ 4 bóng chồng nhau: chữ neon phát sáng = 2–4 bóng cùng màu blur tăng dần,
+  sticker viền trắng = bóng trắng blur 0 lệch 4 hướng.
 Ảnh ví dụ có hình tròn / tam giác / sao / mũi tên / bong bóng / góc khung / dải marker thì dùng ĐÚNG lớp đó, không xấp xỉ bằng hộp (rect / round).
+Kính mờ = lớp round nền trắng / đen trong suốt + "backdrop"; vệt sáng / quầng = lớp ellipse chuyển màu radial + "blend":"screen" (+ "blur"); viền gradient = "stroke" chuyển màu.
 Màu: "#RRGGBB", "rgba(0,0,0,.4)", tên màu, "@primary" "@accent" "@dark" "@light" "@muted" (màu thương hiệu), "$tên".
 Font: "@font" (font chữ thường của thương hiệu), "@disp" (font tiêu đề), tên họ font không ngoặc (Bungee, Montserrat, Playfair Display), "$tên".`;
 
