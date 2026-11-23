@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mapTimeline } from '../export_ae_map.mjs';
-import { overlayUnits, assignTracks, sequenceFrom, buildXmeml } from '../export_premiere.mjs';
+import { overlayUnits, assignTracks, sequenceFrom, buildXmeml, relinkXml, folderUrl } from '../export_premiere.mjs';
+import { audioNormArgs } from '../export_ae.mjs';
 
 // XML hợp lệ ở mức cần: mọi thẻ mở có thẻ đóng đúng thứ tự, thuộc tính có ngoặc kép, không ký tự & trần
 function wellFormed(xml) {
@@ -70,4 +71,28 @@ test('XML FCP7: hợp lệ, đúng track / clip, cắt + tốc độ + âm lư�
   assert.match(xml, /<pathurl>file:\/\/localhost\/(?:[^<]*\/)?goi\/assets\/p2_icon\.mov<\/pathurl>/);
   assert.match(xml, /<alphatype>straight<\/alphatype>/);
   assert.match(xml, /<width>1080<\/width><height>1920<\/height>/);
+});
+
+// Premiere 2022 không relink được file mono khi XML ghi 2 kênh ("different channel type"): ghi số kênh thật, và lúc chép asset
+// đưa audio về stereo 48 kHz
+test('số kênh audio: XML ghi đúng file, asset mono / 44.1 kHz được chuẩn hoá', () => {
+  const tl = TL(), desc = mapTimeline(tl, { env: ENV });
+  const S = sequenceFrom(desc, tl, [], { root: '/goi', info: rel => (/\.mp4/.test(rel) ? { w: 674, h: 1198, dur: 20, hasAudio: true, channels: 1 } : { audioOnly: true, dur: 30, channels: 2 }) });
+  const xml = buildXmeml(S);
+  assert.match(xml, /a\.mp4<\/name>.*?<channelcount>1<\/channelcount>/);
+  assert.match(xml, /tech\.mp3<\/name>.*?<channelcount>2<\/channelcount>/);
+  assert.ok(!xml.includes('${'), 'không còn chuỗi template chưa thay');
+  assert.deepEqual(audioNormArgs('assets/f2_aroll.mp4', { hasAudio: true, channels: 1, rate: 48000 }), ['-map', '0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ac', '2', '-ar', '48000']);
+  assert.deepEqual(audioNormArgs('a.mp3', { hasAudio: true, channels: 2, rate: 44100 }).slice(4, 7), ['-c:a', 'libmp3lame', '-b:a']);
+  assert.equal(audioNormArgs('a.wav', { hasAudio: true, channels: 2, rate: 48000 }), null);
+  assert.equal(audioNormArgs('a.mp4', { hasAudio: false }), null);
+});
+
+test('relink: mọi pathurl trỏ assets/ của thư mục gói mới', () => {
+  const xml = '<file><pathurl>file://localhost/C:/Users/Z/AppData/Local/Temp/q_ae/assets/f1.mp4</pathurl></file><pathurl>file://localhost/Users/a/q_ae/assets/p1_icon.mov</pathurl>';
+  const root = folderUrl(process.platform === 'win32' ? 'D:/máy khác #1/q_ae' : '/máy khác #1/q_ae');
+  assert.match(root, /^file:\/\/localhost\/.*m%C3%A1y%20kh%C3%A1c%20%231\/q_ae$/);
+  const out = relinkXml(xml, root);
+  assert.equal(out.match(/<pathurl>/g).length, 2);
+  assert.equal(out.split(`<pathurl>${root}/assets/`).length - 1, 2);
 });

@@ -54,7 +54,8 @@ Ghi `premiere.xml` (FCP7 `xmeml` v5) vào cùng thư mục gói, dùng chung `as
 - V1: clip chính nối liền, `in`/`out` theo khung nguồn, tốc độ ≠ 1 → Time Remap, scale cover / contain (Basic Motion), lật → Horizontal Flip, độ mờ 100.
 - V2…: mỗi nhóm `grp` một video alpha, mỗi cảnh lẻ một video (dựng bằng engine như phần baked của AE, đuôi phong bì 0,32 s); track xếp theo thứ tự lớp: đơn vị nằm trên mọi đơn vị trước nó đang chồng giờ.
 - A…: Giọng (âm của clip hoặc `clip.audio`), Nhạc (lặp = nhiều clip, fade bằng keyframe), SFX, track âm thanh; dB → hệ số tuyến tính của Audio Levels. Bản mix engine là track tắt.
-- `pathurl` tuyệt đối tới thư mục gói: chuyển gói sang máy khác thì Premiere hỏi tìm lại file (chọn trong `assets/`).
+- `pathurl` tuyệt đối tới thư mục gói (xmeml không nhận đường dẫn tương đối): chép gói sang máy / thư mục khác thì chạy `relink.cmd` (Windows, gọi `relink.ps1`) hoặc `relink.sh` (macOS) trước khi import; script thay phần trước `/assets/` của mọi `<pathurl>` bằng URL thư mục hiện tại (luật giống `relinkXml`), đọc / ghi UTF-8 không BOM.
+- Audio của mọi asset đưa về stereo 48 kHz lúc chép (`audioNormArgs`, hình `-c:v copy`), `channelcount` ghi theo file thật: Premiere không relink file mono vào clip tạo với 2 kênh.
 - `--png` (hoặc thiếu `prores_ks`): overlay thành chuỗi PNG, XML trỏ khung đầu; nên dùng ProRes cho Premiere.
 
 Đo `qa-main-1122`: 4 track hình, 12 clip, 9 overlay (5 nhóm + 4 cảnh lẻ), 93 s. Khung ghép clip + overlay ở giây 14 khớp ảnh engine (trừ phụ đề). Test `scripts/tests/export_premiere.test.mjs` (XML cân thẻ, số track / clip, cắt + tốc độ + dB). Chưa mở thử trên Premiere thật.
