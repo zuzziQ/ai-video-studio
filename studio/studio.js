@@ -1308,18 +1308,24 @@ const RULER_H = 28, VIDEO_H = 64, WAVE_H = 40;
 const lanes = list => { const ends = []; for (const c of list) { let l = ends.findIndex(e => e <= c.t0 + .001); if (l < 0) { l = ends.length; ends.push(0); } ends[l] = c.t1; c.lane = l; } return Math.max(1, ends.length); };
 // S36 M244–M246: timeline gọn (lõi features/92_tlgroup.core.js, nút 92_tlgroup.js). Nhóm element thu thành một khối trên track
 // "Mẫu"; mở nhóm (▸, bấm đúp, hoặc vào trong nhóm trên preview) thì phần của nhóm hiện ở hàng con ngay dưới. TLV.dense = hàng gọn,
-// TLV.filter = lọc theo loại (nhớ theo máy); exp = nhóm đang mở, all = nhóm mở hiện cả mọi phần (chỉ trong phiên).
+// TLV.filter = lọc theo loại (nhớ theo máy); exp = nhóm đang mở (mỗi lúc một nhóm), own = nhóm mở chỉ hiện phần có giờ riêng
+// (nút ≡, chỉ trong phiên; mặc định hàng con hiện mọi phần).
 const TGC = () => window.TlGroupCore;
-const TLV = { dense: false, filter: 'all', exp: new Set(), all: new Set() };
+const TLV = { dense: false, filter: 'all', exp: new Set(), own: new Set() };
 try { const v = JSON.parse(localStorage.getItem('avs.tlview') || '{}'); TLV.dense = !!v.dense; TLV.filter = v.filter || 'all'; } catch { /* không có localStorage */ }
 const ROWS0 = { lane: 24, blk: 21, video: VIDEO_H, min: 28, empty: 28 };
 const tlRows = () => TGC()?.metrics(TLV.dense) || ROWS0;
 const tlOpen = g => !!g && (TLV.exp.has(g) || g === ingrp);
 let TGROUPS = []; // nhóm đã vẽ lần gần nhất (TlGroupCore.groupsOf); rỗng khi chưa nạp lõi → timeline như cũ
 const tlGroupOf = c => { const g = gidOf(c); return g ? TGROUPS.find(x => x.gid === g) || null : null; }; // phần của nhóm: không vẽ ở track gốc
+// Mỗi lúc chỉ một nhóm mở: mở g (hoặc vào trong g trên preview) thì thu nhóm khác.
+const tlCloseOthers = g => { for (const x of [...TLV.exp]) if (x !== g) { TLV.exp.delete(x); TLV.own.delete(x); } };
 function tlToggle(g, open = !tlOpen(g)) {
-  if (open) { TLV.exp.add(g); const m = GC()?.members(comps, g).find(c => c.track); if (m) { ingrp = g; select(m); } }
-  else { TLV.exp.delete(g); TLV.all.delete(g); if (ingrp === g) { ingrp = null; select(sel); } }
+  if (open) {
+    tlCloseOthers(g); TLV.exp.add(g);
+    const m = GC()?.members(comps, g).find(c => c.track);
+    if (m) { ingrp = g; select(m); } else if (ingrp && ingrp !== g) { ingrp = null; select(sel); }
+  } else { TLV.exp.delete(g); TLV.own.delete(g); if (ingrp === g) { ingrp = null; select(sel); } }
   renderTimeline();
 }
 function rulerStep() { for (const s of [.25, .5, 1, 2, 5, 10, 15, 30, 60, 120]) if (s * PPS >= 64) return s; return 300; }
@@ -1346,6 +1352,7 @@ function renderTimeline() {
   let th = '', lh = '';
   const TG = TGC(), M = tlRows(), VH = M.video, WH = TLV.dense ? 28 : WAVE_H, pad = TLV.dense ? 2 : 5, top0 = TLV.dense ? 1 : 3;
   TGROUPS = TG ? TG.groupsOf(comps) : [];
+  if (ingrp) tlCloseOthers(ingrp); // vào trong nhóm khác (preview, Tab) cũng thu nhóm đang mở
   const show = key => !TG || TG.showTrack(TLV.filter, key);
   document.body.dataset.tlrow = TLV.dense ? 'dense' : '';
   const blkHtml = (c, key) => `<div class="blk ${sel?.obj === c.obj ? 'sel' : ''} ${c.obj.hidden ? 'off' : ''} ${c.obj.locked ? 'lockd' : ''} k-${c.kind}" data-cid="${c.obj.cid}"
@@ -1358,20 +1365,20 @@ function renderTimeline() {
     if (show('grp')) {
       const n = TG.lanes(TGROUPS), h = Math.max(M.min, n * M.lane + pad), gs = gidOf(sel);
       th += `<div class="track grp" data-track="grp" data-dh="${h}">` + TGROUPS.map(g => {
-        const op = tlOpen(g.gid), kinds = Object.entries(g.tracks).map(([k, v]) => `<b data-dbc="${TCOL[k] || TCOL.gfx}" title="${esc(tname(k))}: ${v}"></b>`).join('');
-        return `<div class="blk gblk ${g.gid === gs ? 'sel' : ''} ${op ? 'open' : ''} ${g.hidden ? 'off' : ''} ${g.locked ? 'lockd' : ''}" data-gid="${esc(g.gid)}" data-dl="${g.t0 * PPS}" data-dw="${Math.max(8, (g.t1 - g.t0) * PPS - 2)}" data-dt="${top0 + g.lane * M.lane}"
+        const op = tlOpen(g.gid), bw = Math.max(8, (g.t1 - g.t0) * PPS - 2), kinds = Object.entries(g.tracks).map(([k, v]) => `<b data-dbc="${TCOL[k] || TCOL.gfx}" title="${esc(tname(k))}: ${v}"></b>`).join('');
+        return `<div class="blk gblk ${g.gid === gs ? 'sel' : ''} ${op ? 'open' : ''} ${g.hidden ? 'off' : ''} ${g.locked ? 'lockd' : ''} ${TG.blkFit(bw)}" data-gid="${esc(g.gid)}" data-dl="${g.t0 * PPS}" data-dw="${bw}" data-dt="${top0 + g.lane * M.lane}"
           title="${esc(g.name)} · ${g.n} phần · ${fmt(g.t0)}–${fmt(g.t1)} · kéo để dời cả nhóm, kéo mép để co giãn, bấm đúp để mở"><span class="h l"></span><button class="gx" data-gx="${esc(g.gid)}" title="${op ? 'Thu nhóm' : 'Mở nhóm'}" aria-label="${op ? 'Thu nhóm' : 'Mở nhóm'} ${esc(g.name)}"><i class="ti ${op ? 'ti-chevron-down' : 'ti-chevron-right'}"></i></button><i class="ti ti-box-multiple"></i><span class="gt">${esc(g.name)}</span><span class="gn">${g.n} phần</span><span class="gk">${kinds}</span><span class="h r"></span></div>`;
       }).join('') + '</div>';
       lh += label('grp', 'Mẫu', 'ti-box-multiple', h, false);
     }
     for (const g of TGROUPS) {
       if (!tlOpen(g.gid) || !show('g:' + g.gid)) continue;
-      const all = TLV.all.has(g.gid), list = (all ? g.items : TG.ownParts(g.items, g)).sort((a, b) => a.t0 - b.t0);
+      // S36 M247: mở nhóm hiện mọi phần (xếp hàng tham lam, theo Hàng gọn); ≡ bật = chỉ phần có giờ riêng
+      const own = TLV.own.has(g.gid), list = TG.subParts(g, own);
       const n = list.length ? TG.lanes(list) : 1, h = Math.max(M.min, n * M.lane + pad), gid = esc(g.gid);
-      th += `<div class="track gsub" data-track="g:${gid}" data-dh="${h}">` + (list.length ? list.map(c => blkHtml(c, c.track)).join('')
-        : `<div class="gempty" data-dl="${g.t0 * PPS + 6}" data-dt="${top0}">Mọi phần chạy đúng giờ của nhóm · bấm <i class="ti ti-list"></i> để hiện cả ${g.items.length} phần</div>`) + '</div>';
+      th += `<div class="track gsub" data-track="g:${gid}" data-dh="${h}">` + list.map(c => blkHtml(c, c.track)).join('') + '</div>';
       lh += `<div class="lrow gsub" data-lk="g:${gid}" data-dh="${h}"><i class="ti ti-corner-down-right"></i><span title="${esc(g.name)}">${esc(g.name)}</span>
-        <button class="lt ${all ? 'on' : ''}" data-gall="${gid}" title="${all ? 'Chỉ hiện phần có giờ riêng' : `Hiện cả ${g.items.length} phần`}"><i class="ti ti-list"></i></button><button class="lt" data-gx="${gid}" title="Thu nhóm (Esc)"><i class="ti ti-chevron-up"></i></button></div>`;
+        <button class="lt ${own ? 'on' : ''}" data-gall="${gid}" title="${own ? `Hiện cả ${g.items.length} phần` : 'Chỉ phần có giờ riêng'}" aria-pressed="${own}"><i class="ti ti-list"></i></button><button class="lt" data-gx="${gid}" title="Thu nhóm (Esc)"><i class="ti ti-chevron-up"></i></button></div>`;
     }
   };
   const label = (key, name, ic, h, tools = true) => `<div class="lrow ${key === 'video' ? 'main' : ''}" data-lk="${key}" data-dh="${h}"><i class="ti ${ic}"></i><span>${name}</span>
@@ -1449,7 +1456,7 @@ $('#tlscroll').addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.
 $('#tllabels').addEventListener('click', e => {
   const gx = e.target.closest('[data-gx]'), ga = e.target.closest('[data-gall]'); // S36 M244: hàng con của nhóm đang mở
   if (gx) return tlToggle(gx.dataset.gx, false);
-  if (ga) { const g = ga.dataset.gall; if (TLV.all.has(g)) TLV.all.delete(g); else TLV.all.add(g); return renderTimeline(); }
+  if (ga) { const g = ga.dataset.gall; if (TLV.own.has(g)) TLV.own.delete(g); else TLV.own.add(g); return renderTimeline(); }
   const h = e.target.closest('[data-thide]'), l = e.target.closest('[data-tlock]');
   if (h) { const k = h.dataset.thide; TRK[k].hide = !TRK[k].hide; needInit = true; draw(); renderTimeline(); }
   if (l) { const k = l.dataset.tlock; TRK[k].lock = !TRK[k].lock; if (TRK[k].lock && sel?.track === k) select(null); renderTimeline(); }
@@ -1719,7 +1726,7 @@ window.addEventListener('keydown', e => {
   if (act && runKey(act, e)) return;
   if (e.key === ' ') { e.preventDefault(); return play(); }
   if (mod && e.key.toLowerCase() === 'g') { e.preventDefault(); return e.shiftKey ? ungroupSel() : groupSel(); } // S31 M216
-  if (e.key === 'Escape') { if (Studio.layout?.get().focus) return toggleExpand(); if (ingrp && sel) { const c = sel; TLV.exp.delete(ingrp); TLV.all.delete(ingrp); ingrp = null; return select(c); } return select(null); } // S31 M216: Esc ra ngoài nhóm trước
+  if (e.key === 'Escape') { if (Studio.layout?.get().focus) return toggleExpand(); if (ingrp && sel) { const c = sel; TLV.exp.delete(ingrp); TLV.own.delete(ingrp); ingrp = null; return select(c); } return select(null); } // S31 M216: Esc ra ngoài nhóm trước
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return removeSel(); }
   if (e.key.startsWith('Arrow') && !mod && window.KeysCore) { // S20 M141 (C19): dời khi vừa chọn trên khung, tua khi vừa bấm timeline; ⌥ luôn dời
     e.preventDefault();
