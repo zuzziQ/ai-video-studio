@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { rmSync } from './fs_rm.mjs';
 import { mapTimeline, toSrt } from './export_ae_map.mjs';
 import { buildJsx } from './export_ae_jsx.mjs';
 
@@ -157,7 +158,7 @@ export async function exportAe(tlPath, o = {}) {
   const desc = mapTimeline(tl, { captions, css: fs.readFileSync(path.join(ROOT, 'engine', 'style.css'), 'utf8'), env, name });
   desc.name = name;
   const outDir = path.join(o.out ? path.resolve(o.out) : path.join(tlDir, 'out'), `${slug(path.basename(tlDir))}_ae`);
-  fs.rmSync(outDir, { recursive: true, force: true });
+  rmSync(outDir, { recursive: true, force: true }); // fs_rm: Windows bỏ qua đường dẫn có dấu với fs.rmSync
   fs.mkdirSync(path.join(outDir, 'assets'), { recursive: true });
   await stageFootage(desc, env, outDir, log);
   const prores = !o.png && hasProres();
