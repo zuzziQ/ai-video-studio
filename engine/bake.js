@@ -22,10 +22,28 @@
     linear_contrast: 'Tương phản đều', vintage: 'Cổ điển', cross_process: 'Cross process', color_negative: 'Âm bản màu', negative: 'Âm bản' };
   const LUT_FILE = /^\.studio\/bake\/luts\/[0-9a-f]{12,40}\.cube$/;
 
+  // S42 M271: xoá chữ / logo cố định chỗ. clip.bake.wipe = { mode: 'delogo' | 'blur', boxes: [{ x, y, w, h, t0?, t1? }] }
+  // x, y, w, h = % khung nguồn; t0 / t1 = giây nguồn (vùng chỉ hiện một đoạn), thiếu = cả đoạn clip
+  const WIPE_MODES = ['delogo', 'blur'], WIPE_MODES_VI = { delogo: 'Xoá (lấp từ viền)', blur: 'Làm mờ' }, WIPE_MAX = 8;
+  function wipeBox(v) {
+    if (!v || typeof v !== 'object' || !(+v.w > 0) || !(+v.h > 0)) return null;
+    const x = r2(num(v.x, 0, 99)), y = r2(num(v.y, 0, 99));
+    const bx = { x, y, w: r2(num(v.w, 1, 100 - x)), h: r2(num(v.h, 1, 100 - y)) };
+    const t0 = +v.t0, t1 = +v.t1;
+    if (v.t0 != null && v.t1 != null && Number.isFinite(t0) && Number.isFinite(t1) && t1 > t0 && t1 > 0) { bx.t0 = r2(Math.max(0, t0)); bx.t1 = r2(t1); }
+    return bx;
+  }
+
   // tham số đã kẹp, chỉ thao tác có tác dụng; không còn gì → null (clip không cần nướng)
   function ops(b) {
     if (!b || typeof b !== 'object') return null;
     const o = {};
+    // wipe đứng đầu: vùng tính theo khung gốc nên chạy trước ổn định hình. Clip không có wipe giữ nguyên chuỗi JSON → hash cũ, không nướng lại
+    const wp = b.wipe;
+    if (wp && Array.isArray(wp.boxes)) {
+      const boxes = wp.boxes.slice(0, WIPE_MAX).map(wipeBox).filter(Boolean);
+      if (boxes.length) o.wipe = { mode: WIPE_MODES.includes(wp.mode) ? wp.mode : 'delogo', boxes };
+    }
     const k = b.chroma;
     if (k && HEX.test(k.color || '')) o.chroma = { color: k.color.toLowerCase(), strength: Math.round(num(k.strength, 0, 100, 40)), edge: Math.round(num(k.edge, 0, 100, 10)), spill: Math.round(num(k.spill, 0, 100, 50)) };
     const l = b.lut;
@@ -122,8 +140,34 @@
     return { r: r3(r), mode, pale: mode !== 'chroma' };
   }
   // -vf của một bộ thao tác. w, h = cỡ khung gốc (ổn định hình phóng nhẹ để giấu mép); lut = đường dẫn tương đối (cwd = thư mục dự án)
-  function vf(o, { w = 0, h = 0 } = {}) {
+  // S42 M271: vùng % → điểm ảnh chẵn nằm hẳn trong khung (delogo lấp từ viền ngoài vùng nên chừa ≥ 2 px mỗi phía);
+  // enable theo số khung n của đầu vào (0 = khung n0), không theo giây: image2 không biết fps thật của chuỗi
+  const even = v => Math.round(v / 2) * 2;
+  function wipePx(bx, W, H) {
+    const X = Math.min(W - 6, Math.max(2, even(bx.x / 100 * W))), Y = Math.min(H - 6, Math.max(2, even(bx.y / 100 * H)));
+    return { X, Y, w: Math.max(4, Math.min(W - 2 - X, even(bx.w / 100 * W))), h: Math.max(4, Math.min(H - 2 - Y, even(bx.h / 100 * H))) };
+  }
+  function wipeEnable(bx, fps, n0, n1) {
+    if (bx.t0 == null || !(fps > 0)) return '';
+    const a = Math.floor(bx.t0 * fps + 1e-6) + 1 - n0, b = Math.floor(bx.t1 * fps + 1e-6) + 1 - n0;
+    if (b < 0 || (n1 && a > n1 - n0)) return null; // vùng nằm ngoài đoạn clip: bỏ
+    return a <= 0 && (!n1 || b >= n1 - n0) ? '' : `:enable='between(n,${Math.max(0, a)},${b})'`;
+  }
+  function wipeVf(wp, { w: W = 0, h: H = 0, fps = 0, n0 = 1, n1 = 0 } = {}) {
+    if (!(W > 16 && H > 16)) throw new Error('Thiếu cỡ khung gốc để xoá vùng');
     const f = [];
+    wp.boxes.forEach((bx, i) => {
+      const en = wipeEnable(bx, fps, n0, n1); if (en === null) return;
+      const p = wipePx(bx, W, H);
+      if (wp.mode === 'blur') {
+        const lr = Math.max(1, Math.min(24, Math.floor(Math.min(p.w, p.h) / 4))), cr = Math.max(1, Math.floor(lr / 2));
+        f.push(`split[wa${i}][wb${i}];[wb${i}]crop=${p.w}:${p.h}:${p.X}:${p.Y},boxblur=luma_radius=${lr}:luma_power=3:chroma_radius=${cr}:chroma_power=3[wc${i}];[wa${i}][wc${i}]overlay=${p.X}:${p.Y}${en}`);
+      } else f.push(`delogo=x=${p.X}:y=${p.Y}:w=${p.w}:h=${p.h}${en}`);
+    });
+    return f;
+  }
+  function vf(o, { w = 0, h = 0, fps = 0, n0 = 1, n1 = 0 } = {}) {
+    const f = o.wipe ? wipeVf(o.wipe, { w, h, fps, n0, n1 }) : [];
     if (o.stab) {
       const s = o.stab.strength / 100, r = 16 * (1 + Math.round(s * 3)), z = 1 + s * 0.08;
       f.push(`deshake=rx=${r}:ry=${r}:edge=clamp`);
@@ -159,12 +203,12 @@
   // lệnh ffmpeg (đường dẫn tương đối theo thư mục dự án): chuỗi gốc n0…n1 → outPat, giữ số khung gốc
   function ffArgs(sp, outPat, dims = {}) {
     return ['-v', 'error', '-y', '-start_number', String(sp.n0), '-i', sp.seq, '-frames:v', String(sp.n1 - sp.n0 + 1),
-      '-vf', vf(sp.ops, dims), ...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', '3']), '-start_number', String(sp.n0), outPat];
+      '-vf', vf(sp.ops, { ...dims, fps: sp.fps, n0: sp.n0, n1: sp.n1 }),...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', '3']), '-start_number', String(sp.n0), outPat];
   }
   // tóm tắt cho Claude / thẻ: "Phông xanh, LUT 80%, HSL"
   function label(o) {
     if (!o) return '';
-    return [o.chroma && 'Phông xanh', o.lut && `LUT${o.lut.mix < 100 ? ' ' + o.lut.mix + '%' : ''}`, o.hsl && `HSL ${BAND_VI[o.hsl.band].toLowerCase()}`,
+    return [o.wipe && `Xoá ${o.wipe.boxes.length} vùng${o.wipe.mode === 'blur' ? ' (mờ)' : ''}`, o.chroma && 'Phông xanh', o.lut && `LUT${o.lut.mix < 100 ? ' ' + o.lut.mix + '%' : ''}`, o.hsl && `HSL ${BAND_VI[o.hsl.band].toLowerCase()}`,
       o.curves && `Đường cong${o.curves.preset !== 'none' ? ' ' + CURVES_VI[o.curves.preset].toLowerCase() : ''}`, o.stab && 'Ổn định hình'].filter(Boolean).join(', ');
   }
   // .cube hợp lệ: có LUT_3D_SIZE 2–65 và đủ dòng số (size³)
@@ -177,7 +221,16 @@
     return rows === n * n * n;
   }
 
-  const api = { DIR, OK, V, BANDS, BAND_VI, CURVES, CURVES_VI, LUT_FILE, ops, range, hashOf, spec, active, state, approxCss, keyInfo, vf, ffArgs, label, cubeOk };
+  // S42 M271: khoảng khung ~sec giây quanh giây nguồn st, nằm trong in–out của clip (Thử 3 giây): clip con để spec() tính hash riêng
+  function trialClip(c, st, sec = 3) {
+    if (!c || !c.src || typeof c.src !== 'object') return null;
+    const a = Math.max(0, +c.in || 0), b = c.out != null ? +c.out : a + 3, len = Math.min(sec, b - a);
+    if (!(len > 0)) return null;
+    const s = Math.min(b - len, Math.max(a, (+st || a) - len / 2));
+    return { src: c.src, in: r2(s), out: r2(s + len), bake: c.bake };
+  }
+
+  const api = { DIR, OK, V, BANDS, BAND_VI, CURVES, CURVES_VI, LUT_FILE, WIPE_MODES, WIPE_MODES_VI, WIPE_MAX, wipeBox, wipePx, trialClip, ops, range, hashOf, spec, active, state, approxCss, keyInfo, vf, ffArgs, label, cubeOk };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.BakeCore = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

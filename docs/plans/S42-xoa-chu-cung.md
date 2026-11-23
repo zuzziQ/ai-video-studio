@@ -25,34 +25,35 @@ Giao diện không dùng chữ "xoá watermark". Lần đầu dùng phải tích
 
 ## 3. Các mục
 
-### `M267` Xoá vùng cố định bằng ffmpeg, không cần cài thêm (area/export)
+### `M271` Xoá vùng cố định bằng ffmpeg, không cần cài thêm (area/export)
 Tầng dùng ngay: logo góc, giờ quay, thanh app cố định chỗ.
 - Thao tác bake mới `wipe`: `clip.bake.wipe = {boxes: [{x, y, w, h, t0?, t1?}], mode: 'delogo' | 'blur'}` (toạ độ phần trăm khung nguồn, tối đa 8 vùng). `delogo` = bộ lọc `delogo` của ffmpeg; `blur` = `boxblur` qua `crop` + `overlay` cho vùng nền phức tạp. `t0` / `t1` theo giây nguồn (vùng chỉ hiện một đoạn) → `enable='between(t,…)'`.
 - Chuẩn hoá vào hash như các thao tác khác (tăng `V`), `approxCss` vẽ khung mờ tạm lên vùng tới khi nướng xong.
+- (Làm thật: mục nằm đầu Màu → Nâng cao vì `M264` đã gộp tab Hiệu chỉnh; vẽ vùng trên ảnh khung trong panel; không có CSS gần đúng; chuỗi thử nằm ở `.studio/bake/<hash>/` như mọi spec. Xem `references/wipe.md`.)
 - Thuộc tính clip → Hiệu chỉnh → mục **Xoá chữ / logo**: nút "Vẽ vùng" (kéo trên preview, kéo lại được, xoá từng vùng), chọn cách xoá, nút **Thử 3 giây** (nướng riêng 3 s quanh playhead vào `.studio/wipe/trial/`, phát xen gốc / kết quả bằng phím giữ), rồi **Áp cho cả clip**.
 - Test thuần `scripts/tests/s42_wipe_bake.test.mjs`: chuẩn hoá vùng, hash đổi khi đổi vùng, chuỗi lệnh ffmpeg đúng, vùng ngoài khung bị kẹp.
 - Thử trên máy: `sample/` thêm một clip có logo góc; đo thời gian nướng 30 s 1080p.
 
-### `M268` Phát hiện chữ và tô nền bằng videowipe (engine ngoài) (area/export)
+### `M272` Phát hiện chữ và tô nền bằng videowipe (engine ngoài) (area/export)
 Tầng chất lượng: phụ đề chạy theo thời gian, nhiều dòng, nền động.
 - `scripts/wipe_job.mjs` (job `wipe` trong `scripts/queue.mjs`, tệp nóng): xuất đoạn in–out của clip ra MP4 tạm (đã có mã ở `export_ae`), rồi có 3 chế độ:
   - `detect`: `videowipe clean <mp4> --preview -o .studio/wipe/<hash>/`;
   - `trial`: chạy `--plan` trên 3 s;
   - `full`: chạy `--plan` trên cả đoạn, tách khung ra `.studio/bake/<hash>/` đúng số khung gốc, ghi `.ok`.
   Huỷ dùng `killTree` như `export_ae`. Mỗi bước kiểm mã thoát và file ra; videowipe lỗi giữa chừng thì xoá thư mục tạm, clip giữ chuỗi gốc.
-- Đọc `wipe_plan.json` bằng lớp phòng vệ (`robust-llm`: tên trường lỏng, thiếu trường, giá trị ngoài khung) thành danh sách track chung với `M267`: `{id, kind: subtitle|logo|timestamp|other, box, segments, action: remove|keep}`. Studio ghi lại plan đã duyệt trước khi chạy `trial` / `full`. Định dạng plan của videowipe có thể đổi giữa các bản: ghi bản đã thử vào `references/wipe.md`; đọc không được thì báo "bản videowipe chưa hỗ trợ" chứ không đoán.
+- Đọc `wipe_plan.json` bằng lớp phòng vệ (`robust-llm`: tên trường lỏng, thiếu trường, giá trị ngoài khung) thành danh sách track chung với `M271`: `{id, kind: subtitle|logo|timestamp|other, box, segments, action: remove|keep}`. Studio ghi lại plan đã duyệt trước khi chạy `trial` / `full`. Định dạng plan của videowipe có thể đổi giữa các bản: ghi bản đã thử vào `references/wipe.md`; đọc không được thì báo "bản videowipe chưa hỗ trợ" chứ không đoán.
 - Route `studio/routes/94_wipe.mjs`:
   - `GET /api/wipe/status`: tìm lệnh theo `config.wipe.cmd`, rồi `PATH`, rồi chạy `--version`;
   - `POST /api/wipe/config {cmd}`: đường dẫn tuyệt đối, phải là file chạy được, không nhận tham số kèm;
   - `POST /api/wipe/{detect,trial,full}`: các bước của job;
   - `GET /api/wipe/plan`.
   Mọi đường dẫn nằm trong thư mục dự án; lệnh chạy bằng `execFile` không qua shell.
-- Feature `studio/features/94_wipe.js`: trong mục Xoá chữ / logo của `M267` thêm nút **Tự tìm chữ** (khi có videowipe). Mỗi track hiện thành một thẻ (ảnh khung có vùng tô cam, loại, khoảng thời gian, công tắc Xoá / Giữ, sửa vùng bằng tay). Có thể đổi một track sang tầng ffmpeg của `M267` khi muốn nhanh.
+- Feature `studio/features/94_wipe.js`: trong mục Xoá chữ / logo của `M271` thêm nút **Tự tìm chữ** (khi có videowipe). Mỗi track hiện thành một thẻ (ảnh khung có vùng tô cam, loại, khoảng thời gian, công tắc Xoá / Giữ, sửa vùng bằng tay). Có thể đổi một track sang tầng ffmpeg của `M271` khi muốn nhanh.
 - Chưa cài: mục hiện hướng dẫn ngắn (môi trường Python riêng, lệnh cài lấy từ README của videowipe, ghi rõ GPL-3.0 và cài ngoài app) và ô dán đường dẫn lệnh. Không có nút tự cài.
 - Test: `scripts/tests/s42_wipe_plan.test.mjs` (đọc plan mẫu tự viết, plan hỏng, chuyển sang track chung, ghi lại plan); `s42_wipe_route.test.mjs` (kiểm `cmd`, đường dẫn ngoài dự án bị chặn). CI không chạy videowipe; test dùng lệnh giả `scripts/tests/fixtures/fake_videowipe.mjs` ghi plan + MP4 đen.
 - Thử trên máy: cài videowipe ở venv riêng, chạy một clip có phụ đề in sẵn tiếng Việt ở `sample/`, ghi thời gian detect / full và chỗ còn sót vào PR.
 
-### `M269` Nút "Xoá phụ đề gốc" trong luồng dịch + lồng tiếng, tài liệu (area/voice)
+### `M273` Nút "Xoá phụ đề gốc" trong luồng dịch + lồng tiếng, tài liệu (area/voice)
 - Hộp Dịch & lồng tiếng (`40_reframe` / `dub`): nếu clip có track loại `subtitle` (đã phát hiện) hoặc người dùng tích "Video có phụ đề in sẵn", hiện bước tuỳ chọn trước khi dịch: mở mục Xoá chữ / logo ở chế độ chỉ phụ đề, xong quay lại hộp dịch.
 - Gợi ý đặt phụ đề mới trùng vùng phụ đề cũ (đọc `box` của track subtitle → `sub2.y` / vị trí `#cap`).
 - `references/wipe.md` (spec, giới hạn, bản videowipe đã thử, cách cài ngoài app), dòng mới ở `SKILL.md` và `references/studio.md`.
@@ -61,9 +62,9 @@ Tầng chất lượng: phụ đề chạy theo thời gian, nhiều dòng, nề
 ## 4. Thứ tự và PR
 
 `C54` đã chốt 2026-11-23. Thứ tự:
-1. `M267`: một PR. Sửa `engine/bake.js`, `86_bake.js`, `bake_job.mjs`, không đụng `scripts/queue.mjs`.
-2. `M268`: một PR sau khi `M267` merge (dùng chung track và mục giao diện). Là mục duy nhất sửa `scripts/queue.mjs`; không sửa `studio/server.mjs`. Mức High (chạy lệnh ngoài do người dùng chỉ định), nên phải chạy `detect_changes` và một lượt reviewer độc lập (`review-diff.py`).
-3. `M269`: một PR, song song với `M268` được nếu chưa cần track từ videowipe (nút "Video có phụ đề in sẵn" dùng `M267`).
+1. `M271`: một PR. Sửa `engine/bake.js`, `86_bake.js`, `bake_job.mjs`, không đụng `scripts/queue.mjs`.
+2. `M272`: một PR sau khi `M271` merge (dùng chung track và mục giao diện). Là mục duy nhất sửa `scripts/queue.mjs`; không sửa `studio/server.mjs`. Mức High (chạy lệnh ngoài do người dùng chỉ định), nên phải chạy `detect_changes` và một lượt reviewer độc lập (`review-diff.py`).
+3. `M273`: một PR, song song với `M272` được nếu chưa cần track từ videowipe (nút "Video có phụ đề in sẵn" dùng `M271`).
 
 Mỗi PR: `node .rag/sync.js --check`, `node --check` file đổi, `node --test` test liên quan, mở Studio trên thư mục dữ liệu tạm thử luồng vừa sửa (đo bằng `javascript_tool`, ảnh cuối scale ≤ 0.5), dựng một video mẫu ở `sample/` vì có đổi phần nướng khung.
 
@@ -71,4 +72,4 @@ Mỗi PR: `node .rag/sync.js --check`, `node --check` file đổi, `node --test`
 
 - Không gộp mã hay model của videowipe vào repo, không đóng gói nó trong trình cài hay app Mac.
 - Không quảng bá, không đặt preset "xoá watermark", không xoá hàng loạt, không ghép vào luồng đăng tự động.
-- Không tự viết model tô nền bằng học sâu ở đợt này (đánh giá lại sau khi đo `M267` + `M268` trên máy).
+- Không tự viết model tô nền bằng học sâu ở đợt này (đánh giá lại sau khi đo `M271` + `M272` trên máy).

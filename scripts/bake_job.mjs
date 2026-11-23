@@ -85,7 +85,7 @@ async function main(args) {
   const t0 = Date.now();
   if (!readResult(dir, sp.hash)) {
     const first = path.join(dir, path.dirname(sp.seq), String(sp.n0).padStart(5, '0') + '.jpg');
-    const dims = sp.ops.stab && fs.existsSync(first) ? jpegSize(first) : {};
+    const dims = (sp.ops.stab || sp.ops.wipe) && fs.existsSync(first) ? jpegSize(first) : {}; // S42 M271: xoá vùng cần cỡ khung để đổi % → điểm ảnh
     console.log(`@@ 0.02 Xử lý ${B.label(sp.ops)} (${want} khung)`);
     await bakeInto(dir, final, want, rel => B.ffArgs(sp, `${rel}/%05d.${sp.ext}`, dims), 0.02, 0.85, 'Đang xử lý');
   } else console.log('@@ 0.85 Đã xử lý trước đó, dùng lại');

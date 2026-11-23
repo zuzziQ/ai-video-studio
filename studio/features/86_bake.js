@@ -68,7 +68,7 @@
     const curves = `<div class="bkrow"><select data-bk="curves.preset">${BK.CURVES.map(x => `<option value="${x}" ${pre === x ? 'selected' : ''}>${esc(BK.CURVES_VI[x])}</option>`).join('')}</select></div>
       ${slider(b, 'curves.shadows', -50, 50, 'Vùng tối')}${slider(b, 'curves.highlights', -50, 50, 'Vùng sáng')}`;
     const stab = `${slider(b, 'stab.strength', 0, 100, 'Mức ổn định')}<div class="help">0 = tắt. Khung phóng nhẹ để giấu mép.</div>`;
-    return `<div id="bkpanel">${status(o)}${sect('Phông xanh', chroma, 'ti-background')}${sect('LUT .cube', lut, 'ti-file-lambda')}${sect('HSL', hsl, 'ti-color-swatch')}
+    return `<div id="bkpanel">${status(o)}${S.bakeWipe ? S.bakeWipe(c) : ''}${sect('Phông xanh', chroma, 'ti-background')}${sect('LUT .cube', lut, 'ti-file-lambda')}${sect('HSL', hsl, 'ti-color-swatch')}
       ${sect('Đường cong (Curves)', curves, 'ti-chart-line')}${sect('Ổn định hình', stab, 'ti-focus-centered')}
       <div class="acts"><button data-bkact="reset" ${o.bake ? '' : 'disabled'}><i class="ti ti-restore"></i> Bỏ mọi hiệu chỉnh</button></div></div>`;
   }
