@@ -69,7 +69,7 @@
       ${S.tip('Dùng cho video bạn có quyền chỉnh, ví dụ xoá phụ đề gốc trước khi đặt phụ đề mới. Không dùng để xoá dấu bản quyền của người khác.')}</div>
       <label class="wprow"><input type="checkbox" data-wpok> Tôi có quyền chỉnh video này</label></div>`;
     const modes = BK.WIPE_MODES.map(m => `<button data-wpmode="${m}" class="${mode === m ? 'on' : ''}">${esc(BK.WIPE_MODES_VI[m])}</button>`).join('');
-    return `<div id="wpsect"><div class="wprow">${modes}${S.tip('Xoá: lấp vùng bằng màu viền quanh, hợp với logo, chữ trên nền đơn giản. Làm mờ: chỉ che cho không đọc được, vùng vẫn thấy mờ.')}</div>
+    return `<div id="wpsect"><div class="wprow">${modes}${S.tip('Xoá: lấp vùng bằng màu viền quanh, hợp với logo, chữ trên nền mờ hoặc đơn giản. Xoá + làm mịn: thêm lớp mịn nhẹ, dùng khi nền có vân (gỗ, vải) bị sọc. Làm mờ: chỉ che cho không đọc được, vùng thấy rõ là mờ.')}</div>
       ${S.wipeAuto ? S.wipeAuto(c) : ''}
       <div class="wpframe" data-wpframe><img alt="Khung gốc tại playhead, kéo để vẽ vùng cần xoá" data-wpimg></div>
       <div class="help">${list.length ? `${list.length}/${BK.WIPE_MAX} vùng.` : 'Kéo trên khung để vẽ vùng cần xoá.'} ${S.tip('Khung là hình gốc tại playhead. Vùng nên rộng hơn chữ một chút. Mỗi vùng có thể chỉ áp một đoạn: đưa playhead tới rồi bấm Từ đây / Đến đây.')}</div>

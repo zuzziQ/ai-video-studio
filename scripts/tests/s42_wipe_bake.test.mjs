@@ -108,3 +108,17 @@ test('checkSpec: vw lệch đoạn clip (cắt lại sau khi Áp) không chặn 
     assert.equal(sp.vwStale, true); assert.equal(sp.ops.wipe.vw, undefined); assert.equal(sp.ops.wipe.boxes.length, 1);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('wipe soft: delogo rồi làm mịn nhẹ trong vùng; hash delogo / blur cũ không đổi', () => {
+  assert.deepEqual(B.WIPE_MODES, ['delogo', 'soft', 'blur']);
+  const vf = vfOf({ wipe: { mode: 'soft', boxes: [box({ t0: 1.5, t1: 2 })] } });
+  assert.match(vf, /^delogo=x=756:y=96:w=216:h=116:enable='between\(n,15,30\)',split\[wa0\]\[wb0\];\[wb0\]crop=216:116:756:96,boxblur=luma_radius=3:luma_power=2:chroma_radius=2:chroma_power=2\[wc0\];\[wa0\]\[wc0\]overlay=756:96:enable='between\(n,15,30\)',format=yuvj420p$/);
+  // vùng mỏng 4 px: bán kính không vượt nửa cạnh ngắn (boxblur báo lỗi nếu vượt)
+  const thin = vfOf({ wipe: { mode: 'soft', boxes: [box({ h: 1 })] } }, undefined, { w: 200, h: 200 }); // 1 % của 200 px → vùng 4 px
+  const [lr, cr] = /luma_radius=(\d+):luma_power=2:chroma_radius=(\d+)/.exec(thin).slice(1).map(Number);
+  assert.ok(lr * 2 <= 4 && cr * 2 <= 2, `luma ${lr} chroma ${cr}`);
+  assert.equal(B.label(B.ops({ wipe: { mode: 'soft', boxes: [box()] } })), 'Xoá 1 vùng (mịn)');
+  // chế độ cũ giữ nguyên chuỗi ops → hash cũ (không nướng lại clip đã nướng)
+  assert.equal(B.spec(clip({ wipe: { mode: 'delogo', boxes: [box()] } })).hash, B.spec(clip({ wipe: { boxes: [box()] } })).hash);
+  assert.notEqual(B.spec(clip({ wipe: { mode: 'soft', boxes: [box()] } })).hash, B.spec(clip({ wipe: { boxes: [box()] } })).hash);
+});
