@@ -4,15 +4,15 @@ Dùng trong mix_audio.py khi TL.audio.match bật (mặc định bật khi dự 
 1. Nhận track lời nói: id `vo`, tên "Voice off" / "lồng tiếng" / "lời", `speech: true`, hoặc phần lớn item đo ra là lời
    (`speech_like`: có cao độ 80–400 Hz + có quãng ngắt như nhịp âm tiết; nhạc nền liền tiếng, tiếng ồn không cao độ).
 2. Nguồn voice off chạy qua đúng chuỗi lọc của giọng chính (chuỗi cũ hoặc voice_clean), cache .studio/vmatch_<hash>.wav.
-3. Màu tiếng: phổ trung bình phần lời (8 dải quãng tám 125 Hz…16 kHz), EQ voice off về gần giọng chính
-   (`firequalizer`, chỉ đổi hình phổ, mỗi dải ±6 dB).
-4. Độ vang: RT60 ước lượng từ độ dốc tắt sau chỗ ngắt lời (EDT, 10 ms một khung, trung vị ≥ 3 chỗ ngắt).
-   Giọng chính vang hơn voice off ≥ 0,1 s thì thêm vang phòng nhẹ (`afir`, IR = xung thẳng + đuôi nhiễu tắt theo RT60).
-   Không đủ chỗ ngắt để đo thì bỏ bước này.
+3. Độ vang: giọng chính (tiếng clip quay tại chỗ) được khử vang bằng WPE (`wpe_late`, numpy/scipy), chỉ ở đoạn clip
+   vang hơn voice off (RT60 dài hơn hoặc tỉ lệ vang muộn cao hơn, `dry_mix`), cache .studio/vmatch_dry_<hash>.wav.
+   Voice off không bị thêm vang (vòng 1 thêm `afir` cho voice off: bỏ ở vòng 2).
+4. Màu tiếng: phổ trung bình phần lời của giọng chính (đã khử vang) theo 16 dải 100 Hz…16 kHz, EQ voice off về gần
+   (`firequalizer` ±9 dB, hai lượt); chênh còn lại đo theo 1/3 quãng tám (`third_after` trong log).
 5. Mức: từng đoạn lời (mỗi clip của track chính, mỗi item voice off) đo LUFS (BS.1770 có gate) rồi đưa về cùng −16 LUFS
    (giới hạn ±15 dB); đoạn không phải lời theo trung vị của các đoạn lời để không kéo tiếng ồn lên.
 6. Chỗ nối giọng chính ↔ voice off: fade chéo `xfade` (mặc định 0,04 s).
-TL.audio.match = false | {"on": true, "lufs": -16, "eq": true, "reverb": true, "xfade": 0.04}.
+TL.audio.match = false | {"on": true, "lufs": -16, "eq": true, "dereverb": true, "xfade": 0.04}.
 """
 import hashlib
 import json
@@ -22,10 +22,13 @@ import subprocess
 import numpy as np
 
 SR = 48000
-BANDS = (125, 250, 500, 1000, 2000, 4000, 8000, 16000)  # tâm dải quãng tám
-EQ_MAX = 6.0
+BANDS = tuple(int(round(v)) for v in np.geomspace(100, 16000, 16))  # 16 dải EQ (~1/2 quãng tám, 100 Hz…16 kHz)
+THIRD = tuple(int(round(1000 * 2 ** (k / 3))) for k in range(-10, 13))  # 1/3 quãng tám 100 Hz…16 kHz: chỉ để đo chênh còn lại
+EQ_MAX = 9.0
 GAIN_MAX = 15.0
-VERSION = 1  # đổi khi thuật toán đổi để cache cũ tự bỏ
+# WPE (khử vang dự đoán tuyến tính, 1 kênh): STFT 32 ms / bước 8 ms (= 512/128 ở 16 kHz), trễ 3 khung, 20 hệ số, 3 vòng, khối 6 s chồng 1/2
+WPE = {"nfft": 1536, "hop": 384, "delay": 3, "taps": 20, "iters": 3, "block": 750}
+VERSION = 2  # đổi khi thuật toán đổi để cache cũ tự bỏ
 SPEECH_NAMES = ("voice off", "voiceoff", "voice-over", "voice over", "lồng tiếng", "long tieng", "lời", "thuyết minh", "narration", "vo")
 NOT_SPEECH_NAMES = ("nhạc", "music", "sfx", "ambience", "môi trường", "hiệu ứng")
 
@@ -36,7 +39,7 @@ def settings(A, tracks=None):
     if m is False or (isinstance(m, dict) and m.get("on") is False):
         return None
     m = m if isinstance(m, dict) else {}
-    return {"lufs": float(m.get("lufs", -16)), "eq": m.get("eq", True) is not False, "reverb": m.get("reverb", True) is not False,
+    return {"lufs": float(m.get("lufs", -16)), "eq": m.get("eq", True) is not False, "dereverb": m.get("dereverb", True) is not False,
             "xfade": min(0.06, max(0.03, float(m.get("xfade", 0.04))))}
 
 
@@ -136,8 +139,9 @@ def speech_like(x):
     return bool(vfrac > 0.35 and 0.05 <= dips <= 0.6)
 
 
-def spectrum(x, mask=None, nfft=4096):
-    """Phổ công suất trung bình (dB) theo các dải BANDS, chỉ ở khung có lời. None khi không đủ khung."""
+def spectrum(x, mask=None, bands=BANDS, nfft=8192):
+    """Phổ công suất trung bình (dB) theo các dải `bands` (mép = trung điểm hình học giữa hai tâm), chỉ ở khung có lời.
+    None khi không đủ khung."""
     hop = nfft // 2
     n = (len(x) - nfft) // hop + 1
     if n < 4:
@@ -152,29 +156,43 @@ def spectrum(x, mask=None, nfft=4096):
             return None
     P = (np.abs(np.fft.rfft(fr, axis=1)) ** 2).mean(0)
     fq = np.fft.rfftfreq(nfft, 1 / SR)
+    half = np.sqrt(bands[1] / bands[0])
     out = []
-    for c in BANDS:
-        sel = (fq >= c / np.sqrt(2)) & (fq < min(c * np.sqrt(2), SR / 2))
+    for c in bands:
+        sel = (fq >= c / half) & (fq < min(c * half, SR / 2))
         out.append(10 * np.log10(P[sel].mean() + 1e-20) if sel.any() else -200.0)
     return np.array(out)
 
 
-def eq_curve(ref, src):
-    """Độ lợi (dB) theo dải đưa phổ src về hình phổ ref: bỏ chênh trung bình (mức lo ở bước LUFS), giới hạn ±EQ_MAX."""
+def band_w(bands):
+    """Trọng số dải khi tính mức chung: dải lời (200 Hz…5 kHz) quyết định, dải rìa nhẹ hơn."""
+    b = np.asarray(bands, float)
+    return np.where(b < 200, 0.5, np.where(b <= 5000, 1.0, np.where(b <= 10000, 0.7, 0.3)))
+
+
+def shape_diff(ref, src, bands=BANDS):
+    """ref − src (dB) theo dải sau khi bỏ chênh mức chung (mức lo ở bước LUFS); dải trống = 0. None khi < 3 dải dùng được."""
     if ref is None or src is None:
         return None
-    d = np.asarray(ref) - np.asarray(src)
-    ok = (np.asarray(ref) > -150) & (np.asarray(src) > -150)
+    ref, src = np.asarray(ref, float), np.asarray(src, float)
+    ok = (ref > -150) & (src > -150)
     if ok.sum() < 3:
         return None
-    w = np.array([0.5, 1, 1, 1, 1, 1, 0.7, 0.3])[ok]  # dải giữa (lời) quyết định mức trung bình
+    d = ref - src
+    w = band_w(bands)[ok]
     d = d - (d[ok] * w).sum() / w.sum()
     d[~ok] = 0
-    return np.clip(d, -EQ_MAX, EQ_MAX)
+    return d
 
 
-def eq_filter(g):
-    pts = [(0, g[0])] + list(zip(BANDS, g)) + [(24000, g[-1])]
+def eq_curve(ref, src, bands=BANDS):
+    """Độ lợi (dB) theo dải đưa hình phổ src về ref, giới hạn ±EQ_MAX."""
+    d = shape_diff(ref, src, bands)
+    return None if d is None else np.clip(d, -EQ_MAX, EQ_MAX)
+
+
+def eq_filter(g, bands=BANDS):
+    pts = [(0, g[0])] + list(zip(bands, g)) + [(24000, g[-1])]
     return "firequalizer=gain_entry='" + ";".join(f"entry({f},{v:.2f})" for f, v in pts) + "'"
 
 
@@ -224,17 +242,79 @@ def rt60(x):
     return float(np.clip(np.median(rts), 0.02, 2.0))
 
 
-def reverb_ir(rt, wet, path, seed=7):
-    """IR = xung thẳng (1) + đuôi nhiễu tắt theo rt bắt đầu sau 8 ms, năng lượng đuôi = wet × xung thẳng."""
-    n = int(SR * min(1.2, 1.5 * rt))
-    t = np.arange(n) / SR
-    tail = np.random.default_rng(seed).standard_normal(n) * np.exp(-6.91 * t / rt)
-    tail[: int(0.008 * SR)] = 0
-    tail *= np.sqrt(wet / (np.sum(tail ** 2) + 1e-20))
-    ir = tail.astype(np.float32)
-    ir[0] = 1.0
-    write_wav(path, ir, SR)
-    return path
+def wpe_late(x, p=WPE):
+    """Vang muộn ước lượng bằng WPE 1 kênh (Nakatani/Yoshioka): mỗi tần số, khung t được dự đoán tuyến tính từ
+    `taps` khung trước, cách `delay` khung (phần sớm của lời không bị đụng), hệ số giải bằng bình phương tối thiểu có
+    trọng số 1/λ (λ = công suất lời khô ước lượng, lặp `iters` vòng). Xử lý theo khối `block` khung chồng 1/2 (cửa sổ
+    Hann chuẩn hoá) để theo được phòng đổi giữa các clip. Trả mảng cùng dài x; lời khô = x − late."""
+    from scipy import signal
+    nf, hop, D, K = p["nfft"], p["hop"], p["delay"], p["taps"]
+    if len(x) < nf * 4:
+        return np.zeros_like(x)
+    Y = signal.stft(x, SR, "hann", nf, nf - hop)[2].astype(np.complex64)
+    T = Y.shape[1]
+    acc, W = np.zeros_like(Y), np.zeros(T, np.float32)
+    B = max(4 * (D + K), int(p["block"]))
+    H = B // 2
+    eye = np.eye(K, dtype=np.complex64)
+    s = 0
+    while True:
+        e = min(T, s + B)
+        Yb, Tb = Y[:, s:e], e - s
+        Yp = np.pad(Yb, ((0, 0), (D + K - 1, 0)))
+        til = np.stack([Yp[:, K - 1 - k:K - 1 - k + Tb] for k in range(K)], -1)  # til[f, t, k] = Y[f, t − D − k]
+        X = Yb
+        for _ in range(p["iters"]):
+            lam = np.abs(X) ** 2
+            lam = np.maximum(lam, 1e-4 * lam.mean(1, keepdims=True) + 1e-12)
+            tw = til / lam[..., None]
+            R = np.einsum("ftk,ftl->fkl", tw, til.conj())
+            r = np.einsum("ftk,ft->fk", tw, Yb.conj())
+            R += (1e-6 * np.trace(R, axis1=1, axis2=2).real / K + 1e-12)[:, None, None] * eye
+            g = np.linalg.solve(R, r[..., None])[..., 0]
+            X = Yb - np.einsum("fk,ftk->ft", g.conj(), til)
+        w = np.hanning(Tb + 2)[1:-1].astype(np.float32)
+        if s == 0:
+            w[:Tb // 2] = 1
+        if e == T:
+            w[Tb // 2:] = 1
+        acc[:, s:e] += (Yb - X) * w
+        W[s:e] += w
+        if e == T:
+            break
+        s += H
+    late = signal.istft(acc / np.maximum(W, 1e-6), SR, "hann", nf, nf - hop)[1][:len(x)]
+    return np.pad(late, (0, len(x) - len(late))).astype(np.float32)
+
+
+def late_suppress(x, rt, gmin_db=-10.0, p=WPE):
+    """Hậu lọc phổ sau WPE (mô hình vang muộn Lebart/Habets): công suất vang muộn ở khung t ≈ công suất khung t − 6
+    (48 ms) × e^(−13,8·48 ms / RT60); độ lợi Wiener rút gọn max(1 − vang/tổng, gmin), làm mượt theo thời gian."""
+    from scipy import signal
+    nf, hop, nd = p["nfft"], p["hop"], 6
+    if len(x) < nf * 4:
+        return x
+    X = signal.stft(x, SR, "hann", nf, nf - hop)[2]
+    Ps = signal.lfilter([0.5], [1, -0.5], np.abs(X) ** 2, axis=1)
+    lam = np.zeros_like(Ps)
+    lam[:, nd:] = np.exp(-13.8 * nd * hop / SR / rt) * Ps[:, :-nd]
+    G = np.maximum(1 - lam / np.maximum(Ps, 1e-20), 10 ** (gmin_db / 20))
+    G = signal.lfilter([0.4], [1, -0.6], G, axis=1)
+    y = signal.istft(X * G, SR, "hann", nf, nf - hop)[1][:len(x)]
+    return np.pad(y, (0, len(x) - len(y))).astype(np.float32)
+
+
+def late_ratio(x, late):
+    """Tỉ lệ vang muộn / lời khô (dB) ở khung có lời: chỉ số vang so được giữa hai nguồn đo cùng cách. None khi quá ngắn."""
+    n = len(x) // 480
+    if n < 30:
+        return None
+    act = active_mask(level_db(x))[:n]
+    if act.sum() < 10:
+        return None
+    m = np.repeat(act, 480)
+    lt, dr = late[:n * 480][m], (x[:n * 480] - late[:n * 480])[m]
+    return float(10 * np.log10((lt.astype(np.float64) ** 2).sum() / ((dr.astype(np.float64) ** 2).sum() + 1e-20) + 1e-20))
 
 
 def write_wav(path, x, sr, ch=1):
@@ -285,17 +365,98 @@ def render(src, out, af):
 
 
 def profile(x):
-    """Phổ phần lời + RT60 của một nguồn (mono 48 kHz)."""
-    f = level_db(x)
-    act = active_mask(f)
-    return {"spec": spectrum(x, act), "rt": rt60(x)}
+    """Phổ phần lời (16 dải EQ + 1/3 quãng tám) + RT60 của một nguồn (mono 48 kHz)."""
+    act = active_mask(level_db(x))
+    return {"spec": spectrum(x, act), "third": spectrum(x, act, THIRD), "rt": rt60(x)}
+
+
+def room_stats(x, late=None):
+    """RT60 + tỉ lệ vang muộn WPE của một đoạn lời."""
+    late = wpe_late(x) if late is None else late
+    return {"rt": rt60(x), "lrr": late_ratio(x, late)}
+
+
+def vo_room(files, studio, cap=30.0):
+    """Độ vang của nguồn voice off (đo trên tối đa `cap` giây các item, trung vị), cache .studio/vmatch_room_<hash>.json.
+    files = [(đường dẫn, in, out)]."""
+    k = file_key("room", WPE, [(a, b) for _, a, b in files], files=sorted({f for f, _, _ in files}))
+    out = os.path.join(studio, f"vmatch_room_{k}.json")
+    if os.path.exists(out):
+        return json.load(open(out, encoding="utf-8")), os.path.basename(out)
+    rts, lrs, left = [], [], cap
+    for f, a, b in files:
+        if left <= 1:
+            break
+        d = min(left, (b - a) if b is not None else left)
+        x = decode(f, a, d)
+        left -= d
+        st = room_stats(x)
+        if st["rt"] is not None:
+            rts.append(st["rt"])
+        if st["lrr"] is not None:
+            lrs.append(st["lrr"])
+    r = {"rt": float(np.median(rts)) if rts else None, "lrr": float(np.median(lrs)) if lrs else None}
+    json.dump(r, open(out, "w", encoding="utf-8"))
+    return r, os.path.basename(out)
+
+
+def dry_mix(st, vo):
+    """Mức khử vang 0…1 của một đoạn clip: chỉ khi clip vang hơn voice off (RT60 dài hơn hoặc vang muộn nhiều hơn)."""
+    if not vo:
+        return 0.0
+    w = []
+    if st.get("rt") is not None and vo.get("rt") is not None:
+        w.append((st["rt"] - vo["rt"]) / 0.08)
+    if st.get("lrr") is not None and vo.get("lrr") is not None:
+        w.append((st["lrr"] - vo["lrr"]) / 1.5)
+    return float(np.clip(max(w), 0, 1)) if w else 0.0
+
+
+def dereverb(src, segs, vo, studio):
+    """Giọng chính → bản khử vang WPE (cache .studio/vmatch_dry_<hash>.wav), mức theo từng đoạn clip (dốc 40 ms).
+    segs: [(a, b)] giây. Trả (đường dẫn | None khi không đoạn nào vang hơn voice off, mô tả từng đoạn)."""
+    k = file_key("dry", WPE, segs, vo, files=[src])
+    out, info_f = os.path.join(studio, f"vmatch_dry_{k}.wav"), os.path.join(studio, f"vmatch_dry_{k}.json")
+    if os.path.exists(info_f) and (os.path.exists(out) or not json.load(open(info_f, encoding="utf-8")).get("on")):
+        info = json.load(open(info_f, encoding="utf-8"))
+        return (out if info.get("on") else None), info
+    x = decode(src, ch=2)
+    m = x.mean(1)
+    late = wpe_late(m)
+    env, rows = np.zeros(len(m), np.float32), []
+    for a, b in segs:
+        A, B = int(a * SR), min(len(m), int(b * SR))
+        if B - A < SR // 4:
+            rows.append(None)
+            continue
+        st = room_stats(m[A:B], late[A:B])
+        w = dry_mix(st, vo)
+        env[A:B] = w
+        rows.append({"rt": st["rt"] and round(st["rt"], 3), "lrr": st["lrr"] and round(st["lrr"], 1), "mix": round(w, 2),
+                     "rt_after": st["rt"] and round(st["rt"], 3)})
+    info = {"on": bool(env.max() > 0), "segs": rows, "key": k}
+    if info["on"]:
+        rts = [r["rt"] for r in rows if r and r["mix"] > 0 and r["rt"]]
+        rt = float(np.clip(np.median(rts) if rts else 0.25, 0.2, 0.6))
+        late = m - late_suppress(m - late, rt)  # phần bỏ đi = vang WPE + vang muộn còn lại sau hậu lọc
+        info["post_rt"] = round(rt, 3)
+        for (a, b), r in zip(segs, rows):
+            if r and r["mix"]:
+                A, B = int(a * SR), min(len(m), int(b * SR))
+                ra = rt60(m[A:B] - r["mix"] * late[A:B])
+                r["rt_after"] = ra and round(ra, 3)
+        r = int(0.04 * SR)
+        env = np.convolve(env, np.ones(r) / r, "same").astype(np.float32)
+        # cùng một ước lượng vang (từ trung bình 2 kênh) trừ khỏi cả hai kênh: không lệch pha L/R
+        write_wav(out, x - (env * late)[:, None], SR, 2)
+    json.dump(info, open(info_f, "w", encoding="utf-8"))
+    return (out if info["on"] else None), info
 
 
 def match_source(src, ref, s, studio, chain=None, clean=None):
-    """Nguồn lời nói phụ → file đã qua chuỗi giọng + EQ + vang (cache). ref = profile của giọng chính.
-    chain: chuỗi ffmpeg cũ của giọng chính; clean: settings voice_clean (thay chuỗi cũ). Trả (đường dẫn, mô tả)."""
-    k = file_key(chain, clean, s, None if ref is None else {"spec": None if ref["spec"] is None else np.round(ref["spec"], 1).tolist(),
-                                                            "rt": None if ref["rt"] is None else round(ref["rt"], 2)}, files=[src])
+    """Nguồn lời nói phụ → file đã qua chuỗi giọng + EQ màu tiếng (cache). ref = profile của giọng chính (đã khử vang).
+    EQ 16 dải ±EQ_MAX, hai lượt: lượt 2 bù phần lệch còn lại sau firequalizer. Trả (đường dẫn, mô tả)."""
+    k = file_key(chain, clean, s, None if ref is None else {"spec": None if ref["spec"] is None else np.round(ref["spec"], 1).tolist()}, files=[src])
     out = os.path.join(studio, f"vmatch_{k}.wav")
     info_f = out + ".json"
     if os.path.exists(out) and os.path.exists(info_f):
@@ -306,31 +467,23 @@ def match_source(src, ref, s, studio, chain=None, clean=None):
         voice_clean.clean(src, base, clean)
     else:
         render(src, base, chain or "anull")
-    x = decode(base)
-    me = profile(x)
-    af, info = [], {"eq": None, "rt_ref": ref and ref["rt"], "rt_src": me["rt"], "reverb": None}
-    if s["eq"] and ref:
-        g = eq_curve(ref["spec"], me["spec"])
-        if g is not None and np.abs(g).max() >= 0.5:
-            af.append(eq_filter(g))
-            info["eq"] = [round(float(v), 1) for v in g]
-    ir = None
-    if s["reverb"] and ref and ref["rt"] and me["rt"] is not None and ref["rt"] - me["rt"] >= 0.1:
-        rt = float(np.clip(ref["rt"], 0.15, 0.9))
-        wet = float(np.clip(0.25 * (ref["rt"] - me["rt"]) / ref["rt"], 0.03, 0.2))
-        ir = reverb_ir(rt, wet, os.path.join(studio, f"vmatch_{k}_ir.wav"))
-        info["reverb"] = {"rt": round(rt, 2), "wet": round(wet, 3)}
-    if ir:
-        fc = (f"[0:a]{','.join(af) or 'anull'}[d];[1:a]aformat=channel_layouts=mono[ir];"
-              f"[d][ir]afir=gtype=none:irnorm=-1:irfmt=mono,aresample=48000,aformat=channel_layouts=stereo[o]")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", base, "-i", ir, "-filter_complex", fc, "-map", "[o]", "-c:a", "pcm_f32le", out], check=True)
-    elif af:
-        render(base, out, ",".join(af))
+    me = profile(decode(base))
+    info = {"eq": None, "rt_src": me["rt"]}
+    d0 = shape_diff(ref and ref["third"], me["third"], THIRD)
+    info["third_before"] = None if d0 is None else [round(float(v), 1) for v in d0]
+    g = eq_curve(ref["spec"], me["spec"]) if s["eq"] and ref else None
+    if g is not None and np.abs(g).max() >= 0.5:
+        render(base, out, eq_filter(g))
+        res = shape_diff(ref["spec"], profile(decode(out))["spec"])
+        if res is not None and np.abs(res).max() > 1:
+            g = np.clip(g + res, -EQ_MAX, EQ_MAX)
+            render(base, out, eq_filter(g))
+        info["eq"] = [round(float(v), 1) for v in g]
+        d1 = shape_diff(ref["third"], profile(decode(out))["third"], THIRD)
+        info["third_after"] = None if d1 is None else [round(float(v), 1) for v in d1]
+        os.remove(base)
     else:
         os.replace(base, out)
-    for f in (base, ir):
-        if f and os.path.exists(f):
-            os.remove(f)
     json.dump(info, open(info_f, "w", encoding="utf-8"))
     return out, info
 
@@ -375,11 +528,39 @@ def envelope(segs, gains, n_ms, fades=None, ramp=0.04):
     return env
 
 
+def _mx(d):
+    """Chênh lớn nhất (dB, trị tuyệt đối) ở dải 125 Hz…10 kHz của một dãy 1/3 quãng tám."""
+    if d is None:
+        return None
+    sel = [v for c, v in zip(THIRD, d) if 125 <= c <= 10000]
+    return round(max(abs(v) for v in sel), 1) if sel else None
+
+
 def apply(A, VM, speech_ids, voice_src, clean, legacy, segs, dur, P):
     """Khớp âm cho mix_audio.py. Trả (vm_items {(ti, ii): {file, gain, pre, post, fade}}, đường bao giọng chính | None,
     voice_src, clean) — giọng chính chạy chuỗi cũ thì được nướng ra file (đo mức trên đúng cái nghe thấy)."""
     studio = P(".studio")
     keep = set()
+    dubbed = A.get("voice_gain") is not None and float(A["voice_gain"]) < 0.5  # lồng tiếng thay giọng gốc: chỉ khớp mức
+    msegs = segs if segs is not None else ([(0.0, dur)] if voice_src else [])
+    if voice_src and VM["dereverb"] and not dubbed and msegs:
+        vo_files = []
+        for ti in sorted(speech_ids):
+            for it in A["tracks"][ti].get("items", []):
+                f = P(it["file"]) if it.get("file") else None
+                if not it.get("hidden") and f and os.path.exists(f):
+                    vo_files.append((f, float(it.get("in", 0)), None if it.get("out") is None else float(it["out"])))
+        vo, kf = vo_room(vo_files, studio) if vo_files else (None, None)
+        if kf:
+            keep.add(kf)
+        dry, dinfo = dereverb(voice_src, msegs, vo, studio)
+        keep.update({f"vmatch_dry_{dinfo['key']}.wav", f"vmatch_dry_{dinfo['key']}.json"})
+        print(f"match: khử vang giọng chính (voice off rt {vo and vo['rt'] and round(vo['rt'], 3)}, vang muộn {vo and vo['lrr'] and round(vo['lrr'], 1)} dB): " +
+              ", ".join("—" if r is None else f"rt {r['rt']}→{r['rt_after']} ×{r['mix']}" for r in dinfo["segs"]))
+        if dry:
+            voice_src = dry
+            if clean:
+                clean = dry
     if voice_src and not clean:
         pre = os.path.join(studio, f"vmatch_main_{file_key(legacy, files=[voice_src])}.wav")
         if not os.path.exists(pre):
@@ -391,9 +572,8 @@ def apply(A, VM, speech_ids, voice_src, clean, legacy, segs, dur, P):
         import voice_clean
         vsettings = voice_clean.settings(A.get("clean"))
     xm = decode(voice_src) if voice_src else None
-    dubbed = A.get("voice_gain") is not None and float(A["voice_gain"]) < 0.5  # lồng tiếng thay giọng gốc: chỉ khớp mức
     ref = profile(xm) if xm is not None and not dubbed else None
-    sm = dict(VM, eq=VM["eq"] and ref is not None, reverb=VM["reverb"] and ref is not None)
+    sm = dict(VM, eq=VM["eq"] and ref is not None)
     segs = segs if segs is not None else ([(0.0, dur)] if voice_src else [])
     h = VM["xfade"] / 2
     items, spans = {}, []
@@ -412,7 +592,7 @@ def apply(A, VM, speech_ids, voice_src, clean, legacy, segs, dur, P):
             items[(ti, ii)] = {"file": out_f, "gain": g, "pre": min(h, a, t0), "post": h, "fade": VM["xfade"]}
             spans.append((t0, t0 + ((float(b) - a) if b is not None else 0)))
             print(f"match: {tr.get('name') or tr.get('id')} #{ii} {m if m is None else round(m, 1)} LUFS -> {g:+.1f} dB,"
-                  f" eq {info.get('eq')}, vang {info.get('reverb')} (rt clip {info.get('rt_ref')}, rt vo {info.get('rt_src')})")
+                  f" eq {info.get('eq')}, chênh 1/3 qt còn {_mx(info.get('third_after'))} dB (trước {_mx(info.get('third_before'))} dB)")
     env = None
     if segs and voice_src:
         pm = k_power(voice_src)

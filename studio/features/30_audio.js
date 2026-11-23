@@ -28,6 +28,7 @@
   .ap .trk .items .nocur, .ap .pick .nocur { cursor: default; } .ap .trk .items .nocur:hover, .ap .pick .nocur:hover { background: none; }
   .ap .acts.ap-gap { padding-top: var(--space-2); } .ap .acts.ap-gap-xs { padding-top: var(--space-050); } .ap .acts.ap-flush { padding-top: 0; }
   .help.ap-top0 { margin-top: 0; }
+  .ap .sw.ap-mt { margin-top: var(--space-2); }
   .ap audio { width: 100%; height: var(--h-md); margin-top: var(--space-2); }`;
   document.head.appendChild(css);
   KIND_IC.aitem = 'ti-wave-square';
@@ -112,7 +113,7 @@
   // ---------- preview playback of extra tracks (gain + mute/solo only) ----------
   const els = new Map();
   S._play.push((ev, T) => {
-    if (ev === 'stop') { for (const a of els.values()) a.pause(); return; }
+    if (ev === 'stop' || S.audioOverride) { for (const a of els.values()) a.pause(); return; }
     const list = S.TL.audio?.tracks || [], solo = list.some(t => t.solo), live = new Set();
     for (const t of list) {
       if (t.mute || (solo && !t.solo) || TRK['xa:' + t.id]?.hide) continue;
@@ -130,11 +131,25 @@
     for (const [it, a] of els) if (!live.has(it) && !a.paused) a.pause();
   });
 
+  // ---------- S41 M278: nghe bản trộn (work/mix.wav) trong khung xem trước ----------
+  // Bật thì Studio.audioOverride tắt tiếng clip / nhạc / SFX / track phụ của khung xem trước, chỉ phát file trộn theo playhead.
+  let mixPv = false, mixSig = null, mixEl = null, pendingSig = null;
+  const sig = () => JSON.stringify([S.TL.clips, S.TL.audio, S.TL.duration]);
+  const setMixPv = on => { mixPv = !!on && !!S.META.mixed; S.audioOverride = mixPv; if (!mixPv) mixEl?.pause(); };
+  S._play.push((ev, T) => {
+    if (!mixPv || ev === 'stop') { mixEl?.pause(); return; }
+    const src = Studio.pbase + S.META.mixed;
+    if (!mixEl || mixEl.dataset.src !== src) { mixEl?.pause(); mixEl = new Audio(src); mixEl.dataset.src = src; }
+    if (T >= S.TL.duration - .02) return mixEl.pause();
+    if (mixEl.paused || Math.abs(mixEl.currentTime - T) > .25) { mixEl.currentTime = T; mixEl.play().catch(() => {}); }
+  });
+
   // ---------- rail panel ----------
   let ab = null, abBusy = false, picking = null, abEl = null;
   function render() {
     const au = A(), cl = au.clean?.preset || 'off', dk = au.duck, legacy = dk === undefined || dk === true, d = typeof dk === 'object' ? { ...DUCK0, ...dk } : DUCK0;
     const dOn = legacy || (typeof dk === 'object' && d.on !== false);
+    const mOn = !(au.match === false || au.match?.on === false);
     const media = (typeof MEDIA !== 'undefined' ? MEDIA : []).filter(m => m.kind === 'audio' || m.kind === 'video');
     $('#libbody').innerHTML = `<div class="ap">
       <section><div class="sh"><i class="ti ti-microphone-2"></i>Làm sạch giọng<span class="badge">offline · ffmpeg</span></div>
@@ -166,9 +181,15 @@
         <div class="acts ap-gap-xs"><button data-tnew="1" class="primary"><i class="ti ti-plus"></i> Thêm track</button></div>
         <div class="help">Lồng tiếng, nhạc phụ, tiếng môi trường… ${S.tip('Mỗi file là một khối trên timeline: kéo để dời, kéo mép để cắt; fade/EQ trong Thuộc tính.')}</div>
       </section>
+      <section><div class="sh"><i class="ti ti-arrows-exchange"></i>Khớp âm voice off<span class="badge">${mOn ? 'bật' : 'tắt'}</span></div>
+        <label class="sw"><input type="checkbox" data-match="1" ${mOn ? 'checked' : ''}> Bật · chỉ nghe được sau Trộn thử / Xuất</label>
+        <div class="help">Đưa voice off và tiếng clip về cùng độ to, màu tiếng; giảm vang tiếng clip khi clip vang hơn voice off. ${S.tip('Áp cho track lời nói (Voice off, Lồng tiếng…). Mỗi đoạn về -16 LUFS; EQ voice off 16 dải theo phổ giọng clip; khử vang WPE cho đoạn clip vang hơn; fade chéo 40 ms ở chỗ nối. Khung xem trước phát tiếng gốc: bật “Nghe bản trộn” ở dưới để nghe kết quả.')}</div>
+      </section>
       <section><div class="sh"><i class="ti ti-player-play"></i>Trộn thử</div>
         <div class="acts ap-flush"><button data-mix="1"><i class="ti ti-adjustments-alt"></i> Lưu & trộn (-14 LUFS)</button></div>
-        ${S.META.mixed ? `<audio controls src="${Studio.pbase}${esc(S.META.mixed)}"></audio>` : '<div class="help">Trộn đúng như khi xuất (giọng sạch, hạ nhạc, track phụ) để nghe trước.</div>'}
+        ${S.META.mixed ? `<audio controls src="${Studio.pbase}${esc(S.META.mixed)}"></audio>
+          <label class="sw ap-mt"><input type="checkbox" data-mixpv="1" ${mixPv ? 'checked' : ''}> Nghe bản trộn trong khung xem trước</label>
+          ${mixSig && mixSig !== sig() ? '<div class="help ap-top0">Timeline đã đổi sau lần trộn: bấm “Lưu & trộn” để nghe bản mới.</div>' : ''}` : '<div class="help">Trộn đúng như khi xuất (giọng sạch, hạ nhạc, track phụ, khớp âm voice off) để nghe trước.</div>'}
       </section></div>
       <input type="file" id="xaup" hidden accept="audio/*,video/*">`;
     $('#libbody').querySelectorAll('.trk[data-ci]').forEach(el => el.style.setProperty('--c', COLORS[+el.dataset.ci]));
@@ -207,7 +228,7 @@
   }
 
   function mixDone(j) {
-    S.META.mixed = j.out + '?' + Date.now(); rerender();
+    S.META.mixed = j.out + '?' + Date.now(); mixSig = pendingSig; if (mixPv) setMixPv(true); rerender();
     return { text: 'Đã trộn xong', toast: 'Đã trộn xong · nghe trong panel Giọng & trộn', acts: [{ label: 'Nghe thử', icon: 'ti-headphones', primary: true, on: () => S.jobs.open('audioplus') }] };
   }
   S.jobs.resumable('mix', () => ({ onDone: mixDone }));
@@ -238,6 +259,7 @@
     if (d.tsel) { const [i, j] = d.tsel.split(':').map(Number), it = tracks()[i].items[j]; S.setTime(it.t0 || 0); return S.select(comps.find(c => c.obj === it), false); }
     if (d.mix) {
       if (!await S.saveNow()) return;
+      pendingSig = sig();
       // S26 M186: trộn chạy nền trong khay việc (không khoá: chỉ ghi file nghe thử, không ghi timeline). Xong thì thẻ có "Nghe thử"
       S.jobs.start('/api/audio/mix', {}, { kind: 'mix', onDone: mixDone, onFail: j => { rerender(); return { text: 'Lỗi trộn: ' + (j.step || '') }; } });
     }
@@ -257,7 +279,14 @@
     if (d.tn != null) { S.pushUndo('tn' + d.tn); tracks()[+d.tn].name = el.value; return S.changed(); }
   });
   document.addEventListener('change', e => {
-    const el = e.target; if (!el.closest?.('#libbody .ap') || el.dataset.tdk == null) return;
+    const el = e.target; if (!el.closest?.('#libbody .ap')) return;
+    if (el.dataset.mixpv) { setMixPv(el.checked); return render(); }
+    if (el.dataset.match) { // S41 M278: TL.audio.match (mặc định bật; tắt = false, bật lại giữ thông số cũ)
+      const au = A(); S.pushUndo();
+      if (el.checked) { if (au.match === false) delete au.match; else if (typeof au.match === 'object') au.match.on = true; } else if (typeof au.match === 'object') au.match.on = false; else au.match = false;
+      S.changed(); return render();
+    }
+    if (el.dataset.tdk == null) return;
     S.pushUndo(); tracks()[+el.dataset.tdk].duck = el.checked || undefined; S.changed(); render();
   });
 })();
