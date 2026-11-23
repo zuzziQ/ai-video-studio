@@ -58,7 +58,8 @@
   const vsum = (V, a, b) => { let n = 0; for (const [x, y] of V || []) { const o = Math.min(y, b) - Math.max(x, a); if (o > 0) n += o; } return n; };
   /** Đoạn có tiếng chứa giờ t (dung sai 0,1 s phía trước, 0,02 s phía sau); nhiều đoạn thì lấy đoạn cuối. */
   const segOf = (V, t) => { let r = null; for (const g of V) if (g[0] <= t + 0.02 && g[1] >= t - 0.1) r = g; return r; };
-  // S41 M277: tách ở mọi ký tự không phải chữ / số ("20-25" → 20, 25; "120.000mg" → 120, 000, mg; "25ml" → 25, ml) để khớp lời nói "20 đến 25"
+  // S41 M277: tách ở mọi ký tự không phải chữ / số ("20-25" → 20, 25; "120.000mg" → 120, 000, mg; "25ml" → 25, ml) để khớp lời nói "20 đến 25".
+  // Cả kịch bản lẫn chữ whisper đi qua đúng hàm này ("82X" và "82x" cùng ra 82, x); một chữ whisper có thể ra nhiều token cùng chỉ số chữ.
   const toks = text => String(text || '').split(/[^\p{L}\p{N}\p{M}]+|(?<=\d)(?=\p{L})/u).map(norm).filter(Boolean);
   /** Khoá tên file: các cụm chữ + số ("duy1268", "c0001") → [{ p: tiền tố chữ, n: số }]. */
   const keysOf = name => (fold(String(name || '').replace(/\.\w{2,4}$/, '')).match(/[a-z]*\d+/g) || []).map(t => { const m = /^([a-z]*)(\d+)$/.exec(t); return { p: m[1], n: +m[2] }; });
@@ -111,17 +112,19 @@
   const sc = (x, y) => (x === y ? K.MATCH : same(x, y) ? K.FUZZY : K.MISS);
   const same = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && lev1(a, b));
   /** Lời đã chép → token có chỉ số chữ gốc (chữ chỉ có dấu câu bỏ). */
-  function tokWords(words) { const t = [], wi = []; (words || []).forEach((w, i) => { const k = norm(w && w.w); if (k) { t.push(k); wi.push(i); } }); return { t, wi }; }
+  function tokWords(words) { const t = [], wi = [], soft = []; (words || []).forEach((w, i) => { toks(w && w.w).forEach((k, x) => { t.push(k); wi.push(i); soft.push(x > 0); }); }); return { t, wi, soft }; }
+  /** Token câu kèm cờ phụ: mảnh thứ 2 trở đi của mỗi chữ cách nhau bằng khoảng trắng. */
+  function toksSoft(text) { const t = [], soft = []; for (const w of String(text || '').split(/\s+/)) toks(w).forEach((k, x) => { t.push(k); soft.push(x > 0); }); return { t, soft }; }
   /**
    * Smith-Waterman: câu a (token) với lời b (token), cột bị che (mask[j]) không khớp được. → { score, j0, j1, hit: Set(j khớp), n: số
-   * token câu khớp } hoặc null.
+   * token câu khớp } hoặc null. sa / sb (tuỳ chọn): token phụ (mảnh thứ 2 trở đi của một chữ tách "82X" → 82, x) bỏ qua không mất điểm.
    */
-  function align(a, b, mask) {
+  function align(a, b, mask, sa, sb) {
     const n = a.length, m = b.length; if (!n || !m) return null;
     const H = new Float64Array((n + 1) * (m + 1)), at = (i, j) => i * (m + 1) + j; let best = 0, bi = 0, bj = 0;
     for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
       if (mask && mask[j - 1]) { H[at(i, j)] = 0; continue; }
-      const d = H[at(i - 1, j - 1)] + sc(a[i - 1], b[j - 1]), u = H[at(i - 1, j)] + K.GAP, l = H[at(i, j - 1)] + K.GAP;
+      const d = H[at(i - 1, j - 1)] + sc(a[i - 1], b[j - 1]), u = H[at(i - 1, j)] + (sa && sa[i - 1] ? 0 : K.GAP), l = H[at(i, j - 1)] + (sb && sb[j - 1] ? 0 : K.GAP);
       const h = Math.max(0, d, u, l); H[at(i, j)] = h;
       if (h > best) { best = h; bi = i; bj = j; }
     }
@@ -130,7 +133,7 @@
     while (i > 0 && j > 0 && H[at(i, j)] > 0) {
       const h = H[at(i, j)], ok = same(a[i - 1], b[j - 1]);
       if (h === H[at(i - 1, j - 1)] + sc(a[i - 1], b[j - 1])) { if (ok) { hit.add(j - 1); cnt++; } j0 = j - 1; i--; j--; }
-      else if (h === H[at(i - 1, j)] + K.GAP) i--;
+      else if (h === H[at(i - 1, j)] + (sa && sa[i - 1] ? 0 : K.GAP)) i--;
       else { j0 = j - 1; j--; }
     }
     return { score: best, j0, j1: bj - 1, hit, n: cnt };
@@ -144,7 +147,7 @@
    * Hai khúc cách < MERGE gộp. → [{ in, out, w: [chỉ số chữ] }].
    */
   function piecesOf(words, wi, j0, j1, hit, vx) {
-    const keep = [], tk = x => norm(words[wi[x]] && words[wi[x]].w);
+    const keep = [], tk = x => (vx && vx.t ? vx.t[x] : norm(words[wi[x]] && words[wi[x]].w));
     const V = vx && Array.isArray(vx.voiced) && vx.voiced.length ? vx.voiced : null, E = V && Array.isArray(vx.env) && vx.env.length ? vx.env : null, dur = vx && +vx.dur > 0 ? +vx.dur : 0;
     const S0 = new Map(); // chỉ số chữ gốc → giờ bắt đầu thật (đầu lần nói lại trong chữ dài)
     let js = j0;
@@ -186,6 +189,7 @@
     const out = []; let cur = null;
     for (const j of keep) {
       if (j == null) { cur = null; continue; }
+      if (cur && wi[j] === cur.w[cur.w.length - 1]) continue; // nhiều token cùng một chữ
       if (cur && st(wi[j]) - +words[cur.w[cur.w.length - 1]].e <= K.GAP_S) cur.w.push(wi[j]);
       else { cur = { w: [wi[j]] }; out.push(cur); }
     }
@@ -214,15 +218,16 @@
   }
   /** Mọi lần nói câu `sent` trong lời video v (che vùng đã lấy, used = Set chỉ số chữ đã dùng) → [{ vid, cov, s, e, pieces, text }] theo giờ. */
   function takesOf(sent, v, used, { max = 6, minCov = 0.35 } = {}) {
-    const a = toks(sent.text), { t, wi } = tokWords(v.words); if (!a.length || !t.length) return [];
+    const { t: a, soft: sa } = toksSoft(sent.text), { t, wi, soft: sb } = tokWords(v.words); if (!a.length || !t.length) return [];
+    const na = Math.max(1, a.length - sa.filter(Boolean).length); // số token chính của câu ("82X" tính một)
     const mask = new Uint8Array(t.length); if (used) t.forEach((_, j) => { if (used.has(wi[j])) mask[j] = 1; });
     const out = [];
     for (let k = 0; k < max * 2 && out.length < max; k++) {
-      const al = align(a, t, mask); if (!al || al.score < Math.max(4, a.length * 0.6)) break;
+      const al = align(a, t, mask, sa, sb); if (!al || al.score < Math.max(4, na * 0.6)) break;
       for (let j = al.j0; j <= al.j1; j++) mask[j] = 1;
-      const cov = r2(Math.min(1, al.n / a.length));
+      const cov = r2(Math.min(1, al.n / na));
       if (cov < minCov) continue;
-      const pieces = piecesOf(v.words, wi, al.j0, al.j1, al.hit, { voiced: v.voiced, env: v.env, dur: vdur(v) }); if (!pieces.length) continue;
+      const pieces = piecesOf(v.words, wi, al.j0, al.j1, al.hit, { voiced: v.voiced, env: v.env, dur: vdur(v), t }); if (!pieces.length) continue;
       const text = pieces.flatMap(p => p.w.map(i => v.words[i].w)).join(' ');
       const rs = pieces.find(p => p.rs);
       out.push({ vid: v.id, cov, ...(rs ? { restart: rs.in } : {}), ...(v.voiced && v.voiced.length ? { padded: true } : {}), s: pieces[0].in, e: pieces[pieces.length - 1].out, pieces: pieces.map(p => ({ in: p.in, out: p.out })), wi: [wi[al.j0], wi[al.j1]], text: text.slice(0, 400) });

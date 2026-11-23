@@ -160,3 +160,18 @@ test('2: hai chữ nói liền, chữ kế bị bỏ: cắt ở điểm trũng n
   w.env = dip(100, [41]);
   near(take('xin chào', w).pieces[0].in, 0.83, 0.03);
 });
+
+test('tách token giống nhau hai phía: "82X", "25ml", "20-25", "120.000mg" khớp dù whisper ghi liền hoặc tách', () => {
+  const SENT = 'Nhắn ngay 82X, uống 25ml tuổi 20-25 với 120.000mg collagen';
+  const joined = mk([['Nhắn', 1.0, 1.2], ['ngay', 1.25, 1.5], ['82x', 1.55, 2.0], ['uống', 2.05, 2.3], ['25ml', 2.35, 2.9], ['tuổi', 2.95, 3.2], ['20', 3.25, 3.5], ['đến', 3.55, 3.7], ['25', 3.75, 4.0], ['với', 4.05, 4.3], ['120.000mg', 4.35, 5.2], ['collagen', 5.25, 5.7]]);
+  const split = mk([['Nhắn', 1.0, 1.2], ['ngay', 1.25, 1.5], ['82', 1.55, 1.8], ['X', 1.8, 2.0], ['uống', 2.05, 2.3], ['25', 2.35, 2.6], ['mi-li', 2.6, 2.9], ['tuổi', 2.95, 3.2], ['20-25', 3.25, 4.0], ['với', 4.05, 4.3], ['120', 4.35, 4.8], ['000', 4.8, 5.0], ['mg', 5.0, 5.2], ['collagen', 5.25, 5.7]]);
+  for (const [name, words] of [['liền', joined], ['tách', split]]) {
+    const t = take(SENT, V('v1', words));
+    assert.ok(t, name);
+    assert.ok(t.cov >= 0.85, `${name}: cov ${t.cov}`);
+    assert.equal(t.pieces.length, 1, name + JSON.stringify(t.pieces));
+    for (const w of ['Nhắn', 'uống', 'collagen']) assert.ok(t.text.includes(w), `${name} mất ${w}: ${t.text}`);
+    assert.ok(/82/.test(t.text) && /20/.test(t.text) && /120/.test(t.text), `${name}: ${t.text}`);
+    assert.equal(new Set(t.text.split(' ')).size, t.text.split(' ').length, 'không lặp chữ do nhiều token cùng chỉ số: ' + t.text);
+  }
+});
