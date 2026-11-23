@@ -59,3 +59,12 @@ Ghi `premiere.xml` (FCP7 `xmeml` v5) vào cùng thư mục gói, dùng chung `as
 - `--png` (hoặc thiếu `prores_ks`): overlay thành chuỗi PNG, XML trỏ khung đầu; nên dùng ProRes cho Premiere.
 
 Đo `qa-main-1122`: 4 track hình, 12 clip, 9 overlay (5 nhóm + 4 cảnh lẻ), 93 s. Khung ghép clip + overlay ở giây 14 khớp ảnh engine (trừ phụ đề). Test `scripts/tests/export_premiere.test.mjs` (XML cân thẻ, số track / clip, cắt + tốc độ + dB). Chưa mở thử trên Premiere thật.
+
+## Trong Studio (`M262`)
+
+Hộp **Xuất** có mục **Gói After Effects / Premiere (giữ layer)** (`studio/features/87_export_ae.js`): chọn After Effects, Premiere hoặc cả hai; ô **Dựng sẵn cảnh không dịch được** (bật sẵn) = bake ProRes alpha, tắt = `--no-bake` (nhanh, cảnh đó trống). Bấm **Xuất gói** thì lưu dự án rồi xếp job nền `export_ae` vào hàng đợi; mục hiện bước đang chạy (`dựng cảnh n …` theo dòng log `bake …`), thanh tiến độ và nút Huỷ. Xong thì tóm tắt `manifest.json` (native / gần đúng / baked / bỏ, font cần cài, tối đa 8 phần bỏ / gần đúng kèm lý do) và nút **Mở thư mục gói**.
+
+- Job: `node scripts/export_ae_job.mjs <dự án> --targets ae,premiere [--no-bake]` chạy `exportAe` rồi `exportPremiere` (chỉ Premiere thì không xoá gói AE đã có). In `@@ <0..1> <bước>`, `RESULT {outputs: [thư mục gói], ae, premiere}`; lỗi = dòng `LỖI: …`.
+- Huỷ: runner giết cả cây tiến trình bằng `killTree` (`scripts/platform.mjs`): Chrome headless và ffmpeg của phần bake chết theo (đo trên Windows: 11/11 tiến trình).
+- Route `studio/routes/87_export_ae.mjs`: `GET /api/export-ae` → `{ job, pack }`; `POST /api/export-ae { ae, premiere, bake }` → `{ ok, item }` (việc của dự án đang chờ / chạy thì trả việc đó); `POST /api/export-ae/open` mở thư mục gói. Không nhận đường dẫn từ client.
+- Test `scripts/tests/s40_export_ae_job.test.mjs` (chạy job thật với `--no-bake`, route với ctx giả).

@@ -12,7 +12,7 @@
     "hash": "6491a6d9b37f"
   },
   "chunk:studio/studio-api": {
-    "hash": "c8709548fb94"
+    "hash": "c77a1fc76f46"
   },
   "chunk:studio/studio-kho": {
     "hash": "b7d15f21c3ff"
@@ -30,10 +30,10 @@
     "hash": "0ab923311151"
   },
   "guardrail:studio#1/0": {
-    "hash": "cbc7c1cfa42e"
+    "hash": "1604a9b31d58"
   },
   "guardrail:studio#2/0": {
-    "hash": "cbc7c1cfa42e"
+    "hash": "1604a9b31d58"
   },
   "chunk:ads/ads-config": {
     "hash": "ccc8ec722b23"
