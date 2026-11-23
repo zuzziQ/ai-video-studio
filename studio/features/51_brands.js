@@ -24,6 +24,7 @@
   .bk-nm { min-width: 0; flex: 1; } .bk-nm b { display: block; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bk-nm small { color: rgb(var(--color-fg-subtle)); font-size: var(--text-2xs); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bk-sw { display: flex; gap: var(--space-1); margin-top: var(--space-2); } .bk-sw i { flex: 1; height: 16px; border-radius: var(--radius-xs); border: 1px solid rgb(var(--color-overlay) / .12); background: var(--bk-c); }
   .bk-act { display: flex; gap: var(--space-1); margin-top: var(--space-2); } .bk-act button { padding: var(--space-1) var(--space-2); font-size: var(--text-2xs); } .bk-act .grow { flex: 1; }
+  .bk-act > button:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bk-act .icon { flex: none; }
   .bk-title { font-size: var(--text-sm); }
   .bk-kho { display: flex; width: 100%; min-width: 0; gap: var(--space-1); align-items: center; justify-content: flex-start; margin-top: var(--space-2); padding: var(--space-1) var(--space-2); font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); background: transparent; border-color: transparent; }
   .bk-kho:hover { color: rgb(var(--color-fg)); background: rgb(var(--color-surface-hover)); }
@@ -96,7 +97,7 @@
       <div class="bk-sw">${['primary', 'accent', 'dark', 'light'].map(k => `<i title="${k} ${esc(b[k] || DEF[k])}" data-bkc="${esc(b[k] || DEF[k])}"></i>`).join('')}</div>
       ${b.ws ? `<button type="button" class="bk-kho" data-bkk="${esc(b.id)}" title="${esc(b.ws.root)}"><i class="ti ti-folder"></i><span>${esc(b.ws.root)}</span>${b.ws.exists ? '' : '<small>chưa tạo</small>'}</button>` : ''}
       ${styleBlock(b.id)}
-      <div class="bk-act">${f ? `<button class="${on ? '' : 'primary'}" data-bkv="${esc(b.id)}" ${on ? 'disabled' : ''}><i class="ti ti-video-plus"></i> ${on ? 'Đã chọn cho video mới' : 'Chọn cho video mới'}</button>` : `<button class="primary" data-bka="${esc(b.id)}"><i class="ti ti-check"></i> Áp dụng cho dự án</button>`}<span class="grow"></span>
+      <div class="bk-act">${f ? `<button class="${on ? '' : 'primary'}" data-bkv="${esc(b.id)}" ${on ? 'disabled' : ''}><i class="ti ti-video-plus"></i> ${on ? 'Đã chọn' : 'Chọn cho video mới'}</button>` : `<button class="primary" data-bka="${esc(b.id)}"><i class="ti ti-check"></i> Áp dụng cho dự án</button>`}<span class="grow"></span>
         <button class="icon" title="Sửa" data-bke="${esc(b.id)}"><i class="ti ti-pencil"></i></button><button class="icon" title="Nhân bản" data-bkd="${esc(b.id)}"><i class="ti ti-copy"></i></button><button class="icon danger" title="Xoá" data-bkx="${esc(b.id)}"><i class="ti ti-trash"></i></button></div></div>`;
   }
   function form() {
