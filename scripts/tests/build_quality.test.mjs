@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { cleanText } from '../ai_edit.mjs';
+import { readSrc } from './_src.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -19,7 +20,7 @@ function slate(TL) {
     prog: (t, a, d) => Math.min(1, Math.max(0, (t - a) / (d || 1))), clamp: x => Math.min(1, Math.max(0, x)),
     esc: s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;'),
   };
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'engine', 'slate.js'), 'utf8'), ctx);
+  vm.runInNewContext(readSrc(path.join(root, 'engine', 'slate.js')), ctx);
   return ctx.MODULES;
 }
 

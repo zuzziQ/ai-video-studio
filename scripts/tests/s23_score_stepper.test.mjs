@@ -7,13 +7,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const req = createRequire(import.meta.url);
 const P = req('../../studio/features/03_stepscore.core.js');
 const SC = req('../../studio/features/02_score.core.js');
 const AC = req('../../studio/features/75_ask.core.js');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => readSrc(path.join(ROOT, f));
 
 // state(step) như 03_nextstep.js dựng từ ScoreCore (tasks: id, label, done, opt, miss, lost)
 const stateOf = (input, step) => {

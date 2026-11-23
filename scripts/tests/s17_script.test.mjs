@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { Readable } from 'node:stream';
+import { readSrc } from './_src.mjs';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-s17-script-'));
 process.env.AVS_HOME = TMP;
@@ -136,7 +137,7 @@ test('argsFor: opts.script → --script; route Tự lái chỉ nhận id kịch 
   const A = Q.argsFor({ kind: 'autopilot', input: 'C:/v/a.mp4', opts: { script: 's-abc123def' } });
   assert.equal(A[A.indexOf('--script') + 1], 's-abc123def');
   assert.equal(Q.argsFor({ kind: 'autopilot', input: 'x.mp4', opts: {} }).includes('--script'), false);
-  const R = fs.readFileSync(new URL('../../studio/routes/15_autopilot.mjs', import.meta.url), 'utf8');
+  const R = readSrc(new URL('../../studio/routes/15_autopilot.mjs', import.meta.url));
   assert.match(R, /okScript\(script\)/); assert.match(R, /okScript\(opts\.script\)/); assert.match(R, /okScript\(b\.script\)/);
   for (const bad of ['../x', '--profile', 's-ABC', 'x']) assert.equal(D.STAGE_ID.test(bad), false, bad);
 });

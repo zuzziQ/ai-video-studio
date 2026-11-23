@@ -5,10 +5,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const J = createRequire(import.meta.url)(path.join(ROOT, 'studio/features/05_jobs.core.js'));
-const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const read = p => readSrc(path.join(ROOT, p));
 
 test('cleanLog: bỏ dòng tqdm, tiền tố "@@ 0.19", mã màu, dòng trống; gộp dòng lặp', () => {
   const raw = ['@@ 0.19 Đang nhận dạng giọng nói', ' 12%|█▏        | 25M/176M [00:03<00:20, 7MB/s]', '', 'Đang nhận dạng\u001b[0m', 'lặp', 'lặp', 'lặp', '100%|##########| 30/30 [00:01<00:00]'].join('\n');

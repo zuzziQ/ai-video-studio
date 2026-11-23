@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const L = createRequire(import.meta.url)('../../studio/features/67_layers.core.js');
 
@@ -98,14 +99,14 @@ test('bấm lặp: lớp kế tiếp bên dưới, hết thì vòng lên đầu'
 });
 
 test('studio.js nối quét chọn, bấm lặp và tab Lớp; không sửa pick()', () => {
-  const s = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  const s = readSrc(new URL('../../studio/studio.js', import.meta.url));
   assert.match(s, /function pickAll\(px, py\)/);
   assert.match(s, /Layers\.nextBelow/);
   assert.match(s, /Layers\.marqueeHits/);
   assert.match(s, /addCompTab/);
-  const lib = fs.readFileSync(new URL('../../studio/library.js', import.meta.url), 'utf8');
+  const lib = readSrc(new URL('../../studio/library.js', import.meta.url));
   assert.match(lib, /COMP_EXT/);
-  const f = fs.readFileSync(new URL('../../studio/features/67_layers.js', import.meta.url), 'utf8');
+  const f = readSrc(new URL('../../studio/features/67_layers.js', import.meta.url));
   assert.doesNotMatch(f, /style="/, 'markup không có thuộc tính style (M85)');
   assert.match(f, /obj\.locked/);
 });

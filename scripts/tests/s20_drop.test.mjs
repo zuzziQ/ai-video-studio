@@ -6,9 +6,10 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = f => fs.readFileSync(path.join(SKILL, f), 'utf8');
+const read = f => readSrc(path.join(SKILL, f));
 const D = createRequire(import.meta.url)('../../studio/features/65_drop.core.js');
 
 test('stageToDesign: điểm thả → px thiết kế ở 9:16 và 16:9, ngoài khung → null', () => {

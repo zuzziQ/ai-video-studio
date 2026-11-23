@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { countText, scan, compare, totals, ROOT, BASELINE_FILE } from '../check_studio_tokens.mjs';
+import { readSrc } from './_src.mjs';
 
 test('đếm màu viết cứng: hex 3/4/6/8 số, rgb/rgba/hsl có số', () => {
   const css = `.a { color: #fff; background: #0620B6; border-color: #0620B6cc; }
@@ -48,7 +49,7 @@ test('scan: bỏ tokens.css và vendor, chỉ giữ file có số đếm', () =>
 test('repo hiện tại không vượt mốc, và tokens.css không chứa màu tím cũ', () => {
   const base = JSON.parse(fs.readFileSync(BASELINE_FILE, 'utf8'));
   assert.deepEqual(compare(scan(), base.files), []);
-  const tokens = fs.readFileSync(path.join(ROOT, 'studio/theme/tokens.css'), 'utf8');
+  const tokens = readSrc(path.join(ROOT, 'studio/theme/tokens.css'));
   assert.ok(!/139 123 255|8B7BFF/i.test(tokens));
   assert.match(tokens, /--color-accent: var\(--navy-600\)/);
 });

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
@@ -14,7 +15,7 @@ const CE = req('../../engine/celem.js');
 const IC = req('../../engine/icon.js');
 const SC = req('../../studio/features/09_stage.core.js');
 const CC = req('../../studio/features/66_canvas_cmds.core.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, k) => a + (b - a) * k;

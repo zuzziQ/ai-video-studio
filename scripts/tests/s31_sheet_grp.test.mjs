@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '../..');
 const E = await import('../ai_edit.mjs');
@@ -43,7 +44,7 @@ test('explodePlan: bộ chuyển lỗi hoặc tham số lạ thì giữ module t
 
 // bản client của applyPlan (studio/features/20_ai.js), như s27_m194.test.mjs
 function client(tl, caps, pl) {
-  const src = fs.readFileSync(path.join(ROOT, 'studio/features/20_ai.js'), 'utf8');
+  const src = readSrc(path.join(ROOT, 'studio/features/20_ai.js'));
   const a = src.indexOf('  const userM = m =>'), b = src.indexOf('  // S13 · M104: what the placement step did');
   return new Function('S', 'TL', 'CAP', src.slice(a, b) + '\n;applyPlan(JSON.parse(JSON.stringify(arguments[3])), { noUndo: true }); return CAP;')({ pushUndo() {}, changed() {} }, tl, caps, pl);
 }

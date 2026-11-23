@@ -5,11 +5,12 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const KF = req('../../engine/kf.js');
 const FX = req('../../engine/fx_registry.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const E = {
   inCubic: k => k * k * k, outCubic: k => 1 - Math.pow(1 - k, 3), inOutSine: k => -(Math.cos(Math.PI * k) - 1) / 2,

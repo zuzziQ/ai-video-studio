@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 process.env.AVS_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-m192-'));
@@ -13,7 +14,7 @@ const P = await import('../profile.mjs');
 const { applyLearned } = await import('../ai_edit.mjs');
 const { variantArgs, VARIANTS } = await import('../script_draft.mjs');
 const { makePrompt, checkMakeInput } = await import('../elem_make.mjs');
-const src = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const src = f => readSrc(path.join(ROOT, f));
 
 const sc = (type, extra = {}) => ({ type, t0: 1, t1: 3, _ai: true, ...extra });
 const tl = (scenes, sfx = [], music = []) => ({ scenes, audio: { sfx, music } });

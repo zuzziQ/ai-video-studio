@@ -13,6 +13,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { killTree } from '../platform.mjs';
 import { tokenFile } from '../../studio/security.mjs';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-m126-'));
@@ -20,7 +21,7 @@ const HOME = path.join(TMP, 'home'), KHO = path.join(TMP, 'Kho Thu'), PROJ = pat
 fs.mkdirSync(HOME, { recursive: true }); fs.mkdirSync(PROJ, { recursive: true });
 fs.writeFileSync(path.join(KHO, '.kho.json'), JSON.stringify({ version: 1, brand: '', title: 'Chung' }));
 fs.writeFileSync(path.join(PROJ, 'timeline.json'), JSON.stringify({ width: 720, height: 1280, duration: 2, scenes: [], captions: [] }));
-const read = f => fs.readFileSync(path.join(SKILL, f), 'utf8');
+const read = f => readSrc(path.join(SKILL, f));
 
 const freePort = () => new Promise(ok => { const s = net.createServer().listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
 async function startServer(args) {

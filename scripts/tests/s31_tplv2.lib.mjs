@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const SNAP = path.join(ROOT, 'scripts', 'tests', 'fixtures', 's31_tplv1.json');
@@ -13,12 +14,12 @@ export const sha = s => crypto.createHash('sha256').update(s).digest('hex').slic
 
 export function loadApply() {
   const ctx = { window: {}, MODULES: {}, PACKS: [], BR: () => ({}), console };
-  const src = fs.readFileSync(path.join(ROOT, 'engine', 'packs', 'core.js'), 'utf8'), i = src.indexOf('// ---------- templates');
+  const src = readSrc(path.join(ROOT, 'engine', 'packs', 'core.js')), i = src.indexOf('// ---------- templates');
   vm.runInNewContext(src.slice(i) + ';this.applyTemplate = applyTemplate;', ctx);
   return ctx.applyTemplate;
 }
 export const templates = () => fs.readdirSync(TPL_DIR).filter(f => f.endsWith('.json') && f !== 'index.json').sort()
-  .map(f => ({ f, raw: fs.readFileSync(path.join(TPL_DIR, f), 'utf8') }));
+  .map(f => ({ f, raw: readSrc(path.join(TPL_DIR, f)) }));
 // 6 lần áp mỗi mẫu: 15 / 60 / 120 s × dọc / ngang, có một scene người dùng giữ lại
 export function outputs(apply, raw) {
   const out = [];

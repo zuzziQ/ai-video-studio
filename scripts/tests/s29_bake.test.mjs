@@ -9,10 +9,11 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { checkSpec, readResult } from '../bake_job.mjs';
 import { KINDS, argsFor } from '../queue.mjs';
+import { readSrc } from './_src.mjs';
 
 const require = createRequire(import.meta.url), HERE = path.dirname(fileURLToPath(import.meta.url));
 const B = require('../../engine/bake.js'), PP = require('../../engine/preview_proxy.js');
-const read = rel => fs.readFileSync(path.join(HERE, rel), 'utf8');
+const read = rel => readSrc(path.join(HERE, rel));
 const LUT = '.studio/bake/luts/abcdef123456.cube';
 const clip = (bake, o = {}) => ({ src: { seq: 'work/frames/%05d.jpg', fps: 30, count: 300 }, in: 1, out: 3, bake, ...o });
 

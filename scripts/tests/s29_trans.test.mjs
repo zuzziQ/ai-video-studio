@@ -5,13 +5,14 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
 const AC = req('../../studio/features/75_ask.core.js');
 const PC = req('../../studio/features/79_transpeek.core.js');
 const SpeedMap = req('../../engine/speed.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 const OLD_IDS = ['fade', 'dissolve', 'slide_l', 'slide_r', 'slide_up', 'push', 'zoom', 'zoom_out', 'blur', 'whip', 'spin', 'wipe', 'circle', 'flash', 'glitch'];
 const KS = Array.from({ length: 101 }, (_, i) => i / 100);
 

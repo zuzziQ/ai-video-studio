@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-m125-'));
@@ -32,7 +33,7 @@ const BASE = `http://127.0.0.1:${app.address().port}`;
 after(() => { app.closeAllConnections?.(); app.close(); for (const d of [HOME, OUT]) fs.rmSync(d, { recursive: true, force: true }); });
 const get = async p => { const r = await fetch(BASE + p); return { status: r.status, j: await r.json() }; };
 const post = async (p, b) => { const r = await fetch(BASE + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }); return { status: r.status, j: await r.json() }; };
-const read = f => fs.readFileSync(path.join(SKILL, f), 'utf8');
+const read = f => readSrc(path.join(SKILL, f));
 
 test('hiddenRecent: dự án mẫu và thư mục tạm bị ẩn, dự án trong $AVS_HOME và ngoài tạm thì không', () => {
   assert.equal(R.hiddenRecent(path.join(HOME, 'footage', 'clip-mau')), true);

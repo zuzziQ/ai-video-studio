@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const R = createRequire(import.meta.url)('../../studio/features/74_review.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('đoạn phát lặp: nới ±0,3 s, kẹp trong video, ngắn quá thì kéo tới tối thiểu', () => {
   assert.deepEqual(R.range(4, 6, 20), { a: 3.7, b: 6.3 });

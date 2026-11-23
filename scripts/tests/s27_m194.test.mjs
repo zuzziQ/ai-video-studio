@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { readSrc } from './_src.mjs';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-s27-m194-'));
 process.env.AVS_HOME = TMP;
@@ -14,10 +15,10 @@ const D = await import('../script_doc.mjs');
 const B = await import('../script_build.mjs');
 const E = await import('../ai_edit.mjs');
 const Q = await import('../ai_qc.mjs');
-const SFX = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/sfx/catalog.json'), 'utf8'));
-const MOODS = [...new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/music/catalog.json'), 'utf8')).map(x => x.mood))];
-const DYN = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/broll/catalog.json'), 'utf8'));
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const SFX = JSON.parse(readSrc(path.join(ROOT, 'assets/sfx/catalog.json')));
+const MOODS = [...new Set(JSON.parse(readSrc(path.join(ROOT, 'assets/music/catalog.json'))).map(x => x.mood))];
+const DYN = JSON.parse(readSrc(path.join(ROOT, 'assets/broll/catalog.json')));
+const read = f => readSrc(path.join(ROOT, f));
 
 // bảng mẫu: 3 đoạn đã căn
 const sheet0 = () => ({ version: 1, rows: [

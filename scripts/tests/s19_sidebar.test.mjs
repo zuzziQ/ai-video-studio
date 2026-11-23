@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = f => fs.readFileSync(path.join(SKILL, f), 'utf8');
+const read = f => readSrc(path.join(SKILL, f));
 const NS = read('studio/features/03_nextstep.js'), JS = read('studio/studio.js'), BR = read('studio/features/51_brands.js');
 
 // S23 M164 (C32): thẻ điểm 5 bước rời tab Dự án, thành vòng điểm trên thanh bước (bấm nút bước = goStep của 01_workflow.js);

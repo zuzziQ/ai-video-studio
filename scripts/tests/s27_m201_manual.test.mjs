@@ -7,8 +7,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { newProject } from '../new_project.mjs';
+import { readSrc } from './_src.mjs';
 
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 const WORDS = [{ w: 'xin', s: 0.5, e: 0.8 }, { w: 'chào', s: 2.4, e: 2.9 }];
 
 async function make(opts) {

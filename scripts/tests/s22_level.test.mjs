@@ -4,12 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const L = req('../../studio/features/01_level.core.js');
 const R = req('../../studio/features/68_right.core.js');
 const SC = req('../../studio/features/68_sections.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('thanh trái Cơ bản theo bảng mục 4', () => {
   assert.deepEqual(L.BASIC_RAIL, {

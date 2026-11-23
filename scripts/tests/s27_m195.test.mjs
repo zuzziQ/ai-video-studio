@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { readSrc } from './_src.mjs';
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-s27-m195-'));
 process.env.AVS_HOME = TMP;
@@ -14,7 +15,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const B = await import('../script_build.mjs');
 const E = await import('../ai_edit.mjs');
 const { DEFAULT_DUCK, DEFAULT_MUSIC_GAIN } = await import('../audio_defaults.mjs');
-const CATALOG = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/music/catalog.json'), 'utf8'));
+const CATALOG = JSON.parse(readSrc(path.join(ROOT, 'assets/music/catalog.json')));
 
 const cell = (v, from = 'mark') => ({ v, from });
 const row = (seg, t0, t1, mood, music) => ({ seg, t0, t1, kind: 'body', say: `đoạn ${seg}`, mood: mood ? cell(mood) : cell(null, 'auto'),
@@ -102,7 +103,7 @@ test('sheetToPlan / planFromSheet: plan.music là nền nhiều khúc, ghi chú 
 
 // bản client (studio/features/20_ai.js) chạy trong node trên cùng đầu vào, như s27_m194.test.mjs
 function clientApply() {
-  const src = fs.readFileSync(path.join(ROOT, 'studio/features/20_ai.js'), 'utf8');
+  const src = readSrc(path.join(ROOT, 'studio/features/20_ai.js'));
   const a = src.indexOf('  const userM = m =>'), b = src.indexOf('  // S13 · M104: what the placement step did');
   assert.ok(a > 0 && b > a && src.slice(a, b).includes('function sheetMusic'), 'không tìm thấy sheetMusic / applyPlan trong 20_ai.js');
   return (tl, caps, plan) => {

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const C = createRequire(import.meta.url)('../../studio/features/09_stage.core.js');
 
@@ -13,7 +14,7 @@ test('chỉ cảnh engine đọc được rộng/cao mới có tay nắm cạnh'
 });
 
 test('bảng GEO khớp engine: mỗi loại card đọc s.card, follow_cta đọc s.w/s.h', () => {
-  const src = ['engine/slate.js', 'engine/vertical.js'].map(f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8')).join('\n');
+  const src = ['engine/slate.js', 'engine/vertical.js'].map(f => readSrc(new URL('../../' + f, import.meta.url))).join('\n');
   for (const [t, g] of Object.entries(C.GEO)) {
     if (t === 'shape' || t === 'celem') continue; // engine/shape.js, engine/celem.js: kiểm ở s20_shape / s27_m199
     const body = src.slice(src.indexOf(`  ${t}(s, t`)).slice(0, 900);

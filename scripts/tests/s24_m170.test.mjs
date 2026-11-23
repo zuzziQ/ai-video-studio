@@ -6,13 +6,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const L = req('../../studio/features/76_layout.core.js');
 const R = req('../../studio/features/68_right.core.js');
 const V = req('../../studio/features/01_level.core.js');
 const AC = req('../../studio/features/75_ask.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('Cơ bản có cột phải giống Chuyên nghiệp: cùng right, cùng gấp ], cùng ⤢ (C35)', () => {
   for (const width of [1024, 1279, 1280, 1440, 1920]) for (const ratio of [9 / 16, 16 / 9]) {

@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const FX = req('../../engine/fx_registry.js');
 const AC = req('../../studio/features/75_ask.core.js');
 const PC = req('../../studio/features/79_transpeek.core.js');
-const read = p => fs.readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
+const read = p => readSrc(new URL('../../' + p, import.meta.url));
 
 // ---- bản chép đông cứng của engine/engine.js trước M202 (đừng sửa: đây là "hình cũ") ----
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));

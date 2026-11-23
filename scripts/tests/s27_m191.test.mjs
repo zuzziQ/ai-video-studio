@@ -10,6 +10,7 @@ import { parseScript, writeScript, applyScript, readScript, captionsFrom } from 
 import { estimateTimes, retimeDraft, clampWps, WPS, draftTimeline, variantArgs, VARIANTS, engineIssues, stillTimes, shotList, toTemplate, saveTemplateFile, placeholderSvg, draftDir, DRAFT_ID } from '../script_draft.mjs';
 import { KINDS, isKind, argsFor } from '../queue.mjs';
 import { checkDraftInput } from '../../studio/routes/32_scriptdraft.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'avs-m191-'));
@@ -158,13 +159,13 @@ test('job script_draft: một loại job, tham số chỉ là thư mục nháp',
 });
 
 test('Studio: route + feature, lối vào gọn (trang chủ, ô Kịch bản), vùng thả stopPropagation, không bảng cài đặt', () => {
-  const route = fs.readFileSync(path.join(ROOT, 'studio/routes/32_scriptdraft.mjs'), 'utf8');
-  const feat = fs.readFileSync(path.join(ROOT, 'studio/features/32_scriptdraft.js'), 'utf8');
+  const route = readSrc(path.join(ROOT, 'studio/routes/32_scriptdraft.mjs'));
+  const feat = readSrc(path.join(ROOT, 'studio/features/32_scriptdraft.js'));
   for (const api of ['/api/draft/use', '/api/draft/template', '/api/draft/still', '/api/draft/shots', '/api/draft/list']) assert.ok(route.includes(api), api);
   assert.match(feat, /S\.scriptDraft = \{ open/);
   assert.match(feat, /ta\.ondragover = e => \{[^}]*e\.stopPropagation\(\)/); assert.match(feat, /ta\.ondrop = e => \{[^}]*e\.stopPropagation\(\)/);
   assert.doesNotMatch(feat, /addPanel\(/, 'không thêm panel');
-  assert.match(fs.readFileSync(path.join(ROOT, 'studio/features/02_onboarding.js'), 'utf8'), /card\('draft'/);
-  assert.match(fs.readFileSync(path.join(ROOT, 'studio/features/19_script.js'), 'utf8'), /data-sc=\\?"draft\\?"/);
-  assert.ok(!fs.readFileSync(path.join(ROOT, 'studio/server.mjs'), 'utf8').includes('script_draft'), 'không sửa server.mjs');
+  assert.match(readSrc(path.join(ROOT, 'studio/features/02_onboarding.js')), /card\('draft'/);
+  assert.match(readSrc(path.join(ROOT, 'studio/features/19_script.js')), /data-sc=\\?"draft\\?"/);
+  assert.ok(!readSrc(path.join(ROOT, 'studio/server.mjs')).includes('script_draft'), 'không sửa server.mjs');
 });

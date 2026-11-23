@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '../..');
 const req = createRequire(import.meta.url);
@@ -57,7 +58,7 @@ test('cắt ripple: hai đoạn cắt trong một nhóm không kẹp các phần
 
 function ctx(tl) {
   const c = vm.createContext({ SpeedMap, FX, GroupCore, TL: structuredClone(tl), CAP: [], META: {}, console });
-  vm.runInContext(fs.readFileSync(path.join(ROOT, 'studio/clips.js'), 'utf8'), c, { filename: 'clips.js' });
+  vm.runInContext(readSrc(path.join(ROOT, 'studio/clips.js')), c, { filename: 'clips.js' });
   return c;
 }
 
@@ -80,7 +81,7 @@ test('moveClip: nhóm vắt qua ranh giới hai clip đi theo clip chứa phần
 
 // bản client của applyPlan (studio/features/20_ai.js), như s31_sheet_grp.test.mjs
 function client(tl, caps, pl) {
-  const src = fs.readFileSync(path.join(ROOT, 'studio/features/20_ai.js'), 'utf8');
+  const src = readSrc(path.join(ROOT, 'studio/features/20_ai.js'));
   const a = src.indexOf('  const userM = m =>'), b = src.indexOf('  // S13 · M104: what the placement step did');
   return new Function('S', 'TL', 'CAP', src.slice(a, b) + '\n;applyPlan(JSON.parse(JSON.stringify(arguments[3])), { noUndo: true }); return CAP;')({ pushUndo() {}, changed() {} }, tl, caps, pl);
 }

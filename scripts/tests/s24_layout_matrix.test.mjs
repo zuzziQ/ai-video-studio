@@ -6,12 +6,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const LC = req('../../studio/features/76_layout.core.js');
 const LV = req('../../studio/features/01_level.core.js');
 const R = req('../../studio/features/68_right.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 const VPS = [1024, 1440, 1920];
 const RATIO = { '9:16': 9 / 16, '16:9': 16 / 9 };

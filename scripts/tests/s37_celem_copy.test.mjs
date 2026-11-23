@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import * as M from '../elem_make.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const req = createRequire(import.meta.url);
@@ -109,6 +110,6 @@ test('explodeAll (mẫu, Claude sửa video) không tự rã celem; Studio nạp
   const s = { type: 'celem', t0: 0, t1: 3, card: { x: 0, y: 0, w: 300, h: 320 }, spec: VOTE(), _ai: true };
   const r = G.explodeAll([s], XP, { W: 720, H: 1280, brand: {} });
   assert.equal(r.n, 0); assert.equal(r.scenes[0], s);
-  const html = fs.readFileSync(path.join(ROOT, 'studio/index.html'), 'utf8');
+  const html = readSrc(path.join(ROOT, 'studio/index.html'));
   assert.ok(html.indexOf('/engine/celem.js') > 0 && html.indexOf('/engine/celem.js') < html.indexOf('/engine/explode/celem.js'));
 });

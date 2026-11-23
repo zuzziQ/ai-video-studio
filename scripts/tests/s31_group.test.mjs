@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { readSrc } from './_src.mjs';
 
 const G = createRequire(import.meta.url)('../../studio/features/88_group.core.js');
 
@@ -140,7 +141,7 @@ test('cycleStack: bấm lặp trong nhóm chỉ đi qua phần của nhóm, khô
 
 test('studio.js: bấm lặp dùng cycleStack theo nhóm đang ở trong, bấm đúp hoàn lại lượt bấm lặp của cú bấm đầu', async () => {
   const fs = await import('node:fs');
-  const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/studio.js', import.meta.url));
   assert.match(src, /cycleStack\(pickAll\(d\.cyc\.px, d\.cyc\.py\), ingrp\)/);
   const dbl = src.slice(src.indexOf("$('#overlay').addEventListener('dblclick'"));
   assert.match(dbl.slice(0, 400), /cycUndo && sel === cycUndo\.to[^\n]*ingrp = cycUndo\.grp; select\(cycUndo\.from\)/);

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const C = createRequire(import.meta.url)('../../studio/features/66_canvas_cmds.core.js');
 const ids = list => list.filter(x => x !== '-').map(x => x.id);
@@ -74,7 +75,7 @@ test('menu lật khi tràn; cỡ chữ ± 10 % trong 8–400', () => {
 });
 
 test('studio.js mở đủ hàm cho bảng lệnh và gọi hook sau khi vẽ khung chọn', () => {
-  const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/studio.js', import.meta.url));
   for (const s of ['window.Studio?._ov', 'removeSel, duplicateSel, splitAtPlayhead', 'startInlineEdit: c =>', 'get dragging()', 'get editing()'])
     assert.ok(src.includes(s), `studio.js thiếu ${s}`);
 });

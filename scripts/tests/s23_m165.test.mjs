@@ -5,10 +5,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const LC = createRequire(import.meta.url)(path.join(ROOT, 'studio/features/76_layout.core.js'));
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => readSrc(path.join(ROOT, f));
 
 test('Chuyên nghiệp gấp thư viện / cột phải; Cơ bản bỏ qua gấp thư viện, gấp được cột phải (M170)', () => {
   const base = { ratio: 9 / 16, width: 1440 };

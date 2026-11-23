@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const K = createRequire(import.meta.url)('../../studio/features/67_keys.core.js');
 const C = createRequire(import.meta.url)('../../studio/features/66_canvas_cmds.core.js');
@@ -104,7 +105,7 @@ test('menu chuột phải có Cắt / Chép / Dán và Khoá', () => {
 });
 
 test('studio.js nối lõi phím tắt và pick() bỏ qua element khoá', () => {
-  const src = fs.readFileSync(new URL('../../studio/studio.js', import.meta.url), 'utf8');
+  const src = readSrc(new URL('../../studio/studio.js', import.meta.url));
   const pick = src.slice(src.indexOf('function pick('), src.indexOf('function pick(') + 400);
   assert.match(pick, /locked/);
   assert.match(src, /KeysCore\.actionOf/);

@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const TMP = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'avs-s27-m198-')));
@@ -20,7 +21,7 @@ const SS = await import('../script_sources.mjs');
 const K = await import('../kho_media.mjs');
 const B = await import('../script_build.mjs');
 const T = await import('../script_table.mjs');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => readSrc(path.join(ROOT, f));
 const put = (rel, data = 'x') => { const f = path.join(KHO, ...rel.split('/')); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); return f; };
 fs.mkdirSync(process.env.AVS_HOME, { recursive: true }); fs.mkdirSync(PROJ, { recursive: true });
 fs.writeFileSync(path.join(KHO, '.kho.json'), JSON.stringify({ version: 1, brand: '', title: 'Nhà Đẹp' }));

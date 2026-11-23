@@ -8,9 +8,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { rmSync } from '../fs_rm.mjs';
+import { readSrc } from './_src.mjs';
 
 const R = createRequire(import.meta.url)('../../studio/features/74_review.core.js');
-const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+const read = f => readSrc(new URL('../../' + f, import.meta.url));
 
 test('âm thanh thêm của bản xem trước: chỉ mục chưa có trong timeline thật, bỏ qua cid / _orig / mục ẩn', () => {
   const real = { audio: { sfx: [{ name: 'whoosh', t: 1, gain: -12, cid: 'a1' }], music: [{ mood: 'calm', t0: 0, t1: 10 }] } };

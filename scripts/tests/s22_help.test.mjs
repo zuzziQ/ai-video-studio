@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const MAX = 120;
@@ -92,7 +93,7 @@ const text = h => h.replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, 'x').repla
 
 // Mọi phần tử class="help…" trong một file: { file, line, len, text }.
 export function scan(file) {
-  const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const src = readSrc(path.join(ROOT, file));
   const out = [];
   const re = /<(div|p|span|small|label)\b[^>]*\bclass=(["'])help(?:[\s"'][^>]*)?>/g;
   let m;
@@ -142,7 +143,7 @@ test('bộ đo: ${…} lấy nhánh dài nhất, bỏ thẻ', () => {
 });
 
 test('Studio.tip có trong studio.js, dùng aria-describedby', () => {
-  const s = fs.readFileSync(path.join(ROOT, 'studio/studio.js'), 'utf8');
+  const s = readSrc(path.join(ROOT, 'studio/studio.js'));
   assert.match(s, /function tip\(text/);
   assert.match(s, /const Studio = window\.Studio = \{[\s\S]*?\besc, tip,/);
   assert.match(s, /aria-describedby="\$\{id\}"[\s\S]*?role="tooltip" id="\$\{id\}"/);

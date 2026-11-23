@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { videoArgs, argsFor, parseCli } from '../encoder_cli.mjs';
 import { NVENC_CQ_OFFSET } from '../render_hw.mjs';
+import { readSrc } from './_src.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SCRIPTS = path.join(HERE, '..');
 const X264 = ['-c:v', 'libx264', '-crf', '16', '-preset', 'fast'];
@@ -57,7 +58,7 @@ test('M65: CLI với AVS_ENCODER=x264 in JSON args libx264, không mở Chrome',
 
 test('M65: các khâu mã hoá phụ không còn gọi cứng libx264 ngoài args dự phòng', () => {
   for (const f of ['broll.mjs', 'ai_broll.mjs', 'broll_lib.mjs', 'highlights.mjs']) {
-    assert.match(fs.readFileSync(path.join(SCRIPTS, f), 'utf8'), /videoArgs\(/, f);
+    assert.match(readSrc(path.join(SCRIPTS, f)), /videoArgs\(/, f);
   }
-  for (const f of ['cut.py', 'broll_fetch.py']) assert.match(fs.readFileSync(path.join(SCRIPTS, f), 'utf8'), /run_encode\(/, f);
+  for (const f of ['cut.py', 'broll_fetch.py']) assert.match(readSrc(path.join(SCRIPTS, f)), /run_encode\(/, f);
 });

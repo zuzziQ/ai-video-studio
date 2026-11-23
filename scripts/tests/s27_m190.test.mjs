@@ -8,9 +8,10 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { cleanFont, cleanColors, cleanText, brandHints, mergeBrand, brandPrompt, loadBrand } from '../style_brand.mjs';
 import { brandArgv } from '../../studio/routes/70_stylelab.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const read = f => readSrc(path.join(ROOT, f));
 const KIT = { id: 'nha-dep-1a2b', title: 'Nhà "Đẹp"', primary: '#c9a44c', accent: '#FF5A36', dark: 'rgb(0,0,0)', light: '#fff', font: '"Be Vietnam Pro", sans-serif', disp: "'Bungee', cursive", voice: 'Sang trọng, "ngắn gọn"\nxưng mình', slogan: 'Sống đẹp', cta: 'Gọi ngay', logo: 'logo.png' };
 const home = () => { const h = fs.mkdtempSync(path.join(os.tmpdir(), 'm190-')); fs.writeFileSync(path.join(h, 'brands.json'), JSON.stringify({ version: 1, brands: [KIT] })); return h; };
 

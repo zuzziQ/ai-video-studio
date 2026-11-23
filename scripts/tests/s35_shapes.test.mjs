@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import { readSrc } from './_src.mjs';
 
 const req = createRequire(import.meta.url);
 const SH = req('../../engine/shape.js');
@@ -87,7 +88,7 @@ test('celem: lớp hình mới qua check(), chặn giá trị sai, vẽ bằng S
 });
 
 test('nối: prompt element liệt kê lớp mới, Studio có 4 nhóm + preset + nút chụp khung', () => {
-  const rd = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8');
+  const rd = f => readSrc(new URL('../../' + f, import.meta.url));
   const mk = rd('scripts/elem_make.mjs');
   for (const k of ['ellipse', 'tri', 'poly', 'star', 'arrow2', 'bubble', 'bracket', 'marker', 'tag']) assert.ok(mk.includes(`"k":"${k}"`), k);
   assert.match(mk, /không xấp xỉ bằng hộp/);

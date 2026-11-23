@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyPlan, isUserMusic } from '../ai_edit.mjs';
+import { readSrc } from './_src.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const plan = (music = { t0: 0, t1: 30, mood: 'tech', gain: -18, _ai: true }) => ({ pack: 'slate', scenes: [], sfx: [], captions: [], music });
@@ -36,8 +37,8 @@ test('M134: plan.music null → bỏ nhạc _ai cũ, không thêm; nhạc ngư�
   assert.deepEqual(t.audio.music, [u]);
 });
 test('ai_edit ghi "Giữ nhạc bạn chọn" vào tóm tắt; hộp AI dựng kiểm Claude, lỗi một lần, purpose', () => {
-  assert.match(fs.readFileSync(path.join(ROOT, 'scripts/ai_edit.mjs'), 'utf8'), /Giữ nhạc bạn chọn\./);
-  const ui = fs.readFileSync(path.join(ROOT, 'studio/features/20_ai.js'), 'utf8');
+  assert.match(readSrc(path.join(ROOT, 'scripts/ai_edit.mjs')), /Giữ nhạc bạn chọn\./);
+  const ui = readSrc(path.join(ROOT, 'studio/features/20_ai.js'));
   assert.match(ui, /presetGoal\(\); checkClaude\(\);/); assert.match(ui, /i\.id === 'claude'/); assert.match(ui, /S\.openSetup/);
   assert.match(ui, /\/api\/onboarding'/); assert.match(ui, /norm\(l\.trim\(\)\) === step/); // S26 M185: lỗi in một lần ở thẻ khay việc, log đã lọc dòng lặp
 });
