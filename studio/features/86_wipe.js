@@ -5,14 +5,15 @@
 //   Thử 3 giây: nướng ~3 s quanh playhead thành chuỗi riêng (hash riêng trong .studio/bake/), phát lặp trong panel, giữ nút để xem gốc.
 //   Áp cho cả clip: Studio.bake.run(idx) — engine đọc chuỗi nướng khi xong, trước đó đọc chuỗi gốc (logo còn hiện).
 // Lần đầu dùng: tích xác nhận có quyền chỉnh video (localStorage avs.wipeOk; không có chế độ hàng loạt / tự lái, ROADMAP mục 6).
-// Studio.bakeWipe(c) → HTML của mục (86_bake.js gọi khi vẽ panel).
+// Studio.bakeWipe(c) → HTML của mục (86_bake.js gọi khi vẽ panel). M272: S.wipeAuto(c) (94_wipe.js, Tự tìm chữ bằng videowipe) chèn
+// vào mục này; S.wipePlay(t) cho 94_wipe phát thử kết quả bằng cùng trình phát; clip.bake.wipe.vw / .auto được giữ khi bỏ hết vùng vẽ tay.
 'use strict';
 (() => {
   const S = window.Studio, BK = window.BakeCore;
   if (!S || !BK || !BK.wipeBox) return;
   const { esc, sect } = S;
   const css = document.createElement('style');
-  css.textContent = `#wpsect .wpframe { position:relative; margin:var(--space-2) auto; max-width:100%; background:rgb(var(--color-surface-sunken)); border-radius:var(--radius-sm);
+  css.textContent = `#wpsect .wpframe { position:relative; margin:var(--space-2) auto; max-width:100%; background:rgb(var(--color-surface-muted)); border-radius:var(--radius-sm);
   overflow:hidden; cursor:crosshair; touch-action:none; user-select:none; }
 #wpsect .wpframe img { display:block; width:100%; height:auto; pointer-events:none; }
 #wpsect .wpbox { position:absolute; border:1px solid rgb(var(--color-accent-text)); background:rgb(var(--color-accent-soft) / .28); box-sizing:border-box; pointer-events:none; }
@@ -69,6 +70,7 @@
       <label class="wprow"><input type="checkbox" data-wpok> Tôi có quyền chỉnh video này</label></div>`;
     const modes = BK.WIPE_MODES.map(m => `<button data-wpmode="${m}" class="${mode === m ? 'on' : ''}">${esc(BK.WIPE_MODES_VI[m])}</button>`).join('');
     return `<div id="wpsect"><div class="wprow">${modes}${S.tip('Xoá: lấp vùng bằng màu viền quanh, hợp với logo, chữ trên nền đơn giản. Làm mờ: chỉ che cho không đọc được, vùng vẫn thấy mờ.')}</div>
+      ${S.wipeAuto ? S.wipeAuto(c) : ''}
       <div class="wpframe" data-wpframe><img alt="Khung gốc tại playhead, kéo để vẽ vùng cần xoá" data-wpimg></div>
       <div class="help">${list.length ? `${list.length}/${BK.WIPE_MAX} vùng.` : 'Kéo trên khung để vẽ vùng cần xoá.'} ${S.tip('Khung là hình gốc tại playhead. Vùng nên rộng hơn chữ một chút. Mỗi vùng có thể chỉ áp một đoạn: đưa playhead tới rồi bấm Từ đây / Đến đây.')}</div>
       ${list.map((bx, i) => boxRow(bx, i, o)).join('')}
@@ -99,8 +101,8 @@
   const locked = o => { if (!o.locked) return false; S.toast('Mục đang khoá · ⌥⇧L để mở khoá'); return true; };
   function setBoxes(o, list, mode) {
     o.bake = { ...(o.bake || {}) };
-    if (!list.length) { delete o.bake.wipe; if (!BK.ops(o.bake) && !o.bake.seq) delete o.bake; return; }
-    o.bake.wipe = { mode: mode || o.bake.wipe?.mode || 'delogo', boxes: list };
+    if (!list.length && !o.bake.wipe?.vw && !o.bake.wipe?.auto) { delete o.bake.wipe; if (!BK.ops(o.bake) && !o.bake.seq) delete o.bake; return; }
+    o.bake.wipe = { ...(o.bake.wipe || {}), mode: mode || o.bake.wipe?.mode || 'delogo', boxes: list };
   }
   function edit(fn) { const c = cur(); if (!c || locked(c.obj)) return; S.pushUndo(); fn(c.obj, c); trial = null; S.changed(true); }
 
@@ -181,6 +183,7 @@
       if (j.state === 'error' || j.state === 'done') { Object.assign(trial, { state: 'error', error: j.error || 'Việc xong nhưng không thấy kết quả' }); return repaint(); }
     }
   }
+  S.wipePlay = t => { trial = t ? { ...t, state: 'ready' } : null; if (!t) stopPlay(); repaint(); };
   function stopPlay() { clearInterval(player); player = 0; }
   function startPlay(im) {
     stopPlay();
