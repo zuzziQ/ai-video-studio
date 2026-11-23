@@ -932,7 +932,18 @@ function duplicateSel() {
   else { undoStack.pop(); return; }
   changed(); const n = compOf(nw) || comps.find(x => JSON.stringify(x.obj, strip) === JSON.stringify(cp, strip)); select(n || null);
 }
+// S36 M245: cả nhóm đang chọn và playhead nằm trong nhóm → cắt nhóm (nửa sau thành nhóm mới), không thì tách clip như cũ
+function splitGrp(g) {
+  pushUndo();
+  const r = TGC().splitGroup(TL.scenes, g, r2(T), GC().newId(TL.scenes));
+  if (!r) { undoStack.pop(); return toast('Đặt playhead vào giữa nhóm để cắt'); }
+  ingrp = null; changed(true);
+  const s = r.right[0], c = s && comps.find(x => x.scene === s && x.track); select(c || null);
+  toast(r.id ? `Đã cắt nhóm · nửa sau là nhóm "${GC().nameOf(TL.scenes, r.id)}"` : 'Đã cắt nhóm · bên còn một phần thành element lẻ');
+}
 function splitAtPlayhead() {
+  const g = grpSel(), sp = g && TGC() ? GC().span(grpList()) : null;
+  if (sp && T > sp.t0 + .05 && T < sp.t1 - .05) return splitGrp(g);
   if (!TL.clips?.length) return toast('Chưa có clip');
   if (TRK.video.lock) return toast('Track video đang khoá');
   pushUndo();
@@ -1230,7 +1241,8 @@ $('#overlay').addEventListener('mousemove', e => {
 $('#overlay').addEventListener('mouseleave', () => { if (hoverC) { hoverC = null; drawOverlay(); } });
 // Chọn trên preview: cuộn timeline tới khối của element (nếu đang khuất) và nháy khối một lần.
 function revealOnTimeline(c) {
-  const sc = $('#tlscroll'), b = c && (c.kind === 'clip' ? $(`#tlinner .clip[data-ci="${c.idx}"]`) : $(`#tlinner .blk[data-cid="${c.obj.cid}"]`));
+  const g = c && c.kind !== 'clip' && gidOf(c); // S36 M244: phần của nhóm đang thu → khối nhóm
+  const sc = $('#tlscroll'), b = c && (c.kind === 'clip' ? $(`#tlinner .clip[data-ci="${c.idx}"]`) : $(`#tlinner .blk[data-cid="${c.obj.cid}"]`) || (g && $(`#tlinner .gblk[data-gid="${CSS.escape(g)}"]`)));
   if (!sc || !b) return;
   const v = sc.getBoundingClientRect(), r = b.getBoundingClientRect();
   const { dx, dy } = StageCore.revealDelta({ l: v.left, r: v.right, t: v.top + RULER_H, b: v.bottom }, { l: r.left, r: r.right, t: r.top, b: r.bottom });
@@ -1294,9 +1306,25 @@ function finishInlineEdit(cancel = false) {
 let PPS = 60, lastTrackSig = '';
 const RULER_H = 28, VIDEO_H = 64, WAVE_H = 40;
 const lanes = list => { const ends = []; for (const c of list) { let l = ends.findIndex(e => e <= c.t0 + .001); if (l < 0) { l = ends.length; ends.push(0); } ends[l] = c.t1; c.lane = l; } return Math.max(1, ends.length); };
+// S36 M244–M246: timeline gọn (lõi features/92_tlgroup.core.js, nút 92_tlgroup.js). Nhóm element thu thành một khối trên track
+// "Mẫu"; mở nhóm (▸, bấm đúp, hoặc vào trong nhóm trên preview) thì phần của nhóm hiện ở hàng con ngay dưới. TLV.dense = hàng gọn,
+// TLV.filter = lọc theo loại (nhớ theo máy); exp = nhóm đang mở, all = nhóm mở hiện cả mọi phần (chỉ trong phiên).
+const TGC = () => window.TlGroupCore;
+const TLV = { dense: false, filter: 'all', exp: new Set(), all: new Set() };
+try { const v = JSON.parse(localStorage.getItem('avs.tlview') || '{}'); TLV.dense = !!v.dense; TLV.filter = v.filter || 'all'; } catch { /* không có localStorage */ }
+const ROWS0 = { lane: 24, blk: 21, video: VIDEO_H, min: 28, empty: 28 };
+const tlRows = () => TGC()?.metrics(TLV.dense) || ROWS0;
+const tlOpen = g => !!g && (TLV.exp.has(g) || g === ingrp);
+let TGROUPS = []; // nhóm đã vẽ lần gần nhất (TlGroupCore.groupsOf); rỗng khi chưa nạp lõi → timeline như cũ
+const tlGroupOf = c => { const g = gidOf(c); return g ? TGROUPS.find(x => x.gid === g) || null : null; }; // phần của nhóm: không vẽ ở track gốc
+function tlToggle(g, open = !tlOpen(g)) {
+  if (open) { TLV.exp.add(g); const m = GC()?.members(comps, g).find(c => c.track); if (m) { ingrp = g; select(m); } }
+  else { TLV.exp.delete(g); TLV.all.delete(g); if (ingrp === g) { ingrp = null; select(sel); } }
+  renderTimeline();
+}
 function rulerStep() { for (const s of [.25, .5, 1, 2, 5, 10, 15, 30, 60, 120]) if (s * PPS >= 64) return s; return 300; }
 function clipStrip(k, w) {
-  const tw = Math.max(18, Math.round((VIDEO_H - 2) * DW / DH)), n = Math.min(400, Math.ceil(w / tw)), f = clipFilterCss(k.c);
+  const tw = Math.max(18, Math.round((tlRows().video - 2) * DW / DH)), n = Math.min(400, Math.ceil(w / tw)), f = clipFilterCss(k.c);
   let h = '';
   const fx = esc(f);
   for (let j = 0; j < n; j++) h += `<i data-dw="${tw}" data-dbg="${esc(clipFrameUrl(k.c, srcAt(k, k.t0 + (j + .5) * tw / PPS)))}" data-dfx="${fx}"></i>`;
@@ -1316,29 +1344,59 @@ function renderTimeline() {
   rh += `<div class="endmark" data-dl="${dur * PPS}"></div>`;
   $('#ruler').innerHTML = rh; applyDyn($('#ruler'));
   let th = '', lh = '';
+  const TG = TGC(), M = tlRows(), VH = M.video, WH = TLV.dense ? 28 : WAVE_H, pad = TLV.dense ? 2 : 5, top0 = TLV.dense ? 1 : 3;
+  TGROUPS = TG ? TG.groupsOf(comps) : [];
+  const show = key => !TG || TG.showTrack(TLV.filter, key);
+  document.body.dataset.tlrow = TLV.dense ? 'dense' : '';
+  const blkHtml = (c, key) => `<div class="blk ${sel?.obj === c.obj ? 'sel' : ''} ${c.obj.hidden ? 'off' : ''} ${c.obj.locked ? 'lockd' : ''} k-${c.kind}" data-cid="${c.obj.cid}"
+      data-dl="${c.t0 * PPS}" data-dw="${Math.max(8, (c.t1 - c.t0) * PPS - 2)}" data-dt="${top0 + c.lane * M.lane}" data-dbc="${TCOL[key] || TCOL.gfx}" title="${esc(c.label)} · ${fmt(c.t0)}–${fmt(c.t1)}${esc(Studio._tip.map(f => f(c) || '').join(''))}">
+      <span class="h l"></span>${c.obj.locked ? '<i class="ti ti-lock lk" title="Đã khoá"></i>' : ''}${c.obj.note ? '<span class="note"></span>' : ''}${c.kind === 'sfx' ? '<i class="ti ti-bell"></i>' : c.kind === 'music' ? '<i class="ti ti-music"></i>' : c.icon ? `<i class="ti ${c.icon}"></i>` : ''}${esc(c.label)}${Studio._blk.map(f => f(c, PPS)).join('')}<span class="h r"></span></div>`;
+  const tname = k => TRACKS.find(x => x[0] === k)?.[1] || k;
+  // S36 M244: track Mẫu = mỗi nhóm một khối (nhóm không chồng giờ chung hàng); nhóm đang mở có hàng con ngay dưới
+  const grpTracks = () => {
+    if (!TGROUPS.length) return;
+    if (show('grp')) {
+      const n = TG.lanes(TGROUPS), h = Math.max(M.min, n * M.lane + pad), gs = gidOf(sel);
+      th += `<div class="track grp" data-track="grp" data-dh="${h}">` + TGROUPS.map(g => {
+        const op = tlOpen(g.gid), kinds = Object.entries(g.tracks).map(([k, v]) => `<b data-dbc="${TCOL[k] || TCOL.gfx}" title="${esc(tname(k))}: ${v}"></b>`).join('');
+        return `<div class="blk gblk ${g.gid === gs ? 'sel' : ''} ${op ? 'open' : ''} ${g.hidden ? 'off' : ''} ${g.locked ? 'lockd' : ''}" data-gid="${esc(g.gid)}" data-dl="${g.t0 * PPS}" data-dw="${Math.max(8, (g.t1 - g.t0) * PPS - 2)}" data-dt="${top0 + g.lane * M.lane}"
+          title="${esc(g.name)} · ${g.n} phần · ${fmt(g.t0)}–${fmt(g.t1)} · kéo để dời cả nhóm, kéo mép để co giãn, bấm đúp để mở"><span class="h l"></span><button class="gx" data-gx="${esc(g.gid)}" title="${op ? 'Thu nhóm' : 'Mở nhóm'}" aria-label="${op ? 'Thu nhóm' : 'Mở nhóm'} ${esc(g.name)}"><i class="ti ${op ? 'ti-chevron-down' : 'ti-chevron-right'}"></i></button><i class="ti ti-box-multiple"></i><span class="gt">${esc(g.name)}</span><span class="gn">${g.n} phần</span><span class="gk">${kinds}</span><span class="h r"></span></div>`;
+      }).join('') + '</div>';
+      lh += label('grp', 'Mẫu', 'ti-box-multiple', h, false);
+    }
+    for (const g of TGROUPS) {
+      if (!tlOpen(g.gid) || !show('g:' + g.gid)) continue;
+      const all = TLV.all.has(g.gid), list = (all ? g.items : TG.ownParts(g.items, g)).sort((a, b) => a.t0 - b.t0);
+      const n = list.length ? TG.lanes(list) : 1, h = Math.max(M.min, n * M.lane + pad), gid = esc(g.gid);
+      th += `<div class="track gsub" data-track="g:${gid}" data-dh="${h}">` + (list.length ? list.map(c => blkHtml(c, c.track)).join('')
+        : `<div class="gempty" data-dl="${g.t0 * PPS + 6}" data-dt="${top0}">Mọi phần chạy đúng giờ của nhóm · bấm <i class="ti ti-list"></i> để hiện cả ${g.items.length} phần</div>`) + '</div>';
+      lh += `<div class="lrow gsub" data-lk="g:${gid}" data-dh="${h}"><i class="ti ti-corner-down-right"></i><span title="${esc(g.name)}">${esc(g.name)}</span>
+        <button class="lt ${all ? 'on' : ''}" data-gall="${gid}" title="${all ? 'Chỉ hiện phần có giờ riêng' : `Hiện cả ${g.items.length} phần`}"><i class="ti ti-list"></i></button><button class="lt" data-gx="${gid}" title="Thu nhóm (Esc)"><i class="ti ti-chevron-up"></i></button></div>`;
+    }
+  };
   const label = (key, name, ic, h, tools = true) => `<div class="lrow ${key === 'video' ? 'main' : ''}" data-lk="${key}" data-dh="${h}"><i class="ti ${ic}"></i><span>${name}</span>
     ${tools ? `<button class="lt ${TRK[key].hide ? 'on' : ''}" data-thide="${key}" title="Ẩn trên preview"><i class="ti ${TRK[key].hide ? 'ti-eye-off' : 'ti-eye'}"></i></button><button class="lt ${TRK[key].lock ? 'on' : ''}" data-tlock="${key}" title="Khoá track"><i class="ti ${TRK[key].lock ? 'ti-lock' : 'ti-lock-open'}"></i></button>` : ''}</div>`;
   for (const [key, name, ic] of TRACKS) {
     const lk = TRK[key]?.lock ? ' locked' : '', hd = TRK[key]?.hide ? ' hid' : '';
-    if (key === 'wave') { th += `<div class="track wave" data-dh="${WAVE_H}"><canvas class="wave" id="wave" width="${Math.min(32000, Math.ceil(W))}" height="${WAVE_H}"></canvas></div>`; lh += label(key, name, ic, WAVE_H, false); continue; }
+    if (key === 'add') grpTracks(); // S36 M244: track Mẫu ngay dưới Phụ đề
+    if (!show(key)) continue; // S36 M246: lọc theo loại (chỉ ẩn hàng trên timeline)
+    if (key === 'wave') { th += `<div class="track wave" data-dh="${WH}"><canvas class="wave" id="wave" width="${Math.min(32000, Math.ceil(W))}" height="${WH}"></canvas></div>`; lh += label(key, name, ic, WH, false); continue; }
     if (key === 'video') {
       const L = clipLayout();
-      th += `<div class="track video${lk}${hd}" data-track="video" data-dh="${VIDEO_H + 8}">` + L.map(k => {
+      th += `<div class="track video${lk}${hd}" data-track="video" data-dh="${VH + 8}">` + L.map(k => {
         const w = Math.max(6, (k.t1 - k.t0) * PPS - 1), c = k.c, on = sel?.obj === c;
         return `<div class="clip ${on ? 'sel' : ''}" data-ci="${k.i}" data-dl="${k.t0 * PPS}" data-dw="${w}">
           <div class="strip">${clipStrip(k, w)}</div>
           <div class="ctop"><span class="cn">${k.i + 1}</span>${SpeedMap.label(c) ? `<span class="cb"><i class="ti ${c.hold != null ? 'ti-snowflake' : c.reverse ? 'ti-arrow-back-up' : 'ti-brand-speedtest'}"></i>${esc(SpeedMap.label(c))}</span>` : ''}${c.mute ? '<span class="cb"><i class="ti ti-volume-off"></i></span>' : ''}${c.filter ? '<span class="cb"><i class="ti ti-color-filter"></i></span>' : ''}${c.flip ? '<span class="cb"><i class="ti ti-flip-vertical"></i></span>' : ''}<span class="cd">${r2(k.t1 - k.t0)}s</span></div>
           <span class="h l"></span><span class="h r"></span>${Studio._cblk.map(f => f(k, PPS)).join('')}</div>`;
       }).join('') + L.slice(1).map(k => `<button class="tb ${k.c.transition ? 'on' : ''}" data-tbi="${k.i}" data-dl="${k.t0 * PPS}" title="${k.c.transition ? 'Chuyển cảnh: ' + (TRANS_TYPES.find(x => x[0] === k.c.transition.type)?.[1] || k.c.transition.type) : 'Thêm chuyển cảnh'}"><i class="ti ${k.c.transition ? 'ti-transition-right' : 'ti-plus'}"></i></button>`).join('') + '</div>';
-      lh += label(key, name, ic, VIDEO_H + 8);
+      lh += label(key, name, ic, VH + 8);
       continue;
     }
-    const list = comps.filter(c => c.track === key).sort((a, b) => a.t0 - b.t0);
+    const list = comps.filter(c => c.track === key && !tlGroupOf(c)).sort((a, b) => a.t0 - b.t0); // S36 M244: phần của nhóm ở track Mẫu
     if (!list.length && !['cap', 'audio', 'efx'].includes(key) && !key.startsWith('xa:') && !TRK[key].lock && !TRK[key].hide) continue; // empty optional tracks stay out of the way
-    const n = lanes(list), h = Math.max(28, n * 24 + 5);
-    th += `<div class="track${lk}${hd}" data-track="${key}" data-dh="${h}">` + list.map(c => `<div class="blk ${sel?.obj === c.obj ? 'sel' : ''} ${c.obj.hidden ? 'off' : ''} ${c.obj.locked ? 'lockd' : ''} k-${c.kind}" data-cid="${c.obj.cid}"
-      data-dl="${c.t0 * PPS}" data-dw="${Math.max(8, (c.t1 - c.t0) * PPS - 2)}" data-dt="${3 + c.lane * 24}" data-dbc="${TCOL[key]}" title="${esc(c.label)} · ${fmt(c.t0)}–${fmt(c.t1)}${esc(Studio._tip.map(f => f(c) || '').join(''))}">
-      <span class="h l"></span>${c.obj.locked ? '<i class="ti ti-lock lk" title="Đã khoá"></i>' : ''}${c.obj.note ? '<span class="note"></span>' : ''}${c.kind === 'sfx' ? '<i class="ti ti-bell"></i>' : c.kind === 'music' ? '<i class="ti ti-music"></i>' : c.icon ? `<i class="ti ${c.icon}"></i>` : ''}${esc(c.label)}${Studio._blk.map(f => f(c, PPS)).join('')}<span class="h r"></span></div>`).join('') + '</div>';
+    const n = lanes(list), h = list.length ? Math.max(M.min, n * M.lane + pad) : M.empty;
+    th += `<div class="track${lk}${hd}" data-track="${key}" data-dh="${h}">` + list.map(c => blkHtml(c, key)).join('') + '</div>';
     lh += label(key, name, ic, h);
   }
   $('#tracks').innerHTML = th; $('#tllabels').innerHTML = `<div class="lhead" data-dh="${RULER_H}"></div><div class="lrows" id="lrows">${lh}</div>`;
@@ -1348,12 +1406,13 @@ function renderTimeline() {
   if (sig !== lastTrackSig) {
     lastTrackSig = sig;
     const sc = $('#tlscroll'), tv = $('.track.video');
-    if (tv) { const want = tv.offsetTop + tv.offsetHeight + WAVE_H + 40 - sc.clientHeight; if (want > sc.scrollTop) sc.scrollTop = want; }
+    const gt = $('.track.grp'); // S36 M246: giữ cả track Mẫu trong tầm nhìn (không cuộn quá đỉnh của nó)
+    if (tv) { let want = tv.offsetTop + tv.offsetHeight + WH + 40 - sc.clientHeight; if (gt) want = Math.min(want, gt.offsetTop - RULER_H); if (want > sc.scrollTop) sc.scrollTop = want; }
   }
   $('#lrows').scrollTop = $('#tlscroll').scrollTop;
   drawWave(); placeHead();
   const n = comps.filter(c => c.track && c.track !== 'audio' && c.kind !== 'clip').length;
-  $('#tlinfo').textContent = `${(TL.clips || []).length} clip · ${n} thành phần · ${fmt(dur)}`;
+  $('#tlinfo').textContent = TG ? TG.infoText((TL.clips || []).length, TGROUPS.length, n, fmt(dur)) : `${(TL.clips || []).length} clip · ${n} thành phần · ${fmt(dur)}`;
 }
 function drawWave() {
   const cv = $('#wave'); if (!cv || !WAVE.length) return;
@@ -1388,15 +1447,21 @@ $('#tdup').addEventListener('click', duplicateSel);
 $('#tlscroll').addEventListener('scroll', () => { const l = $('#lrows'); if (l) l.scrollTop = $('#tlscroll').scrollTop; });
 $('#tlscroll').addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(PPS * (e.deltaY < 0 ? 1.12 : 1 / 1.12)); } }, { passive: false });
 $('#tllabels').addEventListener('click', e => {
+  const gx = e.target.closest('[data-gx]'), ga = e.target.closest('[data-gall]'); // S36 M244: hàng con của nhóm đang mở
+  if (gx) return tlToggle(gx.dataset.gx, false);
+  if (ga) { const g = ga.dataset.gall; if (TLV.all.has(g)) TLV.all.delete(g); else TLV.all.add(g); return renderTimeline(); }
   const h = e.target.closest('[data-thide]'), l = e.target.closest('[data-tlock]');
   if (h) { const k = h.dataset.thide; TRK[k].hide = !TRK[k].hide; needInit = true; draw(); renderTimeline(); }
   if (l) { const k = l.dataset.tlock; TRK[k].lock = !TRK[k].lock; if (TRK[k].lock && sel?.track === k) select(null); renderTimeline(); }
 });
 function seekFromX(clientX) { const r = $('#tlinner').getBoundingClientRect(); setTime(clamp((clientX - r.left) / PPS, 0, TL.duration - 1 / FPS)); }
 const extraSnaps = () => (window.Studio?._snap || []).flatMap(f => { try { return f() || []; } catch { return []; } }); // S28 M210: vạch nhịp (33_beats.js)
-function snap(t, self) {
+// S36 M245: nhóm đang thu chỉ góp mép của khối nhóm (không góp mép từng phần); gskip = nhóm đang kéo (không hít vào chính nó)
+const snapHidden = (c, gskip) => { const g = tlGroupOf(c); return !!g && (g.gid === gskip || !tlOpen(g.gid)); };
+function snap(t, self, gskip) {
   if (!SNAP) return t;
-  const cands = [T, 0, ...clipLayout().flatMap(k => [k.t0, k.t1]), ...comps.filter(c => c.obj !== self && c.track && c.kind !== 'clip').flatMap(c => [c.t0, c.t1]), ...extraSnaps()];
+  const cands = [T, 0, ...clipLayout().flatMap(k => [k.t0, k.t1]), ...comps.filter(c => c.obj !== self && c.track && c.kind !== 'clip' && !snapHidden(c, gskip)).flatMap(c => [c.t0, c.t1]),
+    ...TGROUPS.filter(g => g.gid !== gskip).flatMap(g => [g.t0, g.t1]), ...extraSnaps()];
   for (const x of cands) if (Math.abs(x - t) * PPS < 7) return x;
   return t;
 }
@@ -1414,9 +1479,21 @@ $('#tlinner').addEventListener('mousedown', e => {
     tdrag = { clip: true, i, mode, sx: e.clientX, moved: false, base: snapshot(), k };
     e.preventDefault(); return;
   }
+  const gx = e.target.closest('[data-gx]'); if (gx) { e.preventDefault(); return tlToggle(gx.dataset.gx); } // S36 M244: ▸ / ▾ trên khối nhóm
+  const gb = e.target.closest('.gblk');
+  if (gb) { // S36 M244: khối nhóm đã thu = cả nhóm: chọn, dời, kéo mép co giãn
+    const g = TGROUPS.find(x => x.gid === gb.dataset.gid); if (!g) return;
+    if (ingrp === g.gid) ingrp = null;
+    if (gidOf(sel) !== g.gid || !multi.length) select(g.items[0]);
+    e.preventDefault(); if (g.locked) return;
+    const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'move';
+    tdrag = { g: g.gid, mode, sx: e.clientX, sp: { t0: g.t0, t1: g.t1 }, items: g.items.filter(c => !c.obj.locked).map(c => ({ obj: c.obj, t0: c.t0, t1: c.t1 })), moved: false };
+    return;
+  }
   const b = e.target.closest('.blk');
   if (!b || b.closest('.locked')) { seekFromX(e.clientX); tdrag = { scrub: true }; return; }
   const c = compByCid(b.dataset.cid); if (!c) return;
+  if (b.closest('.gsub') && ingrp !== gidOf(c)) { ingrp = gidOf(c); select(c); } // S36 M244: hàng con của nhóm đang mở = sửa từng phần
   if (sel?.obj !== c.obj) select(c);
   if (c.obj.locked) { e.preventDefault(); return; } // S20 M141: khối khoá chỉ chọn (để mở khoá), không dời / kéo mép
   const mode = e.target.classList.contains('l') ? 'l' : e.target.classList.contains('r') ? 'r' : 'move';
@@ -1449,10 +1526,25 @@ function clipDragMove(e) {
   trimClip(i, mode, target - edgeT);
   build(); sel = compOf(TL.clips[i]); renderTimeline(); needInit = true; draw();
 }
+// S36 M245: kéo khối nhóm đã thu, luôn tính từ trạng thái lúc bấm: dời = mọi phần cùng dt; kéo mép = hộp nhóm co giãn tuyến tính
+function grpDragMove(e) {
+  const d = (e.clientX - tdrag.sx) / PPS;
+  if (!tdrag.moved && Math.abs(e.clientX - tdrag.sx) < 3) return;
+  if (!tdrag.moved) { pushUndo(); tdrag.moved = true; }
+  const { mode, sp, items, g } = tdrag, TG = TGC();
+  let nt;
+  if (mode === 'move') { let n0 = snap(sp.t0 + d, null, g); if (n0 === sp.t0 + d) n0 = snap(sp.t1 + d, null, g) - (sp.t1 - sp.t0); nt = GC().shiftTimes(items, n0 - sp.t0); }
+  else { const e0 = mode === 'l' ? sp.t0 : sp.t1; nt = TG.scaleTimes(items, sp, TG.trimSpan(sp, mode, snap(e0 + d, null, g) - e0)); }
+  items.forEach((m, i) => { const mc = compOf(m.obj); if (mc) setTimes(mc, nt[i].t0, nt[i].t1, true); });
+  build(); sel = sel && (compOf(sel.obj) || null); multi = sel ? multi.map(m => compOf(m.obj)).filter(m => m && m !== sel) : [];
+  renderTimeline(); needInit = true; draw();
+}
 window.addEventListener('mousemove', e => {
   if (!tdrag) return;
+  if (StageCore.releaseLost(e)) return tEnd(); // mất mouseup (nhả ngoài cửa sổ): kết thúc kéo như nhả chuột (bài 079)
   if (tdrag.scrub) return seekFromX(e.clientX);
   if (tdrag.clip) return clipDragMove(e);
+  if (tdrag.g) return grpDragMove(e);
   const d = (e.clientX - tdrag.sx) / PPS;
   if (!tdrag.moved && Math.abs(e.clientX - tdrag.sx) < 3) return;
   if (!tdrag.moved) { pushUndo(); touch(tdrag.c.obj); tdrag.moved = true; }
@@ -1469,7 +1561,7 @@ window.addEventListener('mousemove', e => {
   }
   build(); sel = compOf(c.obj); tdrag.c = sel; renderTimeline(); needInit = true; draw();
 });
-window.addEventListener('mouseup', () => {
+function tEnd() {
   if (tdrag?.clip && tdrag.moved) {
     $('#dropmark')?.remove();
     if (tdrag.mode === 'move') {
@@ -1479,8 +1571,10 @@ window.addEventListener('mouseup', () => {
     } else changed(true);
   } else if (tdrag?.moved) changed(true);
   tdrag = null;
-});
-$('#tlinner').addEventListener('dblclick', e => { const b = e.target.closest('.blk,.clip'); if (b) { const c = b.dataset.ci != null ? compOf(TL.clips[+b.dataset.ci]) : compByCid(b.dataset.cid); if (c) setTime(c.t0); } });
+}
+window.addEventListener('mouseup', tEnd);
+window.addEventListener('blur', () => { if (tdrag) tEnd(); });
+$('#tlinner').addEventListener('dblclick', e => { const gb = e.target.closest('.gblk'); if (gb) { if (!e.target.closest('[data-gx]')) tlToggle(gb.dataset.gid); return; } const b = e.target.closest('.blk,.clip'); if (b) { const c = b.dataset.ci != null ? compOf(TL.clips[+b.dataset.ci]) : compByCid(b.dataset.cid); if (c) setTime(c.t0); } });
 $('#tlinner').addEventListener('click', e => {
   const tb = e.target.closest('.tb'); if (!tb) return;
   const i = +tb.dataset.tbi; select(compOf(TL.clips[i])); openSect('trans');
@@ -1625,7 +1719,7 @@ window.addEventListener('keydown', e => {
   if (act && runKey(act, e)) return;
   if (e.key === ' ') { e.preventDefault(); return play(); }
   if (mod && e.key.toLowerCase() === 'g') { e.preventDefault(); return e.shiftKey ? ungroupSel() : groupSel(); } // S31 M216
-  if (e.key === 'Escape') { if (Studio.layout?.get().focus) return toggleExpand(); if (ingrp && sel) { const c = sel; ingrp = null; return select(c); } return select(null); } // S31 M216: Esc ra ngoài nhóm trước
+  if (e.key === 'Escape') { if (Studio.layout?.get().focus) return toggleExpand(); if (ingrp && sel) { const c = sel; TLV.exp.delete(ingrp); TLV.all.delete(ingrp); ingrp = null; return select(c); } return select(null); } // S31 M216: Esc ra ngoài nhóm trước
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return removeSel(); }
   if (e.key.startsWith('Arrow') && !mod && window.KeysCore) { // S20 M141 (C19): dời khi vừa chọn trên khung, tua khi vừa bấm timeline; ⌥ luôn dời
     e.preventDefault();
@@ -1957,6 +2051,8 @@ const Studio = window.Studio = {
   get K() { return K; }, get playing() { return playing; }, get dragging() { return !!drag; }, get editing() { return !!inEdit; }, get multi() { return multi; },
   FONTS, SWATCH, ANIM_LIST, fontOpt, setTimes: (c, t0, t1) => setTimes(c, t0, t1, false), rectOf: obj => rectOf(obj), pick: (x, y) => pick(x, y), getPos: c => getPos(c), setPos: (c, p) => setPos(c, p), touch,
   removeSel, duplicateSel, splitAtPlayhead,
+  // S36 M244–M246: timeline gọn (92_tlgroup.js). view() = { dense, filter }; setView(patch) nhớ theo máy rồi vẽ lại; toggleGroup(gid, open?)
+  tlv: { view: () => ({ dense: TLV.dense, filter: TLV.filter }), setView(p) { Object.assign(TLV, p); try { localStorage.setItem('avs.tlview', JSON.stringify({ dense: TLV.dense, filter: TLV.filter })); } catch { /* không lưu được: chỉ phiên này */ } lastTrackSig = ''; renderTimeline(); }, toggleGroup: (g, o) => tlToggle(g, o), get groups() { return TGROUPS; } },
   // S31 M216: nhóm element. sel() = id nhóm khi cả nhóm đang chọn; enter(c) = vào trong nhóm của c và chọn riêng c; insp(el) do 88_group.js gán
   grp: { insp: null, sel: () => grpSel(), get in() { return ingrp; }, list: () => grpList(), canMake: () => canGroup(), make: () => groupSel(), unmake: () => ungroupSel(), dup: () => dupGroup(),
     enter(c) { ingrp = gidOf(c); select(c); }, exit() { const c = sel; ingrp = null; select(c || null); }, rect: () => GC()?.bbox(grpMovable().map(c => rectOf(c.obj))),
