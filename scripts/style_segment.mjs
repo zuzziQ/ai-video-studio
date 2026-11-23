@@ -44,12 +44,20 @@ export function cutSegment(src, range, out) {
   return out;
 }
 
-// yt-dlp: tải video ≤ 1080p về <dir>/source.<ext>; URL đứng sau "--" để không bị hiểu là tuỳ chọn
-export function ytdlpArgs(url, dir) {
-  return ['--no-playlist', '--no-progress', '--restrict-filenames', '-f', 'bv*[height<=1080]+ba/b[height<=1080]/b', '--merge-output-format', 'mp4',
+// yt-dlp: tải video ≤ 1080p về <dir>/source.<ext>; URL đứng sau "--" để không bị hiểu là tuỳ chọn.
+// YouTube cần JS runtime giải "n challenge" (gói yt-dlp-ejs); bản mặc định chỉ bật deno nên chỉ rõ node đang chạy Studio.
+export const YTDLP_UPDATE = 'pip install -U "yt-dlp[default]"';
+export function ytdlpArgs(url, dir, node = process.execPath) {
+  return ['--no-playlist', '--no-progress', '--restrict-filenames', '--js-runtimes', `node:${node}`, '-f', 'bv*[height<=1080]+ba/b[height<=1080]/b', '--merge-output-format', 'mp4',
     '-o', path.join(dir, 'source.%(ext)s'), '--', url];
 }
 export const YTDLP_MISSING = 'Máy chưa có yt-dlp nên chưa tải được link. Cài yt-dlp (https://github.com/yt-dlp/yt-dlp, ví dụ "pip install yt-dlp" hoặc "winget install yt-dlp") hoặc tự tải video về rồi chọn file.';
+// Bản yt-dlp dạng YYYY.MM.DD: cũ quá 90 ngày thì coi là cũ (site đổi luồng nhanh, bản cũ hay bị 403)
+export function ytdlpStale(version, now = Date.now(), days = 90) {
+  const m = /^(\d{4})\.(\d{1,2})\.(\d{1,2})/.exec(String(version || '').trim());
+  if (!m) return false;
+  return now - Date.UTC(+m[1], +m[2] - 1, +m[3]) > days * 864e5;
+}
 export function findYtDlp() {
   const cands = [process.env.YTDLP_BIN, 'yt-dlp', 'yt-dlp.exe'].filter(Boolean);
   for (const c of cands) { const r = spawnSync(c, ['--version'], { encoding: 'utf8', timeout: 15000, windowsHide: true }); if (r.status === 0) return { bin: c, version: r.stdout.trim() }; }
@@ -62,7 +70,7 @@ export function download(url, dir) {
   if (!y) throw new Error(YTDLP_MISSING);
   const r = spawnSync(y.bin, [...(y.pre || []), ...ytdlpArgs(url, dir)], { encoding: 'utf8', timeout: 15 * 60e3, windowsHide: true });
   const f = fs.readdirSync(dir).filter(n => /^source\.(mp4|mkv|webm|mov)$/.test(n)).map(n => path.join(dir, n))[0];
-  if (r.status !== 0 || !f) throw new Error('yt-dlp không tải được link: ' + (String(r.stderr || '').split('\n').filter(l => /ERROR/.test(l)).pop() || `mã ${r.status}`).slice(0, 300) + '. Thử cập nhật yt-dlp ("yt-dlp -U" hoặc "pip install -U yt-dlp") hoặc tự tải video về rồi chọn file.');
+  if (r.status !== 0 || !f) throw new Error('yt-dlp không tải được link: ' + (String(r.stderr || '').split('\n').filter(l => /ERROR/.test(l)).pop() || `mã ${r.status}`).slice(0, 300) + '. Thử cập nhật yt-dlp ("' + YTDLP_UPDATE + '") hoặc tự tải video về rồi chọn file.');
   return f;
 }
 

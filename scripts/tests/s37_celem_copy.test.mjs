@@ -92,15 +92,28 @@ test('rã celem: mỗi lớp thành một element cùng nhóm, đúng toạ đ�
   const r = XP.explode(s, { W: 720, H: 1280, brand: {}, grp: 'g1' });
   assert.ok(r.ok); assert.equal(r.elements.length, 6);
   assert.ok(r.elements.every(e => e.grp === 'g1' && e.grp_name === 'Bảng VOTE NOW' && e.t0 === 1 && e.t1 === 5));
+  assert.deepEqual(r.missing, []); // S39 M256: rã không mất gì
   const [frame, title, ph, name, pill, line] = r.elements;
-  assert.deepEqual([frame.type, frame.shape, frame.fill, frame.stroke], ['shape', 'rounded', 'transparent', '#19C3B1']);
-  assert.deepEqual(frame.card, { x: 60, y: 300, w: 300, h: 320 }); assert.equal(frame.radius, 12); assert.equal(frame.stroke_w, 2);
+  // S39 M256 (C52): hình → element riêng 1 lớp (vẽ bằng engine/celem.js, y hệt), màu thành biến, pivot = khối gốc
+  assert.equal(frame.type, 'celem'); assert.equal(frame.spec.layers.length, 1); assert.ok(C.check(frame.spec).ok);
+  assert.deepEqual(frame.card, { x: 60, y: 300, w: 300, h: 320 }); assert.deepEqual(frame.spec.pivot, { x: 0, y: 0, w: VOTE().w, h: VOTE().h });
+  assert.equal(frame.spec.vars.vien, '#19C3B1'); assert.equal(frame.spec.layers[0].stroke, '$vien');
   assert.equal(title.type, 'text'); const T = title.lines[0];
   assert.equal(T.text, 'Bảng xếp hạng'); assert.equal(T.font, "'Playfair Display',serif"); assert.equal(T.size, 25); assert.equal(T.x, 210); assert.equal(T.y, 331.5);
   assert.equal(name.lines[0].text, 'Minh Anh'); assert.equal(name.lines[0].align, 'left'); assert.equal(name.lines[0].x, 132);
   assert.equal(ph.type, 'photo'); assert.equal(ph.src, undefined); assert.equal(ph.card.r, 20);
-  assert.equal(pill.shape, 'pill'); assert.equal(pill.anim, 'pop'); assert.equal(pill.anim_delay, 0.3);
-  assert.equal(line.shape, 'line'); assert.equal(line.stroke_w, 1.5);
+  assert.equal(pill.type, 'celem'); assert.equal(pill.spec.layers[0].k, 'pill'); assert.equal(pill.spec.layers[0].in, 'pop'); assert.equal(pill.spec.layers[0].delay, 0.3);
+  assert.equal(line.type, 'celem'); assert.equal(line.spec.layers[0].k, 'line'); assert.ok(line.spec.h >= 20 && C.check(line.spec).ok);
+  // chữ có hoạt ảnh không diễn tả đúng bằng chữ chuẩn (trượt) → element riêng 1 lớp gắn '{text}', chữ ở s.text
+  const sp2 = { v: 1, name: 'T', w: 400, h: 200, in: 'slide_l', out: 'fade', layers: [{ k: 'rect', fill: '#111' }, { k: 'text', text: 'SALE', ls: 4, shadow: { x: 2, y: 2, blur: 0, color: '#fff' } }] };
+  const r2 = XP.explode({ type: 'celem', t0: 0, t1: 3, card: { x: 0, y: 0, w: 400, h: 200 }, spec: sp2 }, { W: 720, H: 1280, brand: {}, grp: 'g1' });
+  assert.deepEqual(r2.missing, []); assert.equal(r2.elements[1].type, 'celem'); assert.equal(r2.elements[1].text, 'SALE'); assert.equal(r2.elements[1].spec.layers[0].text, '{text}');
+  // chữ tĩnh / mờ dần → chữ chuẩn, giữ giãn chữ và bóng chữ
+  const r3 = XP.explode({ type: 'celem', t0: 0, t1: 3, card: { x: 0, y: 0, w: 400, h: 200 }, spec: { ...sp2, in: 'fade' } }, { W: 720, H: 1280, brand: {}, grp: 'g1' });
+  const L3 = r3.elements[1].lines[0]; assert.equal(L3.ls, 4); assert.deepEqual(L3.shadow, { x: 2, y: 2, blur: 0, color: '#fff' }); assert.equal(L3.anim, 'fade'); assert.deepEqual(L3.anim_out, { type: 'fade', dur: 0.4 });
+  // không có ls → ghi ls 0 (textLine mặc định -.01em, celem 0): chữ rã ra không co lại so với element
+  const r4 = XP.explode({ type: 'celem', t0: 0, t1: 3, card: { x: 0, y: 0, w: 400, h: 200 }, spec: { ...sp2, in: 'fade', layers: [sp2.layers[0], { k: 'text', text: 'SALE' }] } }, { W: 720, H: 1280, brand: {}, grp: 'g1' });
+  assert.equal(r4.elements[1].lines[0].ls, 0);
   // đi qua remapGroups như nút Rã (89_explode.js): id nhóm mới, không trùng nhóm đang có
   const els = r.elements.map(e => ({ ...e })); G.remapGroups(els, [{ grp: 'g1' }]);
   assert.ok(els.every(e => e.grp && e.grp !== 'g1'));

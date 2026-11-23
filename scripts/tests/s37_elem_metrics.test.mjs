@@ -40,9 +40,10 @@ test('ghép phần: chữ chỉ ghép lớp chữ, hộp nhận rect/round/pill,
   assert.equal(X.matchParts(parts, [layers[1]]).kind, 1 / 3); // thiếu hộp và ảnh: chỉ phần chữ đúng loại
 });
 
-test('bộ ảnh mẫu cố định: 4 file HTML tự dựng, mỗi file một [data-elem] có phần đánh dấu, không tải ảnh ngoài', () => {
+test('bộ ảnh mẫu cố định: 12 file HTML tự dựng (S39 thêm 8), mỗi file một [data-elem] có phần đánh dấu, không tải ảnh ngoài', () => {
   const dir = path.join(import.meta.dirname, 'fixtures/elem_refs'), files = fs.readdirSync(dir).filter(f => f.endsWith('.html'));
-  assert.deepEqual(files.sort(), ['banner_serie.html', 'bong_bong.html', 'hop_xanh.html', 'vote_now.html']);
+  assert.deepEqual(files.sort(), ['banner_serie.html', 'bong_bong.html', 'hop_xanh.html', 'huy_hieu_motion.html', 'khung_transition.html', 'kinh_mo.html',
+    'lens_flare.html', 'lower_third.html', 'neon_chu.html', 'sticker_tudo.html', 'vien_gradient.html', 'vote_now.html']);
   for (const f of files) {
     const h = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.equal((h.match(/<div data-elem\b/g) || []).length, 1, f);
