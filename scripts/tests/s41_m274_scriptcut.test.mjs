@@ -59,13 +59,13 @@ test('nói hỏng rồi nói lại: chọn lần cuối nói trọn câu, lần 
 });
 
 test('vấp giữa câu (≥ 3 chữ chèn) bị cắt, lặng > 0,35 s tách khúc', () => {
-  const v = V('v1', 'a.mp4', 'collagen dưới da đã ờ không phải nói lại |0.1 sụt giảm rồi |1 đừng đợi');
+  const v = V('v1', 'a.mp4', 'collagen dưới da đã ờ không phải nói lại |0.3 sụt giảm rồi |1 đừng đợi');
   const [t] = C.takesOf({ text: 'collagen dưới da đã sụt giảm rồi' }, v, null);
   assert.equal(t.cov, 1);
   assert.equal(t.pieces.length, 2, 'bỏ "ờ không phải nói lại"');
   const heard = t.pieces.flatMap(p => v.words.filter(w => w.s >= p.in && w.e <= p.out).map(w => w.w));
   assert.deepEqual(heard, ['collagen', 'dưới', 'da', 'đã', 'sụt', 'giảm', 'rồi']);
-  assert.ok(t.pieces[0].in < v.words[0].s && t.pieces[0].in >= v.words[0].s - 0.081, 'chừa 0,08 s');
+  assert.ok(t.pieces[0].in < v.words[0].s && t.pieces[0].in >= v.words[0].s - 0.121, 'chừa 0,12 s (M277 PAD_IN)');
 });
 
 test('kế hoạch: direct trong file SOURCE, voice off tự nhận, voice off lấy hình SOURCE không lời + tắt tiếng', () => {

@@ -20,10 +20,10 @@ test('chữ kéo dài 3,7 s (ORDER 3056: "làm@8.54-12.24"): chỉ giữ phần 
   const v = V('v5', words), t = C.takesOf({ text: 'Da đang căng mướt thế này, uống Collagen làm gì cho tốn tiền?' }, v, null)[0];
   assert.ok(t, 'thấy lần nói');
   assert.equal(t.pieces.length, 2, JSON.stringify(t.pieces));
-  assert.ok(t.pieces[0].out <= 8.7, 'khúc đầu dừng sau "collagen"');
+  assert.ok(t.pieces[0].out <= 8.9, 'khúc đầu dừng sau "collagen"');
   assert.ok(t.pieces[1].in >= 11.6 && t.pieces[1].in <= 11.8, 'khúc sau bắt đầu gần cuối chữ "làm"');
   const dur = t.pieces.reduce((n, p) => n + p.out - p.in, 0);
-  assert.ok(dur < 4, 'không còn 3 s vấp: ' + dur);
+  assert.ok(dur < 4.5, 'không còn 3 s vấp: ' + dur);
   // phụ đề của bản dựng vẫn có chữ "làm", giờ mới liền mạch
   const plan = C.planScript([{ n: 1, refs: ['v5'], sents: [{ text: 'Da đang căng mướt thế này, uống Collagen làm gì cho tốn tiền?' }] }], [v]);
   const a = C.assemble(plan, [v]);

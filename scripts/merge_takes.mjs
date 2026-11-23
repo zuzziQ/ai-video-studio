@@ -66,6 +66,13 @@ export function listVideos(dir, tl) {
   return out;
 }
 
+/** S41 M277: đoạn có tiếng của video ([[a, b]] giây): ffmpeg giải mã mono 8 kHz vào bộ nhớ, RMS cửa sổ 10 ms → dB → SC.voicedFromDb. Lỗi → null. */
+const voicedOf = abs => new Promise(ok => execFile('ffmpeg', ['-v', 'error', '-i', abs, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { encoding: 'buffer', maxBuffer: 512 * 1024 * 1024, timeout: 300000, windowsHide: true }, (e, out) => {
+  if (e || !out || out.length < 1600) return ok(null);
+  const n = Math.floor(out.length / 160), db = new Float64Array(n); // 80 mẫu × 2 byte = 10 ms
+  for (let i = 0; i < n; i++) { let sum = 0; for (let k = 0; k < 80; k++) { const x = out.readInt16LE(i * 160 + k * 2) / 32768; sum += x * x; } db[i] = 20 * Math.log10(Math.sqrt(sum / 80) + 1e-9); }
+  ok({ voiced: SC.voicedFromDb(db, 0.01), env: SC.envOf(db, 0.01) });
+}));
 const ffprobe = abs => new Promise(ok => execFile('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:format_tags=creation_time:stream_tags=creation_time', '-of', 'json', abs], { encoding: 'utf8', timeout: 15000, windowsHide: true }, (e, out) => ok(e ? null : out)));
 /** ffprobe (bất đồng bộ: route gọi trong request không chặn server): giờ quay (creation_time, ISO) + độ dài; cache .studio/merge/probe.json theo đường dẫn + cỡ + mtime. */
 export async function probeAll(dir, videos) {
@@ -172,6 +179,10 @@ async function main() {
       wr(cache, c); // cùng dạng cache với script_takes: A-roll theo kịch bản sau đó không chép lại
     } else say(.05 + .7 * i / videos.length, `Video ${i + 1}/${videos.length}: dùng lời đã chép`);
     v.words = (c.words || []).map(w => ({ w: w.w, s: r2(+w.s), e: r2(+w.e) }));
+    if (scriptMode) { // S41 M277: đoạn có tiếng để đặt mép khúc cắt (cache cũ thiếu thì tính bù; lỗi ffmpeg → bỏ, dùng mép dự phòng)
+      if (!Array.isArray(c.voiced) || !Array.isArray(c.env)) { const vo = await voicedOf(abs); if (vo) { c.voiced = vo.voiced; c.env = vo.env; wr(cache, c); } }
+      if (Array.isArray(c.voiced)) { v.voiced = c.voiced; if (Array.isArray(c.env)) v.env = c.env; }
+    }
   }
   const sc = readScript(dir), segments = sc?.segments || null;
   if (scriptMode) return scriptPlan({ dir, videos, sc, noAi, model, say });
@@ -224,7 +235,7 @@ async function scriptPlan({ dir, videos, sc, noAi, model, say }) {
   }
   const st = SC.stats(plan);
   const out = { version: 1, at: new Date().toISOString(), model, ...plan, mode: 'script', ...(aiError ? { aiError } : {}), noAi, script: true,
-    videos: videos.map(v => ({ id: v.id, name: v.name, file: v.file, seq: v.seq, dur: v.dur, thumb: v.thumb, thumbEnd: v.thumbEnd, shot: v.shot, onTrack: v.onTrack, words: v.words })) };
+    videos: videos.map(v => ({ id: v.id, name: v.name, file: v.file, seq: v.seq, dur: v.dur, thumb: v.thumb, thumbEnd: v.thumbEnd, shot: v.shot, onTrack: v.onTrack, words: v.words, ...(v.voiced ? { voiced: v.voiced } : {}), ...(v.env ? { env: v.env } : {}) })) };
   wr(planFile(dir), out);
   const vn = plan.voice && videos.find(v => v.id === plan.voice)?.name;
   say(1, `Dựng theo kịch bản: ${frames.length} frame · ${st.on}/${st.sents} câu có lời${vn ? ` · voice off ${vn}` : ''}${aiError ? ' · Claude lỗi, dùng lựa chọn theo luật' : noAi ? ' · không dùng AI' : ''}`);
