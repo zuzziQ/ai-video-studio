@@ -51,6 +51,22 @@ Dòng lệnh: `python scripts/voice_clean.py in.mp4 out.wav --preset vua [--ss 1
 - File mono được nhân đôi ra stereo theo luật −3 dB của ffmpeg (như giọng clip).
 - Nhạc nền `audio.music[]` có thêm `fade_in` / `fade_out` (giây; mặc định chuyển mượt 0,12 s như cũ).
 
+## 4. Tự khớp âm voice off ↔ tiếng clip — `TL.audio.match` (S41 M278)
+```json
+"match": false | {"on": true, "lufs": -16, "eq": true, "reverb": true, "xfade": 0.04}
+```
+Bật mặc định khi dự án có track lời nói; `false` (hoặc `on: false`) trả về cách trộn cũ. Code `scripts/voice_match.py`, gọi trong `mix_audio.py` trước khi dựng graph.
+- **Track lời nói**: `speech: true/false` của track thắng; không có thì id `vo`, tên "Voice off" / "Lồng tiếng …" / có chữ "voice"; tên nhạc / SFX / môi trường thì không; còn lại đo tối đa 4 item × 20 s (`speech_like`: > 35 % khung có tiếng có cao độ 80–400 Hz và 5–60 % khung lặng hẳn).
+- **Cùng chuỗi giọng**: file nguồn của item chạy qua chuỗi của giọng chính (chuỗi cũ highpass/afftdn/nén, hoặc `voice_clean` khi bật Làm sạch giọng). Giọng chính chạy chuỗi cũ thì được nướng ra `.studio/vmatch_main_<hash>.wav` để đo trên đúng cái nghe thấy.
+- **Màu tiếng**: phổ trung bình phần lời (khung có tiếng) 8 dải quãng tám 125 Hz…16 kHz; độ lợi = giọng chính − voice off, bỏ chênh trung bình (mức lo ở bước dưới), mỗi dải ±6 dB → `firequalizer`.
+- **Độ vang**: RT60 ước lượng từ đoạn tắt liền sau chỗ ngắt lời (khung 10 ms, −5 → −25 dB hoặc tới sàn + 3 dB, trung vị ≥ 3 chỗ; im lặng số của clip tắt tiếng không tính là sàn). Giọng chính vang hơn voice off ≥ 0,1 s thì `afir` với IR tổng hợp (xung thẳng + đuôi nhiễu tắt theo RT60 của giọng chính, kẹp 0,15–0,9 s; năng lượng đuôi 3–20 %). Không đủ chỗ ngắt: bỏ bước này.
+- **Mức**: mỗi clip có tiếng của track chính và mỗi item voice off đo LUFS (BS.1770, gate −70 / −10) rồi đưa về `lufs` (±15 dB). Clip ≥ 2 s mà không phải lời (b-roll có tiếng ồn) theo trung vị các clip lời, không bị kéo lên riêng. Giọng chính nhân đường bao độ lợi (`.studio/vmatch_env_*.wav`, dốc 40 ms giữa hai clip liền nhau). `item.gain + track.gain` vẫn cộng thêm như cũ.
+- **Chỗ nối**: item voice off nối với clip có tiếng (lệch < 0,08 s) được kéo dài `xfade/2` mỗi đầu, fade `xfade`; clip phía kia tắt dần `xfade/2` → chồng nhau như fade chéo.
+- Cache `.studio/vmatch_<hash>.wav` (+ `.json` thông số EQ / vang đã dùng) theo nội dung nguồn + chuỗi + thông số + hồ sơ giọng chính; file `vmatch_*` không dùng ở lần trộn này bị xoá. Lồng tiếng (`voice_gain` < 0,5) chỉ khớp mức, không EQ / vang theo giọng gốc.
+- Log `mix_audio.py` in mỗi item: LUFS → dB, EQ, vang; giọng chính: LUFS từng clip → độ lợi, số chỗ nối.
+
+Đo thử ORDER 3056 (108 s, 11 clip có tiếng + 10 item voice off, một file thu riêng): khoảng LUFS các đoạn trong bản mix 6,3 → 1,2 LU (chuỗi cũ), 5,8 → 0,6 LU (Làm sạch giọng `vua`); chênh trung vị clip / voice off 2,4 → 0,03 LU; ~3 s thêm cho lần trộn đầu, cache về sau.
+
 ## Studio
 Thanh trái **Âm thanh+**: preset làm sạch + **A/B** (5 s quanh playhead: A gốc / B đã làm sạch, cả hai cùng −16 LUFS để so độ sạch chứ không so độ to; với dự án nhiều clip, lấy đúng file/điểm nguồn của clip tại playhead, bỏ qua tốc độ clip), bật/tắt + 3 thanh hạ nhạc, quản lý track (thêm, đổi tên, M/S, âm lượng, tự hạ, thêm file từ Media hoặc tải lên → đặt tại playhead), **Lưu & trộn** (chạy `mix_audio.py` như khi xuất, nghe `work/mix.wav` ngay trong panel).
 Timeline: mỗi track là một hàng dưới “Âm thanh”; khối **kéo ngang để dời, kéo mép để cắt** (mép trái đổi cả `in`), Delete / ⌘D / Ẩn như các khối khác. Inspector khối: Cơ bản (bắt đầu, vào/ra, âm lượng, “Bắt đầu tại playhead”) · Fade & EQ · Track. Nhạc nền có thêm tab **Fade**.
