@@ -1,6 +1,6 @@
 // AI Video Studio — bố cục theo 5 bước (M82, đợt S10 trong docs/ROADMAP.md).
 // Thanh bước giữa header (Chuẩn bị → Nguồn → Dựng → Kiểm tra → Xuất và đăng) + trang Cài đặt; thanh trái chỉ hiện
-// công cụ của bước đang mở (tối đa 7 + "Thêm…"); menu ⋯ gom việc phụ; chế độ Cơ bản / Chuyên nghiệp lưu theo máy.
+// công cụ của bước đang mở (vừa chiều cao, thừa thì "Thêm…", S34 M235); menu ⋯ gom việc phụ; chế độ Cơ bản / Chuyên nghiệp lưu theo máy.
 // Không bỏ tính năng nào: panel/nút chưa gắn bước rơi vào "Thêm…" của bước Dựng, nút trên header chưa gắn bước vào menu ⋯.
 // Gắn bước/mức: Studio.addPanel(id, icon, name, fn, { step, level }) / Studio.addTopButton(html, fn, { step, level }),
 // hoặc bảng PANELS / TOPS bên dưới cho panel có sẵn. M84: bảng GROUPS gộp việc trùng thành một mục có tab. Chỉ dùng biến CSS có sẵn (--bg*, --tx*, --acc*, --line*, --r, --rs).
@@ -10,7 +10,7 @@
   // S22 M151: bảng mục theo bước × chế độ, tab cột phải, mục Thuộc tính ở lõi features/01_level.core.js (window.LevelCore).
   // C13: chưa chọn chế độ thì người mới (chưa có onboarding.json) vào Cơ bản, người đang dùng giữ Chuyên nghiệp.
   const L = window.LevelCore;
-  const MAX_RAIL = 8; // S20 M142: 8 mục để bước Dựng có Lớp mà Hiệu ứng không bị đẩy vào Thêm…
+  // S34 M235: số mục trên thanh trái tính theo chiều cao thật (LevelCore.railFit, thu nút trước khi gom vào Thêm…), thay MAX_RAIL = 8
   const STEPS = [['prep', 'Chuẩn bị', 'ti-briefcase'], ['source', 'Nguồn', 'ti-video'], ['build', 'Dựng', 'ti-layers-subtract'],
     ['check', 'Kiểm tra', 'ti-shield-check'], ['ship', 'Xuất và đăng', 'ti-send']];
   const SETTINGS = ['settings', 'Cài đặt', 'ti-settings'];
@@ -26,7 +26,7 @@
     // S13 (M108): bước Dựng mở đầu bằng một nút "AI dựng" (wf-aihelp, kèm tuỳ chọn Thêm b-roll / Thêm âm thanh = Tự động chạy
     // nối sau); tab Tự động (tuỳ chỉnh b-roll + âm thanh) sang mục B-roll. C15: Tự lái không thuộc bước nào, mở từ nút trên thanh đầu.
     autopilot: ['queue', 1], 'wf-aihelp': ['build', 1], autofill: ['build', 6], comp: ['build', 2.5], tpl: ['build', 3], text: ['build', 4], audio: ['build', 5], audioplus: ['build', 5],
-    aibroll: ['build', 6], 'wf-broll': ['build', 6], fx: ['build', 7], sticker: ['build', 8], shapes: ['build', 8.5], celem: ['build', 8.6], trans: ['build', 9], filter: ['build', 10], dub: ['build', 11],
+    aibroll: ['build', 6], 'wf-broll': ['build', 6], fx: ['build', 7], sticker: ['build', 8], icons: ['build', 8.4], shapes: ['build', 8.5], celem: ['build', 8.6], trans: ['build', 9], filter: ['build', 10], dub: ['build', 11],
     // S20 M142: Thành phần (tab Lớp) là công cụ dựng như bảng Layers của CapCut / Canva — ở bước Dựng, mọi mức, ngay sau Media
     'wf-qc': ['check', 1],
     'wf-export': ['ship', 1], 'wf-publish': ['ship', 2], schedule: ['ship', 3], batch: ['ship', 4],
@@ -40,7 +40,13 @@
     { id: 'audio', name: 'Âm thanh', icon: 'ti-music', tabs: [['audio', 'Nhạc & SFX'], ['audioplus', 'Giọng & trộn']] },
     { id: 'broll', name: 'B-roll', icon: 'ti-movie', tabs: [['aibroll', 'Kho & AI'], ['wf-broll', 'B-roll động'], ['autofill', 'Tự động']] },
     { id: 'speech', name: 'Lời thoại', icon: 'ti-file-text', tabs: [['words', 'Lời thoại'], ['ai', 'Làm sạch lời nói']] },
+    // S34 M236: bốn mục chèn đồ hoạ và ba mục hiệu ứng hình gộp thành hai mục có tab (bước Dựng còn 9 mục thay vì 15)
+    { id: 'gfx', name: 'Đồ hoạ', icon: 'ti-mood-smile-beam', tabs: [['sticker', 'Sticker'], ['icons', 'Icon'], ['shapes', 'Hình khối'], ['celem', 'Element riêng']] },
+    { id: 'look', name: 'Hiệu ứng', icon: 'ti-sparkles', tabs: [['fx', 'Hiệu ứng'], ['trans', 'Chuyển cảnh'], ['filter', 'Bộ lọc']] },
   ];
+  // S34 M236: Thành phần (danh sách element) gộp vào tab Lớp của cột phải (67_layers.js: Tại playhead / Tất cả / Đã chỉnh); panel
+  // vẫn mở được bằng id (⌘K, liên kết cũ), chỉ không có nút trên thanh trái
+  const OFF_RAIL = new Set(['comp']);
   const SHORT = { longform: 'Cắt clip' }; // nhãn thanh trái (60px) của panel tên dài
   const LONG_SRC = 300; // giây: video nguồn dài hơn thì gợi ý Cắt clip từ video dài
   const srcDur = () => (TL ? (META.frames ? META.frames / (TL.fps || 30) : TL.duration || 0) : 0);
@@ -79,6 +85,11 @@
   #wf-steps button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: 2px; }
   #wf-steps .ln { width: 12px; height: 1px; background: var(--line3); flex: none; }
   #wf-morebtn.on { background: var(--bg3); color: var(--tx); }
+  /* S34 M235: cỡ nút thanh trái theo chiều cao (LevelCore.RAIL_SIZES 54 / 44 / 38 px); flex: none để nút không tự co lệch số đo */
+  #rail > button { flex: none; }
+  #rail[data-dense="1"] > button { height: 44px; } #rail[data-dense="1"] > button .ti { font-size: 18px; }
+  #rail[data-dense="2"] > button { height: 38px; gap: 0; } #rail[data-dense="2"] > button .ti { font-size: 16px; }
+  #rail[data-dense] > button.on::before { top: var(--space-2); bottom: var(--space-2); }
   #ap-topbtn.on { background: var(--acc-soft); border-color: var(--acc-line); color: var(--tx); }
   /* S19 M132: Tự lái thành chỉ báo việc nền nhỏ (biểu tượng + %), điểm bắt đầu ở trang chủ */
   #top > #ap-topbtn { font-size: 12px; gap: 4px; padding: 0 8px; }
@@ -234,10 +245,13 @@
     const lead = groupLeads(btns);
     const hideLong = srcDur() <= LONG_SRC && panel !== 'longform';
     for (const b of btns) { const sh = SHORT[b.dataset.p], sp = b.querySelector('span'); if (sh && sp) { b.title = sp.textContent; sp.textContent = sh; } }
-    const mine = btns.filter(b => { const m = meta(b.dataset.p), g = groupOf(b.dataset.p); return m.step === step && (!g || lead[g.id] === b) && (level === 'pro' || m.level === 'basic' || b.dataset.p === panel) && !(hideLong && b.dataset.p === 'longform'); })
+    const mine = btns.filter(b => { const m = meta(b.dataset.p), g = groupOf(b.dataset.p); return m.step === step && (!g || lead[g.id] === b) && (!OFF_RAIL.has(b.dataset.p) || b.dataset.p === panel) && (level === 'pro' || m.level === 'basic' || b.dataset.p === panel) && !(hideLong && b.dataset.p === 'longform'); })
       .sort((a, b) => { const x = meta(a.dataset.p), y = meta(b.dataset.p); return (x.known === y.known ? 0 : x.known ? -1 : 1) || x.order - y.order; });
     for (const b of btns) b.hidden = true;
-    const shown = mine.slice(0, MAX_RAIL); overflow = mine.slice(MAX_RAIL);
+    const fit = railFit(rail, mine.length);
+    // panel đang mở nằm trong phần gom: hiện riêng nó, nên chừa thêm một ô
+    let n = fit.shown; if (n < mine.length && mine.slice(n).some(b => b.dataset.p === panel)) n = Math.max(1, n - 1);
+    const shown = mine.slice(0, n); overflow = mine.slice(n);
     const cur = overflow.find(b => b.dataset.p === panel);
     for (const b of shown) { b.hidden = false; rail.appendChild(b); }
     if (cur) { cur.hidden = false; rail.appendChild(cur); }
@@ -250,6 +264,18 @@
     renderTabs();
   }
   S._rail.push(filterRail);
+  // S34 M235: chiều cao dùng được của #rail (trừ padding) → LevelCore.railFit; đổi cỡ cửa sổ / kéo timeline thì vẽ lại khi số ô đổi
+  let railKey = '';
+  function railFit(rail, count) {
+    const cs = getComputedStyle(rail), h = rail.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    const f = L?.railFit ? L.railFit(count, h) : { dense: 0, shown: Math.min(count, 8), cap: 8 };
+    if (f.dense) rail.dataset.dense = String(f.dense); else delete rail.dataset.dense;
+    railKey = `${Math.round(h)}`; return f;
+  }
+  if (window.ResizeObserver) {
+    let t = 0; const rail = $('#rail');
+    new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { const cs = getComputedStyle(rail); const h = rail.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0); if (`${Math.round(h)}` !== railKey && typeof renderRail === 'function') renderRail(); }, 80); }).observe(rail);
+  }
   // mỗi nhóm: một nút đại diện (tab đang mở, hoặc tab dùng gần nhất), đổi nhãn/icon thành tên nhóm
   function groupLeads(btns) {
     const lead = {};
