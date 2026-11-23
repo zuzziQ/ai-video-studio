@@ -55,7 +55,7 @@
     const V = (A.st?.videos || []).map(v => ({ ...v })), P = A.plan?.videos || [];
     for (const v of V) {
       const p = P.find(x => x.file === v.file && x.seq?.seq === v.seq?.seq);
-      if (p) Object.assign(v, { words: p.words || [], scriptPos: p.scriptPos ?? null, shot: v.shot || p.shot });
+      if (p) Object.assign(v, { words: p.words || [], ...(p.voiced ? { voiced: p.voiced } : {}), ...(p.env ? { env: p.env } : {}), scriptPos: p.scriptPos ?? null, shot: v.shot || p.shot });
     }
     const TL = S.TL, track = (TL?.clips || []).filter(c => !c.hidden);
     if (track.length === 1 && !(+track[0].in > .01)) {
@@ -299,6 +299,7 @@
       <p class="mt-msg">${A.sp.by === 'claude' ? `<i class="ti ti-sparkles"></i> Claude chọn lần nói${A.sp.note ? `: ${esc(A.sp.note)}` : ''}` : '<i class="ti ti-list-check"></i> Luật chọn lần nói trọn cuối của từng câu'} · ${st.on}/${st.sents} câu (${st.direct} trực tiếp, ${st.voice} voice off${st.weak ? `, ${st.weak} lời khác kịch bản` : ''}) · ${s1(asm.duration)}s${A.sp.voice ? ` · file voice off: <b>${esc(name(A.sp.voice))}</b>` : ''}</p>
       ${pl.aiError ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> Claude không trả lời được (${esc(pl.aiError.slice(0, 120))}): đang dùng lựa chọn theo luật.</p>` : ''}
       ${lost ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> ${lost} video của lần đọc đã không còn trong dự án: bấm Đọc lại.</p>` : ''}
+      ${SC().fixSummary(asm.fixes) ? `<p class="mt-msg"><i class="ti ti-wand"></i> ${esc(SC().fixSummary(asm.fixes))}</p>` : ''}
       ${warn.length ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> ${warn.slice(0, 6).map(esc).join(' · ')}${warn.length > 6 ? ` · và ${warn.length - 6} cảnh báo nữa` : ''}</p>` : ''}
       <div class="mt-list">${A.sp.frames.map(fr).join('')}
         ${fill ? `<div class="mt-ins"><b><i class="ti ti-movie"></i> B-roll trám: phần source không dùng (${asm.fillers.length} khúc)</b><ul>${fill}</ul></div>` : ''}</div>
