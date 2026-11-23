@@ -781,6 +781,7 @@ body.libdrag #stagebox, body.libdrag #tlinner { outline: 1px dashed rgb(var(--co
 /* S20 M142: bảng Lớp tại playhead (features/67_layers.js) + hộp quét chọn trên khung */
 #overlay .marq { position: absolute; border: 1px dashed rgb(var(--color-accent-text)); background: rgb(var(--color-accent-text) / .08); pointer-events: none; }
 #lyr .lyhint { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); margin-bottom: var(--space-2); line-height: 1.5; }
+#lyr #lyr-mode { margin-bottom: var(--space-2); } /* S34 M236: lọc Tại playhead / Tất cả / Đã chỉnh (thay panel Thành phần) */
 #lyr .lyr { display: flex; gap: var(--space-2); align-items: center; padding: 4px var(--space-2); border-radius: var(--radius-control); cursor: pointer; border: 1px solid transparent; position: relative; }
 #lyr .lyr:hover { background: rgb(var(--color-surface-raised)); }
 #lyr .lyr.sel { background: rgb(var(--color-accent-soft) / .24); border-color: rgb(var(--color-accent-text) / .5); }

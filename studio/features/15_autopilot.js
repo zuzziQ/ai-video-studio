@@ -320,6 +320,8 @@
   // S19 M132: chỉ báo việc nền (ẩn khi hàng đợi trống); trang chủ gọi Studio.autopilotRefresh sau khi thả video ở thẻ Tự lái
   Studio.addTopButton('<button class="ghost" id="ap-topbtn" hidden title="Tự lái: việc nền"><i class="ti ti-rocket"></i><span class="pct"></span></button>', openMe);
   Studio.autopilotRefresh = () => refresh(false);
+  // S34 M238 (C47): AI dựng (26_tasks.js) mở Tự lái với thư mục dự án đang mở + thương hiệu điền sẵn; chỉ chạy khi bấm Thêm
+  Studio.autopilotOpen = ({ path = '', brand } = {}) => { if (path) S.path = path; if (brand) S.brand = brand; openMe(); };
   let n = 0; setInterval(() => (active() || ++n % 4 === 0) && refresh(false), 1500);
   refresh(false);
   if (/^#(tu-lai|autopilot)/.test(location.hash)) setTimeout(openMe, 300);

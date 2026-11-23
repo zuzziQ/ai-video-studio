@@ -9,17 +9,21 @@
   const { $, esc } = S;
   const body = $('#insp'); // thân của tab đang mở ở cột phải; mọi selector dưới đây giới hạn trong #lyr
   let dragC = null, last = '';
+  // S34 M236: panel Thành phần gộp vào đây. here = tại playhead (kéo đổi lớp được); all / edited = mọi element / element đã chỉnh
+  // theo thời gian (như tab Tất cả / Đã chỉnh cũ của Thành phần), chỉ chọn, ẩn, khoá; không kéo đổi lớp
+  const MODES = [['here', 'Tại playhead'], ['all', 'Tất cả'], ['edited', 'Đã chỉnh']];
+  let mode = 'here';
 
   const scenes = () => S.TL?.scenes || [];
-  const ICON = { cap: 'ti-badge-cc', clip: 'ti-movie', line: 'ti-letter-t', node: 'ti-point', badge: 'ti-award' };
+  const ICON = { cap: 'ti-badge-cc', clip: 'ti-movie', line: 'ti-letter-t', node: 'ti-point', badge: 'ti-award', sfx: 'ti-volume' };
   const SCENE_IC = { broll: 'ti-photo', scene: 'ti-layout-board', gfx: 'ti-sparkles' };
   const iconOf = c => (c.kind === 'scene' ? (c.obj.type === 'shape' ? 'ti-square' : c.obj.type === 'sticker' || c.obj.type === 'emoji_pop' ? 'ti-mood-smile' : SCENE_IC[c.track] || 'ti-sparkles') : ICON[c.kind] || 'ti-square');
   const subOf = c => (c.kind === 'cap' ? 'Phụ đề · luôn trên cùng' : c.kind === 'clip' ? 'Video chính · dưới cùng' : c.kind === 'scene' ? '' : c.kind === 'line' && c.scene?.type === 'text' ? 'Chữ thêm' : c.scene ? S.typeName(c.scene.type) : '');
   const isSel = c => S.sel?.obj === c.obj || S.multi.some(m => m.obj === c.obj);
 
   function row(c, inner) {
-    const o = c.obj, drag = L.canDrag(c, scenes()), nen = c.kind === 'scene' && back.has(scenes().indexOf(o)) ? ' · nền' : '';
-    const sub = c.kind === 'scene' ? S.typeName(o.type) + nen : subOf(c);
+    const o = c.obj, drag = mode === 'here' && L.canDrag(c, scenes()), nen = mode === 'here' && c.kind === 'scene' && back.has(scenes().indexOf(o)) ? ' · nền' : '';
+    const sub0 = c.kind === 'scene' ? S.typeName(o.type) + nen : subOf(c), sub = mode === 'here' ? sub0 : `${S.fmt(c.t0 || 0)}${sub0 ? ' · ' + sub0 : ''}`;
     const tools = c.kind === 'clip' ? '' :
       `<button data-lyeye title="${o.hidden ? 'Hiện' : 'Ẩn'}" aria-label="${o.hidden ? 'Hiện' : 'Ẩn'}" aria-pressed="${!o.hidden}"><i class="ti ${o.hidden ? 'ti-eye-off' : 'ti-eye'}"></i></button>` +
       `<button data-lylock class="${o.locked ? 'on' : ''}" title="${o.locked ? 'Mở khoá' : 'Khoá (không chọn được trên khung)'}" aria-label="${o.locked ? 'Mở khoá' : 'Khoá'}" aria-pressed="${!!o.locked}"><i class="ti ${o.locked ? 'ti-lock' : 'ti-lock-open'}"></i></button>`;
@@ -49,11 +53,18 @@
     let drawn = []; try { drawn = S.win.drawnScenes?.() || []; } catch { /* engine chưa sẵn */ }
     return L.backWith(L.backSet(seq), drawn); // S23 M169: cộng cảnh nền của module không gắn data-cid
   }
+  const seg = () => `<div class="seg" id="lyr-mode" role="tablist" aria-label="Lọc lớp">${MODES.map(([k, l]) => `<button role="tab" data-lymode="${k}" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  function listAll() {
+    const items = (S.comps || []).filter(c => (mode === 'all' ? true : !!c.obj?._orig || !!c.obj?.note)).sort((a, b) => (a.t0 || 0) - (b.t0 || 0));
+    return `<div id="lyr">${seg()}<div class="lyhint">${mode === 'all' ? `${items.length} element của cả video, theo thời gian. Bấm dòng để chọn và tới chỗ đó.` : 'Element bạn đã chỉnh hoặc có ghi chú (giữ khi AI dựng lại).'}</div>
+      <div role="list" aria-label="${mode === 'all' ? 'Mọi element' : 'Element đã chỉnh'}">${items.map(c => row(c)).join('') || `<div class="lysep">${mode === 'all' ? 'Video chưa có element nào.' : 'Chưa chỉnh element nào.'}</div>`}</div></div>`;
+  }
   function html() {
     if (dragC) return last; // đang kéo dòng: giữ nguyên DOM (playhead / timeline vẽ lại không cắt ngang thao tác kéo)
+    if (mode !== 'here') return (last = listAll());
     back = backNow();
     const list = L.layerList(S.comps, scenes(), S.T, back);
-    last = `<div id="lyr"><div class="lyhint">Element tại ${S.fmt(S.T)}, trên cùng ở đầu. Kéo dòng để đổi lớp · kéo trên khoảng trống của khung để quét chọn · bấm lại element đang chọn để chọn lớp bên dưới.</div>
+    last = `<div id="lyr">${seg()}<div class="lyhint">Element tại ${S.fmt(S.T)}, trên cùng ở đầu. Kéo dòng để đổi lớp · kéo trên khoảng trống của khung để quét chọn · bấm lại element đang chọn để chọn lớp bên dưới.</div>
       <div role="list" aria-label="Lớp tại playhead">${(window.GroupCore && S.grp ? GroupCore.layerTree(list) : list.map(c => ({ c }))).map(n => (n.c ? row(n.c) : grpRow(n))).join('') || '<div class="lysep">Tại playhead không có element nào.</div>'}</div></div>`;
     return last;
   }
@@ -61,6 +72,7 @@
 
   const compOfRow = el => el && S.compByCid(el.dataset.ly);
   body.addEventListener('click', e => {
+    const md = e.target.closest('#lyr [data-lymode]'); if (md) { mode = md.dataset.lymode; return S.right.refresh(); }
     const g = e.target.closest('#lyr .lyg');
     if (g && !swallow) { // S31 M216
       const id = g.dataset.lyg;

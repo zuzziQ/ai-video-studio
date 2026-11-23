@@ -53,7 +53,21 @@
     return isNew === true ? 'basic' : 'pro';
   }
 
-  const T = { LEVELS, LABEL, BASIC_RAIL, RIGHT_TABS, BASIC_SECS, MAIN, norm, railLevel, railShown, rightTabs, splitSections, initialLevel };
+  // S34 M235: thanh trái vừa chiều cao màn hình (thay MAX_RAIL = 8 cố định). n mục của bước, h = chiều cao dùng được của #rail (đã
+  // trừ padding). Thử cỡ nút lớn trước (RAIL_SIZES, px, khớp CSS #rail[data-dense] của 01_workflow.js); vừa hết thì không có "Thêm…".
+  // Không cỡ nào vừa: cỡ nhỏ nhất, chừa một ô cho nút "Thêm…". h chưa đo được (0): giữ 8 mục như trước.
+  // → { dense: 0|1|2, shown: số mục hiện trên thanh, cap: số ô của cỡ đã chọn }
+  const RAIL_SIZES = [54, 44, 38], RAIL_GAP = 2, RAIL_FALLBACK = 8;
+  function railFit(n, h) {
+    const cnt = Math.max(0, n | 0);
+    const capOf = s => Math.floor((h + RAIL_GAP) / (s + RAIL_GAP));
+    if (!(h > 0)) return { dense: 0, shown: Math.min(cnt, RAIL_FALLBACK), cap: RAIL_FALLBACK };
+    for (let i = 0; i < RAIL_SIZES.length; i++) { const cap = capOf(RAIL_SIZES[i]); if (cnt <= cap) return { dense: i, shown: cnt, cap }; }
+    const last = RAIL_SIZES.length - 1, cap = capOf(RAIL_SIZES[last]);
+    return { dense: last, shown: Math.max(1, cap - 1), cap };
+  }
+
+  const T = { LEVELS, LABEL, BASIC_RAIL, RIGHT_TABS, BASIC_SECS, MAIN, RAIL_SIZES, RAIL_GAP, norm, railLevel, railShown, rightTabs, splitSections, initialLevel, railFit };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.LevelCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

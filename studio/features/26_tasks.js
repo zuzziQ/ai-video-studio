@@ -29,19 +29,59 @@
   .bt-it .ai-lnk, .bt-it .wf-lnk { font-size: var(--text-2xs); }
   .bt textarea { width: 100%; min-height: 48px; box-sizing: border-box; font-size: var(--text-xs); }
   .bt-auto { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
+  /* S34 M237: Tài nguyên của AI dựng (mỗi dòng: trạng thái + nút tới đúng chỗ bổ sung) */
+  .bt-res { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  .bt-res li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; font-size: var(--text-2xs); line-height: 1.4; }
+  .bt-res li > .ti { font-size: 14px; } .bt-res li.is-ok > .ti { color: rgb(var(--color-success)); } .bt-res li.is-miss > .ti { color: rgb(var(--color-warning)); } .bt-res li.is-opt > .ti { color: rgb(var(--color-fg-subtle)); }
+  .bt-res b { font-weight: 600; color: rgb(var(--color-fg)); } .bt-res span { color: rgb(var(--color-fg-muted)); overflow-wrap: anywhere; min-width: 0; }
+  .bt-res .wf-lnk, .bt-it .bt-fix { font-size: var(--text-2xs); white-space: nowrap; }
+  .bt-ap { flex-direction: row; align-items: center; gap: var(--space-2); }
+  .bt-ap > .ti { font-size: 18px; color: rgb(var(--color-accent-text)); flex: none; } .bt-ap > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+  .bt-ap button { flex: none; }
   `;
   document.head.appendChild(css);
 
   // trạng thái theo dự án: chọn gì, kết quả từng việc ({ st: 'run'|'ok'|'err', text, go }) — không lưu: mỗi lần mở dự án chọn lại
   let P = { dir: null };
-  const fresh = () => { const dir = S.META?.dir || ''; if (P.dir !== dir) P = { dir, sel: new Set(), res: {}, busy: false, extra: '', script: null, claude: null, asked: false }; return P; };
+  const fresh = () => { const dir = S.META?.dir || ''; if (P.dir !== dir) P = { dir, sel: new Set(), res: {}, busy: false, extra: '', script: null, claude: null, keys: null, asked: false }; return P; };
   const onPanel = () => typeof panel !== 'undefined' && panel === 'wf-aihelp';
   const redraw = () => { if (onPanel()) S.ai?.renderBuild?.(); };
   function ask() { // kịch bản đã lưu? Claude sẵn sàng? (một lần mỗi dự án; chưa biết thì vẫn cho chọn, server từ chối thì báo lúc chạy)
     if (P.asked) return; P.asked = true; const dir = P.dir;
     S.api('/api/script').then(r => { if (P.dir === dir) { P.script = !!r?.script; redraw(); } }).catch(() => {});
     S.api('/api/setup/check').then(r => { const c = r?.items?.find(i => i.id === 'claude'); if (P.dir === dir && c) { P.claude = c.status === 'ok'; redraw(); } }).catch(() => {});
+    S.api('/api/broll/meta').then(m => { if (P.dir === dir && m?.keys) { P.keys = m.keys; redraw(); } }).catch(() => {}); // S34 M237: key video stock / ảnh AI
   }
+  // S34 M237: AI dựng hỏi tài nguyên còn thiếu ngay trong panel. Mỗi dòng: [icon, nhãn, chi tiết, 'ok'|'miss'|'opt', panel bổ sung, nhãn nút].
+  // 'miss' = việc cần nó không chọn được; 'opt' = không bắt buộc, có thì kết quả tốt hơn. Nút mở đúng panel (Studio.workflow.focus).
+  const FIX = { captions: ['words', 'Tạo phụ đề'], script: ['wf-script', 'Thêm kịch bản'], video: ['wf-new', 'Thêm video'], claude: ['wf-engines', 'Cài đặt'] };
+  function brollText(k) {
+    if (!k) return ['Ảnh stock miễn phí', 'opt'];
+    const have = ['Ảnh stock miễn phí', k.stockvid && 'video stock', k.aiimg && 'ảnh AI'].filter(Boolean).join(', ');
+    const lack = [!k.stockvid && 'video stock', !k.aiimg && 'ảnh AI'].filter(Boolean).join(', ');
+    return [lack ? `${have}; thêm key để có ${lack}` : have, lack ? 'opt' : 'ok'];
+  }
+  function resources(c) {
+    const TL = S.TL || {}, br = TL.brand || {}, music = (TL.audio?.music || []).length, [bt, bst] = brollText(P.keys);
+    const rows = [
+      ['ti-video', 'Video nguồn', c.video ? 'Đã có' : 'Chưa có clip video', c.video ? 'ok' : 'miss', 'wf-new', c.video ? '' : 'Thêm video'],
+      ['ti-file-text', 'Lời thoại', c.captions ? `${(S.CAP || []).length} dòng phụ đề` : 'Chưa có: cắt chỗ thừa, B-roll, graphic đều cần', c.captions ? 'ok' : 'miss', 'words', c.captions ? '' : 'Tạo phụ đề'],
+      ['ti-script', 'Kịch bản', c.script ? 'Đã có' : 'Không bắt buộc; cần cho A-roll theo kịch bản', c.script ? 'ok' : 'opt', 'wf-script', c.script ? '' : 'Thêm'],
+      ['ti-briefcase', 'Thương hiệu', br.name ? `${br.name}: logo, màu, outro` : 'Chưa gắn: dùng màu và chữ mặc định', br.name ? 'ok' : 'opt', 'brands', br.name ? 'Đổi' : 'Chọn'],
+      ['ti-music', 'Nhạc', music ? `${music} đoạn nhạc trên timeline` : 'Dùng thư viện nhạc có sẵn, hoặc tải nhạc của bạn', music ? 'ok' : 'opt', 'audio', music ? '' : 'Mở'],
+      ['ti-movie', 'Nguồn B-roll', bt, bst, 'aibroll', bst === 'ok' ? '' : 'Thêm key'],
+      ['ti-sparkles', 'Claude', c.claude === false ? 'Chưa có Claude Code trên máy: graphic, sửa phụ đề cần nó' : c.claude ? 'Sẵn sàng' : 'Đang kiểm…', c.claude === false ? 'miss' : 'ok', 'wf-engines', c.claude === false ? 'Cài đặt' : ''],
+    ];
+    const ic = { ok: 'ti-circle-check', miss: 'ti-alert-triangle', opt: 'ti-circle-dashed' };
+    const miss = rows.filter(r => r[3] === 'miss').length;
+    return `<div class="bt" id="bt-res"><h4><i class="ti ti-package"></i> Tài nguyên${miss ? ` <span class="muted">· thiếu ${miss}</span>` : ''}</h4>
+      <ul class="bt-res">${rows.map(([i, l, d, st, go, gl]) => `<li class="is-${st}"><i class="ti ${ic[st]}" aria-hidden="true"></i><span><b>${esc(l)}</b> · ${esc(d)}</span>${gl ? `<button class="wf-lnk" data-bt-go="${esc(go)}">${esc(gl)}</button>` : '<span></span>'}</li>`).join('')}</ul></div>`;
+  }
+  // S34 M238 (C47): Tự lái ở đầu AI dựng: chọn từng việc bên dưới, hoặc giao cả dự án này cho hàng đợi nền (15_autopilot.js;
+  // Studio.autopilotOpen điền sẵn thư mục dự án + thương hiệu, người dùng bấm Thêm ở panel Tự lái mới chạy)
+  const apCard = () => `<div class="bt bt-ap"><i class="ti ti-rocket" aria-hidden="true"></i><div><h4>Hoặc để Tự lái làm hết</h4>
+      <p>Tự lái dựng cả dự án này trong nền theo mẫu của thương hiệu (cắt, phụ đề, graphic, b-roll, nhạc, kiểm tra), lưu bản trước mỗi bước. Lưu thay đổi trước khi gửi.</p></div>
+      <button class="mini" data-bt-ap ${S.autopilotOpen && S.META?.dir ? '' : 'disabled'}>Tự lái</button></div>`;
   const ctx = () => ({ captions: (S.CAP || []).length > 0, script: !!P.script || !!S.aroll?.state?.script,
     video: (S.TL?.clips || []).some(k => k.src && typeof k.src !== 'string'), claude: P.claude });
 
@@ -58,18 +98,21 @@
     for (const id of [...P.sel]) if (!C.avail(id, c).ok) P.sel.delete(id); // điều kiện mất (xoá kịch bản…): bỏ chọn
     const items = C.TASKS.map(t => {
       const a = C.avail(t.id, c), on = P.sel.has(t.id);
+      // S34 M237: việc thiếu tài nguyên có nút tới chỗ bổ sung; B-roll đã chọn mà chưa có key video stock thì nói trước
+      const need = !a.ok && (t.claude && c.claude === false ? 'claude' : t.need), fx = need && FIX[need];
+      const fix = fx ? ` <button class="wf-lnk bt-fix" data-bt-go="${fx[0]}">${esc(fx[1])}</button>` : '';
+      const warn = on && t.id === 'broll' && P.keys && !P.keys.stockvid ? '<small class="bt-st"><i class="ti ti-info-circle"></i> Chưa có key video stock: chỉ chèn ảnh, chữ, graphic <button class="wf-lnk bt-fix" data-bt-go="aibroll">Thêm key</button></small>' : '';
       return `<label class="bt-it ${a.ok ? '' : 'is-off'}" title="${esc(a.ok ? t.hint : a.why)}"><input type="checkbox" data-bt="${t.id}" ${on ? 'checked' : ''} ${a.ok && !P.busy ? '' : 'disabled'}>
-        <i class="ti ${t.icon}"></i><span><b>${esc(t.label)}${t.claude ? ' <span class="muted">· Claude</span>' : ''}</b><small>${esc(a.ok ? t.hint : a.why)}</small>${stLine(t.id)}</span></label>`;
+        <i class="ti ${t.icon}"></i><span><b>${esc(t.label)}${t.claude ? ' <span class="muted">· Claude</span>' : ''}</b><small>${esc(a.ok ? t.hint : a.why)}${fix}</small>${warn}${stLine(t.id)}</span></label>`;
     }).join('');
     const n = P.sel.size, needClaude = [...P.sel].some(id => C.byId(id)?.claude);
     const aroll = P.res.aroll?.st === 'ok' ? (S.aroll?.line() || '') : '';
-    return `<div class="bt" id="bt-box"><h4><i class="ti ti-list-check"></i> Bạn muốn làm gì?</h4>
+    return resources(c) + apCard() + `<div class="bt" id="bt-box"><h4><i class="ti ti-list-check"></i> Bạn muốn làm gì?</h4>
       <p>Chọn việc cần làm cho video này. Studio chỉ làm việc bạn chọn, lần lượt, mỗi việc hoàn tác được (⌘Z).</p>
       <div class="bt-list">${items}</div>
       ${needClaude ? `<textarea id="bt-extra" placeholder="Ghi chú cho Claude (không bắt buộc): vd. nhấn mạnh giá, giọng vui" ${P.busy ? 'disabled' : ''}>${esc(P.extra)}</textarea>` : ''}
       <button class="wide primary" data-bt-run ${n && !P.busy ? '' : 'disabled'}>${P.busy ? '<i class="ti ti-loader-2 spin"></i> Đang làm…' : `<i class="ti ti-player-play"></i> ${n ? `Làm ${n} việc đã chọn` : 'Chọn ít nhất một việc'}`}</button>
-      ${aroll}
-      <p class="bt-auto"><i class="ti ti-robot"></i> Muốn Studio tự làm hết theo mẫu: dùng Tự lái (nút trên thanh đầu).</p></div>`;
+      ${aroll}</div>`;
   }
 
   const ok = (text, extra) => ({ st: 'ok', text, ...extra }), err = text => ({ st: 'err', text });
@@ -141,7 +184,8 @@
   document.addEventListener('input', e => { if (e.target.id === 'bt-extra') fresh().extra = e.target.value; });
   document.addEventListener('click', e => {
     const r = e.target.closest('#bt-box [data-bt-run]'); if (r) return run();
-    const g = e.target.closest('#bt-box [data-bt-go]'); if (g) { e.preventDefault(); S.workflow?.focus(g.dataset.btGo); }
+    const g = e.target.closest('#bt-box [data-bt-go], #bt-res [data-bt-go]'); if (g) { e.preventDefault(); S.workflow?.focus(g.dataset.btGo); return; }
+    if (e.target.closest('[data-bt-ap]')) S.autopilotOpen?.({ path: S.META?.dir || '', brand: S.TL?.brand?.kit || S.META?.kho?.brand || '' });
   });
   S.tasks = { html, run, get state() { return fresh(); } };
 })();
