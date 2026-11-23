@@ -15,7 +15,7 @@
   const brand = () => ({ primary: '#FF5A36', accent: '#FFD84A', dark: '#111214', light: '#FFFFFF', muted: '#A7A9B0', ...(S.TL?.brand || {}) }); // design-token-ok: mặc định BR() của engine (màu video)
   const WHITE = '#ffffff'; // design-token-ok: màu trắng mặc định của viền thẻ ảnh / icon (màu video)
   const hex = (v, d) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : d);
-  const rng = (f, v, a, b, st, l, show) => `<div class="slrow"><span>${l}</span><input type="range" data-elr="${f}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${l}"><b data-elv="${f}">${show(v)}</b></div>`;
+  const rng = (f, v, a, b, st, l, show, half = false) => S.slider(`data-elr="${f}"`, v, a, b, st, l, show(v), { vattr: `data-elv="${f}"`, aria: true, half }); // S41 M263: thanh trượt dùng chung (Studio.slider)
   const seg = (f, cur, opts) => `<div class="elseg">${opts.map(([v, l, ic]) => `<button data-els="${f}" data-v="${v}" class="${cur === v ? 'on' : ''}" aria-pressed="${cur === v}">${ic ? `<i class="ti ${ic}"></i>` : ''}${l}</button>`).join('')}</div>`;
   // ô màu thương hiệu: ghi '@khoá' (không ghi hex) để element theo bộ thương hiệu đang dùng
   const tokRow = (f, cur) => { const B = brand(); return `<div class="eltok">${BRAND.map(([k, l]) => `<button data-elt="${f}" data-v="@${k}" class="${cur === '@' + k ? 'on' : ''}" title="${l} (thương hiệu)"><i style="background:${esc(hex(B[k], '#888'))}"></i>${l}</button>`).join('')}</div>`; }; // design-token-ok: ô màu thương hiệu (màu của video)
@@ -49,11 +49,11 @@
     const card = o.mode === 'card', c = o.card || {}, bw = o.border_w ?? 3;
     let h = sect('Kiểu', seg('mode', card ? 'card' : 'full', [['full', 'Toàn màn', 'ti-maximize'], ['card', 'Thẻ', 'ti-photo']]), 'ti-layout');
     if (card) h += sect('Khung thẻ', `${rng('r', c.r ?? 22, 0, 400, 1, 'Bo góc', SHOW.r)}${rng('border_w', bw, 0, 40, 1, 'Viền', SHOW.border_w)}
-      <div class="row"><input type="color" data-elc="border_color" value="${hex(o.border_color, WHITE)}" aria-label="Màu viền"></div>${tokRow('border_color', o.border_color)}
+      <div class="ccrow">${S.colorCell('data-elc="border_color"', hex(o.border_color, WHITE), 'Màu viền')}</div>${tokRow('border_color', o.border_color)}
       <label class="check"><input type="checkbox" data-elk="shadow" ${o.shadow === false ? '' : 'checked'}> Bóng đổ</label>
       <div class="help">Kéo tay nắm cạnh trên khung để đổi riêng rộng / cao.</div>`, 'ti-border-radius'); // design-token-ok: viền trắng mặc định của thẻ ảnh (màu video)
     h += sect('Khung cắt', `${seg('fit', o.fit === 'contain' ? 'contain' : 'cover', [['cover', 'Lấp đầy', 'ti-arrows-maximize'], ['contain', 'Vừa khung', 'ti-box-padding']])}
-      ${rng('ox', o.ox ?? 50, 0, 100, 1, 'Tâm X', SHOW.ox)}${rng('oy', o.oy ?? 45, 0, 100, 1, 'Tâm Y', SHOW.oy)}`, 'ti-crop');
+      ${S.slPair(rng('ox', o.ox ?? 50, 0, 100, 1, 'Tâm X', SHOW.ox, true), rng('oy', o.oy ?? 45, 0, 100, 1, 'Tâm Y', SHOW.oy, true))}`, 'ti-crop');
     h += sect('Vào', rng('anim_delay', +o.anim_delay || 0, 0, 5, .05, 'Trễ vào', SHOW.anim_delay), 'ti-clock-play');
     return ['elphoto', 'Thẻ ảnh', `<div id="elpanel">${h}</div>`];
   }
@@ -70,7 +70,7 @@
   };
   function iconTab(o) {
     let h = sect('Icon', grid('data-elic', o.icon || ''), 'ti-icons') +
-      sect('Màu và nét', `<div class="row"><input type="color" data-elc="color" value="${hex(o.color, WHITE)}" aria-label="Màu icon"></div>${tokRow('color', o.color)}
+      sect('Màu và nét', `<div class="ccrow">${S.colorCell('data-elc="color"', hex(o.color, WHITE), 'Màu icon')}</div>${tokRow('color', o.color)}
         ${rng('sw', o.sw ?? 1.6, .5, 4, .1, 'Độ dày nét', SHOW.sw)}`, 'ti-palette'); // design-token-ok: màu icon mặc định (màu video)
     if (S.animPick) h += S.animPick(o, { def: 'pop' });
     return ['elicon', 'Icon', `<div id="elpanel">${h}</div>`];
@@ -145,7 +145,6 @@
 #elpanel .eltok { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-1); margin:var(--space-1) 0 var(--space-2); }
 #elpanel .eltok button { flex-direction:column; gap:var(--space-050); padding:var(--space-1) 0; font-size:var(--text-2xs); min-width:0; }
 #elpanel .eltok i { width:18px; height:18px; border-radius:var(--radius-control); border:1px solid rgb(var(--color-border)); }
-#elpanel input[type=color] { width:44px; height:var(--h-md); padding:var(--space-050); }
 .elico { display:grid; grid-template-columns:repeat(auto-fill,minmax(56px,1fr)); gap:var(--space-1); margin:var(--space-1) 0 var(--space-2); }
 .elico button { flex-direction:column; gap:var(--space-050); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); min-width:0; }
 .elico button small { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

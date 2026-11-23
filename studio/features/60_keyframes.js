@@ -41,7 +41,7 @@
     if (!able(c)) return null;
     const o = c.obj, T = Studio.T, ks = o.kf || [], i = keyIdx(o, T), v = valAt(o, T);
     const cur = i >= 0 ? ks[i] : [...ks].reverse().find(k => k.t < T) || null;
-    const rng = ([p, l, a, b, st, u]) => `<div class="slrow"><span>${l}</span><input type="range" data-kfp="${p}" min="${a}" max="${b}" step="${st}" value="${v[p]}"><b data-kfv="${p}">${fmtV(p, v[p])}${u}</b></div>`;
+    const rng = ([p, l, a, b, st, u]) => Studio.slider(`data-kfp="${p}"`, v[p], a, b, st, l, `${fmtV(p, v[p])}${u}`, { vattr: `data-kfv="${p}"` }); // S41 M263: thanh trượt dùng chung (Studio.slider)
     const html = sect('Keyframe tại playhead', `<div class="kfbar">
         <button data-kfa="prev" title="Keyframe trước"><i class="ti ti-chevron-left"></i></button>
         <button data-kfa="add" class="${i >= 0 ? 'on' : 'primary'}" title="Thêm / cập nhật keyframe tại playhead"><i class="ti ti-diamond${i >= 0 ? '-filled' : ''}"></i> ${i >= 0 ? 'Có keyframe' : 'Thêm keyframe'}</button>

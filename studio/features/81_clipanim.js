@@ -31,7 +31,7 @@
       `<button class="ca ${cur?.type === x.id ? 'on' : ''}" data-catype="${x.id}" title="${esc(x.ai.khi_nao)}"><span class="ca-ic"><i class="ti ${x.icon}"></i></span><small>${esc(x.label)}</small></button>`).join('')}</div>`;
     const p = slot === 'combo' ? FX.CLIP_COMBO[0].params.speed : FX.CLIP_IN[0].params.dur;
     const v = cur ? (slot === 'combo' ? cur.speed : cur.dur) : p.def, max = slot === 'combo' ? p.max : Math.min(p.max, Math.max(p.min, r2(D)));
-    const slider = cur ? `<div class="slrow"><span>${slot === 'combo' ? 'Tốc độ' : 'Thời lượng'}</span><input type="range" data-caval min="${p.min}" max="${max}" step="${slot === 'combo' ? .05 : .1}" value="${v}"><b>${r2(v)}${slot === 'combo' ? '×' : 's'}</b></div>` : '';
+    const slider = cur ? S.slider('data-caval', v, p.min, max, slot === 'combo' ? .05 : .1, slot === 'combo' ? 'Tốc độ' : 'Thời lượng', `${r2(v)}${slot === 'combo' ? '×' : 's'}`) : ''; // S41 M263: thanh trượt dùng chung (Studio.slider)
     const help = slot === 'combo' ? `Chạy suốt ${r2(D)}s của ${T.scope === 'clip' ? 'clip' : 'cảnh'}, cộng với Vào / Ra.` : `${slot === 'in' ? 'Chạy ở đầu' : 'Chạy ở cuối'}. Vào + Ra dài hơn clip thì tự chia theo tỉ lệ.`;
     const all = T.scope === 'clip' ? 'Áp cho tất cả clip' : 'Áp cho mọi b-roll và ảnh phủ';
     return `<div id="capanel">${tabs}${sect(`Hoạt ảnh ${SLOTS.find(s => s[0] === slot)[1].toLowerCase()}`, `${grid}${slider}

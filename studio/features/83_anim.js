@@ -15,7 +15,7 @@
   const cell = (which, id, label, on, demo) => `<button class="an ${on ? 'on' : ''}" data-anx="${which}" data-v="${esc(id)}" aria-pressed="${on}">` +
     `<span class="ad">${demo}</span><small>${esc(label)}</small></button>`;
   const none = (which, label, on) => cell(which, '', label, on, '<i class="ti ti-ban"></i>');
-  const rng = (which, v, a, b, st, lab, show) => `<div class="slrow"><span>${lab}</span><input type="range" data-anr="${which}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${lab}"><b data-anv="${which}">${show(v)}</b></div>`;
+  const rng = (which, v, a, b, st, lab, show, half = false) => S.slider(`data-anr="${which}"`, v, a, b, st, lab, show(v), { vattr: `data-anv="${which}"`, aria: true, half }); // S41 M263: thanh trượt dùng chung (Studio.slider)
   const secs = v => (v > 0 ? `${v}s` : 'Mặc định');
   const delays = v => (v > 0 ? `${v}s` : 'Không');
 
@@ -24,8 +24,7 @@
     const cout = typeOf(o.anim_out), cloop = typeOf(o.anim_loop);
     const ins = [...(opt.extra || []), ...FX.list('anim_in').filter(x => !(opt.extra || []).some(e => e[0] === x.id)).map(x => [x.id, x.label])];
     const paneIn = `<div class="angrid">${opt.inNone ? none('in', opt.inNone, !cin) : ''}${ins.map(([k, l]) => cell('in', k, l, cin === k, `<b class="an-${k}">Aa</b>`)).join('')}</div>
-      ${rng('in_dur', +o.anim_dur > 0 ? +o.anim_dur : 0, 0, 3, .05, 'Thời lượng vào', secs)}
-      ${rng('delay', +o.anim_delay > 0 ? +o.anim_delay : 0, 0, 5, .05, 'Trễ vào', delays)}`; // S31 M217: các phần của nhóm vào lần lượt
+      ${S.slPair(rng('in_dur', +o.anim_dur > 0 ? +o.anim_dur : 0, 0, 3, .05, 'Thời lượng', secs, true), rng('delay', +o.anim_delay > 0 ? +o.anim_delay : 0, 0, 5, .05, 'Trễ', delays, true))}`; // S31 M217: các phần của nhóm vào lần lượt
     const paneOut = `<div class="angrid">${none('out', 'Mờ dần', !cout)}${FX.ANIM_OUT.map(x => cell('out', x.id, x.label, cout === x.id, `<i class="ti ${x.icon}"></i>`)).join('')}</div>
       ${cout ? rng('out_dur', numOf(o.anim_out, 'dur'), 0, 3, .05, 'Thời lượng ra', secs) : '<div class="help">Mờ dần = như cũ: engine mờ cả cảnh quanh lúc tắt.</div>'}`;
     const paneLoop = `<div class="angrid">${none('loop', 'Không', !cloop)}${FX.ANIM_LOOP.map(x => cell('loop', x.id, x.label, cloop === x.id, `<i class="ti ${x.icon}"></i>`)).join('')}</div>

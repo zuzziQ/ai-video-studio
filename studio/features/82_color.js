@@ -26,7 +26,7 @@
     if (o?.type === 'photo' && typeof (o.media || o.src) === 'string') return '/project/' + (o.media || o.src);
     try { const k = clipAtT(t); return k ? clipFrameUrl(k.c, srcAt(k, t)) : ''; } catch { return ''; }
   }
-  const slider = (id, v, a, b, st, lab, unit = '') => `<div class="slrow"><span>${esc(lab)}</span><input type="range" data-col="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><b>${r2(v)}${unit}</b></div>`;
+  const slider = (id, v, a, b, st, lab, unit = '') => S.slider(`data-col="${id}"`, v, a, b, st, esc(lab), `${r2(v)}${unit}`); // S41 M263: thanh trượt dùng chung (Studio.slider)
 
   function panel(o, thumb, scope) {
     const f = o.filter || {}, k = f.strength ?? 100;
