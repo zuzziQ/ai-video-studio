@@ -23,7 +23,7 @@
   const SHOW = { ls: v => `${v}px`, w: v => (+v ? `${v}px` : 'Tự co'), lh: v => `${v}×`, count: v => (+v ? secs(v) : 'Tắt'), r: v => `${v}px`, border_w: v => `${v}px`, ox: v => `${v}%`, oy: v => `${v}%`, anim_delay: secs, sw: v => `${v}`, size: v => `${v}px` };
 
   // S39 M256: bóng chữ (L.shadow của engine/vertical.js textLine): hai kiểu dựng sẵn, bóng riêng (từ rã element riêng) giữ nguyên
-  const SHADOWS = { drop: { x: 3, y: 4, blur: 0, color: 'rgba(0,0,0,.55)' }, glow: [{ x: 0, y: 0, blur: 8, color: '@accent' }, { x: 0, y: 0, blur: 24, color: '@accent' }] };
+  const SHADOWS = { drop: { x: 3, y: 4, blur: 0, color: 'rgba(0,0,0,.55)' }, glow: [{ x: 0, y: 0, blur: 8, color: '@accent' }, { x: 0, y: 0, blur: 24, color: '@accent' }] }; // design-token-ok: bóng chữ trong video (dữ liệu render), không phải màu giao diện
   const shadowKind = sh => (!sh ? '' : JSON.stringify(sh) === JSON.stringify(SHADOWS.drop) ? 'drop' : JSON.stringify(sh) === JSON.stringify(SHADOWS.glow) ? 'glow' : 'own');
   const isLine = c => c?.kind === 'line';
   const isPhoto = c => c?.kind === 'scene' && c.obj.type === 'photo';
