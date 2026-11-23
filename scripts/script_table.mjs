@@ -13,7 +13,7 @@ export const ROLE_VI = { time: 'Thời gian', start: 'Giây bắt đầu', end: 
 const key = s => fold(s).replace(/[^a-z0-9#]+/g, ' ').trim();
 // thứ tự có nghĩa: tên cụ thể trước tên chung ("thời gian bắt đầu" là start, "hiệu ứng chuyển cảnh" là transition, "chữ trên màn hình" không phải hình)
 const ROLE_RX = [
-  ['skip', /^(stt|#|no|so|so thu tu|tt|id|cot \d+|thu tu|ma|ma canh|canh so|scene|scene #|scene no)$/],
+  ['skip', /^(stt|#|no|so|so thu tu|tt|id|cot \d+|thu tu|ma|ma canh|canh so|scene|scene #|scene no|frame|frame #|frame no|khung)$/],
   ['start', /^((thoi gian|giay|time|tc|moc) )?(bat dau|start|begin|in|tu)( \(?s\)?| giay)?$|^time ?in$|^tc ?in$/],
   ['end', /^((thoi gian|giay|time|tc|moc) )?(ket thuc|end|out|den)( \(?s\)?| giay)?$|^time ?out$|^tc ?out$/],
   ['transition', /chuyen canh|transition|hieu ung chuyen/],
@@ -101,13 +101,31 @@ export function tableToScript(columns, rows, roles = {}) {
  * Cột có chữ mà chưa nhận ra tự thành ghi chú (chỉ dẫn, giữ nguyên văn); `ask` = true chỉ khi không nhận ra cột lời / thoại.
  */
 export async function readTable(buf, name = '', { max = 1000 } = {}) {
-  const { parseSheetBuf } = await import('./batch.mjs');
-  const { columns, rows: all } = parseSheetBuf(buf, name);
+  const { parseXLSX, parseCSV } = await import('./batch.mjs');
+  const raw = /\.xlsx$/i.test(name) || (buf.length >= 4 && buf.readUInt32LE(0) === 0x04034b50) ? parseXLSX(buf) : parseCSV(buf.toString('utf8'));
+  const { columns, rows: all, meta } = sheetRows(raw);
   const rows = all.slice(0, max), { roles, unknown } = guessRoles(columns, rows);
   for (const c of unknown) roles[c] = 'note';
   const out = tableToScript(columns, rows, roles);
   if (all.length > max) out.warn.unshift(`Bảng có ${all.length} hàng, chỉ lấy ${max} hàng đầu`);
-  return { columns, rows, roles, unknown, ask: !Object.values(roles).includes('say'), ...out };
+  return { columns, rows, roles, unknown, meta, ask: !Object.values(roles).includes('say'), ...out };
+}
+/**
+ * S41 M274: mảng hàng thô → { columns, rows, meta }. Hàng tiêu đề = hàng đầu tiên có ≥ 3 ô nhận ra vai trò (roleOf), không phải hàng
+ * không rỗng đầu tiên: kịch bản dựng hay có vài hàng thông tin chung ở trên (Sản phẩm, Nội dung, Caption…), các hàng đó thành
+ * meta {nhãn: giá trị} (ô đầu có chữ là nhãn, ô kế là giá trị). Không hàng nào đủ 3 vai trò: hàng không rỗng đầu tiên (như cũ).
+ */
+export function sheetRows(raw) {
+  const lines = (raw || []).filter(r => r.some(c => String(c).trim() !== ''));
+  if (!lines.length) throw new Error('bảng tính trống');
+  let h = lines.findIndex(r => r.filter(c => String(c).trim() && roleOf(c)).length >= 3); if (h < 0) h = 0;
+  const meta = {};
+  for (const r of lines.slice(0, h)) { const c = r.map(x => String(x ?? '').trim()), i = c.findIndex(Boolean); if (i >= 0 && c[i + 1]) meta[c[i].slice(0, 60)] = c.slice(i + 1).filter(Boolean).join(' ').slice(0, 2000); }
+  const head = lines[h], body = lines.slice(h + 1), width = Math.max(...lines.slice(h).map(r => r.length));
+  const idx = Array.from({ length: width }, (_, i) => i).filter(i => String(head[i] ?? '').trim() || body.some(r => String(r[i] ?? '').trim())); // bỏ cột trống hẳn (cột A lề)
+  const columns = idx.map(i => String(head[i] ?? '').trim() || `cot_${i + 1}`);
+  const rows = body.map(r => Object.fromEntries(columns.map((c, k) => [c, String(r[idx[k]] ?? '').trim()])));
+  return { columns, rows, meta };
 }
 
 // ---------- chỉ dẫn dựng → ô bảng dựng ----------

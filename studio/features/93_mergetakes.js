@@ -9,6 +9,10 @@
 //   bật / tắt đề xuất cắt, nghe thử từng dòng. "Claude sắp xếp" / "Đọc lại (không AI)" chạy job nền (chép lời nếu thiếu, giờ quay,
 //   kịch bản); "Theo giờ quay" / "Theo tên file" sắp ngay trên máy. Đã dựng rồi mà thêm video: đề xuất chỗ chèn từng video,
 //   "Chèn" không xáo phần đã chỉnh tay (insertClipAt của studio/clips.js, ripple phụ đề / cảnh).
+//   S41 M274 "Theo kịch bản" (khi dự án có kịch bản, lõi 93_scriptcut.core.js, job mode `script`): bảng theo frame kịch bản, mỗi câu
+//   một lần nói (luật / Claude chọn lần nói trọn cuối; đổi lần nói, bật / tắt, nghe thử), dẫn trực tiếp = hình + tiếng của clip,
+//   voice off = lời ở track "Voice off" + hình theo cột SOURCE (tắt tiếng); source không dùng = B-roll trám (chèn ở đầu xem).
+//   "Dựng" thay track chính + track Voice off + phụ đề, một bước hoàn tác.
 (() => {
   const S = window.Studio, { $, esc } = S, C = window.MergeTakesCore;
   if (!C) return;
@@ -29,9 +33,18 @@
 .mt-trim{cursor:pointer}.mt-trim input{margin:0 4px 0 0;vertical-align:-2px}
 .mt-ins{margin-top:var(--space-2);padding:var(--space-2);border:1px dashed var(--color-line-strong);border-radius:var(--radius-control);font-size:var(--text-xs)}
 .mt-ins li{margin:2px 0}.mt-msg{font-size:var(--text-xs);color:var(--color-fg-muted);margin:var(--space-1) 0}.mt-msg.warn{color:var(--color-warning)}
+.mt-fr{border:1px solid var(--color-line-strong);border-radius:var(--radius-control);padding:var(--space-2);background:var(--color-bg);display:flex;flex-direction:column;gap:4px}
+.mt-fr h5{margin:0;font-size:var(--text-sm);display:flex;gap:var(--space-1);align-items:center;flex-wrap:wrap}
+.mt-fr .meta{font-size:var(--text-xs);color:var(--color-fg-muted);overflow-wrap:anywhere}.mt-fr .meta.nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mt-se{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-1) var(--space-2);align-items:center;font-size:var(--text-xs)}
+.mt-se.off{opacity:.55}.mt-se .tx{overflow-wrap:anywhere;min-width:0}.mt-se .tx i{color:var(--color-fg-muted)}
+.mt-se select{grid-column:2;max-width:100%;min-width:0;font-size:var(--text-xs)}.mt-se .miss{grid-column:2;color:var(--color-warning)}
+.mt-k{border:1px solid var(--color-line-strong);border-radius:999px;padding:0 6px;font-size:var(--text-xs);font-weight:400}
+.mt-k.voice{border-color:var(--color-accent);color:var(--color-accent)}
 .mt-pv{width:100%;max-height:200px;background:rgb(var(--color-black));border-radius:var(--radius-control);margin-top:var(--space-1)}`;
   document.head.appendChild(css);
-  const A = { st: null, plan: null, rows: null, by: null, timer: null, open: false, busy: false, pvEnd: null };
+  const A = { st: null, plan: null, rows: null, by: null, timer: null, open: false, busy: false, pvEnd: null, view: 'order', sp: null };
+  const SC = () => window.ScriptCutCore; // nạp sau file này (thứ tự tên file): đọc lúc dùng
   const s1 = v => (+v || 0).toFixed(1).replace('.', ',');
   const hhmm = iso => { const d = iso ? new Date(iso) : null; return d && Number.isFinite(+d) ? `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : ''; };
   const box = () => $('#modalbox');
@@ -60,7 +73,7 @@
   }
   async function refresh() {
     try { const r = await S.api('/api/mergetakes'); if (!r.error) A.st = r; } catch { /* server cũ */ }
-    if (A.st?.plan && (!A.plan || A.plan.at !== A.st.plan.at)) { try { const r = await S.api('/api/mergetakes/plan'); A.plan = r.plan || null; } catch { A.plan = null; } A.rows = null; }
+    if (A.st?.plan && (!A.plan || A.plan.at !== A.st.plan.at)) { try { const r = await S.api('/api/mergetakes/plan'); A.plan = r.plan || null; } catch { A.plan = null; } A.rows = null; A.sp = null; if (A.plan?.mode === 'script') A.view = 'script'; }
     fillCard();
     const j = A.st?.job;
     clearTimeout(A.timer);
@@ -123,10 +136,11 @@
     box().classList.add('mt-wide');
     await refresh(); render();
   }
-  function close() { A.open = false; stopPv(); box().classList.remove('mt-wide'); box().onclick = null; S.closeModal(); }
+  function close() { A.open = false; stopPv(); box().classList.remove('mt-wide'); box().onclick = null; box().onchange = null; S.closeModal(); }
   // ---------- bảng ----------
   function render() {
     if (!A.open) return;
+    if (A.view === 'script') return renderScript();
     const V = videos(); if (!A.rows) { const r = rowsFrom(V); A.rows = r.rows; A.by = r.by; A.groups = r.groups; }
     const j = A.st?.job, run = j && ['queued', 'running'].includes(j.state), pl = A.plan, nw = newOnes(), built = A.st?.built && nw.length;
     const vOf = id => V.find(v => v.id === id) || {}, gOf = id => (A.groups || []).find(g => g.ids.includes(id));
@@ -152,6 +166,7 @@
     box().innerHTML = `<h3><i class="ti ti-stack-2"></i> Ghép cảnh quay</h3>
       <div class="mt-bar"><button data-mt="ai" ${run ? 'disabled' : ''}><i class="ti ti-sparkles"></i> Claude sắp xếp</button>
         <button data-mt="noai" ${run ? 'disabled' : ''} title="Chép lời, đọc giờ quay, gom take bằng luật, không gọi Claude"><i class="ti ti-list-search"></i> Đọc lại (không AI)</button>
+        ${A.st?.script ? `<button data-mt="script" ${run ? 'disabled' : ''} title="Cắt lặng, câu nói hỏng; mỗi câu lấy lần nói trọn cuối; dẫn trực tiếp / voice off theo kịch bản"><i class="ti ti-script"></i> Theo kịch bản</button>` : ''}
         <span class="sp"></span><button data-mt="time"><i class="ti ti-clock"></i> Theo giờ quay</button><button data-mt="name"><i class="ti ti-sort-ascending-letters"></i> Theo tên file</button></div>
       ${msg}<div class="mt-list">${A.rows.map(row).join('')}</div><video class="mt-pv" hidden playsinline></video>${ins}
       <div class="acts"><button class="primary" data-mt="build" ${on ? '' : 'disabled'}><i class="ti ti-layers-subtract"></i> Dựng ${on} video${A.st?.built ? ' (thay track chính)' : ''}</button>
@@ -187,6 +202,7 @@
       if (a === 'addmore') { if (t.tagName !== 'INPUT') b.querySelector('input')?.click(); return; }
       if (a === 'time' || a === 'name') { const p = C.resort({ rows: A.rows }, videos(), a); A.rows = p.rows; A.by = a; return render(); }
       if (a === 'ai' || a === 'noai') return start({ ai: a === 'ai' });
+      if (a === 'script') { A.view = 'script'; if (A.plan?.mode !== 'script') return start({ ai: true, mode: 'script' }); return render(); }
       if (a === 'insai' || a === 'insnoai') return start({ ai: a === 'insai', mode: 'insert' });
       if (a === 'build') return build();
       if (a === 'insert') return insert();
@@ -201,17 +217,21 @@
     });
   }
   // ---------- nghe thử ----------
+  function play(file, a, b) {
+    const el = box().querySelector('.mt-pv'); if (!file || !el) return;
+    el.hidden = false; el.src = S.purl(file); A.pvEnd = b;
+    el.onloadedmetadata = () => { el.currentTime = a; el.play().catch(() => {}); };
+    el.ontimeupdate = () => { if (A.pvEnd != null && el.currentTime >= A.pvEnd) { el.pause(); A.pvEnd = null; } };
+  }
   function stopPv() { const v = box()?.querySelector('.mt-pv'); if (v) { v.pause(); v.hidden = true; } A.pvEnd = null; }
   function preview(i) {
     const r = A.rows[i], v = videos().find(x => x.id === r.id), el = box().querySelector('.mt-pv'); if (!v?.file || !el) return;
-    const a = r.trim && r.trimOn ? r.trim.in : 0, b = r.trim && r.trimOn ? r.trim.out : v.dur;
-    el.hidden = false; el.src = S.purl(v.file); A.pvEnd = b;
-    el.onloadedmetadata = () => { el.currentTime = a; el.play().catch(() => {}); };
-    el.ontimeupdate = () => { if (A.pvEnd != null && el.currentTime >= A.pvEnd) { el.pause(); A.pvEnd = null; } };
+    play(v.file, r.trim && r.trimOn ? r.trim.in : 0, r.trim && r.trimOn ? r.trim.out : v.dur);
   }
   async function start({ ai, mode }) {
     const r = await S.api('/api/mergetakes/run', { ai, ...(mode ? { mode } : {}) });
     if (r.error) return S.toast(r.error);
+    if (mode === 'script') { S.toast(ai ? 'Claude đang chọn lần nói từng câu theo kịch bản (chạy nền)' : 'Đang tìm lần nói từng câu theo kịch bản (chạy nền)'); return refresh(); }
     S.toast(ai ? 'Claude đang nghe từng video (chạy nền: chép lời nếu thiếu, lần sau dùng lại)' : 'Đang đọc lời và giờ quay từng video (chạy nền)');
     refresh();
   }
@@ -222,8 +242,15 @@
     const clips = C.toClips({ rows }, V, baseOf); if (!clips.length) return S.toast('Chưa chọn video nào');
     const TL = S.TL;
     S.pushUndo();
-    const oldSpeech = (TL.scenes || []).filter(s => s.type === 'title_card' && s.t1 >= (TL.duration || 0) - .05).map(s => s.t0)[0] ?? TL.duration;
     const { words, duration } = C.heardOf(clips, V), noWords = clips.filter(c => !(V.find(v => v.file === c._mt)?.words || []).length).length;
+    const nAi = applyTrack(clips, words, duration);
+    close();
+    S.toast(`Đã dựng ${clips.length} video thành track chính${nAi ? ' · graphic cũ giữ giờ cũ, bấm AI dựng lại nếu cần' : ''}${noWords ? ` · ${noWords} video chưa có lời: bấm Đọc lại để có phụ đề` : ''}${TL.caption_style === 'none' ? ' · Tiếp: bước Dựng → Thêm phụ đề lên video' : ''} (⌘Z để hoàn tác)`);
+    S.saveNow?.(true, true); setTimeout(refresh, 800);
+  }
+  // track chính mới (đã pushUndo): thẻ kết / nhạc nền theo độ dài mới, phụ đề từ lời → số graphic cũ giữ giờ cũ
+  function applyTrack(clips, words, duration) {
+    const TL = S.TL, oldSpeech = (TL.scenes || []).filter(s => s.type === 'title_card' && s.t1 >= (TL.duration || 0) - .05).map(s => s.t0)[0] ?? TL.duration;
     TL.clips = clips;
     const d = duration - oldSpeech, oldDur = TL.duration;
     for (const s of TL.scenes || []) if (s.type === 'title_card' && s.t0 >= oldSpeech - .05) { s.t0 = +(s.t0 + d).toFixed(2); s.t1 = +(s.t1 + d).toFixed(2); } // thẻ kết đi theo cuối lời
@@ -232,9 +259,97 @@
     TL.duration = +end.toFixed(2);
     S.CAP = C.capsFrom(words);
     S.build?.(); S.changed(true);
+    return (TL.scenes || []).filter(s => s.type !== 'title_card' && !s._base).length;
+  }
+  // ---------- S41 M274: theo kịch bản ----------
+  const KIND = { direct: 'dẫn trực tiếp', voice: 'voice off', mixed: 'trực tiếp + voice off' };
+  // video của kế hoạch (kèm lời) còn trong dự án
+  function scVideos() { const cur = A.st?.videos || []; return (A.plan?.videos || []).filter(p => cur.some(v => v.file === p.file)); }
+  function renderScript() {
+    const j = A.st?.job, run = j && ['queued', 'running'].includes(j.state), pl = A.plan?.mode === 'script' ? A.plan : null, K = SC();
+    const bar = `<div class="mt-bar"><button data-mt="order"><i class="ti ti-arrow-left"></i> Ghép theo thứ tự</button><span class="sp"></span>
+        <button data-mt="scai" ${run ? 'disabled' : ''}><i class="ti ti-sparkles"></i> Claude chọn lại</button>
+        <button data-mt="scnoai" ${run ? 'disabled' : ''} title="Chỉ dùng luật: lần nói trọn cuối của từng câu"><i class="ti ti-list-search"></i> Đọc lại (không AI)</button></div>`;
+    const msg = run ? `<p class="mt-msg"><i class="ti ti-loader-2 spin"></i> ${esc(j.step || 'Đang chờ')}${j.progress ? ` ${Math.round(j.progress * 100)}%` : ''}</p>`
+      : j?.state === 'error' ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> Lần đọc trước lỗi: ${esc(String(j.error || '').slice(0, 160))}</p>` : '';
+    if (!pl || !K) {
+      box().innerHTML = `<h3><i class="ti ti-script"></i> Dựng theo kịch bản</h3>${bar}${msg || '<p class="mt-msg">Chưa đọc kịch bản với lời từng video. Bấm <b>Claude chọn lại</b> hoặc <b>Đọc lại (không AI)</b>.</p>'}<div class="acts"><button data-mt="close">Đóng</button></div>`;
+      return wireScript();
+    }
+    if (!A.sp) A.sp = JSON.parse(JSON.stringify(pl));
+    const PV = scVideos(), name = id => (PV.find(v => v.id === id) || pl.videos.find(v => v.id === id) || {}).name || id, st = K.stats(A.sp), asm = K.assemble(A.sp, PV);
+    const lost = pl.videos.length - PV.length;
+    const sent = (f, s, i) => {
+      const t = s.takes[s.take], k = `${f.n}:${i}`;
+      const opts = s.takes.map((x, n) => `<option value="${n}" ${n === s.take ? 'selected' : ''}>Lần ${n + 1} · ${x.kind === 'voice' ? 'voice off' : 'trực tiếp'} · ${esc(name(x.vid))} ${s1(x.s)}–${s1(x.e)}s · phủ ${Math.round(x.cov * 100)}%${x.pieces.length > 1 ? ` · ${x.pieces.length} khúc` : ''}</option>`).join('');
+      return `<div class="mt-se${s.on && t ? '' : ' off'}">
+        <input type="checkbox" data-sco="${k}" ${s.on && t ? 'checked' : ''} ${s.takes.length ? '' : 'disabled'} title="Dùng câu này">
+        <span class="tx">${esc(s.text)}${s.weak && s.on ? ' <span class="mt-k" title="Người nói diễn đạt khác chữ kịch bản: nghe lại lần nói này">lời khác kịch bản</span>' : ''}${s.why ? ` <i>(${s.by === 'claude' ? 'Claude: ' : ''}${esc(s.why)})</i>` : ''}</span>
+        <button class="mini" data-scp="${k}" title="Nghe thử lần nói này" ${t ? '' : 'disabled'}><i class="ti ti-player-play"></i></button>
+        ${s.takes.length ? `<select data-sct="${k}">${opts}</select>` : '<span class="miss">Không thấy lần nói nào trong file SOURCE / voice off</span>'}</div>`;
+    };
+    const fr = f => `<div class="mt-fr"><h5>Frame ${f.n}${f.hint ? `<span class="mt-k${f.hint === 'voice' ? ' voice' : ''}">${KIND[f.hint]}</span>` : ''}<span class="meta">SOURCE ${esc(f.src || '—')}${f.refs.length ? ` (${f.refs.map(name).map(esc).join(', ')})` : f.src ? ' · không thấy file' : ''}</span></h5>
+      ${f.note ? `<div class="meta nt" title="${esc(f.note)}"><i class="ti ti-note"></i> ${esc(f.note)}</div>` : ''}${f.screen?.length ? `<div class="meta"><i class="ti ti-typography"></i> ${esc(f.screen.join(' / ').slice(0, 200))}</div>` : ''}
+      ${f.sents.map((s, i) => sent(f, s, i)).join('')}</div>`;
+    const fill = asm.fillers.slice(0, 40).map((x, i) => `<li>${esc(name(x.vid))} ${s1(x.in)}–${s1(x.out)}s <button class="mini" data-scf="${i}" title="Nghe thử"><i class="ti ti-player-play"></i></button> <button class="mini" data-scb="${i}" title="Chèn làm B-roll toàn khung ở đầu xem (sau khi dựng)"><i class="ti ti-photo-plus"></i></button></li>`).join('');
+    const warn = [...(A.sp.warn || []), ...asm.warn];
+    box().innerHTML = `<h3><i class="ti ti-script"></i> Dựng theo kịch bản</h3>${bar}${msg}
+      <p class="mt-msg">${A.sp.by === 'claude' ? `<i class="ti ti-sparkles"></i> Claude chọn lần nói${A.sp.note ? `: ${esc(A.sp.note)}` : ''}` : '<i class="ti ti-list-check"></i> Luật chọn lần nói trọn cuối của từng câu'} · ${st.on}/${st.sents} câu (${st.direct} trực tiếp, ${st.voice} voice off${st.weak ? `, ${st.weak} lời khác kịch bản` : ''}) · ${s1(asm.duration)}s${A.sp.voice ? ` · file voice off: <b>${esc(name(A.sp.voice))}</b>` : ''}</p>
+      ${pl.aiError ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> Claude không trả lời được (${esc(pl.aiError.slice(0, 120))}): đang dùng lựa chọn theo luật.</p>` : ''}
+      ${lost ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> ${lost} video của lần đọc đã không còn trong dự án: bấm Đọc lại.</p>` : ''}
+      ${warn.length ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> ${warn.slice(0, 6).map(esc).join(' · ')}${warn.length > 6 ? ` · và ${warn.length - 6} cảnh báo nữa` : ''}</p>` : ''}
+      <div class="mt-list">${A.sp.frames.map(fr).join('')}
+        ${fill ? `<div class="mt-ins"><b><i class="ti ti-movie"></i> B-roll trám: phần source không dùng (${asm.fillers.length} khúc)</b><ul>${fill}</ul></div>` : ''}</div>
+      <video class="mt-pv" hidden playsinline></video>
+      <div class="acts"><button class="primary" data-mt="scbuild" ${st.on ? '' : 'disabled'}><i class="ti ti-layers-subtract"></i> Dựng ${A.sp.frames.length} frame (thay track chính)</button><button data-mt="close">Đóng</button></div>`;
+    wireScript(asm, PV);
+  }
+  function wireScript(asm, PV) {
+    const b0 = box(), sOf = k => { const [n, i] = String(k).split(':').map(Number); return A.sp?.frames.find(f => f.n === n)?.sents[i]; };
+    b0.onchange = e => {
+      const t = e.target, o = t.closest('[data-sco]'), k = t.closest('[data-sct]');
+      if (o) { const s = sOf(o.dataset.sco); if (s) { s.on = o.checked; s.by = 'tay'; } return render(); }
+      if (k) { const s = sOf(k.dataset.sct); if (s) { s.take = +k.value; s.kind = s.takes[s.take]?.kind || 'miss'; s.on = true; s.by = 'tay'; s.why = ''; } return render(); }
+    };
+    b0.onclick = e => {
+      const t = e.target, p = t.closest('[data-scp]'), f = t.closest('[data-scf]'), bi = t.closest('[data-scb]'), b = t.closest('[data-mt]');
+      const fileOf = id => PV?.find(v => v.id === id)?.file;
+      if (p) { const s = sOf(p.dataset.scp), x = s?.takes[s.take]; if (x) play(fileOf(x.vid), x.s, x.e); return; }
+      if (f) { const x = asm?.fillers[+f.dataset.scf]; if (x) play(fileOf(x.vid), x.in, x.out); return; }
+      if (bi) return insertFiller(asm?.fillers[+bi.dataset.scb], PV);
+      if (!b) return;
+      const a = b.dataset.mt;
+      if (a === 'close') return close();
+      if (a === 'order') { A.view = 'order'; return render(); }
+      if (a === 'scai' || a === 'scnoai') return start({ ai: a === 'scai', mode: 'script' });
+      if (a === 'scbuild') return buildScript();
+    };
+  }
+  // B-roll trám: cảnh photo toàn khung từ chuỗi khung của source, ở đầu xem (như 62_broll.js insertMedia)
+  function insertFiller(x, PV) {
+    const v = x && PV?.find(y => y.id === x.vid); if (!v?.seq) return;
+    const TL = S.TL, t0 = +Math.max(0, Math.min(S.T || 0, (TL.duration || 0) - .5)).toFixed(2), len = Math.min(x.out - x.in, 4, (TL.duration || 0) - t0);
+    if (!(len >= .5)) return S.toast('Đầu xem ở cuối video: kéo đầu xem về chỗ cần chèn');
+    S.pushUndo();
+    (TL.scenes || (TL.scenes = [])).push({ type: 'photo', t0, t1: +(t0 + len).toFixed(2), mode: 'full', media: { ...v.seq, t0: +(t0 - x.in).toFixed(2) } });
+    S.build?.(); S.changed(true); S.toast(`Đã chèn B-roll ${v.name} ${s1(len)}s ở ${s1(t0)}s (⌘Z để hoàn tác)`);
+  }
+  // Dựng theo kịch bản, một bước hoàn tác: track chính (hình + tiếng / hình tắt tiếng), track "Voice off", phụ đề từ lời theo giờ mới
+  function buildScript() {
+    const K = SC(), PV = scVideos(); if (!K || !A.sp) return;
+    const asm = K.assemble(A.sp, PV);
+    const cur = A.st?.videos || [], live = id => { const p = PV.find(v => v.id === id); return p && { ...p, seq: cur.find(v => v.file === p.file)?.seq || p.seq }; };
+    const clips = asm.clips.map(c => { const v = live(c.vid); if (!v) return null; const x = C.clipOf(v, { in: c.in, out: c.out }, baseOf(v)); if (c.mute) x.mute = true; else delete x.mute; return x; }).filter(c => c && c.out - c.in >= .05);
+    if (!clips.length) return S.toast('Chưa có câu nào để dựng');
+    const TL = S.TL;
+    S.pushUndo();
+    const A0 = TL.audio || (TL.audio = {}), tr = (A0.tracks || []).filter(t => t.id !== 'vo');
+    const items = asm.voice.map(x => ({ file: live(x.vid)?.file, t0: x.t0, in: x.in, out: x.out })).filter(x => x.file);
+    if (items.length) tr.unshift({ id: 'vo', name: 'Voice off', gain: 0, items });
+    A0.tracks = tr;
+    const nAi = applyTrack(clips, asm.words, asm.duration);
     close();
-    const nAi = (TL.scenes || []).filter(s => s.type !== 'title_card' && !s._base).length;
-    S.toast(`Đã dựng ${clips.length} video thành track chính${nAi ? ' · graphic cũ giữ giờ cũ, bấm AI dựng lại nếu cần' : ''}${noWords ? ` · ${noWords} video chưa có lời: bấm Đọc lại để có phụ đề` : ''}${TL.caption_style === 'none' ? ' · Tiếp: bước Dựng → Thêm phụ đề lên video' : ''} (⌘Z để hoàn tác)`);
+    S.toast(`Đã dựng theo kịch bản: ${A.sp.frames.length} frame, ${clips.length} khúc hình${items.length ? `, ${items.length} khúc voice off` : ''} · ${s1(asm.duration)}s${nAi ? ' · graphic cũ giữ giờ cũ' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
   function insert() {
