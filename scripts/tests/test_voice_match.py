@@ -69,13 +69,38 @@ class Analysis(unittest.TestCase):
         self.assertIsNone(V.rt60((0.2 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)))
 
     def test_eq_curve_shape_only_and_clamped(self):
-        ref = np.array([0, 0, 0, 0, 0, 0, 0, 0], float)
-        src = np.array([10, 10, 10, 10, 10, 10, 20, -10], float)  # to hơn 10 dB đều + lệch ở dải cao
+        ref = np.zeros(16)
+        src = np.full(16, 10.0)
+        src[12], src[15] = 22, -10  # to hơn 10 dB đều + lệch ở dải cao
         g = V.eq_curve(ref, src)
         self.assertTrue(np.all(np.abs(g) <= V.EQ_MAX + 1e-9))
-        self.assertLess(abs(g[3]), 1.5)  # chênh mức chung bị bỏ (mức lo ở bước LUFS)
-        self.assertLess(g[6], 0)
-        self.assertGreater(g[7], 0)
+        self.assertLess(abs(g[6]), 1.5)  # chênh mức chung bị bỏ (mức lo ở bước LUFS)
+        self.assertLess(g[12], -8.5)  # nới tới ±9 dB
+        self.assertGreater(g[15], 8.5)
+
+    def test_wpe_dereverb(self):
+        rng = np.random.default_rng(4)  # 'lời' kích thích nhiễu (không tuần hoàn như speech(), WPE không đoán trước được lời)
+        tt = np.arange(8 * SR) / SR
+        x = np.convolve(rng.standard_normal(len(tt)), [1, -0.6], "same") * np.sin(2 * np.pi * 4 * tt) ** 2 * ((tt % 1.2) < 0.85)
+        dry = (0.3 * x / np.abs(x).max()).astype(np.float32)
+        wet = room(dry, 0.5)
+        late = V.wpe_late(wet)
+        out = V.late_suppress(wet - late, 0.5)
+        gap, sp = ((tt % 1.2) > 0.95) & ((tt % 1.2) < 1.15), (tt % 1.2) < 0.8
+        e = lambda y, m: 10 * np.log10((y[m].astype(np.float64) ** 2).mean() + 1e-20)
+        self.assertLess(e(out, gap) - e(out, sp), e(wet, gap) - e(wet, sp) - 3)  # đuôi vang trong quãng ngắt hạ ≥ 3 dB so với lời
+        self.assertLess(V.late_ratio(dry, V.wpe_late(dry)), V.late_ratio(wet, late) - 10)  # giọng khô: WPE gần như không bỏ gì
+        hf = V.spectrum(out)[-3:] - V.spectrum(wet)[-3:]
+        self.assertTrue(np.all(hf > -3), hf)  # dải cao (≥ 6 kHz) không mất quá 3 dB
+        self.assertEqual(V.dry_mix({"rt": 0.2, "lrr": -20}, {"rt": 0.25, "lrr": -18}), 0)  # clip khô hơn voice off: không đụng
+        self.assertEqual(V.dry_mix({"rt": 0.4, "lrr": -10}, {"rt": 0.15, "lrr": -20}), 1)
+
+    def test_third_octave_bands(self):
+        self.assertEqual(len(V.BANDS), 16)
+        self.assertEqual(V.THIRD[0], 99)
+        self.assertEqual(V.THIRD[-1], 16000)
+        s = V.spectrum(speech(), None, V.THIRD)
+        self.assertEqual(len(s), len(V.THIRD))
 
     def test_lufs_gating_and_gain(self):
         x = speech(level=0.3)
@@ -161,7 +186,9 @@ class Mix(unittest.TestCase):
         self.assertGreater(max(before) - min(before), 6, before)
         self.assertLessEqual(max(after) - min(after), 1.5, (after, log))
         self.assertIn("match:", log)
-        self.assertIn("vang {'rt'", log)  # clip có vang phòng, voice off khô → thêm vang nhẹ cho voice off
+        self.assertRegex(log, r"khử vang giọng chính .*×(0\.[1-9]|1\.0)")  # clip có vang phòng, voice off khô → khử vang clip
+        with open(os.path.join(self.d, "mix.wav.filter.txt"), encoding="utf-8") as fh:
+            self.assertNotIn("afir", fh.read())  # voice off không bị thêm vang
         self.assertRegex(log, r"chỗ nối fade chéo 40 ms")
         self.assertTrue(any(f.startswith("vmatch_") for f in os.listdir(os.path.join(self.d, ".studio"))))
         _, log2 = self.mix(False)  # tắt: không còn dòng match

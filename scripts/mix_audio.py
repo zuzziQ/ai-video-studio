@@ -8,7 +8,7 @@ timeline.audio = {
   "mix": "work/mix.wav",
   "duck": true | {"on": true, "amount_db": -10, "attack": 60, "release": 400},
   "clean": {"preset": "vua"},                       # voice enhance (scripts/voice_clean.py), cached in .studio/
-  "match": false | {"lufs": -16, "eq": true, "reverb": true, "xfade": 0.04},   # S41 M278 (scripts/voice_match.py), on by default
+  "match": false | {"lufs": -16, "eq": true, "dereverb": true, "xfade": 0.04},   # S41 M278 (scripts/voice_match.py), on by default
   "tracks": [{"id": "t1", "name": "Ambience", "gain": 0, "mute": false, "solo": false, "duck": false,
               "items": [{"file": "media/rain.mp3", "t0": 2, "in": 0, "out": 8, "gain": -12, "fade_in": .5, "fade_out": 1,
                          "eq": {"low": 0, "mid": 0, "high": 0}}]}]

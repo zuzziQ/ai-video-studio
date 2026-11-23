@@ -1670,7 +1670,7 @@ function syncClipAudio(force) {
   let want = null;
   const k = playing && TL.clips?.length ? clipAtT(T) : null;
   const rate = k ? SpeedMap.speedAt(k.c, T - k.t0) : 0; // S29 M207: đứng hình / ngược / nhanh hơn 4× = im lặng (như bản xuất)
-  if (k && k.c.audio && !k.c.mute && !k.c.reverse && rate > 0 && rate <= 4 && T < k.t1 - .02) {
+  if (k && !Studio.audioOverride && k.c.audio && !k.c.mute && !k.c.reverse && rate > 0 && rate <= 4 && T < k.t1 - .02) {
     want = audFor(k.c.audio);
     const st = srcAt(k, T);
     want.playbackRate = clamp(rate, .25, 4); want.volume = clamp((k.c.kf && window.KF?.valueAt(k.c.kf, 'volume', T - k.t0)) ?? k.c.volume ?? 1, 0, 1); // S29 M209: key âm lượng
@@ -1682,7 +1682,7 @@ function syncClipAudio(force) {
 const useClipAudio = () => !!TL.clips?.length;
 function setTime(t) {
   T = clamp(t, 0, TL.duration);
-  if (playing) { if (!useClipAudio() && META.audio) voice.currentTime = T; clock0 = performance.now() / 1000 - T; for (const m of musicEls) m.el.pause(); syncClipAudio(true); }
+  if (playing) { if (!useClipAudio() && META.audio && !Studio.audioOverride) voice.currentTime = T; clock0 = performance.now() / 1000 - T; for (const m of musicEls) m.el.pause(); syncClipAudio(true); }
   $('#time').textContent = fmt(T); placeHead(); draw();
   renderList();
   autoScroll();
@@ -1697,8 +1697,9 @@ function play() {
   if (T >= TL.duration - .05) T = 0;
   playing = true; setPlayIcon(); lastT = T; clock0 = performance.now() / 1000 - T;
   if (useClipAudio()) syncClipAudio(true);
-  else if (META.audio) { voice.currentTime = T; voice.play().catch(() => {}); }
-  musicEls = TRK.audio.hide ? [] : (TL.audio?.music || []).filter(m => !m.hidden).map(m => ({ m, el: Object.assign(new Audio(m.file ? PB() + m.file : `/assets/music/${m.mood}.mp3`), { loop: true, volume: dbVol((m.gain ?? -16) + 4) }) }));
+  else if (META.audio && !Studio.audioOverride) { voice.currentTime = T; voice.play().catch(() => {}); }
+  musicEls = TRK.audio.hide || Studio.audioOverride ? [] // S41 M278: Studio.audioOverride = đang nghe bản trộn (30_audio.js)
+     : (TL.audio?.music || []).filter(m => !m.hidden).map(m => ({ m, el: Object.assign(new Audio(m.file ? PB() + m.file : `/assets/music/${m.mood}.mp3`), { loop: true, volume: dbVol((m.gain ?? -16) + 4) }) }));
   nextFrame(tick);
 }
 function stop() {
@@ -1713,7 +1714,7 @@ function tick() {
   const now = !useClipAudio() && META.audio && !voice.paused ? voice.currentTime : performance.now() / 1000 - clock0;
   T = Math.min(now, TL.duration);
   if (useClipAudio()) syncClipAudio();
-  if (!TRK.audio.hide) for (const x of TL.audio?.sfx || []) if (x.t > lastT && x.t <= T && !x.hidden) { const a = new Audio(sfxUrl(x.name)); a.volume = dbVol(x.gain); a.play().catch(() => {}); }
+  if (!TRK.audio.hide && !Studio.audioOverride) for (const x of TL.audio?.sfx || []) if (x.t > lastT && x.t <= T && !x.hidden) { const a = new Audio(sfxUrl(x.name)); a.volume = dbVol(x.gain); a.play().catch(() => {}); }
   for (const { m, el } of musicEls) {
     const inside = T >= m.t0 && T < m.t1;
     if (inside && el.paused) { el.currentTime = (T - m.t0 + (m.offset || 0)) % (el.duration || 1e9); el.play().catch(() => {}); }
