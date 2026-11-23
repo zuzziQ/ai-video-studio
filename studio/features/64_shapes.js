@@ -95,7 +95,7 @@
   }
   S.addPanel('shapes', 'ti-shape', 'Hình khối', panel, { step: 'build', level: 'basic' });
 
-  const UNIT = { opacity: '%', inner: '%', 'fill.angle': '°', sides: '', points: '' }, SCALE = { opacity: 100, inner: 100 };
+  const UNIT = { opacity: '%', inner: '%', tail_at: '%', 'fill.angle': '°', sides: '', points: '' }, SCALE = { opacity: 100, inner: 100, tail_at: 100 };
   const unit = f => (f in UNIT ? UNIT[f] : 'px');
   const setPath = (o, path, v) => { const a = path.split('.'); let t = o; for (const k of a.slice(0, -1)) { if (!t[k] || typeof t[k] !== 'object') t[k] = {}; t = t[k]; } t[a[a.length - 1]] = v; };
   const rng = (f, v, a, b, st, l) => `<div class="slrow"><span>${l}</span><input type="range" data-shr="${f}" min="${a}" max="${b}" step="${st}" value="${v}"><b data-shv="${f}">${v}${unit(f)}</b></div>`;
@@ -117,7 +117,7 @@
       ${rng('stroke_w', sw, outl ? 1 : 0, 60, 1, 'Độ dày')}${seg('data-shd', [['solid', 'Liền'], ['dash', 'Đứt'], ['dot', 'Chấm']], o.dash || 'solid')}
       ${RADK.has(kind) ? rng('radius', o.radius ?? (kind === 'frame' ? 0 : kind === 'tag' ? 12 : kind === 'bubble' ? 28 : 32), 0, 300, 1, 'Bo góc') : ''}
       ${kind === 'polygon' ? rng('sides', o.sides ?? 6, 3, 12, 1, 'Số cạnh') : ''}${kind === 'star' ? rng('points', o.points ?? 5, 4, 12, 1, 'Số cánh') + rng('inner', Math.round((o.inner ?? .5) * 100), 20, 90, 1, 'Độ lõm') : ''}
-      ${kind === 'bubble' ? `<div class="help">Đuôi</div>${seg('data-sht', [['left', 'Trái'], ['bottom', 'Dưới'], ['right', 'Phải']], o.tail || 'bottom')}` : ''}`, 'ti-border-outer');
+      ${kind === 'bubble' ? `<div class="help">Đuôi</div>${seg('data-sht', [['left', 'Trái'], ['bottom', 'Dưới'], ['right', 'Phải']], o.tail || 'bottom')}${rng('tail_at', Math.round((o.tail_at ?? ((o.tail || 'bottom') === 'bottom' ? .1 : .85)) * 100), 0, 100, 1, 'Vị trí đuôi')}` : ''}`, 'ti-border-outer');
     const shd = o.shadow && typeof o.shadow === 'object' ? o.shadow : null;
     h += sect('Đổ bóng', `<label class="check"><input type="checkbox" data-shshadow ${shd ? 'checked' : ''}> Bật đổ bóng</label>` + (shd
       ? `${rng('shadow.x', shd.x ?? 0, -60, 60, 1, 'Lệch x')}${rng('shadow.y', shd.y ?? 8, -60, 60, 1, 'Lệch y')}${rng('shadow.blur', shd.blur ?? 16, 0, 100, 1, 'Độ mờ')}<div class="row"><input type="color" data-shc="shadow.color" value="${hex(shd.color, DSHADOW)}" title="Màu bóng"></div>` : ''), 'ti-shadow');
