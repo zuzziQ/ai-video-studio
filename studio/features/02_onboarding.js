@@ -733,7 +733,9 @@
     if (a === 'draft') return Studio.scriptDraft?.open(); // S27 M191: hộp nổi trên trang chủ; Dùng cho video mới thì trang tải lại
     if (a === 'bnew') return openWizard(0, { fresh: true });
     if (a === 'bedit') return openWizard(0, { brand: b.dataset.bid });
-    if (a === 'bvid') { hideHome(); return Studio.newProject ? Studio.newProject({ brand: b.dataset.bid }) : document.getElementById('newproj')?.click(); }
+    // S33 M234: Video mới của thẻ thương hiệu đi lần lượt Chuẩn bị (thương hiệu chọn sẵn) → Nguồn (chọn video) → Dựng, người dùng
+    // tự bấm qua từng bước; trước đây mở thẳng hộp tạo dự án trên bước lưu lần trước (thường là Dựng)
+    if (a === 'bvid') { hideHome(); return Studio.workflow?.startNew ? Studio.workflow.startNew(b.dataset.bid) : Studio.newProject ? Studio.newProject({ brand: b.dataset.bid }) : document.getElementById('newproj')?.click(); }
     if (a === 'btpl') return Studio.openTemplates?.({ brand: b.dataset.bid }); // thư viện nổi trên trang chủ; Dùng mẫu thì trang chủ đóng
     if (a === 'bproj') {
       const sel = HOME.querySelector('#onb-kb');

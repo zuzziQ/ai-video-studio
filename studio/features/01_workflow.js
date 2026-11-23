@@ -56,7 +56,14 @@
   // 'queue' (C15): màn hàng đợi Tự lái, như Cài đặt không nằm trên thanh bước; mở bằng nút Tự lái, không mở lại khi vào Studio
   const stepIds = [...STEPS.map(s => s[0]), 'settings', 'queue'];
   if (!stepIds.includes(step) || step === 'queue') step = '';
-  const want = step; // bước lần trước (lưu theo máy), mở lại khi dự án sẵn sàng; trước đó thanh trái đi theo panel mặc định
+  // S33 M234: Video mới vừa tạo xong (trang tải lại) mở bước Nguồn (OPEN_KEY trong sessionStorage, chỉ một lần), không mở lại
+  // bước lưu lần trước (thường là Dựng): người dùng xem video nguồn, lời thoại rồi tự bấm sang Dựng
+  const OPEN_KEY = 'avs-open-step';
+  let opened = ''; try { opened = sessionStorage.getItem(OPEN_KEY) || ''; sessionStorage.removeItem(OPEN_KEY); } catch { /* không có sessionStorage */ }
+  const want = stepIds.includes(opened) && opened !== 'queue' ? opened : step; // bước lần trước (lưu theo máy), mở lại khi dự án sẵn sàng; trước đó thanh trái đi theo panel mặc định
+  // S33 M234: video mới đang làm theo bước (Video mới của thẻ thương hiệu trên trang chủ): { brand, title } tới khi hộp tạo dự án
+  // chạy xong (trang tải lại), người dùng bấm Thôi, hoặc rời Chuẩn bị/Nguồn sang bước khác
+  let NEW = null;
 
   const css = document.createElement('style');
   css.textContent = `
@@ -222,6 +229,7 @@
     if (!step) step = meta(panel).step;
     if (meta(panel).step !== step) step = meta(panel).step; // panel mở từ nơi khác (nút, liên kết): đi theo bước của panel
     store.set('step', step);
+    if (NEW && !['prep', 'source', 'settings'].includes(step)) NEW = null; // sang Dựng/Kiểm tra/Xuất của dự án đang mở: thôi video mới
     const btns = [...rail.querySelectorAll('button[data-p]')];
     const lead = groupLeads(btns);
     const hideLong = srcDur() <= LONG_SRC && panel !== 'longform';
@@ -286,6 +294,20 @@
     if (id) openPanel(id); else renderRail();
   }
   nav.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) goStep(b.dataset.step); });
+  // S33 M234: Video mới theo bước: mở Chuẩn bị với thương hiệu chọn sẵn (51_brands.js vẽ thẻ "Video mới"), không mở hộp tạo dự án.
+  // Nguồn (Video nguồn / Kịch bản) có thẻ Chọn video → hộp tạo dự án của thương hiệu đó; tạo xong mở lại ở Nguồn (OPEN_KEY).
+  function startNew(brand, title) {
+    NEW = { brand: typeof brand === 'string' ? brand : '', title: title || '' };
+    if (!NEW.title && NEW.brand) S.api('/api/brands').then(r => {
+      const b = Array.isArray(r) && r.find(x => x.id === NEW?.brand); if (!b || !NEW) return;
+      NEW.title = b.title || b.name || b.id; if (['brands', 'wf-new', 'wf-script'].includes(panel)) S.renderPanel?.();
+    }).catch(() => {});
+    goStep('prep');
+    const lb = $('#libbody'); if (lb) lb.scrollTop = 0; // thẻ "Video mới" ở đầu panel Thương hiệu, panel có thể còn cuộn từ lần trước
+  }
+  function setNewBrand(brand, title) { if (NEW) { NEW.brand = brand || ''; NEW.title = title || ''; } }
+  function cancelNew() { NEW = null; S.renderPanel?.(); }
+  const pickNew = () => (S.newProject ? S.newProject({ brand: NEW?.brand ?? undefined, openStep: 'source' }) : clickEl('newproj', 'Chưa có nút Video mới')());
 
   // ---------- panel do bước thêm: thẻ giải thích + nút làm việc ----------
   function card(ic, title, desc, label, fn) {
@@ -308,7 +330,24 @@
   const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const mb = b => (b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB');
   const newVideo = clickEl('newproj', 'Chưa có nút Video mới');
+  // S33 M234: thẻ Chọn video của video mới theo bước (thương hiệu đã chọn ở Chuẩn bị); đang mở dự án thì có nút về dự án đó
+  function renderNew() {
+    const who = NEW.brand ? `thương hiệu <b>${esc(NEW.title || NEW.brand)}</b>` : '<b>không thương hiệu</b> (Kho Chung)';
+    $('#libbody').innerHTML = `<div class="wf-card"><h4><i class="ti ti-video-plus"></i>Video mới: chọn video</h4>
+      <p>Video mới của ${who}. Chọn video quay sẵn: Studio tách lời thoại, làm phụ đề nháp rồi mở dự án mới ở bước này. Xem lại xong thì bấm sang Dựng.</p>
+      <div class="wf-acts"><button class="primary" data-wf="nw-pick"><i class="ti ti-video-plus"></i>Chọn video</button>
+        <button data-wf="nw-prep"><i class="ti ti-briefcase"></i>Đổi thương hiệu</button>
+        <button data-wf="nw-cancel"><i class="ti ti-x"></i>${TL ? 'Thôi, về dự án đang mở' : 'Thôi'}</button></div></div>`;
+  }
+  $('#libbody').addEventListener('click', e => {
+    const b = e.target.closest('[data-wf^="nw-"]'); if (!b || !NEW) return;
+    const a = b.dataset.wf;
+    if (a === 'nw-pick') pickNew();
+    if (a === 'nw-prep') goStep('prep');
+    if (a === 'nw-cancel') cancelNew();
+  });
   function renderSource() {
+    if (NEW) return renderNew();
     if (!TL) return card('ti-video-plus', 'Tạo dự án từ video thô',
       'Chọn một video quay sẵn: Studio tách lời thoại, làm phụ đề và mở dự án mới để dựng.', 'Chọn video', newVideo);
     if (srcDir !== META.dir) {
@@ -351,6 +390,7 @@
   }
   // S27 M201: mục Kịch bản (trước là thẻ trong Video nguồn): ô kịch bản của 19_script.js + nút sang bước Dựng (Bạn muốn làm gì?)
   function renderScript() {
+    if (NEW) return renderNew();
     if (!TL) return card('ti-video-plus', 'Thêm video trước', 'Kịch bản gắn với một dự án: chọn video quay sẵn ở mục Video nguồn trước.', 'Chọn video', newVideo);
     $('#libbody').innerHTML = `<p class="wf-hint"><i class="ti ti-info-circle"></i> Không bắt buộc. Dán chữ hoặc mở .txt, .docx, Excel; dấu như [B-ROLL: …] [NHẠC: …] để AI dựng làm theo.</p>
       <div class="wf-card"><h4><i class="ti ti-file-text"></i>Kịch bản</h4><div id="wf-script"></div></div>
@@ -462,7 +502,8 @@
   }
 
   // cho 03_nextstep / 04_cmdk: đổi bước, tra bước/nhóm của panel, mở panel + tô sáng (focus)
-  S.workflow = { STEPS, SETTINGS, PANELS, goStep, focus, meta, groupOf, setLevel, hidden, get step() { return step; }, get level() { return level; }, openMore, closeMore };
+  S.workflow = { STEPS, SETTINGS, PANELS, goStep, focus, meta, groupOf, setLevel, hidden, get step() { return step; }, get level() { return level; }, openMore, closeMore,
+    startNew, setNewBrand, cancelNew, get newFlow() { return NEW; }, OPEN_KEY };
   // C13: chưa từng chọn chế độ → hỏi trạng thái hướng dẫn; người mới (chưa có onboarding.json) vào Cơ bản, còn lại Chuyên nghiệp
   if (L && !L.LEVELS.includes(savedLevel)) S.api('/api/onboarding').then(r => {
     if (!r || r.error || store.get('uiLevel', '')) return; // lỗi đọc: giữ Chuyên nghiệp, hỏi lại lần sau; người dùng đã bấm công tắc trong lúc chờ

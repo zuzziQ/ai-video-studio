@@ -1906,7 +1906,8 @@ async function openNewProject(opt = {}) {
     // S26 M185: chạy nền trong khay việc, không hộp chặn cả trang: trang chủ và Tự lái vẫn dùng được; xong thì chuyển như cũ (X-AVS-Opened)
     newBusy = true; dirty = false; document.body.classList.add('np-busy'); closeModal();
     Studio.jobs.track({ kind: 'new', title: 'Tạo dự án mới', note: khoLabel(kho) || '',
-      onDone: () => { if (useTpl) try { sessionStorage.setItem('avs-apply-tpl', useTpl); } catch { /* không có sessionStorage: bỏ qua mẫu */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
+      // S33 M234: dự án mới mở ở bước Nguồn (01_workflow.js đọc OPEN_KEY một lần), không mở lại bước lưu lần trước (thường là Dựng)
+      onDone: () => { try { if (useTpl) sessionStorage.setItem('avs-apply-tpl', useTpl); sessionStorage.setItem(Studio.workflow?.OPEN_KEY || 'avs-open-step', opt.openStep || 'source'); } catch { /* không có sessionStorage: bỏ qua mẫu */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
       onFail: j => { newBusy = false; document.body.classList.remove('np-busy'); return { text: j.step || 'Chưa tạo được dự án mới', acts: [{ label: 'Tải lại trang', icon: 'ti-refresh', on: () => location.reload() }] }; } });
   };
 }

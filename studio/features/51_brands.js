@@ -79,14 +79,24 @@
     Studio.changed(); updateSwitch(); Studio.toast(msg);
     if (active()) render();
   }
+  // S33 M234: Video mới theo bước (01_workflow.js startNew): thương hiệu chọn sẵn cho video mới thay cho "đang dùng" của dự án mở
+  const nf = () => Studio.workflow?.newFlow || null;
+  function newFlowCard() {
+    const f = nf(); if (!f) return '';
+    const b = LIST?.find(x => x.id === f.brand), t = b ? b.title || b.name || b.id : 'Không thương hiệu (Kho Chung)';
+    return `<div class="wf-card bk-nf"><h4><i class="ti ti-video-plus"></i>Video mới</h4>
+      <p>Thương hiệu cho video mới: <b>${esc(t)}</b>. Muốn dùng thương hiệu khác thì bấm “Chọn cho video mới” ở thẻ đó. Xong bước này thì sang Nguồn để chọn video.</p>
+      <div class="wf-acts"><button class="primary" data-bkn="next"><i class="ti ti-arrow-right"></i>Tiếp: Nguồn</button><button data-bkn="cancel"><i class="ti ti-x"></i>Thôi</button></div></div>`;
+  }
   function card(b) {
     const ini = (b.name || b.title || '?').split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
-    return `<div class="bk-card ${cur() === b.id ? 'cur' : ''}"><div class="bk-top"><div class="bk-logo" data-bkbg="${esc(b.primary || '')}" data-bkfg="${esc(b.light || '')}">${b.logoUrl ? `<img src="${esc(avsUrl(b.logoUrl))}">` : esc(ini)}</div>
-      <div class="bk-nm"><b>${esc(b.title || b.name)}</b><small>${esc([b.name, b.handle, b.phone].filter(Boolean).join(' · ') || 'chưa có thông tin')}</small></div>${cur() === b.id ? '<span class="pill">đang dùng</span>' : ''}</div>
+    const f = nf(), on = f ? f.brand === b.id : cur() === b.id;
+    return `<div class="bk-card ${on ? 'cur' : ''}"><div class="bk-top"><div class="bk-logo" data-bkbg="${esc(b.primary || '')}" data-bkfg="${esc(b.light || '')}">${b.logoUrl ? `<img src="${esc(avsUrl(b.logoUrl))}">` : esc(ini)}</div>
+      <div class="bk-nm"><b>${esc(b.title || b.name)}</b><small>${esc([b.name, b.handle, b.phone].filter(Boolean).join(' · ') || 'chưa có thông tin')}</small></div>${on ? `<span class="pill">${f ? 'cho video mới' : 'đang dùng'}</span>` : ''}</div>
       <div class="bk-sw">${['primary', 'accent', 'dark', 'light'].map(k => `<i title="${k} ${esc(b[k] || DEF[k])}" data-bkc="${esc(b[k] || DEF[k])}"></i>`).join('')}</div>
       ${b.ws ? `<button type="button" class="bk-kho" data-bkk="${esc(b.id)}" title="${esc(b.ws.root)}"><i class="ti ti-folder"></i><span>${esc(b.ws.root)}</span>${b.ws.exists ? '' : '<small>chưa tạo</small>'}</button>` : ''}
       ${styleBlock(b.id)}
-      <div class="bk-act"><button class="primary" data-bka="${esc(b.id)}"><i class="ti ti-check"></i> Áp dụng cho dự án</button><span class="grow"></span>
+      <div class="bk-act">${f ? `<button class="${on ? '' : 'primary'}" data-bkv="${esc(b.id)}" ${on ? 'disabled' : ''}><i class="ti ti-video-plus"></i> ${on ? 'Đã chọn cho video mới' : 'Chọn cho video mới'}</button>` : `<button class="primary" data-bka="${esc(b.id)}"><i class="ti ti-check"></i> Áp dụng cho dự án</button>`}<span class="grow"></span>
         <button class="icon" title="Sửa" data-bke="${esc(b.id)}"><i class="ti ti-pencil"></i></button><button class="icon" title="Nhân bản" data-bkd="${esc(b.id)}"><i class="ti ti-copy"></i></button><button class="icon danger" title="Xoá" data-bkx="${esc(b.id)}"><i class="ti ti-trash"></i></button></div></div>`;
   }
   function form() {
@@ -112,7 +122,7 @@
     $('#bk-new').onclick = () => { EDIT = { ...DEF }; render(); };
     if (!LIST) { $('#libbody').innerHTML = '<div class="help">Đang tải…</div>'; return; }
     $('#libbody').innerHTML = `<div class="help bk-intro">Màu, font, logo, liên hệ dùng lại cho mọi dự án. ${Studio.tip('Lưu nhiều bộ nhận diện, dùng cho mọi dự án và cho Làm hàng loạt. Mỗi thương hiệu có một Phong cách dựng (Tự lái, AI dựng dùng) và Điều đã học từ những lần bạn sửa video. Lưu trên máy ở ~/.ai-video-studio/brands.json.')}</div>
-      ${EDIT ? form() : ''}${migNote()}${chungCard()}
+      ${newFlowCard()}${EDIT ? form() : ''}${migNote()}${chungCard()}
       ${LIST.map(card).join('') || (EDIT ? '' : '<div class="help">Chưa có thương hiệu nào.</div>')}
       <div class="acts"><button id="bk-new2"><i class="ti ti-plus"></i> Thương hiệu mới</button><button id="bk-fromproj" title="Lấy màu, tên, liên hệ đang đặt trong dự án này"><i class="ti ti-download"></i> Lưu từ dự án này</button></div>`;
     bind();
@@ -123,6 +133,8 @@
     $('#bk-new2').onclick = () => { EDIT = { ...DEF }; render(); };
     $('#bk-fromproj').onclick = () => { const t = Studio.TL.brand || {}; EDIT = { ...DEF, ...Object.fromEntries(['primary', 'accent', 'dark', 'light', 'font', 'disp', 'name', 'handle', 'phone', 'website'].filter(k => t[k]).map(k => [k, t[k]])), title: t.name || Studio.META.name, pack: Studio.TL.pack || '' }; render(); };
     B.querySelectorAll('[data-bka]').forEach(b => (b.onclick = () => apply(b.dataset.bka)));
+    B.querySelectorAll('[data-bkv]').forEach(b => (b.onclick = () => { const x = LIST.find(y => y.id === b.dataset.bkv); Studio.workflow?.setNewBrand(b.dataset.bkv, x ? x.title || x.name : ''); render(); }));
+    B.querySelectorAll('[data-bkn]').forEach(b => (b.onclick = () => (b.dataset.bkn === 'next' ? Studio.workflow?.goStep('source') : Studio.workflow?.cancelNew())));
     B.querySelectorAll('[data-bkk]').forEach(b => (b.onclick = () => (Studio.kho ? Studio.kho.open(b.dataset.bkk) : null)));
     B.querySelectorAll('[data-bke]').forEach(b => (b.onclick = () => { EDIT = { ...LIST.find(x => x.id === b.dataset.bke) }; render(); B.scrollTop = 0; }));
     B.querySelectorAll('[data-bkd]').forEach(b => (b.onclick = async () => { const r = await Studio.api('/api/brands/duplicate', { id: b.dataset.bkd }); if (r.error) return Studio.toast(r.error); await load(); Studio.toast('Đã nhân bản'); }));
