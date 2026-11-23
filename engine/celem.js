@@ -1,8 +1,9 @@
 // Element riêng (S27 M199, docs/plans/S27-element-claude.md): cảnh `celem` vẽ từ một spec JSON khai báo, không phải JS tự do.
 // Spec: { v: 1, name, w, h, vars?: {tên: màu | font}, in?, out?, dur?, layers: [lớp…] } — w×h là hộp gốc của spec; lớp đặt theo
 // toạ độ trong hộp đó và giãn theo s.card {x, y, w, h} (px thiết kế, góc trên trái), chữ / bo góc / viền giãn theo chiều cao.
-// Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · hình (S35 M243, SVG từ SHAPE.geomSVG của engine/shape.js): 'ellipse'|'tri'|'poly' (sides 3–12)|'star' (points 4–12, inner 0.2–0.9)|'arrow'|'arrow2'|'bubble' (tail left|right|bottom, tail_at 0–1 = mũi đuôi tính từ trái / trên, r)|'bracket' (4 góc khung)|'marker'|'tag' · x y w h · fill (màu hoặc {from, to, angle}) · stroke · sw · dash · r (round) ·
-//   opacity · rot · shadow {x, y, blur, color} · in / delay / dur (hoạt ảnh vào riêng của lớp) · chữ: text ('{text}' = s.text),
+// Lớp: k 'rect'|'round'|'pill'|'line'|'text'|'image' · hình (S35 M243, SVG từ SHAPE.geomSVG của engine/shape.js): 'ellipse'|'tri'|'poly' (sides 3–12)|'star' (points 4–12, inner 0.2–0.9)|'arrow'|'arrow2'|'bubble' (tail left|right|bottom, tail_at 0–1 = mũi đuôi tính từ trái / trên, r)|'bracket' (4 góc khung)|'marker'|'tag' · 'path' (S39 M259: d = lệnh SVG path whitelist, toạ độ trong hộp lớp) · x y w h · fill (màu hoặc {from, to, via?, angle,
+//   type linear|radial, cx, cy}) · stroke (màu hoặc chuyển màu = viền gradient) · sw · dash · r (round) · S39 M259: blur · backdrop (kính mờ) · blend (mix-blend-mode) ·
+//   opacity · rot · shadow {x, y, blur, color, spread?, inset?} hoặc mảng ≤ 4 · in / delay / dur (hoạt ảnh vào riêng của lớp) · chữ: text ('{text}' = s.text),
 //   font, size, weight, color, align, valign, ls, lh, upper, italic · ảnh: src '@logo' (logo thương hiệu) | '@ph' (ảnh giữ chỗ: ảnh người, QR,
 //   ảnh sản phẩm — người dùng thay bằng ảnh của mình sau khi rã, S37), fit, r (bo góc). Tối đa 20 lớp (S37, trước 12).
 // Màu: #hex, rgb()/hsl(), tên màu, '@primary|@accent|@dark|@light|@muted' (bộ thương hiệu), '$tên' (spec.vars).
@@ -11,7 +12,7 @@
 // Engine gọi lại check lúc vẽ (timeline.json có thể bị sửa tay): spec hỏng thì vẽ khung nét đứt, không chèn gì của spec.
 // Chạy trong trình duyệt (MODULES.celem, window.CELEM) và Node (module.exports) cho scripts/elem_make.mjs và s27_m199.test.mjs.
 (function (root) {
-  const KINDS = ['rect', 'round', 'pill', 'line', 'text', 'image', 'ellipse', 'tri', 'poly', 'star', 'arrow', 'arrow2', 'bubble', 'bracket', 'marker', 'tag'];
+  const KINDS = ['rect', 'round', 'pill', 'line', 'text', 'image', 'ellipse', 'tri', 'poly', 'star', 'arrow', 'arrow2', 'bubble', 'bracket', 'marker', 'tag', 'path'];
   // S35 M243: lớp hình → loại của SHAPE.geomSVG (không chép công thức hình học). Chỉ nét: arrow, arrow2, bracket.
   const GEOM = { ellipse: 'circle', tri: 'triangle', poly: 'polygon', star: 'star', arrow: 'arrow', arrow2: 'arrow2', bubble: 'bubble', bracket: 'corners', marker: 'marker', tag: 'tag' };
   const STROKE_ONLY = new Set(['arrow', 'arrow2', 'bracket']);
@@ -19,6 +20,7 @@
   const OUTS = ['none', 'fade', 'pop', 'slide_l', 'slide_r', 'slide_u', 'slide_d'];
   const BRAND_COLORS = ['primary', 'accent', 'dark', 'light', 'muted'];
   const MAX_LAYERS = 20, MAX_VARS = 8, MAX_TEXT = 200;
+  const BLENDS = ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'plus-lighter'];
   // khoá cho phép theo tầng; [kiểu, min, max] cho số
   // S39 M256: pivot {x, y, w, h} = hộp của khối gốc theo toạ độ spec (rã một lớp ra element riêng 1 lớp): hoạt ảnh vào / ra của khối
   // (dời %, scale quanh tâm, lộ dần) tính theo hộp này thay vì hộp spec, nên từng lớp rã ra chạy đúng như khi còn chung khối.
@@ -26,16 +28,21 @@
   const PIVOT = { x: ['n', -4000, 4000], y: ['n', -4000, 4000], w: ['n', 1, 4000], h: ['n', 1, 4000] };
   const LAYER = {
     k: 'kind', x: ['n', -4000, 4000], y: ['n', -4000, 4000], w: ['n', 0, 4000], h: ['n', 0, 4000],
-    fill: 'paint', stroke: 'color', sw: ['n', 0, 60], dash: 'bool', r: ['n', 0, 2000], opacity: ['n', 0, 1], rot: ['n', -180, 180],
-    shadow: 'shadow', in: 'anim', delay: ['n', 0, 3], dur: ['n', 0.1, 2],
+    fill: 'paint', stroke: 'paint', sw: ['n', 0, 60], dash: 'bool', r: ['n', 0, 2000], opacity: ['n', 0, 1], rot: ['n', -180, 180],
+    shadow: 'shadows', blur: ['n', 0, 100], backdrop: ['n', 0, 60], blend: ['e', ...BLENDS], d: 'pathd', in: 'anim', delay: ['n', 0, 3], dur: ['n', 0.1, 2],
     text: 'text', font: 'font', size: ['n', 6, 600], weight: ['n', 100, 900], color: 'color', align: ['e', 'left', 'center', 'right'],
     valign: ['e', 'top', 'middle', 'bottom'], ls: ['n', -20, 60], lh: ['n', 0.7, 2.5], upper: 'bool', italic: 'bool',
     src: ['e', '@logo', '@ph'], fit: ['e', 'contain', 'cover'],
     sides: ['n', 3, 12], points: ['n', 4, 12], inner: ['n', 0.2, 0.9], tail: ['e', 'left', 'right', 'bottom'], tail_at: ['n', 0, 1],
   };
-  const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'], poly: ['sides'], star: ['points', 'inner'], bubble: ['tail', 'tail_at'] };
-  const SHADOW = { x: ['n', -100, 100], y: ['n', -100, 100], blur: ['n', 0, 120], color: 'color' };
-  const GRAD = { from: 'color', to: 'color', angle: ['n', 0, 360] };
+  const ONLY = { text: ['text', 'font', 'size', 'weight', 'color', 'align', 'valign', 'ls', 'lh', 'upper', 'italic'], image: ['src', 'fit'], poly: ['sides'], star: ['points', 'inner'], bubble: ['tail', 'tail_at'], path: ['d'] };
+  // S39 M259: spread / inset chỉ có nghĩa với lớp hộp (rect / round / pill, box-shadow); chữ và hình bỏ qua
+  const SHADOW = { x: ['n', -100, 100], y: ['n', -100, 100], blur: ['n', 0, 120], color: 'color', spread: ['n', -60, 60], inset: 'bool' };
+  const MAX_SHADOWS = 4;
+  // S39 M259: type radial (elip chạm 4 cạnh hộp, tâm cx / cy 0–1), via = màu giữa
+  const GRAD = { from: 'color', to: 'color', via: 'color', angle: ['n', 0, 360], type: ['e', 'linear', 'radial'], cx: ['n', 0, 1], cy: ['n', 0, 1] };
+  // lớp path: chỉ lệnh và số của SVG path (không chữ cái nào khác, nên không chèn được mã); toạ độ trong hộp lớp w×h
+  const PATHD = /^[MLHVCSQTAZmlhvcsqtaz][MLHVCSQTAZmlhvcsqtaz0-9 .,eE+-]{0,1999}$/;
   // Chuỗi nào cũng không được mang mã: ngoặc kép (đóng style="…" của engine, dev-memory ai-video-studio-053), thẻ, url ngoài, JS.
   const BAD = /["<>\\]|url\s*\(|javascript:|expression\s*\(|@import|data:|https?:/i;
   const BAD_TEXT = /[<>]|javascript:|url\s*\(|expression\s*\(/i; // chữ hiển thị được có ngoặc kép (thoát &quot;) nhưng không thẻ
@@ -71,7 +78,13 @@
       case 'font': if (!fontOk(v)) { errs.push(`${at}: font không hợp lệ`); return undefined; } return v.trim();
       case 'text': if (typeof v !== 'string' || BAD_TEXT.test(v)) { errs.push(`${at}: chữ có thẻ / mã`); return undefined; } return v.slice(0, MAX_TEXT);
       case 'paint': if (isObj(v)) return obj(GRAD, v, at, errs, ['from', 'to']); return val('color', v, at, errs);
-      case 'shadow': if (!isObj(v)) { errs.push(`${at}: bóng phải là object`); return undefined; } return obj(SHADOW, v, at, errs, ['color']);
+      case 'shadows': // một bóng (object) hoặc mảng ≤ 4 bóng chồng nhau (neon, sticker viền trắng)
+        if (Array.isArray(v)) {
+          if (!v.length || v.length > MAX_SHADOWS) { errs.push(`${at}: 1–${MAX_SHADOWS} bóng`); return undefined; }
+          return v.map((x, i) => (isObj(x) ? obj(SHADOW, x, `${at}[${i}]`, errs, ['color']) : (errs.push(`${at}[${i}]: bóng phải là object`), {})));
+        }
+        if (!isObj(v)) { errs.push(`${at}: bóng phải là object hoặc mảng`); return undefined; } return obj(SHADOW, v, at, errs, ['color']);
+      case 'pathd': if (typeof v !== 'string' || !PATHD.test(v.trim())) { errs.push(`${at}: d chỉ gồm lệnh M L H V C S Q T A Z và số`); return undefined; } return v.trim().replace(/\s+/g, ' ');
       case 'pivot': if (!isObj(v)) { errs.push(`${at}: phải là object`); return undefined; } return obj(PIVOT, v, at, errs, ['x', 'y', 'w', 'h']);
     }
     errs.push(`${at}: kiểu lạ`); return undefined;
@@ -116,6 +129,7 @@
           for (const [kind, ks] of Object.entries(ONLY)) if (o.k !== kind) for (const f of ks) if (f in o) errors.push(`layers[${i}].${f}: chỉ dùng cho lớp ${kind}`);
           if (o.k === 'text' && !o.text) errors.push(`layers[${i}].text: lớp chữ cần chữ`);
           if (o.k === 'image' && !o.src) errors.push(`layers[${i}].src: lớp ảnh chỉ nhận '@logo'`);
+          if (o.k === 'path' && !o.d) errors.push(`layers[${i}].d: lớp path cần d`);
           return o;
         }).filter(Boolean);
         continue;
@@ -133,9 +147,11 @@
       else if (kind === 'color' ? !colorOk(x) || /^@(font|disp)$/.test(x) : !fontOk(x) || COLOR.test(x) && !FAMILY.test(x)) errors.push(`${at}: biến ${v} sai loại`);
     };
     (spec.layers || []).forEach((L, i) => {
-      for (const f of ['stroke', 'color']) use(L[f], 'color', `layers[${i}].${f}`);
-      if (isObj(L.fill)) { use(L.fill.from, 'color', `layers[${i}].fill.from`); use(L.fill.to, 'color', `layers[${i}].fill.to`); } else use(L.fill, 'color', `layers[${i}].fill`);
-      if (L.shadow) use(L.shadow.color, 'color', `layers[${i}].shadow.color`);
+      use(L.color, 'color', `layers[${i}].color`);
+      for (const f of ['fill', 'stroke']) {
+        if (isObj(L[f])) for (const c of ['from', 'via', 'to']) use(L[f][c], 'color', `layers[${i}].${f}.${c}`); else use(L[f], 'color', `layers[${i}].${f}`);
+      }
+      shadowsOf(L).forEach((x, j) => use(x.color, 'color', `layers[${i}].shadow[${j}].color`));
       use(L.font, 'font', `layers[${i}].font`);
     });
     if (!spec.v) spec.v = 1;
@@ -143,6 +159,7 @@
   }
   // spec có lớp chữ gắn '{text}' (chữ sửa được ở Thuộc tính, mặc định lấy từ s.text)
   // thời gian tới lúc mọi lớp đã vào xong (giây): ảnh xem trước chụp sau mốc này, cảnh chèn mới dài hơn mốc này
+  const shadowsOf = L => (Array.isArray(L.shadow) ? L.shadow : L.shadow ? [L.shadow] : []);
   const settle = spec => Math.max(spec?.dur || 0.4, ...(spec?.layers || []).map(L => (L.in && L.in !== 'none' ? (L.delay || 0) + (L.dur || 0.4) : 0)));
   const hasText = spec => !!spec?.layers?.some(L => L.k === 'text' && L.text.includes('{text}'));
 
@@ -167,7 +184,13 @@
     if (v === '@disp') return B.disp;
     return FAMILY.test(v) ? `'${v}',sans-serif` : B.font;
   }
-  const paintOf = (v, spec, B) => (isObj(v) ? `linear-gradient(${f1(v.angle ?? 90)}deg,${colorOf(v.from, spec, B)},${colorOf(v.to, spec, B)})` : colorOf(v, spec, B));
+  const stopsOf = (v, spec, B) => [v.from, ...(v.via ? [v.via] : []), v.to].map(c => colorOf(c, spec, B)).join(',');
+  const paintOf = (v, spec, B) => (!isObj(v) ? colorOf(v, spec, B) : v.type === 'radial'
+    ? `radial-gradient(50% 50% at ${f1((v.cx ?? .5) * 100)}% ${f1((v.cy ?? .5) * 100)}%,${stopsOf(v, spec, B)})`
+    : `linear-gradient(${f1(v.angle ?? 90)}deg,${stopsOf(v, spec, B)})`);
+  // chuyển màu cho SVG (SHAPE.gradDef): màu đã chuẩn hoá
+  const gradOf = (v, spec, B) => (isObj(v) ? { from: colorOf(v.from, spec, B), to: colorOf(v.to, spec, B), ...(v.via ? { via: colorOf(v.via, spec, B) } : {}),
+    angle: v.angle ?? 90, type: v.type || 'linear', cx: v.cx, cy: v.cy } : null);
 
   const backOut = k => 1 + 2.70158 * Math.pow(k - 1, 3) + 1.70158 * Math.pow(k - 1, 2);
   // trạng thái hoạt ảnh ở tiến độ k (0 = chưa vào, 1 = đã vào): độ mờ, dời (% hộp), scale, scaleX, phần lộ (wipe)
@@ -215,40 +238,58 @@
     const rot = L.rot ? `rotate(${f1(L.rot)}deg)` : '';
     let anim = animCss(a); if (rot) anim = anim.includes('transform:') ? anim.replace('transform:', `transform:${rot} `) : `transform:${rot};` + anim;
     st += anim + (a.o < 1 ? `opacity:${((L.opacity ?? 1) * a.o).toFixed(3)};` : '');
-    const sh = L.shadow ? `${f1((L.shadow.x || 0) * sm)}px ${f1((L.shadow.y || 0) * sm)}px ${f1((L.shadow.blur || 0) * sm)}px ${colorOf(L.shadow.color, spec, B, 'rgba(0,0,0,.4)')}` : '';
+    // S39 M259: nhiều bóng; chữ → text-shadow, hộp → box-shadow (spread, inset), hình / path / đường → chuỗi drop-shadow
+    const SH = shadowsOf(L), shOne = (x, box) => `${box && x.inset ? 'inset ' : ''}${f1((x.x || 0) * sm)}px ${f1((x.y || 0) * sm)}px ${f1((x.blur || 0) * sm)}px ${box && x.spread ? `${f1(x.spread * sm)}px ` : ''}${colorOf(x.color, spec, B, 'rgba(0,0,0,.4)')}`;
+    const sh = SH.map(x => shOne(x, false)).join(','), shBox = SH.map(x => shOne(x, true)).join(',');
+    const blur = L.blur ? `blur(${f1(L.blur * sm)}px)` : '', drops = SH.filter(x => !x.inset).map(x => `drop-shadow(${shOne(x, false)})`).join(' ');
+    const filt = (...a) => { const f = a.filter(Boolean).join(' '); return f ? `filter:${f};` : ''; };
+    if (L.blend && L.blend !== 'normal') st += `mix-blend-mode:${L.blend};`;
+    if (L.backdrop) st += `backdrop-filter:blur(${f1(L.backdrop * sm)}px);-webkit-backdrop-filter:blur(${f1(L.backdrop * sm)}px);`;
     if (L.k === 'text') {
       const al = L.align || 'center', va = { top: 'flex-start', middle: 'center', bottom: 'flex-end' }[L.valign || 'middle'];
       const body = esc(L.text).replace(/\{text\}/g, () => esc(text)); // hàm thay: '$&' trong chữ giá giữ nguyên
       st += `display:flex;align-items:${va};justify-content:${al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center'};text-align:${al};` +
         `font-family:${fontOf(L.font, spec, B)};font-size:${f1((L.size || 40) * sm)}px;font-weight:${L.weight || 800};color:${colorOf(L.color, spec, B, '#FFFFFF')};` +
         `line-height:${L.lh || 1.15};white-space:pre-wrap;overflow-wrap:anywhere;` + (L.ls ? `letter-spacing:${f1(L.ls * sm)}px;` : '') +
-        (L.upper ? 'text-transform:uppercase;' : '') + (L.italic ? 'font-style:italic;' : '') + (sh ? `text-shadow:${sh};` : '');
+        (L.upper ? 'text-transform:uppercase;' : '') + (L.italic ? 'font-style:italic;' : '') + (sh ? `text-shadow:${sh};` : '') + filt(blur);
       return `<div style="${st}"><span>${body}</span></div>`;
     }
     if (L.k === 'image') {
-      const rr = L.r ? `border-radius:${f1(L.r * sm)}px;overflow:hidden;` : '';
+      const rr = (L.r ? `border-radius:${f1(L.r * sm)}px;overflow:hidden;` : '') + filt(blur);
       // S37: ảnh giữ chỗ — khung xám có biểu tượng ảnh (như cảnh photo chưa có ảnh), rã ra thành element photo để thay ảnh
       if (L.src === '@ph') return `<div style="${st}${rr}background:linear-gradient(135deg,#2b2f3a,#555b6e);display:flex;align-items:center;justify-content:center;font-size:${f1(Math.min(w, h) * 0.4)}px">🖼️</div>`;
       if (!B.logo || /^(javascript|vbscript):/i.test(B.logo)) return '';
       return `<div style="${st}${rr}"><img src="${esc(B.logo)}" style="width:100%;height:100%;object-fit:${L.fit || 'contain'};display:block" alt=""></div>`;
     }
     if (L.k === 'line') {
-      const t = f1(Math.max(1, (L.sw || 4) * sm)), c = colorOf(L.stroke || (typeof L.fill === 'string' ? L.fill : ''), spec, B, '#FFFFFF');
-      return `<div style="${st}"><div style="position:absolute;left:0;right:0;top:50%;height:${t}px;margin-top:-${f1(t / 2)}px;${L.dash ? `border-top:${t}px dashed ${c}` : `background:${c}`};border-radius:${t}px"></div></div>`;
+      const t = f1(Math.max(1, (L.sw || 4) * sm)), gs = isObj(L.stroke), c = gs ? paintOf(L.stroke, spec, B) : colorOf(L.stroke || (typeof L.fill === 'string' ? L.fill : ''), spec, B, '#FFFFFF');
+      return `<div style="${st}${filt(blur, drops)}"><div style="position:absolute;left:0;right:0;top:50%;height:${t}px;margin-top:-${f1(t / 2)}px;${L.dash && !gs ? `border-top:${t}px dashed ${c}` : `background:${c}`};border-radius:${t}px"></div></div>`;
+    }
+    if (L.k === 'path') { // S39 M259: path SVG trong hộp lớp (viewBox = w×h của lớp theo toạ độ spec, giãn không giữ tỉ lệ), nét không giãn theo
+      if (!SHP) return '';
+      const lw = L.w ?? spec.w, lh = L.h ?? spec.h, id = `cel${++GC}`, gf = gradOf(L.fill, spec, B), gs = gradOf(L.stroke, spec, B);
+      const fill = gf ? `url(#${id})` : L.fill != null ? colorOf(L.fill, spec, B) : 'none';
+      const sw = L.sw != null ? L.sw : L.fill == null ? 4 : 0, stroke = gs ? `url(#${id}s)` : colorOf(L.stroke, spec, B, '#FFFFFF');
+      const defs = gf || gs ? `<defs>${gf ? SHP.gradDef(id, gf) : ''}${gs ? SHP.gradDef(`${id}s`, gs) : ''}</defs>` : '';
+      const stw = sw > 0 ? ` stroke="${stroke}" stroke-width="${f1(sw * sm)}" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"${L.dash ? ` stroke-dasharray="${f1(sw * sm * 2)} ${f1(sw * sm * 2.2)}"` : ''}` : '';
+      return `<div style="${st}${filt(blur, drops)}"><svg width="${w}" height="${h}" viewBox="0 0 ${f1(lw)} ${f1(lh)}" preserveAspectRatio="none" style="display:block;overflow:visible">${defs}<path d="${L.d}" fill="${fill}"${stw}/></svg></div>`;
     }
     if (GEOM[L.k]) { // S35 M243: lớp hình — SVG từ SHAPE.geomSVG, bóng bằng drop-shadow (không box-shadow vì hình không phải hộp)
       if (!SHP) return '';
-      const so = STROKE_ONLY.has(L.k), sw = L.sw != null ? L.sw : so ? 6 : 0, grad = isObj(L.fill) ? { from: colorOf(L.fill.from, spec, B), to: colorOf(L.fill.to, spec, B), angle: L.fill.angle ?? 90 } : null;
+      const so = STROKE_ONLY.has(L.k), sw = L.sw != null ? L.sw : so ? 6 : 0, grad = gradOf(L.fill, spec, B), sgrad = gradOf(L.stroke, spec, B);
       const fill = so ? 'none' : grad ? grad.from : L.fill != null ? colorOf(L.fill, spec, B) : L.k === 'marker' ? B.accent : 'transparent';
-      const stroke = colorOf(L.stroke || (so && typeof L.fill === 'string' ? L.fill : ''), spec, B, so ? B.accent : '#FFFFFF');
-      const g = { fill, stroke, sw: sw * sm, dash: L.dash ? 'dash' : 'solid', radius: (L.r ?? (L.k === 'tag' ? 12 : 28)) * sm, sides: L.sides, points: L.points, inner: L.inner, tail: L.tail, tail_at: L.tail_at, grad: !so && grad ? grad : null, gid: `cel${++GC}` };
-      return `<div style="${st}${sh ? `filter:drop-shadow(${sh});` : ''}">${SHP.geomSVG(GEOM[L.k], w, h, g)}</div>`;
+      const stroke = sgrad ? sgrad.from : colorOf(L.stroke || (so && typeof L.fill === 'string' ? L.fill : ''), spec, B, so ? B.accent : '#FFFFFF');
+      const g = { fill, stroke, sw: sw * sm, dash: L.dash ? 'dash' : 'solid', radius: (L.r ?? (L.k === 'tag' ? 12 : 28)) * sm, sides: L.sides, points: L.points, inner: L.inner, tail: L.tail, tail_at: L.tail_at, grad: !so && grad ? grad : null, sgrad, gid: `cel${++GC}` };
+      return `<div style="${st}${filt(blur, drops)}">${SHP.geomSVG(GEOM[L.k], w, h, g)}</div>`;
     }
     const rad = L.k === 'pill' ? '9999px' : L.k === 'round' ? `${f1((L.r ?? 24) * sm)}px` : '0';
     st += `background:${L.fill != null ? paintOf(L.fill, spec, B) : 'transparent'};border-radius:${rad};`;
-    if (L.sw) st += `border:${f1(L.sw * sm)}px ${L.dash ? 'dashed' : 'solid'} ${colorOf(L.stroke, spec, B, '#FFFFFF')};`;
-    if (sh) st += `box-shadow:${sh};`;
-    return `<div style="${st}"></div>`;
+    // S39 M259: viền chuyển màu = lớp con đệm sw, nền chuyển màu, mask khoét phần nội dung (giữ bo góc của hộp)
+    const gb = L.sw && isObj(L.stroke) ? `<div style="position:absolute;inset:0;border-radius:inherit;padding:${f1(L.sw * sm)}px;background:${paintOf(L.stroke, spec, B)};` +
+      '-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none"></div>' : '';
+    if (L.sw && !gb) st += `border:${f1(L.sw * sm)}px ${L.dash ? 'dashed' : 'solid'} ${colorOf(L.stroke, spec, B, '#FFFFFF')};`;
+    if (shBox) st += `box-shadow:${shBox};`;
+    return `<div style="${st}${filt(blur)}">${gb}</div>`;
   }
 
   // Hộp mặc định khi cảnh chưa có card: giữa khung, theo tỉ lệ spec (tối đa 70% bề ngang)
@@ -284,7 +325,7 @@
   // S31 M217: s.anim_delay (giây, FX.delayOf) dời cả element: ẩn tới t0 + trễ, rồi spec.in / s.anim chạy như cảnh bắt đầu lúc đó
   const celem = (s, t, lt) => { const dl = FXR ? FXR.delayOf(s) : 0; return lt < dl ? { front: '' } : render(s, t, lt - dl); };
 
-  const api = { KINDS, ANIMS, OUTS, MAX_LAYERS, MAX_VARS, check, hasText, settle, render, boxOf, animAt, colorOk, fontOk };
+  const api = { KINDS, ANIMS, OUTS, BLENDS, MAX_LAYERS, MAX_VARS, MAX_SHADOWS, check, hasText, settle, render, boxOf, animAt, colorOk, fontOk };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof MODULES !== 'undefined') MODULES.celem = celem;
   if (root) root.CELEM = api;

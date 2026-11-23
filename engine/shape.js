@@ -77,9 +77,18 @@
     return [['M', r, 0], ['L', bw - r, 0], ['Q', bw, 0, bw, r], ['L', bw, bh - r], ['Q', bw, bh, bw - r, bh], ['L', xl + tb, bh], ['L', xl, bh + th], ['L', xl, bh],
       ['L', r, bh], ['Q', 0, bh, 0, bh - r], ['L', 0, r], ['Q', 0, 0, r, 0], ['Z']];
   }
+  // Chuyển màu SVG theo hộp (objectBoundingBox). linear: góc kiểu CSS (0 = lên, 90 = sang phải). S39 M259: type 'radial' (elip chạm
+  // 4 cạnh như CSS radial-gradient(50% 50% at cx cy)), tâm cx / cy 0–1, via = màu giữa (điểm dừng 0 / .5 / 1). Màu do bên gọi chuẩn hoá.
+  function gradDef(id, g) {
+    const st = [g.from, ...(g.via ? [g.via] : []), g.to].map((c, i, a) => `<stop offset="${f1(i / (a.length - 1))}" stop-color="${c}"/>`).join('');
+    if (g.type === 'radial') return `<radialGradient id="${id}" cx="${f1(num(g.cx, .5))}" cy="${f1(num(g.cy, .5))}" r="0.5">${st}</radialGradient>`;
+    const r = (num(g.angle, 90) * Math.PI) / 180, dx = Math.sin(r) / 2, dy = -Math.cos(r) / 2;
+    return `<linearGradient id="${id}" x1="${f1(.5 - dx)}" y1="${f1(.5 - dy)}" x2="${f1(.5 + dx)}" y2="${f1(.5 + dy)}">${st}</linearGradient>`;
+  }
   function geomSVG(kind, w, h, o = {}) {
     w = Math.max(1, num(w, 1)); h = Math.max(1, num(h, 1));
-    const sw = Math.max(0, num(o.sw, 0)), hs = sw / 2, stroke = o.stroke || '#FFFFFF', fillc = o.fill || 'none';
+    const sgid = o.sgrad ? `${o.gid || 'shg0'}s` : ''; // S39 M259: nét chuyển màu (lớp celem có stroke {from, to})
+    const sw = Math.max(0, num(o.sw, 0)), hs = sw / 2, stroke = sgid ? `url(#${sgid})` : o.stroke || '#FFFFFF', fillc = o.fill || 'none';
     const iw = Math.max(0, w - sw), ih = Math.max(0, h - sw), ix = hs, iy = hs, cx = w / 2, cy = h / 2, mn = Math.min(iw, ih);
     const gid = o.grad ? (o.gid || 'shg0') : '', fill = o.grad ? `url(#${gid})` : fillc;
     const dot = o.dash === 'dot', da = sw > 0 ? dashOf(o.dash, sw) : '', cap = dot ? ' stroke-linecap="round"' : '';
@@ -87,11 +96,7 @@
     const stj = sw > 0 ? ` stroke="${stroke}" stroke-width="${f1(sw)}" stroke-linejoin="round"${da}${cap}` : '';
     const lw = Math.max(1, sw), dl = dashOf(o.dash, lw); // nét cho loại đường (độ dày tối thiểu 1)
     const pts = a => a.map(q => `${f1(q[0])},${f1(q[1])}`).join(' ');
-    let defs = '';
-    if (o.grad) { // góc kiểu CSS: 0 = lên, 90 = sang phải; toạ độ theo hộp (objectBoundingBox)
-      const r = (num(o.grad.angle, 90) * Math.PI) / 180, dx = Math.sin(r) / 2, dy = -Math.cos(r) / 2;
-      defs = `<defs><linearGradient id="${gid}" x1="${f1(.5 - dx)}" y1="${f1(.5 - dy)}" x2="${f1(.5 + dx)}" y2="${f1(.5 + dy)}"><stop offset="0" stop-color="${o.grad.from}"/><stop offset="1" stop-color="${o.grad.to}"/></linearGradient></defs>`;
-    }
+    const defs = o.grad || sgid ? `<defs>${o.grad ? gradDef(gid, o.grad) : ''}${sgid ? gradDef(sgid, o.sgrad) : ''}</defs>` : '';
     const rr = (rx, fl) => `<rect x="${f1(ix)}" y="${f1(iy)}" width="${f1(iw)}" height="${f1(ih)}"${rx ? ` rx="${f1(Math.max(0, rx - hs))}"` : ''} fill="${fl}"${st}/>`;
     let body;
     if (kind === 'circle') body = `<ellipse cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(Math.max(0, w / 2 - hs))}" ry="${f1(Math.max(0, h / 2 - hs))}" fill="${fill}"${st}/>`;
@@ -180,7 +185,7 @@
     const fls = [sh, r?.fl].filter(Boolean).join(' '), fl = fls ? `filter:${fls};` : '';
     return { front: `<div class="abs"${cid} style="left:${f1(b.x)}px;top:${f1(b.y)}px;width:${f1(b.w)}px;height:${f1(b.h)}px;opacity:${(p.opacity * a.o * (r ? r.o : 1)).toFixed(3)};${tr}${fl}${clip}">${shapeSVG(p, b.w, b.h, p.grad ? gradId(s, p) : '')}</div>` };
   }
-  const api = { KINDS, LINEY, OUTLINE, DEF, shapeBox, shapeProps, shapeSVG, geomSVG, gradId, shapeAnim, shape };
+  const api = { KINDS, LINEY, OUTLINE, DEF, shapeBox, shapeProps, shapeSVG, geomSVG, gradDef, gradId, shapeAnim, shape };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof MODULES !== 'undefined') MODULES.shape = shape;
   if (root) root.SHAPE = api;
