@@ -12,6 +12,8 @@
 //   S41 M274 "Theo kịch bản" (khi dự án có kịch bản, lõi 93_scriptcut.core.js, job mode `script`): bảng theo frame kịch bản, mỗi câu
 //   một lần nói (luật / Claude chọn lần nói trọn cuối; đổi lần nói, bật / tắt, nghe thử), dẫn trực tiếp = hình + tiếng của clip,
 //   voice off = lời ở track "Voice off" + hình theo cột SOURCE (tắt tiếng); source không dùng = B-roll trám (chèn ở đầu xem).
+//   S41 M275: Dựng lưu B-roll trám vào .studio/merge/broll.json; Media › Dự án này hiện nhóm "B-roll trám" (Studio.mergeTakes.broll(),
+//   .insertBroll(i)) để chèn làm lớp phủ toàn khung ở đầu xem.
 //   "Dựng" thay track chính + track Voice off + phụ đề, một bước hoàn tác.
 (() => {
   const S = window.Studio, { $, esc } = S, C = window.MergeTakesCore;
@@ -316,7 +318,7 @@
       const fileOf = id => PV?.find(v => v.id === id)?.file;
       if (p) { const s = sOf(p.dataset.scp), x = s?.takes[s.take]; if (x) play(fileOf(x.vid), x.s, x.e); return; }
       if (f) { const x = asm?.fillers[+f.dataset.scf]; if (x) play(fileOf(x.vid), x.in, x.out); return; }
-      if (bi) return insertFiller(asm?.fillers[+bi.dataset.scb], PV);
+      if (bi) { const x = asm?.fillers[+bi.dataset.scb], v = x && PV?.find(y => y.id === x.vid); return v && insertFiller({ ...x, name: v.name, seq: v.seq }); }
       if (!b) return;
       const a = b.dataset.mt;
       if (a === 'close') return close();
@@ -326,9 +328,9 @@
     };
   }
   // B-roll trám: cảnh photo toàn khung từ chuỗi khung của source, ở đầu xem (như 62_broll.js insertMedia)
-  function insertFiller(x, PV) {
-    const v = x && PV?.find(y => y.id === x.vid); if (!v?.seq) return;
-    const TL = S.TL, t0 = +Math.max(0, Math.min(S.T || 0, (TL.duration || 0) - .5)).toFixed(2), len = Math.min(x.out - x.in, 4, (TL.duration || 0) - t0);
+  function insertFiller(v) { // v: { name, seq, in, out }
+    if (!v?.seq) return;
+    const x = v, TL = S.TL, t0 = +Math.max(0, Math.min(S.T || 0, (TL.duration || 0) - .5)).toFixed(2), len = Math.min(x.out - x.in, 4, (TL.duration || 0) - t0);
     if (!(len >= .5)) return S.toast('Đầu xem ở cuối video: kéo đầu xem về chỗ cần chèn');
     S.pushUndo();
     (TL.scenes || (TL.scenes = [])).push({ type: 'photo', t0, t1: +(t0 + len).toFixed(2), mode: 'full', media: { ...v.seq, t0: +(t0 - x.in).toFixed(2) } });
@@ -348,10 +350,18 @@
     if (items.length) tr.unshift({ id: 'vo', name: 'Voice off', gain: 0, items });
     A0.tracks = tr;
     const nAi = applyTrack(clips, asm.words, asm.duration);
+    saveBroll(asm.fillers.map(x => ({ file: live(x.vid)?.file, in: x.in, out: x.out })).filter(x => x.file));
     close();
     S.toast(`Đã dựng theo kịch bản: ${A.sp.frames.length} frame, ${clips.length} khúc hình${items.length ? `, ${items.length} khúc voice off` : ''} · ${s1(asm.duration)}s${nAi ? ' · graphic cũ giữ giờ cũ' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
+  // S41 M275: phần source không dùng → nhóm "B-roll trám" ở Media › Dự án này (server lưu, đọc lại khi mở dự án)
+  async function saveBroll(items) {
+    try { const r = await S.api('/api/mergetakes/broll', { items }); if (r?.broll && A.st) A.st.broll = r.broll; } catch { /* server cũ: chỉ còn ở bảng */ }
+    S.renderPanel?.();
+  }
+  const broll = () => A.st?.broll || []; // Media gọi refresh() khi nạp media (library.js MEDIA_LOAD)
+  function insertBroll(i) { const x = (A.st?.broll || [])[i]; if (x) insertFiller(x); }
   function insert() {
     const V = videos(), { out } = insertSugg(V); if (!out.length) return;
     if (typeof insertClipAt !== 'function' || typeof clipLayout !== 'function') return S.toast('Bản Studio này chưa chèn được clip');
@@ -376,5 +386,5 @@
     const files = [...f.files]; f.value = ''; open(files);
   });
   S.onReady?.(() => setTimeout(takePending, 1500));
-  S.mergeTakes = { open, card, refresh, pend: stash, get state() { return { st: A.st, plan: A.plan, rows: A.rows, by: A.by }; } };
+  S.mergeTakes = { open, card, refresh, pend: stash, broll, insertBroll, get state() { return { st: A.st, plan: A.plan, rows: A.rows, by: A.by }; } };
 })();
