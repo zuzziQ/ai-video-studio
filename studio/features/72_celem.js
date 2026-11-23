@@ -178,7 +178,7 @@
       <button class="ce-addref" data-ce="shotref" title="Chụp khung tại playhead gồm video, chữ, đồ hoạ và phụ đề đã đặt làm ảnh ví dụ"><i class="ti ti-camera"></i><span>Chụp khung đang xem</span></button>` : ''}</div>
       ${ST.refs.length && hasBrand ? `<label class="check ce-bf"><input type="checkbox" data-ce-bf ${ST.brandFirst ? 'checked' : ''}> Màu theo thương hiệu (bỏ tick: lấy màu từ ảnh)</label>` : ''}`;
   }
-  // S35 M244: chụp khung đang xem gồm cả chữ, đồ hoạ, phụ đề đã đặt: dựng timeline hiện tại tại playhead bằng engine headless
+  // S35 M248: chụp khung đang xem gồm cả chữ, đồ hoạ, phụ đề đã đặt: dựng timeline hiện tại tại playhead bằng engine headless
   // (POST /api/elem/shots, như ảnh biến thể); máy thiếu Chrome thì lùi về khung video nguồn (clipFrameUrl, chỉ có hình gốc)
   async function shotRef() {
     /* global clipAtT, srcAt, clipFrameUrl -- studio/clips.js */

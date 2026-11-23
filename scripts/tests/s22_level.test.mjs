@@ -31,7 +31,7 @@ test('mức của panel: opts.level pro luôn thắng, bước lạ (Tự lái) 
   assert.equal(L.railShown('fx', 'build', 'pro'), true);
   assert.equal(L.railShown('fx', 'build', 'basic'), false);
   assert.equal(L.railShown('text', 'build', 'basic'), true);
-  assert.equal(L.railShown('gfx', 'build', 'basic'), true); // S35 M246
+  assert.equal(L.railShown('gfx', 'build', 'basic'), true); // S35 M250
 });
 
 test('cột phải: Cơ bản không có tab Lớp', () => {
