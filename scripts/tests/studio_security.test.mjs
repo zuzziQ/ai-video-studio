@@ -131,7 +131,7 @@ function call(p, { method = 'GET', headers = {}, body, token = TOKEN, host } = {
 before(async () => {
   PORT = await freePort();
   srv = spawn(process.execPath, [path.join(SKILL, 'studio/server.mjs'), PROJ, '--port', String(PORT)],
-    { env: { ...process.env, AVS_HOME: HOME, AVS_MAX_JSON_MB: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+    { env: { ...process.env, AVS_HOME: HOME, AVS_MAX_JSON_MB: '1', AVS_LOCK: '1' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '';
   await new Promise((ok, bad) => {
     const t = setTimeout(() => bad(new Error('server did not start:\n' + out)), 20000);
@@ -144,7 +144,7 @@ before(async () => {
 });
 after(() => { srv?.kill(); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch {} });
 
-test('server: main page needs the browser session; the launch link ?k=<token> sets it; the page then carries the token', async () => {
+test('server (AVS_LOCK=1): main page needs the browser session; the launch link ?k=<token> sets it; the page then carries the token', async () => {
   const bare = await call('/', { token: null });
   assert.equal(bare.status, 401); // a local process that only reaches the port does not get the token from the page
   assert.ok(!bare.text.includes(TOKEN));
@@ -168,7 +168,7 @@ test('server: main page needs the browser session; the launch link ?k=<token> se
   assert.equal((await call('/', { token: null, headers: { Cookie: `${cookieName(PORT)}=${TOKEN}` } })).status, 401, 'token API không thay được cookie');
 });
 
-test('server: /project/* needs the session cookie or the API token', async () => {
+test('server (AVS_LOCK=1): /project/* needs the session cookie or the API token', async () => {
   assert.equal((await call('/project/timeline.json', { token: null })).status, 401);
   assert.equal((await call('/project/timeline.json', { token: null, headers: { Cookie: `${cookieName(PORT)}=${'x'.repeat(TOKEN.length)}` } })).status, 401);
   assert.equal((await call('/project/timeline.json', { token: null, headers: { Cookie: `other=1; ${cookieName(PORT)}=${SESSION}` } })).status, 200);
@@ -225,4 +225,46 @@ test('server: oversized / chunked bodies are refused, GET side effects are gone'
   const srt = await call('/api/srt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
   assert.equal(srt.status, 200);
   assert.match(JSON.parse(srt.text).out, /^out\/.+\.srt$/);
+});
+
+// S33 M233 (C46): default (no AVS_LOCK) opens straight from http://localhost:<port>; the origin check and the API token stay.
+test('server (default): main page and project files open without the launch key; other origins still 403', async () => {
+  const port = await freePort();
+  const home2 = path.join(TMP, 'home-open');
+  fs.mkdirSync(home2, { recursive: true });
+  const env = { ...process.env, AVS_HOME: home2 }; delete env.AVS_LOCK;
+  const proj3 = mk('proj-open', { 'timeline.json': TL }); // own project: two servers never write the same .studio/
+  const s2 = spawn(process.execPath, [path.join(SKILL, 'studio/server.mjs'), proj3, '--port', String(port)], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  try {
+    let out = '';
+    await new Promise((ok, bad) => {
+      const t = setTimeout(() => bad(new Error('server did not start: ' + out)), 20000);
+      const on = d => { out += d; if (out.includes('AI Video Studio')) { clearTimeout(t); ok(); } };
+      s2.stdout.on('data', on); s2.stderr.on('data', on);
+    });
+    for (let i = 0; i < 50 && !fs.existsSync(tokenFile(port, home2)); i++) await new Promise(r => setTimeout(r, 100));
+    const tok = fs.readFileSync(tokenFile(port, home2), 'utf8');
+    assert.ok(!out.includes(tok), 'no launch key printed when unlocked');
+    const get = (p, headers = {}) => new Promise((ok, bad) => http.get({ host: '127.0.0.1', port, path: p, headers }, res => {
+      const c = []; res.on('data', d => c.push(d)); res.on('end', () => ok({ status: res.statusCode, headers: res.headers, text: Buffer.concat(c).toString() }));
+    }).on('error', bad));
+    // no Origin / Sec-Fetch-Site (CLI, old browsers): accepted by C46, the Host check stays; the editor never loads in another site's frame
+    const home = await get('/');
+    assert.equal(home.status, 200);
+    assert.equal(home.headers['x-frame-options'], 'SAMEORIGIN');
+    assert.equal(home.headers['content-security-policy'], "frame-ancestors 'self'");
+    assert.equal((await get('/project/timeline.json')).headers['x-frame-options'], 'SAMEORIGIN');
+    assert.match(home.text, new RegExp(`<meta name="avs-token" content="${tok}">`));
+    assert.equal((await get('/project/timeline.json')).status, 200);
+    // an old bookmark with a stale key lands on the clean address; the right key still works (launchers keep opening it)
+    const stale = await get('/?k=' + 'x'.repeat(tok.length));
+    assert.equal(stale.status, 302); assert.equal(stale.headers.location, '/');
+    assert.equal((await get('/?k=' + encodeURIComponent(tok))).status, 302);
+    // still local-only and the API still needs the token
+    assert.equal((await get('/', { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+    assert.equal((await get('/project/timeline.json', { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+    assert.equal((await get('/', { Host: `evil.com:${port}` })).status, 403);
+    assert.equal((await get('/', { Origin: `http://localhost:${port + 1}` })).status, 403);
+    assert.equal((await get('/api/project')).status, 401);
+  } finally { s2.kill(); }
 });

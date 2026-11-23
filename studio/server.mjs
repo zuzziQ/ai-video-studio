@@ -446,9 +446,19 @@ const TOKEN = newToken();
 // Browser session secret (cookie avs_s_<port>), separate from the API token: a cookie the browser also sends to other localhost
 // ports (cookies are per host) does not work as X-AVS-Token. See references/studio.md for what it does and does not stop.
 const SESSION = newToken();
+// S33 M233 (C46): Studio is used on the machine it runs on, so the main page and project files open straight from
+// http://localhost:<port>, no launch key to copy. Every request still has to pass sameOrigin (loopback Host on this port, same
+// Origin / Sec-Fetch-Site), so other websites, other localhost ports and DNS rebinding stay out. AVS_LOCK=1 brings back M60
+// (main page and project files need the session cookie from the launch link) for a machine shared by several OS accounts.
+const LOCK = /^(1|true|yes|on)$/i.test(String(process.env.AVS_LOCK || '').trim());
+if (process.env.AVS_LOCK && !LOCK && !/^(0|false|no|off)?$/i.test(process.env.AVS_LOCK.trim())) console.warn(`AVS_LOCK=${process.env.AVS_LOCK}: không hiểu, Studio KHÔNG khoá (dùng 1 hoặc 0)`);
+// Not framed by other sites (clickjacking): with no cookie gate, a browser that sends neither Origin nor Sec-Fetch-Site on a
+// navigation would otherwise load the editor inside someone else's page.
+const NO_FRAME = { 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'" };
+const sessionOk = req => !LOCK || cookieOk(req, PORT, SESSION);
 function sendIndex(res) {
   const html = fs.readFileSync(path.join(HERE, 'index.html'), 'utf8').replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="avs-token" content="${TOKEN}">`);
-  res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...NO_FRAME });
   res.end(html);
 }
 // No session cookie (opened as a bare http://localhost:<port>, or the server restarted): explain how to get in, never the token.
@@ -463,12 +473,12 @@ const LOCKED_CSS = `:root { color-scheme: dark;
 body { max-width: 620px; margin: 12vh auto; padding: 0 16px; background: rgb(var(--color-canvas)); color: rgb(var(--color-fg)); font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
 h2 { font-size: 22px; } .note { color: rgb(var(--color-fg-muted)); font-size: 13px; } a { color: rgb(var(--color-accent-text)); }`;
 function sendLocked(res) {
-  res.writeHead(401, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  res.writeHead(401, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...NO_FRAME });
   res.end(`<!doctype html><meta charset="utf-8"><title>AI Video Studio</title><script>try{var v=localStorage.getItem("avs.theme");if(v==="light"||v==="dark")document.documentElement.setAttribute("data-theme",v)}catch(e){}</script><style>${LOCKED_CSS}</style><body>
 <h2>Mở AI Video Studio bằng lối tắt</h2><p>Trang này cần mã phiên để bảo vệ dự án của bạn khỏi chương trình khác trên máy.</p>
 <ul><li>Bấm đúp <b>AI Video Studio</b> ngoài Desktop (hoặc <code>studio.cmd</code> / <code>./studio.sh</code>). Studio đang chạy thì lối tắt chỉ mở lại trình duyệt đúng trang.</li>
-<li>Hoặc mở link “Mở lại trong trình duyệt” in trong cửa sổ server.</li></ul>
-<p class="note">Mã phiên nằm ở ~/.ai-video-studio/studio-${PORT}.token (chỉ tài khoản của bạn đọc được), đổi mỗi lần bật Studio.</p>
+<li>Hoặc mở link in sau dòng “Đang bật khoá” trong cửa sổ server.</li></ul>
+<p class="note">Studio đang bật khoá (AVS_LOCK=1). Mã phiên nằm ở ~/.ai-video-studio/studio-${PORT}.token (chỉ tài khoản của bạn đọc được), đổi mỗi lần bật Studio. Bỏ biến AVS_LOCK rồi bật lại Studio thì mở thẳng http://localhost:${PORT}.</p>
 </body>`);
 }
 // S18 M129: dự án của request theo mã tab trong header X-AVS-Project; không có mã thì dự án mặc định. Mã của tab đã đóng (hay
@@ -495,7 +505,9 @@ async function handle(req, res) {
     if (p === '/' || p === '/index.html') {
       // launch link ?k=<token> → session cookie, then drop the key from the address bar (history, screenshots)
       if (launchKeyOk(u, TOKEN)) { res.writeHead(302, { 'Set-Cookie': sessionCookie(PORT, SESSION), Location: '/', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); return res.end(); }
-      return cookieOk(req, PORT, SESSION) ? sendIndex(res) : sendLocked(res);
+      // unlocked: an old bookmark with a stale ?k= just lands on the clean address
+      if (!LOCK && u.searchParams.has('k')) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }); return res.end(); }
+      return sessionOk(req) ? sendIndex(res) : sendLocked(res);
     }
     if (p.startsWith('/studio/')) { const f = under(HERE, p.slice(8)); return f ? sendFile(req, res, f) : json(res, {}, 403); }
     if (p.startsWith('/engine/')) { const f = under(path.join(SKILL, 'engine'), p.slice(8)); return f ? sendFile(req, res, f) : json(res, {}, 403); }
@@ -527,17 +539,19 @@ async function handle(req, res) {
     }
     if (p === '/api/templates/save' && req.method === 'POST') return json(res, await saveTemplate(await body(req)));
     if (p.startsWith('/project/')) {
-      // project files: the editor's cookie (img/video/iframe/links send it) or the API token (CLI clients)
-      if (!cookieOk(req, PORT, SESSION) && !tokenOk(req, u, TOKEN)) return json(res, { error: 'Thiếu phiên Studio — mở lại bằng lối tắt' }, 401);
+      // project files: open on this machine; with AVS_LOCK=1 the editor's cookie (img/video/iframe/links send it) or the API token (CLI)
+      if (!sessionOk(req) && !tokenOk(req, u, TOKEN)) return json(res, { error: 'Thiếu phiên Studio — mở lại bằng lối tắt' }, 401);
       if (!cur()) return json(res, { error: 'no project' }, 404);
       const f = under(cur().dir, p.slice(9));
+      for (const [k, v] of Object.entries(NO_FRAME)) res.setHeader(k, v);
       return f && fileAllowed(f) ? sendFile(req, res, f) : json(res, {}, 403);
     }
     if (/^\/p\/[a-f0-9]{12}\//.test(p)) { // S18 M129: file của dự án một tab (img/video/audio không gửi được header)
-      if (!cookieOk(req, PORT, SESSION) && !tokenOk(req, u, TOKEN)) return json(res, { error: 'Thiếu phiên Studio — mở lại bằng lối tắt' }, 401);
+      if (!sessionOk(req) && !tokenOk(req, u, TOKEN)) return json(res, { error: 'Thiếu phiên Studio — mở lại bằng lối tắt' }, 401);
       const pr = TABS.get(p.slice(3, 15));
       if (!pr) return json(res, { error: 'Tab này đã đóng' }, 404);
       const f = under(pr.dir, p.slice(16));
+      for (const [k, v] of Object.entries(NO_FRAME)) res.setHeader(k, v);
       return f && fileAllowed(f) ? sendFile(req, res, f) : json(res, {}, 403);
     }
     if (p === '/api/project' && req.method === 'GET') {
@@ -648,7 +662,7 @@ server.listen(PORT, '127.0.0.1', () => {
   try { tokFile = writeTokenFile(PORT, TOKEN); } catch (e) { console.error('token file', tokenFile(PORT), e.message); }
   const link = `http://localhost:${PORT}`;
   console.log(`AI Video Studio ${VERSION} → ${link}`);
-  console.log(`Mở lại trong trình duyệt: ${launchUrl(PORT, TOKEN)}`);
+  if (LOCK) console.log(`Đang bật khoá (AVS_LOCK=1), mở bằng link: ${launchUrl(PORT, TOKEN)}`);
   console.log('Dựa trên AI Video Studio của Nguyễn Tất Kiểm (MIT): https://github.com/nguyentatkiem/ai-video-studio');
-  if (args.includes('--open')) openPath(launchUrl(PORT, TOKEN));
+  if (args.includes('--open')) openPath(LOCK ? launchUrl(PORT, TOKEN) : link);
 });
