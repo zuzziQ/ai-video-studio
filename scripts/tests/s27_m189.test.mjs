@@ -49,5 +49,5 @@ test('Video mới đề nghị mẫu mặc định / mẫu chọn ở trang ch�
   assert.match(js, /sessionStorage\.setItem\('avs-apply-tpl', useTpl\)/);
   assert.match(js, /Studio\.onReady\(\(\) => setTimeout\(applyPendingTemplate, 0\)\)/);
   assert.match(js, /openTemplates: openTemplatesFor/);
-  assert.match(read('studio/features/02_onboarding.js'), /data-h="btpl"/);
+  assert.match(read('studio/features/02_onboarding.js'), /Studio\.openTemplates\(\{ brand: SEL \}\)/); // S41 M265: Dựng theo mẫu theo thương hiệu đang chọn
 });

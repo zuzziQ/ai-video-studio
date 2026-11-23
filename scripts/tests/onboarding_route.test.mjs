@@ -100,6 +100,38 @@ test('dự án đã xoá khỏi máy → 404 và bỏ khỏi danh sách', async 
   assert.equal((await get('/api/onboarding')).j.recent.some(x => x.name === 'gone-proj'), false);
 });
 
+// S41 M265: trạng thái coachmark, gỡ khỏi danh sách, mở thư mục dự án có sẵn
+test('khoá tour: mặc định false, chỉ nhận boolean', async () => {
+  assert.equal((await get('/api/onboarding')).j.tour, false);
+  assert.equal((await post('/api/onboarding', { tour: 'x' })).status, 400);
+  const r = await post('/api/onboarding', { tour: true });
+  assert.equal(r.status, 200); assert.equal(r.j.tour, true);
+  assert.equal(JSON.parse(fs.readFileSync(FILE, 'utf8')).tour, true);
+});
+
+test('forget {i}: gỡ mục khỏi "gần đây" (thư mục giữ nguyên); chỉ số lạ → 400', async () => {
+  const keep = fs.mkdtempSync(path.join(HOME, 'avs-onb-keep-')); fs.writeFileSync(path.join(keep, 'timeline.json'), '{}');
+  const gone = path.join(HOME, 'mat-roi');
+  const s = JSON.parse(fs.readFileSync(FILE, 'utf8')); s.recent = [{ dir: gone, name: 'mat-roi' }, { dir: keep, name: 'giu' }]; fs.writeFileSync(FILE, JSON.stringify(s));
+  let r = await get('/api/onboarding');
+  const g = r.j.recent.find(x => x.name === 'mat-roi'); assert.equal(g.gone, true);
+  r = await post('/api/onboarding/forget', { i: g.i });
+  assert.equal(r.status, 200); const names = r.j.recent.map(x => x.name); assert.ok(names.includes('giu') && !names.includes('mat-roi'), names.join());
+  assert.ok(fs.existsSync(keep));
+  assert.equal((await post('/api/onboarding/forget', { i: 9 })).status, 400);
+  assert.equal((await post('/api/onboarding/forget', { dir: keep })).status, 400, 'không nhận đường dẫn');
+  assert.equal((await post('/api/onboarding/reveal', { i: 9 })).status, 400);
+});
+
+test('open-dir {dir}: chỉ mở thư mục có timeline.json, đường dẫn tuyệt đối', async () => {
+  const d = fs.mkdtempSync(path.join(HOME, 'avs-onb-dir-'));
+  assert.equal((await post('/api/onboarding/open-dir', { dir: d })).status, 400, 'chưa phải dự án');
+  assert.equal((await post('/api/onboarding/open-dir', { dir: 'tuong-doi' })).status, 400);
+  fs.writeFileSync(path.join(d, 'timeline.json'), '{}');
+  const r = await post('/api/onboarding/open-dir', { dir: d });
+  assert.equal(r.status, 200); assert.equal(opened.at(-1), d);
+});
+
 test('đường dẫn khác không thuộc route', async () => {
   assert.equal((await get('/api/onboardingx')).status, 404);
 });

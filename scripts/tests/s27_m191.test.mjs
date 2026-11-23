@@ -165,7 +165,7 @@ test('Studio: route + feature, lối vào gọn (trang chủ, ô Kịch bản), 
   assert.match(feat, /S\.scriptDraft = \{ open/);
   assert.match(feat, /ta\.ondragover = e => \{[^}]*e\.stopPropagation\(\)/); assert.match(feat, /ta\.ondrop = e => \{[^}]*e\.stopPropagation\(\)/);
   assert.doesNotMatch(feat, /addPanel\(/, 'không thêm panel');
-  assert.match(readSrc(path.join(ROOT, 'studio/features/02_onboarding.js')), /card\('draft'/);
+  assert.match(readSrc(path.join(ROOT, 'studio/features/02_onboarding.js')), /chip\('draft'/);
   assert.match(readSrc(path.join(ROOT, 'studio/features/19_script.js')), /data-sc=\\?"draft\\?"/);
   assert.ok(!readSrc(path.join(ROOT, 'studio/server.mjs')).includes('script_draft'), 'không sửa server.mjs');
 });

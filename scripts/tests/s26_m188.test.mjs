@@ -9,22 +9,22 @@ import { readSrc } from './_src.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = f => readSrc(path.join(ROOT, f));
 
-test('hướng dẫn không tự mở khi đã có thương hiệu', () => {
+// S41 M265: hộp hướng dẫn không tự mở nữa (cả khi chưa có thương hiệu); thẻ thương hiệu lớn thành bộ chọn ở đầu trang chủ.
+test('hướng dẫn không tự mở (S41 M265 thay luật "chỉ khi chưa có thương hiệu")', () => {
   const js = read('studio/features/02_onboarding.js');
-  const boot = js.slice(js.indexOf('loadState().then(async s =>'));
-  assert.ok(boot.indexOf('if (nb !== 0) return;') > -1 && boot.indexOf('if (nb !== 0) return;') < boot.indexOf('afterSetup(() => openWizard())'));
+  const boot = js.slice(js.indexOf('// ---------- start ----------'));
+  assert.doesNotMatch(boot, /openWizard\(\)/);
 });
 
-test('trang chủ có thẻ thương hiệu: Video mới / Dự án / Sửa / Thương hiệu mới', () => {
+test('trang chủ: bộ chọn thương hiệu, Sửa, Thương hiệu mới (hộp nhỏ); tạo / sửa từ trang chủ chỉ 2 bước, không ghi bước hướng dẫn', () => {
   const js = read('studio/features/02_onboarding.js');
-  for (const h of ['bvid', 'bproj', 'bedit', 'bnew']) assert.match(js, new RegExp(`data-h="${h}"`), h);
-  assert.match(js, /openWizard\(0, \{ fresh: true \}\)/);
-  assert.match(js, /openWizard\(0, \{ brand: b\.dataset\.bid \}\)/);
-  assert.match(js, /Studio\.newProject\(\{ brand: b\.dataset\.bid \}\)/);
-  // tạo / sửa từ thẻ: 2 bước, không ghi bước của hướng dẫn
+  for (const h of ['bedit', 'bnew']) assert.match(js, new RegExp(`data-h="${h}"`), h);
+  assert.match(js, /id="onb-br"/);
+  assert.match(js, /if \(a === 'bnew'\) return openNewBrand\(\);/);
+  assert.match(js, /if \(a === 'bedit'\) return SEL && openWizard\(0, \{ brand: SEL \}\);/);
   assert.match(js, /last: mode \? 1 : 2/);
-  assert.match(js, /saveState\(W\.mode \? \{ brand: b\.id \} : \{ brand: b\.id, step: 1 \}\)/);
-  assert.match(js, /if \(!W\.mode\) await saveState\(\{ step: 2 \}\)/);
+  assert.match(js, /saveState\(W\.mode \|\| W\.replay \? \{ brand: b\.id \} : \{ brand: b\.id, step: 1 \}\)/);
+  assert.match(js, /if \(!W\.mode && !W\.replay\) await saveState\(\{ step: 2 \}\)/);
 });
 
 test('hộp Video mới nhận thương hiệu chọn sẵn', () => {

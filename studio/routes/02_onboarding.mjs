@@ -6,6 +6,10 @@
 //   GET  /api/onboarding/thumb?i=   → ảnh bìa của mục thứ i (đường dẫn lấy từ file, không nhận từ trình duyệt)
 //   POST /api/onboarding {…}        → gộp các khoá cho phép vào file; khoá lạ hoặc sai kiểu → 400, body > 8 KB → 413
 //   POST /api/onboarding/open {i}   → mở dự án thứ i của `recent` (đường dẫn lấy từ file, không nhận từ trình duyệt)
+//   POST /api/onboarding/forget {i} → S41 M265: gỡ mục thứ i khỏi "Dự án gần đây" (thư mục không đổi), trả như GET
+//   POST /api/onboarding/reveal {i} → S41 M265: mở thư mục dự án thứ i trong Explorer / Finder
+//   POST /api/onboarding/open-dir {dir} → S41 M265: "Mở thư mục…" của trang chủ: mở một thư mục dự án có sẵn (phải có timeline.json)
+//   Khoá `tour` (S41 M265): đã xem 4 coachmark lần đầu vào màn dựng (studio/features/02_tour.core.js); xem lại bằng menu ⋯ không ghi.
 //   POST /api/onboarding/sample     → S17 M125: chép dự án mẫu (sample/clip-mau của repo) vào $AVS_HOME/footage/clip-mau khi
 //                                     chưa có, rồi mở nó (nút "Xem thử dự án mẫu" trên trang chủ; trình cài không tạo sẵn nữa)
 // "Dự án gần đây" không ghi và không hiện dự án mẫu (`clip-mau`) và dự án trong thư mục tạm của máy (ngoài $AVS_HOME).
@@ -16,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { AVS_HOME, fileAllowed } from '../security.mjs';
 import { cardOf, queueThumb, thumbOf, thumbPending } from '../../scripts/home_cards.mjs';
+import { revealPath } from '../../scripts/platform.mjs';
 
 export const PURPOSES = ['bds', 'khoahoc', 'banhang', 'review', 'chiase', 'tintuc', 'doanhnghiep', 'khac'];
 // M167 (C33): khổ soạn chỉ 9:16 / 16:9; trạng thái cũ ghi 1:1 (khổ hay dùng) đọc thành 9:16, vuông chỉ còn là bản xuất thêm
@@ -23,11 +28,12 @@ export const ASPECTS = ['9:16', '16:9'];
 const LEGACY_ASPECT = { '1:1': '9:16' };
 export const PLATFORMS = ['tiktok', 'youtube', 'facebook', 'instagram', 'zalo'];
 const MAX_BODY = 8192, MAX_RECENT = 24;
-const DEF = { done: false, skipped: false, step: 0, purpose: '', aspect: '', platforms: [], brand: '' };
+const DEF = { done: false, skipped: false, step: 0, purpose: '', aspect: '', platforms: [], brand: '', tour: false };
 // Mỗi khoá: hàm kiểm trả về giá trị sạch, hoặc undefined khi sai kiểu.
 const CHECK = {
   done: v => (typeof v === 'boolean' ? v : undefined),
   skipped: v => (typeof v === 'boolean' ? v : undefined),
+  tour: v => (typeof v === 'boolean' ? v : undefined),
   step: v => (Number.isInteger(v) && v >= 0 && v <= 3 ? v : undefined),
   purpose: v => (v === '' || PURPOSES.includes(v) ? v : undefined),
   aspect: v => (v === '' || ASPECTS.includes(v) ? v : LEGACY_ASPECT[v]),
@@ -119,7 +125,7 @@ function card(dir, open) {
   return { ...c, thumbPending: !c.thumb && thumbPending(dir), open: open.has(dkey(dir)) };
 }
 const pub = (s, project, tabs) => { const open = new Set((tabs?.list?.() || []).map(t => dkey(t.dir))); return {
-  done: s.done, skipped: s.skipped, step: s.step, purpose: s.purpose, aspect: s.aspect, platforms: s.platforms, brand: s.brand, updated: s.updated,
+  done: s.done, skipped: s.skipped, step: s.step, purpose: s.purpose, aspect: s.aspect, platforms: s.platforms, brand: s.brand, tour: s.tour, updated: s.updated,
   isNew: !s.exists, project: !!project,
   // `i` giữ vị trí trong file (POST /open nhận nó) nên lọc sau khi đánh số
   // S18 M128: clip của một lần cắt (thư mục cha có highlights.json) mang `set` để trang chủ gom thành một bộ
@@ -159,6 +165,24 @@ export default ctx => async (req, res, p) => {
         return J({ error: 'Thư mục dự án không còn trên máy — đã bỏ khỏi danh sách' }, 404);
       }
       ctx.openProject(r.dir); // từ chối (thư mục cấu hình, không có timeline) → lỗi có .status
+      return J({ ok: true });
+    }
+    const at = () => { const s = loadState(), r = Number.isInteger(body?.i) ? s.recent[body.i] : null; if (!r) throw Object.assign(new Error('Không thấy dự án này trong danh sách gần đây'), { status: 400 }); return [s, r]; };
+    if (p === '/api/onboarding/forget') {
+      const [s, r] = at();
+      s.recent = s.recent.filter(x => x.dir !== r.dir); storeState(s);
+      return J(pub(loadState(), ctx.project, ctx.tabs));
+    }
+    if (p === '/api/onboarding/reveal') {
+      const [, r] = at();
+      if (!fs.existsSync(r.dir)) return J({ error: 'Thư mục dự án không còn trên máy' }, 404);
+      revealPath(r.dir); return J({ ok: true });
+    }
+    if (p === '/api/onboarding/open-dir') {
+      const dir = typeof body?.dir === 'string' ? body.dir.trim() : '';
+      if (!dir || !path.isAbsolute(dir)) return J({ error: 'Chọn một thư mục dự án' }, 400);
+      if (!fs.existsSync(path.join(dir, 'timeline.json'))) return J({ error: 'Thư mục này chưa phải dự án (không có timeline.json). Muốn dựng từ video: bấm Dự án mới.' }, 400);
+      ctx.openProject(dir); // thư mục cấu hình / ngoài phạm vi → lỗi có .status
       return J({ ok: true });
     }
     if (p === '/api/onboarding/sample') {
