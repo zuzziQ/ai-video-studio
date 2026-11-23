@@ -66,7 +66,8 @@ test('XML FCP7: hợp lệ, đúng track / clip, cắt + tốc độ + âm lư�
   assert.ok(count(xml, /<keyframe>/g) >= 4);
   assert.equal(count(xml, /<file id="file-1">/g), 1);
   assert.ok(count(xml, /<file id="file-1"\/>/g) >= 1, 'giọng clip 1 dùng lại file của hình');
-  assert.match(xml, /<pathurl>file:\/\/localhost\/C:\/goi\/assets\/p2_icon\.mov<\/pathurl>/);
+  // đường dẫn tuyệt đối theo máy chạy (Windows: /C:/goi/…, Linux CI: /<cwd>/C:/goi/…)
+  assert.match(xml, /<pathurl>file:\/\/localhost\/(?:[^<]*\/)?goi\/assets\/p2_icon\.mov<\/pathurl>/);
   assert.match(xml, /<alphatype>straight<\/alphatype>/);
   assert.match(xml, /<width>1080<\/width><height>1920<\/height>/);
 });
