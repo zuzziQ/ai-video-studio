@@ -491,6 +491,14 @@ Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S41-gon-ro
 - [x] **`M266`** (`area/llm`): bước Nguồn nhận nhiều video — bảng Ghép cảnh quay (`studio/features/93_mergetakes.js` + lõi `.core.js`, route `93_mergetakes.mjs`, job nền `merge_takes` = `scripts/merge_takes.mjs`): lời đã chép (cache chung `M196`), giờ quay ffprobe, tên file → thứ tự có lý do, gom take nói lại (take còn lại tắt), đề xuất cắt đầu / cuối; Claude hoặc luật (giờ quay / tên file); kéo thả, nghe thử, Dựng `TL.clips` một bước hoàn tác; video thêm sau khi dựng đề xuất chỗ chèn không xáo phần cũ. `Studio.mergeTakes.open(files)` cho trang chủ (`M265`). Claude chưa xem ảnh khung đầu / cuối.
 - [x] **`M267`** (`area/infra`): thả nhiều video đi theo từng bước (chủ repo 2026-11-23: thả 16 video chỉ nhập video đầu, đã có phụ đề, mở ra hỏi ngay rồi nút Dựng, bỏ qua sản phẩm / kịch bản). Hộp Dự án mới liệt kê đủ N video; video đầu tạo dự án, còn lại `Studio.mergeTakes.pend` cất rồi tự thêm vào `media/` khi dự án mở (không hỏi, không mở bảng, không dựng); dự án mới mở ở bước Chuẩn bị. Dự án tự làm (`manual`) có lời thoại nhưng `caption_style: 'none'` + `caption_prev`; bước Dựng có việc "Thêm phụ đề lên video" (`26_tasks`, sau Cắt, trước lượt Claude, một bước hoàn tác). Tự lái không đổi. Test `s41_m267`, `s27_m201*`, `onboarding_flow`.
 
+### **`S42`** Xoá chữ cứng trên video của mình
+
+Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S42-xoa-chu-cung.md` (ý tưởng từ `KKenny0/videowipe`, GPL-3.0: chỉ gọi như engine ngoài, không chép mã). `C54` chốt 2026-11-23. `M267` trước; `M268` sau `M267` (mục duy nhất sửa `scripts/queue.mjs`, mức High); `M269` song song với `M268` được.
+
+- [ ] **`M267`** (`area/export`): thao tác bake `wipe` (ffmpeg `delogo` / làm mờ, tối đa 8 vùng vẽ tay, có `t0` / `t1`), mục Xoá chữ / logo ở Thuộc tính clip → Hiệu chỉnh, Thử 3 giây so gốc / kết quả, Áp cho cả clip. Không cần cài thêm.
+- [ ] **`M268`** (`area/export`): engine ngoài videowipe (người dùng tự cài, khoá `wipe.cmd` trong config): job `wipe` detect / trial / full, route `94_wipe.mjs`, thẻ track Xoá / Giữ từ `wipe_plan.json` (đọc phòng vệ), kết quả vào chuỗi nướng `.studio/bake/<hash>/` giữ âm thanh gốc; chưa cài thì hướng dẫn, không tự cài. Test dùng lệnh giả, CI không chạy videowipe.
+- [ ] **`M269`** (`area/voice`): bước "Xoá phụ đề gốc" tuỳ chọn trong hộp Dịch & lồng tiếng, đề xuất vị trí phụ đề mới theo vùng phụ đề cũ; `references/wipe.md`, dòng ở `SKILL.md` và `references/studio.md`.
+
 ## 4. Bị chặn: cần quyết định
 
 - [x] **`C01`** (`area/docs`): **giấy phép của AI Video Factory.** Repo không có LICENSE nên mặc định giữ mọi quyền. Một dòng trong `looks.py` gợi ý cùng tác giả với Studio nhưng không nói Factory là MIT. Cần: xác nhận bạn là tác giả hoặc đã được phép, hoặc xin phép tác giả. Ảnh hưởng tới `C02` và mọi mã chuyển từ Factory (hiện là `scripts/ad_gates.py`). Chốt 2026-11-13: chủ repo cho dùng mã Factory, không hạn chế.
@@ -546,6 +554,7 @@ Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S41-gon-ro
 - [x] **`C51`** (`area/infra`): **Claude copy element (`S37`).** Chốt 2026-11-23: chủ repo duyệt cả 6 đề xuất (màu theo ảnh mặc định, prompt chép sát, vòng tự sửa, rã celem thành nhóm element, lớp ảnh giữ chỗ, 20 lớp) sau bảng đo trước.
 - [x] **`C52`** (`area/infra`): **rã element chính xác (`S39`).** Chốt 2026-11-23: chủ repo duyệt 5 đề xuất sau bảng đo trước 12 mẫu: rã không mất (lớp chưa diễn tả 1:1 giữ thành element riêng 1 lớp), lớp ngoài kho, FX mới, bong bóng đuôi theo cạnh ngắn, cập nhật yt-dlp.
 - [x] **`C53`** (`area/export`): **xuất sang Adobe (`S40`).** Chốt 2026-11-23: không ghi `.aep` / `.prproj` (định dạng đóng); After Effects nhận gói `build.jsx` dựng layer thật + ProRes 4444 alpha cho phần không dịch được; Premiere nhận XML FCP7. Số `C52`, `M256`–`M259` để cho `S39`.
+- [x] **`C54`** (`area/export`): **xoá chữ cứng (`S42`).** Chốt 2026-11-23 theo đề xuất: videowipe (GPL-3.0) chỉ là engine ngoài tuỳ chọn, người dùng tự cài, Studio gọi CLI bằng tiến trình riêng, không chép mã / model, không đưa vào trình cài; phạm vi chỉ video của mình (phụ đề in sẵn trước khi dịch, logo cũ, giờ quay), xác nhận quyền lần đầu, không chữ "xoá watermark", không hàng loạt / tự lái (giữ mục 6).
 
 ## 5. Ưu tiên tiếp theo
 
@@ -572,6 +581,7 @@ Lập 2026-11-23 theo yêu cầu chủ repo, kế hoạch `docs/plans/S41-gon-ro
 21. **`S26`**: duyệt 2026-11-19; `M181` ∥ `M182` ∥ `M183` ∥ `M184` (khác vùng file; `M184` sửa `studio/server.mjs` một mình), rồi `M185` sau `M182` + `M184`.
 22. **`S27`**: duyệt 2026-11-19; `M189` trước (nền dữ liệu `brand_id`), rồi `M193` → `M194` → (`M195` ∥ `M196`) → `M191` → `M192` (`docs/plans/S27-dung-theo-kich-ban.md` mục 6); `M190` sau `M189`, song song được với cả chuỗi (khác file). `scripts/ai_qc.mjs` chỉ `M194`; `scripts/queue.mjs` `M196` rồi `M191`; không mục nào sửa `studio/server.mjs`.
 23. **`S28`**: duyệt 2026-11-21; đợt 1 song song `M202` ∥ `M207` ∥ `M210` (ba session, khác vùng file; `M210` chưa làm phần hiệu ứng theo nhịp); đợt 2 sau `M202`: `M206` ∥ `M204` ∥ `M205`; rồi `S29`: `M211`, `M203`, `M208` → `M209`, cuối `M212`. `scripts/queue.mjs` chỉ `M210`, `M212` và job trích 540p của `M207`, làm nối tiếp; không mục nào sửa `studio/server.mjs`, `scripts/ai_qc.mjs`.
+24. **`S42`**: `C54` chốt 2026-11-23; `M267` → `M268` (sửa `scripts/queue.mjs`, High: `detect_changes` + reviewer độc lập); `M269` song song với `M268`. Không mục nào sửa `studio/server.mjs`.
 
 ## 6. Không làm
 
