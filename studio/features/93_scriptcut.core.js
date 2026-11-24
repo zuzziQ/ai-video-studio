@@ -21,7 +21,9 @@
   const K = { MATCH: 2, FUZZY: 1.5, MISS: -1, GAP: -1, COVER: 0.6, LOOSE: 0.4, NEAR: 0.15, STUMBLE: 3, GAP_S: 0.35, PAD_IN: 0.12, PAD_OUT: 0.3, MIN_VIS: 0.8, FILL: 1.5, HEAD: 0.5, SPEECH_PAD: 0.3, EDGE: 0.4, LONG_W: 1.2, WORD_MAX: 0.45, CUT_MAX: 0.6,
     // S41 M277: mép khúc theo đoạn có tiếng (voiced): LEAD / TAIL chừa trước đầu / sau cuối tiếng, LIM chừa trước tiếng chữ kế, BACK / FWD
     // lùi / tiến tối đa tới đầu / cuối tiếng, MERGE gộp hai khúc cách < MERGE s; RS_* nhận ra nói lại từ đầu trong chữ dài; END_PAD giữ hình sau lời
-    LEAD: 0.04, TAIL: 0.06, LIM: 0.03, BACK: 0.3, FWD: 0.6, MERGE: 0.15, ENV_STEP: 0.02, QUIET: 0.3, RS_GAP: 1.0, RS_MIN: 0.6, RS_RATIO: 0.6, END_PAD: 0.5, V_FLOOR: -50, V_RISE: 12, V_JOIN: 0.08, V_MIN: 0.05, VO_PAD: 0.5 };
+    LEAD: 0.04, TAIL: 0.06, LIM: 0.03, BACK: 0.3, FWD: 0.6, MERGE: 0.15, ENV_STEP: 0.02, QUIET: 0.3, RS_GAP: 1.0, RS_MIN: 0.6, RS_RATIO: 0.6, END_PAD: 0.5, V_FLOOR: -50, V_RISE: 12, V_JOIN: 0.08, V_MIN: 0.05, VO_PAD: 0.5,
+    // S41 M280: hai video có tương quan chữ ký ảnh ≥ DUP coi là trùng cảnh (ORDER 3056: C0002/C0003 0,80, cảnh khác ≤ 0,67)
+    DUP: 0.72 };
 
   // ---------- kịch bản → frame ----------
   /** Lời một frame → câu: tách ở . ! ? … và xuống dòng; bỏ ngoặc kép bao ngoài. */
@@ -298,6 +300,36 @@
     return { mode: 'script', by: 'script', voice, frames: F, warn };
   }
 
+  // ---------- S41 M280: video trùng cảnh ----------
+  const unhex = h => { const a = []; for (let i = 0; i + 1 < String(h).length; i += 2) a.push(parseInt(h.slice(i, i + 2), 16)); const m = a.reduce((n, x) => n + x, 0) / (a.length || 1), sd = Math.sqrt(a.reduce((n, x) => n + (x - m) * (x - m), 0) / (a.length || 1)) || 1; return a.map(x => (x - m) / sd); };
+  /** Độ giống hai chữ ký (mảng khung hex 8×8 xám): trung bình hai chiều của tương quan tốt nhất từng khung, −1…1; thiếu → 0. */
+  function sigSim(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || !a.length || !b.length) return 0;
+    const A = a.map(unhex), B = b.map(unhex), cor = (x, y) => x.length !== y.length || !x.length ? 0 : x.reduce((n, v, i) => n + v * y[i], 0) / x.length;
+    const best = (P, Q) => P.map(x => Math.max(...Q.map(y => cor(x, y)))), q = [...best(A, B), ...best(B, A)];
+    return q.reduce((n, x) => n + x, 0) / q.length;
+  }
+  /** Nhóm video trùng cảnh (bắc cầu, sim ≥ K.DUP) → Map id → id đại diện; video không có chữ ký là nhóm riêng. */
+  function dupGroups(videos) {
+    const V = (videos || []).filter(v => v && v.id), g = new Map(V.map(v => [v.id, v.id])), root = id => { while (g.get(id) !== id) id = g.get(id); return id; };
+    for (let i = 0; i < V.length; i++) for (let j = i + 1; j < V.length; j++) if (V[i].sig && V[j].sig && sigSim(V[i].sig, V[j].sig) >= K.DUP) { const a = root(V[i].id), b = root(V[j].id); if (a !== b) g.set(b, a); }
+    return new Map(V.map(v => [v.id, root(v.id)]));
+  }
+  /**
+   * Xếp lại các khúc hình của một khúc voice off để không hai khúc cùng nhóm liền nhau (kể cả khúc ngay trước / sau khúc voice off).
+   * Tham lam: mỗi chỗ lấy khúc đầu tiên khác nhóm với khúc trước (chỗ cuối: khác cả khúc sau); không có thì giữ thứ tự.
+   */
+  function spread(vis, grp, prev, next) {
+    const L = vis.slice(), out = []; let p = prev;
+    while (L.length) {
+      const last = L.length === 1, ok = x => grp(x.vid) !== p && (!last || next == null || grp(x.vid) !== next);
+      let k = L.findIndex(ok); if (k < 0) k = L.findIndex(x => grp(x.vid) !== p); if (k < 0) k = 0;
+      if (L.length === 2 && k === 0 && next != null && grp(L[1].vid) === next && grp(L[0].vid) !== next && grp(L[1].vid) !== p) k = 1;
+      const [x] = L.splice(k, 1); out.push(x); p = grp(x.vid);
+    }
+    return out;
+  }
+
   // ---------- dựng ----------
   /** Khoảng không lời của video (bỏ lời ± 0,3 s, 0,5 s đầu file và vùng đã dùng) → [[a, b]] theo giờ. */
   /**
@@ -336,12 +368,15 @@
     const frames = (plan && plan.frames) || [];
     for (const f of frames) for (const s of f.sents) { const t = s.on && s.takes[s.take]; if (t && t.kind === 'direct') for (const p of t.pieces) tk(t.vid).push([p.in, p.out]); }
     const spans = new Map(), sp = id => { if (!spans.has(id)) spans.set(id, vOf(id) ? freeSpans(vOf(id), tk(id)) : []); return spans.get(id); };
+    // S41 M280: video trùng cảnh = một nhóm; khúc hình lấy ở một video thì các video cùng nhóm không lấy lại đoạn giờ đó
+    const G = dupGroups(V), grp = id => G.get(id) || id, mates = id => V.filter(v => v.id !== id && grp(v.id) === grp(id)).map(v => v.id);
+    const block = (id, a, b) => { for (const m of mates(id)) { const S = sp(m), n = []; for (const [x, y] of S) { if (b <= x || a >= y) { n.push([x, y]); continue; } if (a - x >= 0.2) n.push([x, r2(a)]); if (y - b >= 0.2) n.push([r2(b), y]); } S.splice(0, S.length, ...n); } };
     const grab = (id, want) => { // lấy tối đa `want` giây hình không lời đầu tiên còn lại của video id; _e = cuối vùng (kéo dài)
       const S = sp(id), got = [];
       while (want > 0.05 && S.length) {
         const [a, b] = S[0], len = Math.min(b - a, want);
         if (len < K.MIN_VIS && b - a >= K.MIN_VIS && want >= K.MIN_VIS) { S.shift(); continue; }
-        got.push({ vid: id, in: r2(a), out: r2(a + len), _e: b }); want -= len;
+        got.push({ vid: id, in: r2(a), out: r2(a + len), _e: b }); want -= len; block(id, a, a + len);
         if (b - (a + len) < K.MIN_VIS) S.shift(); else { S[0] = [r2(a + len), b]; got[got.length - 1]._e = r2(a + len); }
       }
       return got;
@@ -365,8 +400,10 @@
         const D = r2(run.reduce((n, p) => n + p.out - p.in, 0)); let t0 = T;
         for (const p of run) { out.voice.push({ vid: p.vid, t0: r2(t0), in: p.in, out: p.out, frame: f.n }); wordsIn(p.vid, p.in, p.out, t0); t0 = r2(t0 + p.out - p.in); }
         // lượt 1: phần không lời của SOURCE của frame (chia đều, rồi phần còn lại)
+        // S41 M280: SOURCE trùng cảnh (C0002 / C0003) chia như một video: mỗi nhóm một phần, lấy liền ở video đầu nhóm
         const R = f.refs.filter(id => vOf(id)), vis = []; let left = D;
-        R.forEach((id, k) => { const g = grab(id, Math.min(left, left / (R.length - k))); vis.push(...g); left = r2(left - sum(g)); });
+        const U = []; for (const id of R) { const u = U.find(x => grp(x[0]) === grp(id)); if (u) u.push(id); else U.push([id]); }
+        U.forEach((u, k) => { let want = Math.min(left, left / (U.length - k)); for (const id of u) if (want > 0.05) { const g = grab(id, want); vis.push(...g); want = r2(want - sum(g)); left = r2(left - sum(g)); } });
         for (const id of R) if (left > 0.05) { const g = grab(id, left); vis.push(...g); left = r2(left - sum(g)); }
         items.push({ run: { f, R, D, vis, left } });
         T = r2(Math.max(T + D, t0));
@@ -376,7 +413,9 @@
     for (const { run: r } of items) {
       if (!r || r.left <= 0.05) continue;
       const { f, R, D, vis } = r;
-      for (const id of pool(R)) if (r.left > 0.05) { const g = grab(id, r.left); vis.push(...g); r.left = r2(r.left - sum(g)); }
+      const used = () => new Set([...R, ...vis.map(x => x.vid)].map(grp)), P0 = pool(R); // S41 M280: mượn nhóm cảnh chưa có trong khúc trước
+      const P = [...P0.filter(id => !used().has(grp(id))), ...P0.filter(id => used().has(grp(id)))];
+      for (const id of P) if (r.left > 0.05) { const g = grab(id, r.left); vis.push(...g); r.left = r2(r.left - sum(g)); }
       if (r.left < D && vis.some(x => !R.includes(x.vid))) out.warn.push(`Frame ${f.n}: hình SOURCE thiếu, lấy thêm cảnh trám`);
       if (r.left > 0.05 && vis.length) { const L = vis[vis.length - 1], ext = Math.max(0, Math.min(r.left, (L._e != null ? L._e : L.out) - L.out)); L.out = r2(L.out + ext); r.left = r2(r.left - ext); }
       if (r.left > 0.05) { // hết hình chưa dùng: lặp một khúc không lời (ưu tiên video không lời), báo
@@ -387,6 +426,13 @@
         else { const L = vis[vis.length - 1] || (R[0] && { vid: R[0], in: 0, out: 0 }); if (L) vis.push({ vid: L.vid, in: Math.max(0, r2(L.out - r.left)), out: r2(Math.max(L.out, r.left)), stretch: true }); }
       }
     }
+    items.forEach((it, i) => { // S41 M280: không để hai khúc cùng nhóm cảnh liền nhau
+      if (!it.run || it.run.vis.length < 2) return;
+      const prevIt = items[i - 1], nextIt = items[i + 1];
+      const prev = prevIt ? (prevIt.clips ? prevIt.clips[prevIt.clips.length - 1] : prevIt.run.vis[prevIt.run.vis.length - 1]) : null;
+      const next = nextIt ? (nextIt.clips ? nextIt.clips[0] : nextIt.run.vis[0]) : null;
+      it.run.vis = spread(it.run.vis, grp, prev ? grp(prev.vid) : null, next ? grp(next.vid) : null);
+    });
     for (const it of items) {
       if (it.clips) { out.clips.push(...it.clips); continue; }
       for (const x of it.run.vis) { const c = { vid: x.vid, in: x.in, out: x.out, mute: true, frame: it.run.f.n }; if (x.stretch) c.stretch = true; out.clips.push(c); }
@@ -467,7 +513,7 @@
     return { ...P, by: 'claude', note: String(pick(o, ['note', 'summary', 'tom_tat']) || '').slice(0, 300) };
   }
 
-  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, freeSpans, usableEnd, voicedFromDb, envOf, fixSummary, assemble, stats, prompt, fromClaude, cutPieces, ws };
+  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, freeSpans, usableEnd, voicedFromDb, envOf, fixSummary, assemble, stats, sigSim, dupGroups, spread, prompt, fromClaude, cutPieces, ws };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.ScriptCutCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
