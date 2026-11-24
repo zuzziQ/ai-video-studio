@@ -79,6 +79,16 @@ const voicedOf = abs => new Promise(ok => execFile('ffmpeg', ['-v', 'error', '-i
   for (let i = 0; i < n; i++) { let sum = 0; for (let k = 0; k < 80; k++) { const x = out.readInt16LE(i * 160 + k * 2) / 32768; sum += x * x; } db[i] = 20 * Math.log10(Math.sqrt(sum / 80) + 1e-9); }
   ok({ voiced: SC.voicedFromDb(db, 0.01), env: SC.envOf(db, 0.01) });
 }));
+/**
+ * S41 M280: chữ ký ảnh của video = 3 khung (đầu sau 0,5 s, giữa, cuối trước 0,5 s) thu 8×8 xám → hex 128 ký tự mỗi khung, đọc từ
+ * chuỗi khung seq có sẵn (không giải mã video). Lõi so bằng tương quan (SC.sigSim) để nhận video trùng cảnh. Lỗi → null.
+ */
+export async function sigOf(dir, seq) {
+  const n = +seq?.count || 0; if (!seq?.seq || n < 1) return null;
+  const one = k => new Promise(ok => execFile('ffmpeg', ['-v', 'error', '-i', path.resolve(dir, frameOf(seq.seq, k)), '-vf', 'scale=8:8:flags=area,format=gray', '-f', 'rawvideo', '-'], { encoding: 'buffer', timeout: 15000, windowsHide: true }, (e, out) => ok(e || !out || out.length !== 64 ? null : out.toString('hex'))));
+  const at = [Math.min(n, 15), Math.max(1, Math.round(n / 2)), Math.max(1, n - 15)], S = await Promise.all(at.map(one));
+  return S.every(Boolean) ? S : null;
+}
 const ffprobe = abs => new Promise(ok => execFile('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:format_tags=creation_time:stream_tags=creation_time', '-of', 'json', abs], { encoding: 'utf8', timeout: 15000, windowsHide: true }, (e, out) => ok(e ? null : out)));
 /** ffprobe (bất đồng bộ: route gọi trong request không chặn server): giờ quay (creation_time, ISO) + độ dài; cache .studio/merge/probe.json theo đường dẫn + cỡ + mtime. */
 export async function probeAll(dir, videos) {
@@ -188,6 +198,9 @@ async function main() {
     if (scriptMode) { // S41 M277: đoạn có tiếng để đặt mép khúc cắt (cache cũ thiếu thì tính bù; lỗi ffmpeg → bỏ, dùng mép dự phòng)
       if (!Array.isArray(c.voiced) || !Array.isArray(c.env)) { const vo = await voicedOf(abs); if (vo) { c.voiced = vo.voiced; c.env = vo.env; wr(cache, c); } }
       if (Array.isArray(c.voiced)) { v.voiced = c.voiced; if (Array.isArray(c.env)) v.env = c.env; }
+      // S41 M280: chữ ký ảnh để không xếp hai video trùng cảnh liền nhau (cache theo chuỗi khung)
+      if (!(c.sig?.seq === v.seq.seq && c.sig?.count === v.seq.count && Array.isArray(c.sig.h))) { const h = await sigOf(dir, v.seq); if (h) { c.sig = { seq: v.seq.seq, count: v.seq.count, h }; try { wr(cache, c); } catch { /* chỉ là cache */ } } }
+      if (Array.isArray(c.sig?.h)) v.sig = c.sig.h;
     }
   }
   const sc = readScript(dir), segments = sc?.segments || null;
@@ -241,7 +254,7 @@ async function scriptPlan({ dir, videos, sc, noAi, model, say }) {
   }
   const st = SC.stats(plan);
   const out = { version: 1, at: new Date().toISOString(), model, ...plan, mode: 'script', ...(aiError ? { aiError } : {}), noAi, script: true,
-    videos: videos.map(v => ({ id: v.id, name: v.name, file: v.file, seq: v.seq, dur: v.dur, thumb: v.thumb, thumbEnd: v.thumbEnd, shot: v.shot, onTrack: v.onTrack, words: v.words, ...(v.voiced ? { voiced: v.voiced } : {}), ...(v.env ? { env: v.env } : {}) })) };
+    videos: videos.map(v => ({ id: v.id, name: v.name, file: v.file, seq: v.seq, dur: v.dur, thumb: v.thumb, thumbEnd: v.thumbEnd, shot: v.shot, onTrack: v.onTrack, words: v.words, ...(v.voiced ? { voiced: v.voiced } : {}), ...(v.env ? { env: v.env } : {}), ...(v.sig ? { sig: v.sig } : {}) })) };
   wr(planFile(dir), out);
   const vn = plan.voice && videos.find(v => v.id === plan.voice)?.name;
   say(1, `Dựng theo kịch bản: ${frames.length} frame · ${st.on}/${st.sents} câu có lời${vn ? ` · voice off ${vn}` : ''}${aiError ? ' · Claude lỗi, dùng lựa chọn theo luật' : noAi ? ' · không dùng AI' : ''}`);

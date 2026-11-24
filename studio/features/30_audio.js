@@ -133,9 +133,30 @@
 
   // ---------- S41 M278: nghe bản trộn (work/mix.wav) trong khung xem trước ----------
   // Bật thì Studio.audioOverride tắt tiếng clip / nhạc / SFX / track phụ của khung xem trước, chỉ phát file trộn theo playhead.
-  let mixPv = false, mixSig = null, mixEl = null, pendingSig = null;
+  // S41 M280: Trộn thử xong (timeline không đổi trong lúc trộn) thì tự bật; timeline đổi thì tự tắt và nhắc trộn lại. Nút tai nghe
+  // ở thanh phát (#mixpv): chưa trộn / bản trộn cũ → lưu & trộn rồi tự bật; bản trộn mới → bật / tắt.
+  let mixPv = false, mixSig = null, mixEl = null, pendingSig = null, mixBusy = false, pvBtn = null;
   const sig = () => JSON.stringify([S.TL.clips, S.TL.audio, S.TL.duration]);
-  const setMixPv = on => { mixPv = !!on && !!S.META.mixed; S.audioOverride = mixPv; if (!mixPv) mixEl?.pause(); };
+  const fresh = () => !!S.META.mixed && !!mixSig && mixSig === sig();
+  const setMixPv = on => { mixPv = !!on && !!S.META.mixed; S.audioOverride = mixPv; if (!mixPv) mixEl?.pause(); syncBtn(); };
+  function syncBtn() {
+    if (!pvBtn) return;
+    const st = mixBusy ? ['ti-loader-2 spin', 'Đang trộn… xong sẽ tự nghe bản trộn'] : mixPv ? ['ti-headphones', 'Đang nghe bản trộn (giọng sạch, khớp âm voice off). Bấm để nghe tiếng gốc clip']
+      : fresh() ? ['ti-headphones-off', 'Nghe bản trộn trong khung xem trước'] : ['ti-headphones-off', S.META.mixed ? 'Timeline đã đổi: lưu & trộn lại rồi nghe bản trộn' : 'Trộn & nghe: lưu, trộn như khi xuất rồi nghe trong khung xem trước'];
+    pvBtn.innerHTML = `<i class="ti ${st[0]}"></i>`; pvBtn.title = st[1]; pvBtn.disabled = mixBusy;
+    pvBtn.classList.toggle('on', mixPv); pvBtn.setAttribute('aria-pressed', String(mixPv));
+  }
+  S._build.push(() => { // timeline đổi sau lần trộn: bản trộn không còn khớp hình → tắt, nhắc trộn lại
+    if (!mixPv || !mixSig || sig() === mixSig) return void (mixSig && syncBtn());
+    setMixPv(false); rerender(); S.toast('Timeline đã đổi: tắt nghe bản trộn. Bấm tai nghe ở thanh phát để trộn lại');
+  });
+  S.onReady(() => {
+    const cr = document.querySelector('#controls .cr');
+    if (!cr || document.getElementById('mixpv')) return;
+    pvBtn = document.createElement('button'); pvBtn.className = 'icon tog'; pvBtn.id = 'mixpv';
+    pvBtn.onclick = () => { if (mixBusy) return; if (mixPv) setMixPv(false); else if (fresh()) setMixPv(true); else startMix(); rerender(); };
+    cr.prepend(pvBtn); syncBtn();
+  });
   S._play.push((ev, T) => {
     if (!mixPv || ev === 'stop') { mixEl?.pause(); return; }
     const src = Studio.pbase + S.META.mixed;
@@ -187,6 +208,7 @@
       </section>
       <section><div class="sh"><i class="ti ti-player-play"></i>Trộn thử</div>
         <div class="acts ap-flush"><button data-mix="1"><i class="ti ti-adjustments-alt"></i> Lưu & trộn (-14 LUFS)</button></div>
+        <div class="help">Trộn xong thì khung xem trước tự phát bản trộn; nút tai nghe ở thanh phát bật / tắt.</div>
         ${S.META.mixed ? `<audio controls src="${Studio.pbase}${esc(S.META.mixed)}"></audio>
           <label class="sw ap-mt"><input type="checkbox" data-mixpv="1" ${mixPv ? 'checked' : ''}> Nghe bản trộn trong khung xem trước</label>
           ${mixSig && mixSig !== sig() ? '<div class="help ap-top0">Timeline đã đổi sau lần trộn: bấm “Lưu & trộn” để nghe bản mới.</div>' : ''}` : '<div class="help">Trộn đúng như khi xuất (giọng sạch, hạ nhạc, track phụ, khớp âm voice off) để nghe trước.</div>'}
@@ -228,8 +250,16 @@
   }
 
   function mixDone(j) {
-    S.META.mixed = j.out + '?' + Date.now(); mixSig = pendingSig; if (mixPv) setMixPv(true); rerender();
-    return { text: 'Đã trộn xong', toast: 'Đã trộn xong · nghe trong panel Giọng & trộn', acts: [{ label: 'Nghe thử', icon: 'ti-headphones', primary: true, on: () => S.jobs.open('audioplus') }] };
+    S.META.mixed = j.out + '?' + Date.now(); mixSig = pendingSig; mixBusy = false;
+    const on = !!mixSig && mixSig === sig(); setMixPv(on || mixPv); rerender(); // S41 M280: tự bật khi bản trộn khớp timeline hiện tại
+    return { text: 'Đã trộn xong', toast: on ? 'Đã trộn xong · khung xem trước đang phát bản trộn' : 'Đã trộn xong · timeline đã đổi trong lúc trộn, trộn lại để nghe đúng', acts: [{ label: 'Mở Giọng & trộn', icon: 'ti-headphones', primary: true, on: () => S.jobs.open('audioplus') }] };
+  }
+  async function startMix() {
+    if (mixBusy || !await S.saveNow()) return;
+    pendingSig = sig(); mixBusy = true; syncBtn();
+    // S26 M186: trộn chạy nền trong khay việc (không khoá: chỉ ghi file nghe thử, không ghi timeline). Xong thì tự nghe bản trộn
+    S.jobs.start('/api/audio/mix', {}, { kind: 'mix', onDone: mixDone, onFail: j => { mixBusy = false; syncBtn(); rerender(); return { text: 'Lỗi trộn: ' + (j.step || '') }; } })
+      .finally(() => { mixBusy = false; syncBtn(); }); // server từ chối (đang bận) / huỷ: nhả nút
   }
   S.jobs.resumable('mix', () => ({ onDone: mixDone }));
   document.addEventListener('click', async e => {
@@ -257,12 +287,7 @@
       return inp.click();
     }
     if (d.tsel) { const [i, j] = d.tsel.split(':').map(Number), it = tracks()[i].items[j]; S.setTime(it.t0 || 0); return S.select(comps.find(c => c.obj === it), false); }
-    if (d.mix) {
-      if (!await S.saveNow()) return;
-      pendingSig = sig();
-      // S26 M186: trộn chạy nền trong khay việc (không khoá: chỉ ghi file nghe thử, không ghi timeline). Xong thì thẻ có "Nghe thử"
-      S.jobs.start('/api/audio/mix', {}, { kind: 'mix', onDone: mixDone, onFail: j => { rerender(); return { text: 'Lỗi trộn: ' + (j.step || '') }; } });
-    }
+    if (d.mix) return startMix();
   });
   document.addEventListener('input', e => {
     const el = e.target; if (!el.closest?.('#libbody .ap')) return;
