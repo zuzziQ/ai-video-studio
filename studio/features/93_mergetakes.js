@@ -35,15 +35,69 @@
 .mt-trim{cursor:pointer}.mt-trim input{margin:0 4px 0 0;vertical-align:-2px}
 .mt-ins{margin-top:var(--space-2);padding:var(--space-2);border:1px dashed var(--color-line-strong);border-radius:var(--radius-control);font-size:var(--text-xs)}
 .mt-ins li{margin:2px 0}.mt-msg{font-size:var(--text-xs);color:var(--color-fg-muted);margin:var(--space-1) 0}.mt-msg.warn{color:var(--color-warning)}
-.mt-fr{border:1px solid var(--color-line-strong);border-radius:var(--radius-control);padding:var(--space-2);background:var(--color-bg);display:flex;flex-direction:column;gap:4px}
-.mt-fr h5{margin:0;font-size:var(--text-sm);display:flex;gap:var(--space-1);align-items:center;flex-wrap:wrap}
-.mt-fr .meta{font-size:var(--text-xs);color:var(--color-fg-muted);overflow-wrap:anywhere}.mt-fr .meta.nt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mt-se{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--space-1) var(--space-2);align-items:center;font-size:var(--text-xs)}
-.mt-se.off{opacity:.55}.mt-se .tx{overflow-wrap:anywhere;min-width:0}.mt-se .tx i{color:var(--color-fg-muted)}
-.mt-se select{grid-column:2;max-width:100%;min-width:0;font-size:var(--text-xs)}.mt-se .miss{grid-column:2;color:var(--color-warning)}
-.mt-k{border:1px solid var(--color-line-strong);border-radius:999px;padding:0 6px;font-size:var(--text-xs);font-weight:400}
-.mt-k.voice{border-color:var(--color-accent);color:var(--color-accent)}
-.mt-pv{width:100%;max-height:200px;background:rgb(var(--color-black));border-radius:var(--radius-control);margin-top:var(--space-1)}`;
+.mt-k{border:1px solid rgb(var(--color-line-strong));border-radius:var(--radius-pill);padding:0 6px;font-size:var(--text-2xs);font-weight:400;color:rgb(var(--color-fg-muted));white-space:nowrap}
+.mt-k.voice{border-color:rgb(var(--color-accent-text) / .6);color:rgb(var(--color-accent-text))}
+.mt-pv{width:100%;max-height:200px;background:rgb(var(--color-black));border-radius:var(--radius-control);margin-top:var(--space-1)}
+/* S41 M282: Dựng theo kịch bản. Hộp cột dọc: đầu (nút, chip) · danh sách cuộn · chân luôn hiện */
+#modalbox.mt-sc{display:flex;flex-direction:column;overflow:hidden;width:min(960px,96vw);padding:var(--space-4) var(--space-5)}
+#modalbox.mt-sc h3{margin-bottom:var(--space-2)}
+.mt-sc .mt-bar{margin:0 0 var(--space-2)}
+.mt-sc .mt-list{flex:1 1 auto;min-height:120px;max-height:none;gap:var(--space-2);overscroll-behavior:contain}
+.mt-chips{display:flex;flex-wrap:wrap;gap:var(--space-1);align-items:center;margin-bottom:var(--space-2)}
+.mt-c{display:inline-flex;align-items:center;gap:var(--space-050);min-height:24px;max-width:100%;min-width:0;padding:0 var(--space-2);border:1px solid rgb(var(--color-line-strong));border-radius:var(--radius-pill);background:rgb(var(--color-surface-muted));font-size:var(--text-xs);color:rgb(var(--color-fg-muted));white-space:nowrap}
+.mt-c b{color:rgb(var(--color-fg));font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mt-c.ell{overflow:hidden;text-overflow:ellipsis;display:inline-block;line-height:22px}
+.mt-c.warn{border-color:rgb(var(--color-warning) / .5);color:rgb(var(--color-warning-text))}
+button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hover{background:rgb(var(--color-surface-hover))}
+.mt-c .ui-mono,.mt-se .ui-mono{font-family:var(--font-mono)}
+.mt-warns{list-style:none;margin:0 0 var(--space-2);padding:var(--space-1);max-height:132px;overflow:auto;border:1px solid rgb(var(--color-warning) / .35);border-radius:var(--radius-control);background:rgb(var(--color-warning) / .06)}
+.mt-warns li{margin:0}.mt-warns button span{min-width:0;overflow-wrap:anywhere}.mt-warns button,.mt-warns li>span{display:flex;gap:var(--space-2);width:100%;text-align:left;padding:var(--space-050) var(--space-2);border:0;background:none;font-size:var(--text-xs);color:rgb(var(--color-fg-muted));border-radius:var(--radius-xs)}
+.mt-warns button{cursor:pointer;white-space:normal;height:auto}.mt-warns button:hover{background:rgb(var(--color-surface-hover));color:rgb(var(--color-fg))}.mt-warns b{color:rgb(var(--color-warning-text));white-space:nowrap}
+.mt-fr{border:1px solid rgb(var(--color-line-strong));border-radius:var(--radius-control);background:rgb(var(--color-surface))}
+.mt-fr.hl{border-color:rgb(var(--color-accent-text))}
+.mt-fr h5{position:sticky;top:0;z-index:2;margin:0;padding:var(--space-1) var(--space-2);min-height:var(--h-md);font-size:var(--text-sm);display:flex;gap:var(--space-2);align-items:center;background:rgb(var(--color-surface-muted));border-bottom:1px solid rgb(var(--color-line));border-radius:var(--radius-control) var(--radius-control) 0 0;min-width:0}
+.mt-fr h5 .src{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-xs);font-weight:400;color:rgb(var(--color-fg-muted))}
+.mt-fr h5 .cnt{font-size:var(--text-2xs);font-weight:400;color:rgb(var(--color-fg-subtle));white-space:nowrap}
+.mt-fr .bd{padding:var(--space-1) var(--space-2) var(--space-2);display:flex;flex-direction:column;gap:2px}
+.mt-note,.mt-scr{display:flex;gap:var(--space-1);align-items:flex-start;font-size:var(--text-xs);color:rgb(var(--color-fg-muted));min-width:0}
+.mt-note .t,.mt-scr .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-note.open .t{white-space:normal;overflow-wrap:anywhere}
+.mt-note a{color:rgb(var(--color-accent-text))}
+.mt-more{flex:none;border:0;background:none;padding:0 var(--space-050);font-size:var(--text-xs);color:rgb(var(--color-accent-text));cursor:pointer}.mt-more[hidden]{display:none}
+.mt-se{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:0 var(--space-2);align-items:center;min-height:40px;padding:var(--space-050) var(--space-1);border-radius:var(--radius-xs);font-size:var(--text-xs)}
+.mt-se:hover{background:rgb(var(--color-surface-hover) / .5)}
+.mt-se + .mt-se{border-top:1px solid rgb(var(--color-line) / .6)}
+.mt-se.off .mt-st,.mt-se.off .mt-take{opacity:.5}
+.mt-se.weak{box-shadow:inset 2px 0 0 rgb(var(--color-warning))}
+.mt-se input{margin:0}
+.mt-ib{width:var(--h-sm);height:var(--h-sm);padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mt-st{min-width:0;display:flex;flex-direction:column;gap:1px;cursor:pointer;line-height:1.4}
+.mt-st .sc{color:rgb(var(--color-fg));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mt-st .said{color:rgb(var(--color-fg-subtle));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt-st.two .sc{-webkit-line-clamp:1}
+.mt-st.open .sc,.mt-st.open .said{display:block;-webkit-line-clamp:unset;white-space:normal;overflow-wrap:anywhere}
+.mt-st mark{background:rgb(var(--color-warning) / .2);color:rgb(var(--color-warning-text));border-radius:2px;padding:0 1px}
+.mt-sx{position:relative;display:flex;gap:var(--space-1);align-items:center;justify-content:flex-end;min-width:0}
+.mt-flag{display:inline-flex;align-items:center;gap:2px;padding:0 6px;min-height:20px;border-radius:var(--radius-pill);font-size:var(--text-2xs);white-space:nowrap;background:rgb(var(--color-warning) / .16);color:rgb(var(--color-warning-text))}
+.mt-flag.bad{background:rgb(var(--color-danger) / .16);color:rgb(var(--color-danger-text))}
+.mt-take{display:inline-flex;align-items:center;gap:var(--space-1);height:var(--h-sm);max-width:260px;min-width:0;padding:0 var(--space-2);border-radius:var(--radius-pill);font-size:var(--text-xs)}
+.mt-take .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mt-take.voice{border-color:rgb(var(--color-accent-text) / .55)}.mt-take .ti{flex:none}
+.mt-take[aria-expanded="true"]{border-color:rgb(var(--color-accent-text))}
+.mt-pop{position:absolute;right:0;top:calc(100% + 4px);z-index:5;width:min(420px,80vw);max-height:240px;overflow:auto;padding:var(--space-1);background:rgb(var(--color-surface-raised));border:1px solid rgb(var(--color-line-strong));border-radius:var(--radius-control);box-shadow:var(--shadow-overlay);display:flex;flex-direction:column;gap:2px}
+.mt-opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-2);align-items:center;padding:var(--space-050) var(--space-1);border-radius:var(--radius-xs)}
+.mt-opt[aria-selected="true"]{background:rgb(var(--color-accent-soft) / .24)}
+.mt-opt .pk{border:0;background:none;padding:var(--space-050) 0;text-align:left;font-size:var(--text-xs);color:rgb(var(--color-fg));cursor:pointer;min-width:0;overflow-wrap:anywhere;white-space:normal;height:auto}
+.mt-opt .pk small{display:block;color:rgb(var(--color-fg-subtle))}
+.mt-foot{flex:none;align-items:center;border-top:1px solid rgb(var(--color-line));margin-top:var(--space-2);padding-top:var(--space-2)}
+.mt-foot .sum{font-size:var(--text-xs);color:rgb(var(--color-fg-muted));min-width:0}.mt-foot .sp{flex:1}
+@media (max-width:640px){
+  #modalbox.mt-sc{padding:var(--space-3)}
+  .mt-se{grid-template-columns:auto auto minmax(0,1fr);padding:var(--space-1)}
+  .mt-sx{grid-column:3;justify-content:flex-start;flex-wrap:wrap;margin-top:2px}
+  .mt-take{max-width:100%}
+  .mt-pop{left:0;right:0;width:auto}
+}`;
   document.head.appendChild(css);
   const A = { st: null, plan: null, rows: null, by: null, timer: null, open: false, busy: false, pvEnd: null, view: 'order', sp: null };
   const SC = () => window.ScriptCutCore; // nạp sau file này (thứ tự tên file): đọc lúc dùng
@@ -138,10 +192,11 @@
     box().classList.add('mt-wide');
     await refresh(); render();
   }
-  function close() { A.open = false; stopPv(); box().classList.remove('mt-wide'); box().onclick = null; box().onchange = null; S.closeModal(); }
+  function close() { A.open = false; A.pop = null; stopPv(); box().classList.remove('mt-wide', 'mt-sc'); box().onclick = null; box().onchange = null; box().onkeydown = null; S.closeModal(); }
   // ---------- bảng ----------
   function render() {
     if (!A.open) return;
+    box().classList.toggle('mt-sc', A.view === 'script');
     if (A.view === 'script') return renderScript();
     const V = videos(); if (!A.rows) { const r = rowsFrom(V); A.rows = r.rows; A.by = r.by; A.groups = r.groups; }
     const j = A.st?.job, run = j && ['queued', 'running'].includes(j.state), pl = A.plan, nw = newOnes(), built = A.st?.built && nw.length;
@@ -263,61 +318,127 @@
     S.build?.(); S.changed(true);
     return (TL.scenes || []).filter(s => s.type !== 'title_card' && !s._base).length;
   }
-  // ---------- S41 M274: theo kịch bản ----------
+  // ---------- S41 M274: theo kịch bản (S41 M282: hàng câu gọn, chip lần nói + popover, chip cảnh báo, tiêu đề frame dính) ----------
   const KIND = { direct: 'dẫn trực tiếp', voice: 'voice off', mixed: 'trực tiếp + voice off' };
   // video của kế hoạch (kèm lời) còn trong dự án
   function scVideos() { const cur = A.st?.videos || []; return (A.plan?.videos || []).filter(p => cur.some(v => v.file === p.file)); }
+  const stem = n => String(n || '').replace(/\.[a-z0-9]{2,4}$/i, '');
+  const shortUrl = u => { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? '/…' : ''); } catch { return u.slice(0, 24) + '…'; } };
+  // ghi chú dẫn dựng: chữ + link rút gọn (chỉ http/https)
+  const noteHtml = t => String(t || '').split(/(https?:\/\/[^\s"'<>]+)/g).map((p, i) => (i % 2 ? `<a href="${esc(p)}" target="_blank" rel="noopener noreferrer" title="${esc(p)}">${esc(shortUrl(p))}</a>` : esc(p))).join('');
+  // lời thực nói so với chữ kịch bản: tô từ nói khác; n = số từ khác (nói thêm + kịch bản có mà không nói)
+  function saidDiff(script, said) {
+    const K = SC(), tk = w => String(w || '').split(/[^\p{L}\p{N}\p{M}]+/u).map(K.norm).filter(Boolean), want = new Set(tk(script));
+    const got = String(said || '').split(/\s+/).filter(Boolean), have = new Set(tk(said));
+    let n = 0;
+    const html = got.map(w => { const k = tk(w); if (k.length && !k.some(x => want.has(x))) { n++; return `<mark>${esc(w)}</mark>`; } return esc(w); }).join(' ');
+    for (const k of want) if (!have.has(k)) n++;
+    return { n, html };
+  }
+  // cảnh báo: "Frame 9: …" → { n: 9, t: '…' }; cảnh báo chung n = null
+  const warnOf = w => { const m = /^Frame (\d+):\s*(.*)$/.exec(String(w)); return m ? { n: +m[1], t: m[2] } : { n: null, t: String(w) }; };
   function renderScript() {
     const j = A.st?.job, run = j && ['queued', 'running'].includes(j.state), pl = A.plan?.mode === 'script' ? A.plan : null, K = SC();
+    const keep = box().querySelector('.mt-list')?.scrollTop || 0;
     const bar = `<div class="mt-bar"><button data-mt="order"><i class="ti ti-arrow-left"></i> Ghép theo thứ tự</button><span class="sp"></span>
         <button data-mt="scai" ${run ? 'disabled' : ''}><i class="ti ti-sparkles"></i> Claude chọn lại</button>
         <button data-mt="scnoai" ${run ? 'disabled' : ''} title="Chỉ dùng luật: lần nói trọn cuối của từng câu"><i class="ti ti-list-search"></i> Đọc lại (không AI)</button></div>`;
     const msg = run ? `<p class="mt-msg"><i class="ti ti-loader-2 spin"></i> ${esc(j.step || 'Đang chờ')}${j.progress ? ` ${Math.round(j.progress * 100)}%` : ''}</p>`
       : j?.state === 'error' ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> Lần đọc trước lỗi: ${esc(String(j.error || '').slice(0, 160))}</p>` : '';
     if (!pl || !K) {
-      box().innerHTML = `<h3><i class="ti ti-script"></i> Dựng theo kịch bản</h3>${bar}${msg || '<p class="mt-msg">Chưa đọc kịch bản với lời từng video. Bấm <b>Claude chọn lại</b> hoặc <b>Đọc lại (không AI)</b>.</p>'}<div class="acts"><button data-mt="close">Đóng</button></div>`;
+      box().innerHTML = `<h3><i class="ti ti-script"></i> Dựng theo kịch bản</h3>${bar}${msg || '<p class="mt-msg">Chưa đọc kịch bản với lời từng video. Bấm <b>Claude chọn lại</b> hoặc <b>Đọc lại (không AI)</b>.</p>'}<div class="acts mt-foot"><span class="sp"></span><button data-mt="close">Đóng</button></div>`;
       return wireScript();
     }
     if (!A.sp) A.sp = JSON.parse(JSON.stringify(pl));
     const PV = scVideos(), name = id => (PV.find(v => v.id === id) || pl.videos.find(v => v.id === id) || {}).name || id, st = K.stats(A.sp), asm = K.assemble(A.sp, PV);
     const lost = pl.videos.length - PV.length;
+    const warn = [...(A.sp.warn || []), ...asm.warn].map(warnOf), fw = n => warn.filter(w => w.n === n);
+    const takeLbl = x => `Lần ${x.n + 1} · ${esc(stem(name(x.vid)))} · <span class="ui-mono">${s1(x.s)}–${s1(x.e)}s</span> · ${Math.round(x.cov * 100)}%`;
+    const takeTip = (x, s) => `Lần ${x.n + 1} · ${x.kind === 'voice' ? 'voice off' : 'trực tiếp'} · ${name(x.vid)} ${s1(x.s)}–${s1(x.e)}s · phủ ${Math.round(x.cov * 100)}%${x.pieces.length > 1 ? ` · ${x.pieces.length} khúc` : ''}${s?.why ? `\n${s.by === 'claude' ? 'Claude: ' : ''}${s.why}` : ''}\nBấm để đổi lần nói`;
+    let nWeak = 0;
     const sent = (f, s, i) => {
-      const t = s.takes[s.take], k = `${f.n}:${i}`;
-      const opts = s.takes.map((x, n) => `<option value="${n}" ${n === s.take ? 'selected' : ''}>Lần ${n + 1} · ${x.kind === 'voice' ? 'voice off' : 'trực tiếp'} · ${esc(name(x.vid))} ${s1(x.s)}–${s1(x.e)}s · phủ ${Math.round(x.cov * 100)}%${x.pieces.length > 1 ? ` · ${x.pieces.length} khúc` : ''}</option>`).join('');
-      return `<div class="mt-se${s.on && t ? '' : ' off'}">
-        <input type="checkbox" data-sco="${k}" ${s.on && t ? 'checked' : ''} ${s.takes.length ? '' : 'disabled'} title="Dùng câu này">
-        <span class="tx">${esc(s.text)}${s.weak && s.on ? ' <span class="mt-k" title="Người nói diễn đạt khác chữ kịch bản: nghe lại lần nói này">lời khác kịch bản</span>' : ''}${s.why ? ` <i>(${s.by === 'claude' ? 'Claude: ' : ''}${esc(s.why)})</i>` : ''}</span>
-        <button class="mini" data-scp="${k}" title="Nghe thử lần nói này" ${t ? '' : 'disabled'}><i class="ti ti-player-play"></i></button>
-        ${s.takes.length ? `<select data-sct="${k}">${opts}</select>` : '<span class="miss">Không thấy lần nói nào trong file SOURCE / voice off</span>'}</div>`;
+      const t = s.takes[s.take], k = `${f.n}:${i}`, on = !!(s.on && t), weak = !!(s.weak && s.on && t), d = t?.text ? saidDiff(s.text, t.text) : { n: 0 };
+      if (weak || (s.on && !t)) nWeak++;
+      const flag = !s.takes.length ? '<span class="mt-flag bad" title="Không thấy lần nói nào trong file SOURCE / voice off"><i class="ti ti-alert-circle"></i> Thiếu lần nói</span>'
+        : weak ? '<span class="mt-flag" title="Người nói diễn đạt khác chữ kịch bản: nghe lại lần nói này"><i class="ti ti-headphones"></i> Nghe lại</span>' : '';
+      const chip = t ? `<button class="mt-take${t.kind === 'voice' ? ' voice' : ''}" data-scpop="${k}" aria-haspopup="listbox" aria-expanded="false" title="${esc(takeTip({ ...t, n: s.take }, s))}"><i class="ti ${t.kind === 'voice' ? 'ti-microphone' : 'ti-video'}"></i><span class="l">${takeLbl({ ...t, n: s.take })}</span><i class="ti ti-chevron-down"></i></button>`
+        : s.takes.length ? `<button class="mt-take" data-scpop="${k}" aria-haspopup="listbox" aria-expanded="false"><span class="l">Chọn lần nói (${s.takes.length})</span><i class="ti ti-chevron-down"></i></button>` : '';
+      return `<div class="mt-se${on ? '' : ' off'}${weak ? ' weak' : ''}">
+        <input type="checkbox" data-sco="${k}" ${on ? 'checked' : ''} ${s.takes.length ? '' : 'disabled'} title="Dùng câu này" aria-label="Dùng câu: ${esc(s.text.slice(0, 60))}">
+        <button class="mt-ib" data-scp="${k}" title="Nghe thử lần nói này" aria-label="Nghe thử lần nói này" ${t ? '' : 'disabled'}><i class="ti ti-player-play"></i></button>
+        <div class="mt-st${d.n ? ' two' : ''}" data-scx title="Bấm để xem đủ"><span class="sc">${esc(s.text)}</span>${d.n ? `<span class="said"><i class="ti ti-microphone"></i> ${d.html}</span>` : ''}</div>
+        <div class="mt-sx">${flag}${chip}</div></div>`;
     };
-    const fr = f => `<div class="mt-fr"><h5>Frame ${f.n}${f.hint ? `<span class="mt-k${f.hint === 'voice' ? ' voice' : ''}">${KIND[f.hint]}</span>` : ''}<span class="meta">SOURCE ${esc(f.src || '—')}${f.refs.length ? ` (${f.refs.map(name).map(esc).join(', ')})` : f.src ? ' · không thấy file' : ''}</span></h5>
-      ${f.note ? `<div class="meta nt" title="${esc(f.note)}"><i class="ti ti-note"></i> ${esc(f.note)}</div>` : ''}${f.screen?.length ? `<div class="meta"><i class="ti ti-typography"></i> ${esc(f.screen.join(' / ').slice(0, 200))}</div>` : ''}
-      ${f.sents.map((s, i) => sent(f, s, i)).join('')}</div>`;
+    const fr = f => {
+      const W = fw(f.n).filter(w => !/^(lời nói khác kịch bản|chưa thấy lời)/.test(w.t)), on = f.sents.filter(s => s.on && s.takes[s.take]).length;
+      const src = `SOURCE ${f.src || '—'}${f.refs.length ? ` (${f.refs.map(name).join(', ')})` : f.src ? ' · không thấy file' : ''}`;
+      return `<section class="mt-fr" id="mt-fr-${f.n}"><h5><span>Frame ${f.n}</span>${f.hint ? `<span class="mt-k${f.hint === 'voice' ? ' voice' : ''}">${KIND[f.hint]}</span>` : ''}<span class="src" title="${esc(src)}">${esc(src)}</span>${W.length ? `<span class="mt-flag" title="${esc(W.map(w => w.t).join('\n'))}"><i class="ti ti-alert-triangle"></i> ${W.length}</span>` : ''}<span class="cnt">${on}/${f.sents.length} câu</span></h5>
+      <div class="bd">${f.note ? `<div class="mt-note${A.notes?.has(f.n) ? ' open' : ''}"><i class="ti ti-note"></i><span class="t">${noteHtml(f.note)}</span><button class="mt-more" data-scmore="${f.n}" hidden>${A.notes?.has(f.n) ? 'Thu gọn' : 'Xem thêm'}</button></div>` : ''}${f.screen?.length ? `<div class="mt-scr"><i class="ti ti-typography"></i><span class="t" title="${esc(f.screen.join(' / '))}">${esc(f.screen.join(' / '))}</span></div>` : ''}
+      ${f.sents.map((s, i) => sent(f, s, i)).join('')}</div></section>`;
+    };
+    const list = A.sp.frames.map(fr).join('');
     const fill = asm.fillers.slice(0, 40).map((x, i) => `<li>${esc(name(x.vid))} ${s1(x.in)}–${s1(x.out)}s <button class="mini" data-scf="${i}" title="Nghe thử"><i class="ti ti-player-play"></i></button> <button class="mini" data-scb="${i}" title="Chèn làm B-roll toàn khung ở đầu xem (sau khi dựng)"><i class="ti ti-photo-plus"></i></button></li>`).join('');
-    const warn = [...(A.sp.warn || []), ...asm.warn];
-    box().innerHTML = `<h3><i class="ti ti-script"></i> Dựng theo kịch bản</h3>${bar}${msg}
-      <p class="mt-msg">${A.sp.by === 'claude' ? `<i class="ti ti-sparkles"></i> Claude chọn lần nói${A.sp.note ? `: ${esc(A.sp.note)}` : ''}` : '<i class="ti ti-list-check"></i> Luật chọn lần nói trọn cuối của từng câu'} · ${st.on}/${st.sents} câu (${st.direct} trực tiếp, ${st.voice} voice off${st.weak ? `, ${st.weak} lời khác kịch bản` : ''}) · ${s1(asm.duration)}s${A.sp.voice ? ` · file voice off: <b>${esc(name(A.sp.voice))}</b>` : ''}</p>
+    const fix = K.fixSummary(asm.fixes);
+    const how = A.sp.by === 'claude' ? `<span class="mt-c" title="${esc(A.sp.note || 'Claude chọn lần nói')}"><i class="ti ti-sparkles"></i> Claude chọn</span>` : '<span class="mt-c" title="Luật chọn lần nói trọn cuối của từng câu"><i class="ti ti-list-check"></i> Luật</span>';
+    const chips = `<div class="mt-chips">${how}
+      <span class="mt-c"><b>${st.on}/${st.sents}</b> câu</span>
+      <span class="mt-c" title="Dẫn trực tiếp: hình + tiếng của clip"><i class="ti ti-video"></i> <b>${st.direct}</b> trực tiếp</span>
+      <span class="mt-c" title="Voice off: lời ở track Voice off, hình tắt tiếng"><i class="ti ti-microphone"></i> <b>${st.voice}</b> voice off</span>
+      <span class="mt-c"><i class="ti ti-clock"></i> <b class="ui-mono">${s1(asm.duration)}s</b></span>
+      ${A.sp.voice ? `<span class="mt-c" title="File voice off: ${esc(name(A.sp.voice))}"><i class="ti ti-file-music"></i> <b>${esc(name(A.sp.voice))}</b></span>` : ''}
+      ${fix ? `<span class="mt-c ell" title="${esc(fix)}"><i class="ti ti-wand"></i> ${esc(fix)}</span>` : ''}
+      ${warn.length ? `<button class="mt-c warn" data-scwarn aria-expanded="${A.warnOpen ? 'true' : 'false'}"><i class="ti ti-alert-triangle"></i> ${warn.length} cảnh báo <i class="ti ti-chevron-${A.warnOpen ? 'up' : 'down'}"></i></button>` : ''}</div>`;
+    const warns = warn.length && A.warnOpen ? `<ul class="mt-warns">${warn.map(w => `<li>${w.n != null ? `<button data-scgo="${w.n}"><b>Frame ${w.n}</b><span>${esc(w.t)}</span></button>` : `<span>${esc(w.t)}</span>`}</li>`).join('')}</ul>` : '';
+    box().innerHTML = `<h3><i class="ti ti-script"></i> Dựng theo kịch bản</h3>${bar}${msg}${chips}${warns}
       ${pl.aiError ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> Claude không trả lời được (${esc(pl.aiError.slice(0, 120))}): đang dùng lựa chọn theo luật.</p>` : ''}
       ${lost ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> ${lost} video của lần đọc đã không còn trong dự án: bấm Đọc lại.</p>` : ''}
-      ${SC().fixSummary(asm.fixes) ? `<p class="mt-msg"><i class="ti ti-wand"></i> ${esc(SC().fixSummary(asm.fixes))}</p>` : ''}
-      ${warn.length ? `<p class="mt-msg warn"><i class="ti ti-alert-triangle"></i> ${warn.slice(0, 6).map(esc).join(' · ')}${warn.length > 6 ? ` · và ${warn.length - 6} cảnh báo nữa` : ''}</p>` : ''}
-      <div class="mt-list">${A.sp.frames.map(fr).join('')}
+      <div class="mt-list">${list}
         ${fill ? `<div class="mt-ins"><b><i class="ti ti-movie"></i> B-roll trám: phần source không dùng (${asm.fillers.length} khúc)</b><ul>${fill}</ul></div>` : ''}</div>
       <video class="mt-pv" hidden playsinline></video>
-      <div class="acts"><button class="primary" data-mt="scbuild" ${st.on ? '' : 'disabled'}><i class="ti ti-layers-subtract"></i> Dựng ${A.sp.frames.length} frame (thay track chính)</button><button data-mt="close">Đóng</button></div>`;
+      <div class="acts mt-foot"><span class="sum">${st.on}/${st.sents} câu · ${s1(asm.duration)}s${nWeak ? ` · <span class="mt-flag"><i class="ti ti-headphones"></i> ${nWeak} cần nghe lại</span>` : ''}</span><span class="sp"></span><button class="primary" data-mt="scbuild" ${st.on ? '' : 'disabled'}><i class="ti ti-layers-subtract"></i> Dựng ${A.sp.frames.length} frame (thay track chính)</button><button data-mt="close">Đóng</button></div>`;
+    const L = box().querySelector('.mt-list'); if (L) L.scrollTop = keep;
+    // "Xem thêm" chỉ hiện khi ghi chú bị cắt
+    box().querySelectorAll('.mt-note').forEach(n => { const t = n.querySelector('.t'), b = n.querySelector('.mt-more'); if (b) b.hidden = !n.classList.contains('open') && t.scrollWidth <= t.clientWidth + 1; });
     wireScript(asm, PV);
   }
   function wireScript(asm, PV) {
     const b0 = box(), sOf = k => { const [n, i] = String(k).split(':').map(Number); return A.sp?.frames.find(f => f.n === n)?.sents[i]; };
-    b0.onchange = e => {
-      const t = e.target, o = t.closest('[data-sco]'), k = t.closest('[data-sct]');
-      if (o) { const s = sOf(o.dataset.sco); if (s) { s.on = o.checked; s.by = 'tay'; } return render(); }
-      if (k) { const s = sOf(k.dataset.sct); if (s) { s.take = +k.value; s.kind = s.takes[s.take]?.kind || 'miss'; s.on = true; s.by = 'tay'; s.why = ''; } return render(); }
+    const fileOf = id => PV?.find(v => v.id === id)?.file;
+    const popClose = () => { b0.querySelector('.mt-pop')?.remove(); b0.querySelectorAll('[data-scpop][aria-expanded="true"]').forEach(x => x.setAttribute('aria-expanded', 'false')); A.pop = null; };
+    const popOpen = btn => {
+      const k = btn.dataset.scpop, s = sOf(k); if (!s) return;
+      popClose(); A.pop = k; btn.setAttribute('aria-expanded', 'true');
+      const name = id => (PV?.find(v => v.id === id) || A.plan?.videos?.find(v => v.id === id) || {}).name || id;
+      const el = document.createElement('div'); el.className = 'mt-pop'; el.setAttribute('role', 'listbox'); el.setAttribute('aria-label', 'Chọn lần nói');
+      el.innerHTML = s.takes.map((x, n) => `<div class="mt-opt" role="option" aria-selected="${n === s.take && s.on ? 'true' : 'false'}">
+        <button class="mt-ib" data-scpp="${k}:${n}" title="Nghe thử lần nói này" aria-label="Nghe thử lần ${n + 1}"><i class="ti ti-player-play"></i></button>
+        <button class="pk" data-scpick="${k}:${n}">Lần ${n + 1} · ${x.kind === 'voice' ? 'voice off' : 'trực tiếp'} · ${esc(name(x.vid))} <span class="ui-mono">${s1(x.s)}–${s1(x.e)}s</span> · phủ ${Math.round(x.cov * 100)}%${x.pieces.length > 1 ? ` · ${x.pieces.length} khúc` : ''}${x.text ? `<small>${esc(x.text.slice(0, 140))}</small>` : ''}</button></div>`).join('');
+      btn.parentElement.appendChild(el);
+      el.querySelector('[aria-selected="true"] .pk, .pk')?.focus();
     };
+    const takeAt = k => { const p = String(k).split(':').map(Number), s = sOf(`${p[0]}:${p[1]}`); return { s, n: p[2] }; };
+    b0.onchange = e => {
+      const o = e.target.closest('[data-sco]');
+      if (o) { const s = sOf(o.dataset.sco); if (s) { s.on = o.checked; s.by = 'tay'; } return render(); }
+    };
+    b0.onkeydown = e => { if (e.key === 'Escape' && A.pop) { const k = A.pop; popClose(); b0.querySelector(`[data-scpop="${k}"]`)?.focus(); e.stopPropagation(); e.preventDefault(); } };
     b0.onclick = e => {
       const t = e.target, p = t.closest('[data-scp]'), f = t.closest('[data-scf]'), bi = t.closest('[data-scb]'), b = t.closest('[data-mt]');
-      const fileOf = id => PV?.find(v => v.id === id)?.file;
+      const pop = t.closest('[data-scpop]'), pp = t.closest('[data-scpp]'), pick = t.closest('[data-scpick]'), go = t.closest('[data-scgo]'), more = t.closest('[data-scmore]'), wb = t.closest('[data-scwarn]'), sx = t.closest('[data-scx]');
+      if (A.pop && !t.closest('.mt-pop') && !pop) popClose();
+      if (pop) { if (A.pop === pop.dataset.scpop) return popClose(); return popOpen(pop); }
+      if (pp) { const { s, n } = takeAt(pp.dataset.scpp), x = s?.takes[n]; if (x) play(fileOf(x.vid), x.s, x.e); return; }
+      if (pick) { const { s, n } = takeAt(pick.dataset.scpick); if (s && s.takes[n]) { s.take = n; s.kind = s.takes[n].kind || 'miss'; s.on = true; s.by = 'tay'; s.why = ''; } A.pop = null; return render(); }
       if (p) { const s = sOf(p.dataset.scp), x = s?.takes[s.take]; if (x) play(fileOf(x.vid), x.s, x.e); return; }
+      if (sx) { sx.classList.toggle('open'); return; }
+      if (more) { const n = +more.dataset.scmore, A0 = A.notes || (A.notes = new Set()), box0 = more.closest('.mt-note'); if (A0.has(n)) A0.delete(n); else A0.add(n); box0.classList.toggle('open', A0.has(n)); more.textContent = A0.has(n) ? 'Thu gọn' : 'Xem thêm'; return; }
+      if (wb) { A.warnOpen = !A.warnOpen; return render(); }
+      if (go) {
+        const el = b0.querySelector(`#mt-fr-${go.dataset.scgo}`), L = b0.querySelector('.mt-list'); if (!el || !L) return;
+        L.scrollTo({ top: L.scrollTop + el.getBoundingClientRect().top - L.getBoundingClientRect().top, behavior: 'smooth' });
+        b0.querySelectorAll('.mt-fr.hl').forEach(x => x.classList.remove('hl')); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 1600);
+        return;
+      }
       if (f) { const x = asm?.fillers[+f.dataset.scf]; if (x) play(fileOf(x.vid), x.in, x.out); return; }
       if (bi) { const x = asm?.fillers[+bi.dataset.scb], v = x && PV?.find(y => y.id === x.vid); return v && insertFiller({ ...x, name: v.name, seq: v.seq }); }
       if (!b) return;
@@ -327,6 +448,7 @@
       if (a === 'scai' || a === 'scnoai') return start({ ai: a === 'scai', mode: 'script' });
       if (a === 'scbuild') return buildScript();
     };
+    if (A.pop) { const btn = b0.querySelector(`[data-scpop="${A.pop}"]`); if (btn) popOpen(btn); else A.pop = null; }
   }
   // B-roll trám: cảnh photo toàn khung từ chuỗi khung của source, ở đầu xem (như 62_broll.js insertMedia)
   function insertFiller(v) { // v: { name, seq, in, out }
