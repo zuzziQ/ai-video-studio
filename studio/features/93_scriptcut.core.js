@@ -152,7 +152,7 @@
     const keep = [], tk = x => (vx && vx.t ? vx.t[x] : norm(words[wi[x]] && words[wi[x]].w));
     const V = vx && Array.isArray(vx.voiced) && vx.voiced.length ? vx.voiced : null, E = V && Array.isArray(vx.env) && vx.env.length ? vx.env : null, dur = vx && +vx.dur > 0 ? +vx.dur : 0;
     const S0 = new Map(); // chỉ số chữ gốc → giờ bắt đầu thật (đầu lần nói lại trong chữ dài)
-    let js = j0;
+    let js = j0, rsJ = -1;
     if (V) {
       const t0 = ws(words[wi[j0]]);
       for (let j = j0; j <= j1; j++) {
@@ -161,7 +161,7 @@
         for (let k = 0; k + 1 < segs.length; k++) {
           if (segs[k + 1][0] - segs[k][1] < K.RS_GAP) continue;
           const after = vsum(V, segs[k + 1][0], +w.e), before = vsum(V, st, segs[k][1]);
-          if (after >= K.RS_MIN && after >= K.RS_RATIO * before) { js = j; S0.clear(); S0.set(wi[j], segs[k + 1][0]); }
+          if (after >= K.RS_MIN && after >= K.RS_RATIO * before) { js = j; rsJ = j; S0.clear(); S0.set(wi[j], segs[k + 1][0]); }
         }
       }
     }
@@ -214,9 +214,29 @@
       }
       return { in: r2(Math.max(0, lo, cin)), out: r2(Math.max(be, Math.min(hi, cout, dur || Infinity))), w: p.w, ...(S0.has(ia) ? { rs: true } : {}) };
     });
+    // S41 M281: whisper chỉ chép chữ của lần nói đầu (đã bỏ), lần nói lại bị nuốt vào chữ dài → gắn lại chữ lần đầu vào lần nói lại
+    if (rsJ >= 0) { const rw = rewordRestart(words, wi[j0], wi[rsJ], S0.get(wi[rsJ]), V); const p = P.find(x => x.rs); if (p && rw.length) p.rw = rw; }
     const M = [];
     for (const p of P) { const l = M[M.length - 1]; if (l && p.in - l.out < K.MERGE) { l.out = Math.max(l.out, p.out); l.w = l.w.concat(p.w); l.rs = l.rs || p.rs; } else M.push({ ...p }); }
     return M.filter(p => p.out - p.in >= 0.1);
+  }
+  /**
+   * S41 M281: chữ [i0, iL) (lần nói đầu, đã bỏ) chia lại vào lần nói lại [at, ws(chữ dài iL)]: theo thời gian có tiếng (voiced) trong
+   * khoảng đó, tỉ lệ độ dài gốc từng chữ; chữ dài iL lấy phần còn lại tới cuối. Không có tiếng đủ dài thì chia đều theo giờ.
+   * → [[chỉ số chữ, s, e]] (giờ của file).
+   */
+  function rewordRestart(words, i0, iL, at, V) {
+    const L = words[iL]; if (!L || !(i0 < iL) || at == null) return [];
+    const B = Math.max(at, ws(L)), d = []; for (let i = i0; i < iL; i++) d.push(Math.max(0.05, +words[i].e - +words[i].s));
+    if (B - at < 0.05 * d.length) return [];
+    let G = (V || []).map(([x, y]) => [Math.max(x, at), Math.min(y, B)]).filter(([x, y]) => y - x > 0.01);
+    if (G.reduce((n, [x, y]) => n + y - x, 0) < 0.3 * (B - at)) G = [[at, B]];
+    const Tv = G.reduce((n, [x, y]) => n + y - x, 0), D = d.reduce((n, x) => n + x, 0);
+    const pos = u => { let left = u * Tv; for (const [x, y] of G) { if (left <= y - x + 1e-9) return x + left; left -= y - x; } return G[G.length - 1][1]; }; // phần u của thời gian có tiếng → giờ
+    const out = []; let c = 0;
+    for (let k = 0; k < d.length; k++) { const s = pos(c / D); c += d[k]; out.push([i0 + k, r2(s), r2(Math.max(s + 0.02, pos(c / D)))]); }
+    out.push([iL, out[out.length - 1][2], r2(+L.e)]);
+    return out;
   }
   /** Mọi lần nói câu `sent` trong lời video v (che vùng đã lấy, used = Set chỉ số chữ đã dùng) → [{ vid, cov, s, e, pieces, text }] theo giờ. */
   function takesOf(sent, v, used, { max = 6, minCov = 0.35 } = {}) {
@@ -232,7 +252,7 @@
       const pieces = piecesOf(v.words, wi, al.j0, al.j1, al.hit, { voiced: v.voiced, env: v.env, dur: vdur(v), t }); if (!pieces.length) continue;
       const text = pieces.flatMap(p => p.w.map(i => v.words[i].w)).join(' ');
       const rs = pieces.find(p => p.rs);
-      out.push({ vid: v.id, cov, ...(rs ? { restart: rs.in } : {}), ...(v.voiced && v.voiced.length ? { padded: true } : {}), s: pieces[0].in, e: pieces[pieces.length - 1].out, pieces: pieces.map(p => ({ in: p.in, out: p.out })), wi: [wi[al.j0], wi[al.j1]], text: text.slice(0, 400) });
+      out.push({ vid: v.id, cov, ...(rs ? { restart: rs.in } : {}), ...(rs && rs.rw ? { rw: rs.rw } : {}), ...(v.voiced && v.voiced.length ? { padded: true } : {}), s: pieces[0].in, e: pieces[pieces.length - 1].out, pieces: pieces.map(p => ({ in: p.in, out: p.out })), wi: [wi[al.j0], wi[al.j1]], text: text.slice(0, 400) });
     }
     return out.sort((x, y) => x.s - y.s);
   }
@@ -382,7 +402,8 @@
       return got;
     };
     const sum = g => g.reduce((n, x) => n + x.out - x.in, 0);
-    const wordsIn = (id, a, b, t) => { for (const w of (vOf(id) || {}).words || []) if (ws(w) >= a - .01 && +w.e <= b + .01) out.words.push({ w: w.w, s: r2(t + Math.max(ws(w), a) - a), e: r2(t + +w.e - a) }); };
+    // S41 M281: rw của lần nói (chữ lần đầu gắn lại vào lần nói lại) thay giờ chữ gốc
+    const wordsIn = (id, a, b, t, rw) => { const R = new Map((rw || []).map(([i, s, e]) => [i, { s, e }])); ((vOf(id) || {}).words || []).forEach((w0, i) => { const w = R.has(i) ? { w: w0.w, ...R.get(i) } : w0; if (ws(w) >= a - .01 && +w.e <= b + .01) out.words.push({ w: w.w, s: r2(t + Math.max(ws(w), a) - a), e: r2(t + +w.e - a) }); }); };
     const refd = id => frames.some(f => f.refs.includes(id));
     // S41 M279: cảnh trám cho voice off: video không lời (không frame nào dùng trước) → phần không lời của video có lời ở frame khác
     const pool = R => { const free = V.filter(v => v.id !== plan.voice && !R.includes(v.id)), by = L => [...L.filter(v => !refd(v.id)), ...L.filter(v => refd(v.id))]; return [...by(free.filter(v => !talks(v))), ...by(free.filter(talks))].map(v => v.id); };
@@ -395,10 +416,10 @@
       }
       for (let i = 0; i < S.length;) {
         const t = S[i].t;
-        if (t.kind === 'direct') { const cl = []; for (const p of t.pieces) { cl.push({ vid: t.vid, in: p.in, out: p.out, frame: f.n }); wordsIn(t.vid, p.in, p.out, T); T = r2(T + p.out - p.in); } items.push({ clips: cl }); i++; continue; }
-        let run = []; while (i < S.length && S[i].t.kind === 'voice') { run = run.concat(S[i].t.pieces.map(p => ({ ...p, vid: S[i].t.vid }))); i++; }
+        if (t.kind === 'direct') { const cl = []; for (const p of t.pieces) { cl.push({ vid: t.vid, in: p.in, out: p.out, frame: f.n }); wordsIn(t.vid, p.in, p.out, T, t.rw); T = r2(T + p.out - p.in); } items.push({ clips: cl }); i++; continue; }
+        let run = []; while (i < S.length && S[i].t.kind === 'voice') { run = run.concat(S[i].t.pieces.map(p => ({ ...p, vid: S[i].t.vid, rw: S[i].t.rw }))); i++; }
         const D = r2(run.reduce((n, p) => n + p.out - p.in, 0)); let t0 = T;
-        for (const p of run) { out.voice.push({ vid: p.vid, t0: r2(t0), in: p.in, out: p.out, frame: f.n }); wordsIn(p.vid, p.in, p.out, t0); t0 = r2(t0 + p.out - p.in); }
+        for (const p of run) { out.voice.push({ vid: p.vid, t0: r2(t0), in: p.in, out: p.out, frame: f.n }); wordsIn(p.vid, p.in, p.out, t0, p.rw); t0 = r2(t0 + p.out - p.in); }
         // lượt 1: phần không lời của SOURCE của frame (chia đều, rồi phần còn lại)
         // S41 M280: SOURCE trùng cảnh (C0002 / C0003) chia như một video: mỗi nhóm một phần, lấy liền ở video đầu nhóm
         const R = f.refs.filter(id => vOf(id)), vis = []; let left = D;
@@ -513,7 +534,7 @@
     return { ...P, by: 'claude', note: String(pick(o, ['note', 'summary', 'tom_tat']) || '').slice(0, 300) };
   }
 
-  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, freeSpans, usableEnd, voicedFromDb, envOf, fixSummary, assemble, stats, sigSim, dupGroups, spread, prompt, fromClaude, cutPieces, ws };
+  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, rewordRestart, freeSpans, usableEnd, voicedFromDb, envOf, fixSummary, assemble, stats, sigSim, dupGroups, spread, prompt, fromClaude, cutPieces, ws };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.ScriptCutCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);
