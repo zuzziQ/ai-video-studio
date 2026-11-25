@@ -122,10 +122,11 @@ export function killTree(p, { group = false } = {}) {
   try { p.kill('SIGTERM'); } catch { /* already gone */ }
   return Promise.resolve();
 }
-const bg = (cmd, args) => { try { const p = spawn(cmd, args, { stdio: 'ignore', detached: true, windowsHide: true }); p.on('error', () => {}); p.unref(); } catch { /* no opener */ } };
+// No windowsHide here: Explorer (and the app opening a URL) takes it as SW_HIDE and opens its window hidden.
+const bg = (cmd, args) => { try { const p = spawn(cmd, args, { stdio: 'ignore', detached: true }); p.on('error', () => {}); p.unref(); } catch { /* no opener */ } };
 // Windows: Explorer started by the (background) server opens behind the browser, and every click adds another window.
 // This PowerShell reuses the window already showing the folder (or opens one), optionally selects a file in it, and brings
-// it to the front (Alt tap lets SetForegroundWindow pass the focus-stealing guard). Paths go in env vars, the script as
+// it to the front, showing it if hidden (Alt tap lets SetForegroundWindow pass the focus-stealing guard). Paths go in env vars, the script as
 // -EncodedCommand, so no quoting of user paths. Falls back to plain explorer.exe if PowerShell fails.
 const WIN_FRONT = String.raw`$ErrorActionPreference='Stop'
 $d=$env:AVS_OPEN_DIR; $f=$env:AVS_OPEN_SEL; $sh=New-Object -ComObject Shell.Application
@@ -134,9 +135,10 @@ $w=Find
 if(-not $w){ $sh.Open($d); for($i=0;$i -lt 50 -and -not $w;$i++){ Start-Sleep -Milliseconds 100; $w=Find } }
 if(-not $w){ exit 2 }
 if($f){ for($i=0;$i -lt 30;$i++){ try{ $it=$w.Document.Folder.ParseName($f); if($it){ $w.Document.SelectItem($it,29); break } }catch{}; Start-Sleep -Milliseconds 100 } }
-Add-Type -Namespace AVS -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, IntPtr e);'
+Add-Type -Namespace AVS -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int n); [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, IntPtr e);'
 $h=[IntPtr]$w.HWND
-if([AVS.U]::IsIconic($h)){ [void][AVS.U]::ShowWindow($h,9) }
+# ShowWindowAsync: this process starts hidden, and its first ShowWindow call would be turned into SW_HIDE
+if([AVS.U]::IsIconic($h)){ [void][AVS.U]::ShowWindowAsync($h,9) } elseif(-not [AVS.U]::IsWindowVisible($h)){ [void][AVS.U]::ShowWindowAsync($h,5); Start-Sleep -Milliseconds 100 }
 [AVS.U]::keybd_event(0x12,0,0,[IntPtr]::Zero); [AVS.U]::keybd_event(0x12,0,2,[IntPtr]::Zero)
 [void][AVS.U]::SetForegroundWindow($h)`;
 export const winFrontArgs = () => ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(WIN_FRONT, 'utf16le').toString('base64')];
