@@ -31,7 +31,7 @@ Ví dụ cần làm được: kéo to riêng cái box, đổi cỡ ảnh, sửa 
    Kiểm bằng so khung: render khung đã ổn định của scene module và của bản rã, lệch quá ngưỡng là đỏ.
 4. **Module có hành vi động** (đếm số, slideshow ảnh, thanh tiến trình, bản đồ, ticker, sơ đồ vẽ dần, khối HF hoạt ảnh phức tạp):
    thêm hoạt ảnh vào bộ chung (`engine/fx_registry.js`: đếm số cho chữ, trễ vào để vào lần lượt) khi làm được bằng element;
-   phần không làm được thì giữ khối nhưng có **ô sửa tự sinh** từ tham số (chữ, danh sách, ảnh, số, màu) — chờ `C44`.
+   phần không làm được thì giữ khối nhưng có **ô sửa tự sinh** từ tham số (chữ, danh sách, ảnh, số, màu) — chờ `M332`.
 5. **Không phá dự án cũ**: module giữ nguyên trong engine; dự án đã dựng vẫn render như trước. Mẫu bản 2 có `"v": 2`,
    `applyTemplate` đọc được cả hai.
 
@@ -103,10 +103,10 @@ có `_orig` (người dùng đã chỉnh). Nhóm (`grp`) chưa được hiểu: 
 
 ## 5. Quyết định cần chốt
 
-- **`C44`** (chốt 2026-11-22: theo đề xuất): module động (đếm số, slideshow, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp) rã hết bằng hoạt ảnh mới, hay giữ
+- **`M332`** (chốt 2026-11-22: theo đề xuất): module động (đếm số, slideshow, bản đồ, ticker, sơ đồ vẽ dần, khối HF phức tạp) rã hết bằng hoạt ảnh mới, hay giữ
   khối + ô sửa tự sinh. Đề xuất: rã phần tĩnh quanh nó (nền, tiêu đề, nhãn) thành element, phần động giữ khối nhưng có ô sửa
   tự sinh và tay nắm Rộng/Cao.
-- **`C45`** (chốt 2026-11-22: theo đề xuất): thư viện Mẫu hiện bản 1 trong lúc chuyển. Đề xuất: mẫu nào đã chuyển chỉ hiện bản 2; chưa chuyển vẫn hiện bản 1,
+- **`M333`** (chốt 2026-11-22: theo đề xuất): thư viện Mẫu hiện bản 1 trong lúc chuyển. Đề xuất: mẫu nào đã chuyển chỉ hiện bản 2; chưa chuyển vẫn hiện bản 1,
   có nhãn "Chưa tách element".
 
 ## 6. Thứ tự và tệp nóng

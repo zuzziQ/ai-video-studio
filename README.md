@@ -922,7 +922,7 @@ Dựa trên [AI Video Studio](https://github.com/nguyentatkiem/ai-video-studio) 
 - **Mã nguồn:** giấy phép MIT, xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Bạn được dùng, sửa, phát hành lại, kể cả cho mục đích thương mại.
 - **Ghi công khi sao chép hoặc sửa lại:** áp dụng cho mọi người, mọi công cụ AI (Claude, ChatGPT, Cursor, Copilot…) và mọi bản fork.
   - **Bắt buộc theo giấy phép MIT:** giữ nguyên dòng `Copyright (c) 2026 Nguyễn Tất Kiểm` và toàn văn giấy phép trong file `LICENSE`, trong mọi bản sao hoặc phần đáng kể của phần mềm.
-  - **Bản này giữ thêm:** file `NOTICE` và dòng *"Dựa trên AI Video Studio của Nguyễn Tất Kiểm"* cùng link repo gốc trong README. Màn giới thiệu tác giả trong app (`00_author.js` của repo gốc) đã bỏ từ 2026-11-18, theo quyết định của chủ repo (`C28` trong ROADMAP).
+  - **Bản này giữ thêm:** file `NOTICE` và dòng *"Dựa trên AI Video Studio của Nguyễn Tất Kiểm"* cùng link repo gốc trong README. Màn giới thiệu tác giả trong app (`00_author.js` của repo gốc) đã bỏ từ 2026-11-18, theo quyết định của chủ repo (`M316` trong ROADMAP).
   - Không ghi bản sửa đổi là của mình làm từ đầu, không xoá tên tác giả gốc.
   - Hướng dẫn cho AI sửa mã nằm ở [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md).
 - **Video mẫu** (`sample/`, cùng các ảnh xem trước trong `templates/previews/`, `studio/thumbs/`, `docs/images/` được làm từ video này): thuộc chủ sở hữu repo. Chỉ được dùng để xem thử và học cách dùng phần mềm. **Không** dùng lại, cắt ghép hay đăng lại cho mục đích khác.

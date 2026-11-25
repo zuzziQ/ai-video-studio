@@ -20,7 +20,7 @@ Có `TL.clips` (mảng không rỗng) thì engine dựng video nền từ các c
 | `in`, `out` | đoạn lấy từ nguồn, tính bằng giây nguồn. Ảnh tĩnh: `out - in` = thời lượng |
 | `speed` | tốc độ (0.25–4). Thời lượng trên timeline = (out − in) / speed. Tiếng đổi theo bằng atempo |
 | `speedCurve` | S29 M207: đường cong tốc độ, tên preset (`montage`, `hero`, `bullet`, `jump_cut`, `flash_in`, `flash_out`) hoặc `[{x, y}]`: `x` 0–1 trên đoạn nguồn theo chiều phát, `y` hệ số 0,1–10× (nội suy theo log). Có thì bỏ qua `speed`. Thời lượng = tích phân 1 / tốc độ |
-| `reverse` | phát ngược: giây nguồn = `out` − tiến độ. Engine đọc chuỗi khung theo thứ tự ngược (không tạo file đảo, `C40`); tiếng `areverse` khi xuất, xem trước tắt tiếng |
+| `reverse` | phát ngược: giây nguồn = `out` − tiến độ. Engine đọc chuỗi khung theo thứ tự ngược (không tạo file đảo, `M328`); tiếng `areverse` khi xuất, xem trước tắt tiếng |
 | `hold` | clip đứng hình (Freeze) dài `hold` giây, giữ khung tại `in` (= `out`), im lặng. Studio chèn bằng nút Freeze (3 s tại playhead, tách clip nếu cần) |
 | `volume`, `mute` | âm lượng (0–2), tắt tiếng |
 | `filter` | `preset` (bảng *Bộ lọc* bên dưới) + `strength` (cường độ 0–100, thiếu = 100) + `brightness`, `contrast`, `saturate` (1 = giữ nguyên), `hue` (độ), `temp` (−1…1), `blur` (px); S29 `M208` thêm `exposure` (−1…1), `highlights` / `shadows` (−1…1, SVG `feComponentTransfer`), `sharpen`, `fade`, `vignette`, `grain` (0…1). Cùng dạng cho cảnh `broll` / `photo` (`scene.filter`) và khối Điều chỉnh `TL.efx` `{type:'adjust', filter, params:{intensity}}`. Công thức một nguồn: `engine/fx_registry.js` `FX.colorFx` |

@@ -71,7 +71,7 @@ Không đổi tên thư mục bên trong dự án: engine đọc mọi đường
 
 ## 4. Liên quan `S09` (máy trạm → server → máy render)
 
-- Đơn vị đồng bộ lên server là **dự án** (đã tự đủ, chỉ đường dẫn tương đối) + phần Kho mà `timeline.json` thật sự dùng. Chống trùng theo nội dung (`C09`): `source.json` có `sha256` + `size` của video gốc; file `media/kho_*` tính sha256 lúc đóng gói (`workspace.hashFile`). `.kho.json` **không** giữ chỉ mục sha256 (chỉ `version`, `brand`, `title`, `created`, `linked`).
+- Đơn vị đồng bộ lên server là **dự án** (đã tự đủ, chỉ đường dẫn tương đối) + phần Kho mà `timeline.json` thật sự dùng. Chống trùng theo nội dung (`M297`): `source.json` có `sha256` + `size` của video gốc; file `media/kho_*` tính sha256 lúc đóng gói (`workspace.hashFile`). `.kho.json` **không** giữ chỉ mục sha256 (chỉ `version`, `brand`, `title`, `created`, `linked`).
 - Bảng "Gửi máy render" ở mục 2.2 là đầu vào của `scripts/project_bundle.mjs` (`M70`).
 - Kết quả từ server về `out/` của dự án rồi vào `Thanh pham/` như xuất tại máy (`kho_deliver.deliverProject`, ghi sổ).
 

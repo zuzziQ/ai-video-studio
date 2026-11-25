@@ -26,7 +26,7 @@ Mặc định giữ như cũ: `dub.py` dùng `say` (máy không có `say` thì `
   - Từ chối request có `Origin` (trang web trong trình duyệt) và body không phải JSON; câu ≤ 5.000 ký tự.
 - **10 giọng có sẵn** (các giọng `featured` 1..10 trong `voices_v3_turbo.json` của gói), mặc định `Hải Đăng`.
 
-### Nhái giọng (M27, `C04` đã chốt cho dùng)
+### Nhái giọng (M27, `M292` đã chốt cho dùng)
 
 - Mẫu: 3–30 giây **một người** nói rõ, ít tạp âm (ghi âm hoặc video bất kỳ ffmpeg đọc được). `tts.py vieneu-clone` dùng ffmpeg
   đổi về WAV 24 kHz mono, cắt tối đa 30 s từ `--start`, gửi base64 tới `POST /voices`.

@@ -1,6 +1,6 @@
 # S22 — Cơ bản / Chuyên nghiệp tách rõ, Hỏi Claude theo bước, xem trước kết quả, bớt chữ giải thích
 
-Lập 2026-11-18. Mục ROADMAP: `M151`–`M156`, quyết định `C13` (chốt lại), `C24`–`C27`. Nguồn: chủ repo yêu cầu sau `S20`/`S21` — "giao diện
+Lập 2026-11-18. Mục ROADMAP: `M151`–`M156`, quyết định `M301` (chốt lại), `M312`–`M315`. Nguồn: chủ repo yêu cầu sau `S20`/`S21` — "giao diện
 vẫn lủng củng, cần rõ hơn, ít chữ giải thích hơn; Hỏi Claude có xem trước thì phải có thao tác để xem rõ hơn; tách rõ Cơ bản (làm việc
 chủ yếu với Claude, tự lái, ít thứ) và Chuyên nghiệp (sâu từng element); Hỏi Claude áp ở bước nào chưa rõ".
 
@@ -16,7 +16,7 @@ chủ yếu với Claude, tự lái, ít thứ) và Chuyên nghiệp (sâu từn
 
 | # | Chỗ | Thấy gì |
 |---|---|---|
-| K1 | Chế độ | Cơ bản gần như **giống hệt** Chuyên nghiệp: thanh trái của cả 5 bước như nhau (bước Dựng: 8 mục + Thêm… ở cả hai), Thuộc tính của một phụ đề cao 1257 px ở cả hai. Cơ bản chỉ ẩn Hiệu năng / Agent / Tạo style ở Cài đặt và mục Keyframe / Mặt nạ / JSON. Đổi chế độ nằm sâu trong Cài đặt → Giao diện hoặc ⌘K. `C13` chưa chốt, mặc định Chuyên nghiệp. |
+| K1 | Chế độ | Cơ bản gần như **giống hệt** Chuyên nghiệp: thanh trái của cả 5 bước như nhau (bước Dựng: 8 mục + Thêm… ở cả hai), Thuộc tính của một phụ đề cao 1257 px ở cả hai. Cơ bản chỉ ẩn Hiệu năng / Agent / Tạo style ở Cài đặt và mục Keyframe / Mặt nạ / JSON. Đổi chế độ nằm sâu trong Cài đặt → Giao diện hoặc ⌘K. `M301` chưa chốt, mặc định Chuyên nghiệp. |
 | K2 | Lần mở đầu | Ba hộp thoại nối nhau: Kiểm tra máy → Hướng dẫn 3 bước → Dự án thiếu khung hình. Hướng dẫn có một dòng giải thích dưới **mỗi** ô. |
 | K3 | Chữ giải thích | 140 chỗ `class="help"` trong mã. Panel trái nào cũng mở đầu bằng một đoạn 3–6 dòng: Thương hiệu 424 ký tự, Kiểm tra 416, AI dựng 321, Video nguồn 278. Thuộc tính của một phụ đề có 4 khối gợi ý (417 ký tự), riêng Hỏi Claude 1 khối ~200 ký tự. |
 | K4 | Cột phải | Không chọn gì thì ở mọi bước (Chuẩn bị, Kiểm tra, Xuất) cột phải vẫn là "Chưa chọn element" của tab Thuộc tính (tab nhớ theo máy) — phí 340 px; nội dung có ích của bước (điểm, việc thiếu) nằm ở tab Dự án phải tự bấm. |
@@ -35,7 +35,7 @@ chủ yếu với Claude, tự lái, ít thứ) và Chuyên nghiệp (sâu từn
 
 Nguyên tắc: **Cơ bản = Claude lái, người dùng duyệt.** Mỗi bước một nút chính ("Để Claude làm"), thanh Hỏi Claude, và vài công cụ hay
 dùng. **Chuyên nghiệp = đủ công cụ từng element** như hiện nay. Không bỏ tính năng: thứ ẩn ở Cơ bản vẫn mở được bằng ⌘K hoặc nút
-"Mở ở Chuyên nghiệp" (`C24`). Đổi chế độ bằng công tắc **Cơ bản | Chuyên nghiệp** trên thanh đầu, cạnh ⋯.
+"Mở ở Chuyên nghiệp" (`M312`). Đổi chế độ bằng công tắc **Cơ bản | Chuyên nghiệp** trên thanh đầu, cạnh ⋯.
 
 | Bước | Cơ bản: thanh trái | Chuyên nghiệp thêm | Nút chính ở Cơ bản |
 |---|---|---|---|
@@ -56,10 +56,10 @@ dùng. **Chuyên nghiệp = đủ công cụ từng element** như hiện nay. K
 
 ## 5. Hỏi Claude theo từng bước
 
-Một lối vào duy nhất (`C25`): **thanh Hỏi Claude** ngay dưới khung xem trước, có ở mọi bước và cả hai chế độ. Thanh hiện **phạm vi**
+Một lối vào duy nhất (`M313`): **thanh Hỏi Claude** ngay dưới khung xem trước, có ở mọi bước và cả hai chế độ. Thanh hiện **phạm vi**
 đang hỏi ("Bước Kiểm tra", "Phụ đề «bằng AI…»", "Clip 3", "0:04–0:09") và 3–4 gợi ý nhanh theo phạm vi. Các nút AI rải rác hiện nay
 thành gợi ý nhanh của thanh này (vẫn giữ nút chính của panel: AI dựng, Kiểm tra & gợi ý sửa). Phím `/` mở thanh; nút ✦ trên thanh nổi
-và ở đầu Thuộc tính mở thanh với phạm vi là element đang chọn. Chỉ gọi mô hình khi người dùng gửi (`C23`).
+và ở đầu Thuộc tính mở thanh với phạm vi là element đang chọn. Chỉ gọi mô hình khi người dùng gửi (`M311`).
 
 | Bước / phạm vi | Hỏi được gì | Làm bằng gì (đã có) |
 |---|---|---|
@@ -82,12 +82,12 @@ Một khung xem lại dùng chung (`Studio.review`) cho mọi kết quả Claude
 1. **Tự đưa tới chỗ đổi**: dời playhead vào khoảng của element / đoạn đổi và **phát lặp** đoạn đó (±0,3 s); nút dừng / phát lại.
 2. **Trước / Sau**: nút giữ để xem bản cũ (phím `\`), hoặc chế độ **chia đôi** khung kéo được (trái cũ, phải mới).
 3. **Phóng to**: nút ⤢ mở khung xem lớn (ẩn hai cột, chỉ còn khung + thanh Nhận / Bỏ), phóng tới element đang đổi.
-4. **Biến thể** (`C27`): bấm một biến thể là **xem trên khung, chưa áp**; phím 1 / 2 / 3 đổi qua lại, Nhận để áp; ảnh biến thể to hơn,
+4. **Biến thể** (`M315`): bấm một biến thể là **xem trên khung, chưa áp**; phím 1 / 2 / 3 đổi qua lại, Nhận để áp; ảnh biến thể to hơn,
    rê để phát đoạn ngắn.
 5. **Nhiều thay đổi** (Sửa hết, AI dựng một đoạn): danh sách có mốc thời gian, bấm một dòng nhảy tới và phát; Nhận từng cái / tất cả,
    mỗi lần Nhận một bước ⌘Z.
 
-## 7. Bớt chữ giải thích (`C26`)
+## 7. Bớt chữ giải thích (`M314`)
 
 - Dưới một ô chỉ giữ tối đa **một dòng** (≤ 70 ký tự). Phần dài hơn chuyển vào biểu tượng (i) cạnh nhãn, hiện khi rê / focus
   (`Studio.tip(text)`, `aria-describedby`).
@@ -108,7 +108,7 @@ Một khung xem lại dùng chung (`Studio.review`) cho mọi kết quả Claude
 
 | Mục | Nội dung | File chính | Sau |
 |---|---|---|---|
-| `M151` | Chế độ thật: lõi `01_level.core.js` (bảng mục theo bước × mức, tab cột phải, mục Thuộc tính theo mức), công tắc trên thanh đầu, Cơ bản ẩn tab Lớp và thu gọn mục phụ, "Mở ở Chuyên nghiệp" khi mở mục ẩn bằng ⌘K; `C13` / `C24` | `01_workflow.js`, `68_right.core.js`, `68_sections.core.js`, `studio.js` (`renderInspector` phần chọn mục) | — |
+| `M151` | Chế độ thật: lõi `01_level.core.js` (bảng mục theo bước × mức, tab cột phải, mục Thuộc tính theo mức), công tắc trên thanh đầu, Cơ bản ẩn tab Lớp và thu gọn mục phụ, "Mở ở Chuyên nghiệp" khi mở mục ẩn bằng ⌘K; `M301` / `M312` | `01_workflow.js`, `68_right.core.js`, `68_sections.core.js`, `studio.js` (`renderInspector` phần chọn mục) | — |
 | `M152` | `Studio.review` + lõi `74_review.core.js`: tới chỗ đổi + phát lặp, trước / sau, chia đôi, phóng to, biến thể xem trước rồi mới áp; nối vào Hỏi Claude (`72_elem_ai.js`) và Viết lại (`06_ai_suggest.js`); thử `M149` với mô hình thật | file mới `74_review*`, `72_elem_ai.js`, `06_ai_suggest.js` | — (song song `M151`) |
 | `M153` | Thanh Hỏi Claude có phạm vi: dock dưới khung, phạm vi theo bước + lựa chọn, gợi ý nhanh theo bảng mục 5, `/` mở, ✦ trên thanh nổi / Thuộc tính; route định tuyến việc `studio/routes/75_ask.mjs` + `scripts/ask_route.mjs` (mô hình chọn việc trong danh sách, kiểm tham số); mục Hỏi Claude trong Thuộc tính thành nút mở thanh | file mới `75_ask*`, `72_elem_ai.js`, `66_canvas_cmds.js` | `M152` |
 | `M154` | Gắn việc của Chuẩn bị / Nguồn / Kiểm tra / Xuất vào thanh (gọi hàm sẵn có, kết quả qua `Studio.review` hoặc ô đề xuất `assistPanel`); bỏ nút AI trùng ở panel, giữ nút chính | `75_ask.js`, `16_qc.js`, `20_ai.js`, `52_publish.js`, `51_brands.js` | `M153` |
@@ -120,8 +120,8 @@ Thứ tự: `M151` ∥ `M152` → `M153` → `M154`; `M155`, `M156` sau `M151`. 
 
 ## 10. Quyết định (chốt 2026-11-18: theo đề xuất)
 
-- **`C13`** (chốt lại): chế độ mặc định. Đề xuất: người mới (chưa có `onboarding.json`) vào **Cơ bản**; người đang dùng giữ Chuyên nghiệp; công tắc trên thanh đầu.
-- **`C24`**: ở Cơ bản, công cụ của Chuyên nghiệp **ẩn khỏi thanh trái** nhưng vẫn mở được bằng ⌘K / "Mở ở Chuyên nghiệp" (không mất tính năng), hay hiện mờ trong "Thêm…"? Đề xuất: ẩn, mở bằng ⌘K.
-- **`C25`**: Hỏi Claude **một lối vào** là thanh dưới khung xem trước; mục Hỏi Claude trong Thuộc tính thành nút mở thanh. Đề xuất: có.
-- **`C26`**: quy tắc chữ giải thích: tối đa một dòng hiện, còn lại vào (i). Đề xuất: có, kèm test chặn đoạn dài.
-- **`C27`**: bấm biến thể là xem trước, chưa áp (đổi hành vi M149). Đề xuất: có.
+- **`M301`** (chốt lại): chế độ mặc định. Đề xuất: người mới (chưa có `onboarding.json`) vào **Cơ bản**; người đang dùng giữ Chuyên nghiệp; công tắc trên thanh đầu.
+- **`M312`**: ở Cơ bản, công cụ của Chuyên nghiệp **ẩn khỏi thanh trái** nhưng vẫn mở được bằng ⌘K / "Mở ở Chuyên nghiệp" (không mất tính năng), hay hiện mờ trong "Thêm…"? Đề xuất: ẩn, mở bằng ⌘K.
+- **`M313`**: Hỏi Claude **một lối vào** là thanh dưới khung xem trước; mục Hỏi Claude trong Thuộc tính thành nút mở thanh. Đề xuất: có.
+- **`M314`**: quy tắc chữ giải thích: tối đa một dòng hiện, còn lại vào (i). Đề xuất: có, kèm test chặn đoạn dài.
+- **`M315`**: bấm biến thể là xem trước, chưa áp (đổi hành vi M149). Đề xuất: có.

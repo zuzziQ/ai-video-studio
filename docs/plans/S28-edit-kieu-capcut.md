@@ -1,6 +1,6 @@
 # S28 / S29 — Edit kiểu CapCut: chuyển cảnh, hoạt ảnh, hiệu ứng, màu, tốc độ
 
-Lập 2026-11-21, chủ repo duyệt cùng ngày (`C39`–`C43` chốt theo đề xuất mục 5). Tiếp nối `S20` (chỉnh element trên khung). `S20` làm phần *thao tác*; đợt này làm phần *chất liệu edit*: chuyển cảnh, hoạt ảnh clip / chữ, hiệu ứng, màu, tốc độ, nhịp.
+Lập 2026-11-21, chủ repo duyệt cùng ngày (`M327`–`M331` chốt theo đề xuất mục 5). Tiếp nối `S20` (chỉnh element trên khung). `S20` làm phần *thao tác*; đợt này làm phần *chất liệu edit*: chuyển cảnh, hoạt ảnh clip / chữ, hiệu ứng, màu, tốc độ, nhịp.
 
 Nguồn nghiên cứu CapCut:
 - Trang chính thức: capcut.com `help/keyframes-in-capcut-pc`, `help/capcut-transitions`, `tools/free-video-transitions`, `tools/speed-ramp`, `tools/hsl-color`, `resource/capcut-stabilizer`, `desktop/captions-for-video`, `create/audio-ducking-…`.
@@ -57,9 +57,9 @@ Top tạo nên "cảm giác CapCut" cho short-form, theo nghiên cứu:
 | Engine thuần theo `t`, chuyển cảnh không đổi tổng thời lượng | Chuyển cảnh: registry + tham số + nhóm + xem thử trên footage | Hoạt ảnh clip In / Out / Combo | Body effects, retouch / làm đẹp mặt, Relight AI |
 | Áp cả video | Hoạt ảnh chữ thêm Ra / Lặp, một bộ anim chung | Track Hiệu ứng / Điều chỉnh (lớp phủ theo thời gian) | Đổi giọng nhân vật |
 | Keyframe 7 easing | Màu: cường độ, Adjust đủ, áp cho b-roll / lớp phủ | Đường cong tốc độ, freeze, reverse | Sinh video AI (Seedance), chợ template cộng đồng |
-| 203 khối HyperFrames | Keyframe cho clip chính, mask, màu, âm lượng | Vạch nhịp + hít nhịp | Nhiều track video chồng thật (để đợt riêng, `C42`) |
+| 203 khối HyperFrames | Keyframe cho clip chính, mask, màu, âm lượng | Vạch nhịp + hít nhịp | Nhiều track video chồng thật (để đợt riêng, `M330`) |
 | | `TL.fx` / `TL.grade` hiện thành khối sửa được | Chép / dán thuộc tính, preset người dùng | |
-| | | Chroma key, LUT `.cube` (sau `C39`) | |
+| | | Chroma key, LUT `.cube` (sau `M327`) | |
 
 ## 3b. Chọn theo thế mạnh: Claude làm cùng người dùng (chủ repo 2026-11-21)
 
@@ -138,7 +138,7 @@ Không có mục "AI riêng" tách ra.
   - Lớp phủ gradient / filter: rò sáng, VHS, hạt phim, vignette, letterbox, phát sáng, chia đôi gương, mờ viền, đen trắng nhấn màu (gần đúng), nhịp sáng.
   - Mỗi hiệu ứng ≤ 3 thanh: cường độ, tốc độ, phạm vi.
 - Khối "Điều chỉnh" cùng track: các thanh màu của `M208` áp cho đoạn.
-- Sau `M202`. Cần chốt `C41`.
+- Sau `M202`. Cần chốt `M329`.
 
 ### Đợt `S29`: màu, tốc độ, keyframe, nhịp, hàng loạt
 
@@ -147,14 +147,14 @@ Không có mục "AI riêng" tách ra.
 - Engine ánh xạ `lt → src` bằng tích phân tốc độ. Giữ hàm thuần, nên render khớp xem trước.
 - Âm thanh theo đường cong: chia đoạn `atempo` trong `mix_audio.py`, hoặc tắt tiếng khi > 4× (ghi rõ trong UI).
 - Freeze: chèn đoạn 3 s giữ nguyên `srcT` tại đầu đọc (không trích ảnh).
-- Reverse: đọc chuỗi khung ngược (mục 5b, `C40`), âm thanh `areverse`.
+- Reverse: đọc chuỗi khung ngược (mục 5b, `M328`), âm thanh `areverse`.
 - Kèm khung xem trước 540p cho máy yếu (mục 5b). Tách thành `M213` nếu PR vượt 800 dòng.
 
 #### `M208` Màu: cường độ bộ lọc, Adjust đủ, áp cho mọi lớp
 - Cường độ 0–100 cho 8 LUT: nội suy filter, thay cho hai bản chép `engine.js:99` / `clips.js:20`, lấy từ registry.
 - Adjust thêm: phơi sáng, vùng sáng / tối (SVG `feComponentTransfer`), nét, fade, vignette, hạt.
 - Áp được cho b-roll, ảnh phủ, khối Điều chỉnh (`M206`). Keyframe được (cùng hệ `M209`).
-- HSL / curves / `.cube`: sau `C39`.
+- HSL / curves / `.cube`: sau `M327`.
 
 #### `M209` Keyframe mở rộng
 - Hình thoi cạnh từng thuộc tính trong Thuộc tính (vị trí, cỡ, xoay, mờ, màu, mask, âm lượng).
@@ -194,7 +194,7 @@ Rủi ro thật: khung GPU khác khung SwiftShader (`M50`: `vfx-text-cursor` kh�
 5. **Cổng ảnh vàng:** test máy `s28_webgl` dựng khung mốc của mọi hiệu ứng WebGL bằng GPU và SwiftShader, đòi SSIM ≥ 0,98 (cùng ngưỡng `M50`). Hiệu ứng nào trượt thì registry đánh dấu `gpu_only: false` và render dùng bản CSS.
 6. **Biết máy:** `perf_profile.mjs` đã biết `chrome.mode` là gpu hay swiftshader. Với SwiftShader, panel đánh huy hiệu "nặng trên máy này" cho hiệu ứng WebGL, và Claude không tự chọn các hiệu ứng đó.
 
-Hệ quả: `C39` đổi thành "không thêm lớp WebGL chung. Nướng sẵn bằng ffmpeg là chính, WebGL chỉ cho chuyển cảnh shader có bản CSS dự phòng".
+Hệ quả: `M327` đổi thành "không thêm lớp WebGL chung. Nướng sẵn bằng ffmpeg là chính, WebGL chỉ cho chuyển cảnh shader có bản CSS dự phòng".
 
 ## 5b. Tua ngược, freeze, tốc độ cong trên máy yếu
 
@@ -218,12 +218,12 @@ Phần thực sự làm máy yếu chậm là **xem trước khung 1080p**: mỗ
 
 ## 5. Quyết định cần chốt
 
-- **`C39`: WebGL.** Đề xuất sửa: theo mục 5a, không thêm lớp WebGL chung. Chroma key, LUT, HSL, curves, ổn định hình nướng sẵn bằng ffmpeg thành chuỗi khung. WebGL chỉ cho chuyển cảnh shader, bắt buộc có bản CSS dự phòng và qua cổng SSIM GPU / SwiftShader.
-- **`C40`: tua ngược.** Đề xuất sửa: đọc chuỗi khung theo thứ tự ngược ngay trong engine (mục 5b), không tạo file đảo. Âm thanh dùng `areverse`. Kèm khung xem trước 540p cho máy yếu.
-- **`C41`: hiệu ứng gắn clip hay track riêng.**
+- **`M327`: WebGL.** Đề xuất sửa: theo mục 5a, không thêm lớp WebGL chung. Chroma key, LUT, HSL, curves, ổn định hình nướng sẵn bằng ffmpeg thành chuỗi khung. WebGL chỉ cho chuyển cảnh shader, bắt buộc có bản CSS dự phòng và qua cổng SSIM GPU / SwiftShader.
+- **`M328`: tua ngược.** Đề xuất sửa: đọc chuỗi khung theo thứ tự ngược ngay trong engine (mục 5b), không tạo file đảo. Âm thanh dùng `areverse`. Kèm khung xem trước 540p cho máy yếu.
+- **`M329`: hiệu ứng gắn clip hay track riêng.**
   - Đề xuất: track riêng là chính, như CapCut và đúng hướng hiện `TL.fx`. Gắn clip chỉ cho màu (đã có) và hoạt ảnh (`M204`).
-- **`C42`: nhiều track video chồng thật** (overlay video kiểu PIP có khoảng trống). Đề xuất: không làm trong `S28` / `S29`. Lớp phủ hiện tại qua cảnh `photo` / b-roll đủ cho short-form.
-- **`C43`: số preset.** Đề xuất: ít mà đẹp, mỗi nhóm 6–12 loại có tên Việt rõ, thay vì chạy theo số lượng của CapCut (hàng trăm). Claude chọn được mọi loại nhờ registry.
+- **`M330`: nhiều track video chồng thật** (overlay video kiểu PIP có khoảng trống). Đề xuất: không làm trong `S28` / `S29`. Lớp phủ hiện tại qua cảnh `photo` / b-roll đủ cho short-form.
+- **`M331`: số preset.** Đề xuất: ít mà đẹp, mỗi nhóm 6–12 loại có tên Việt rõ, thay vì chạy theo số lượng của CapCut (hàng trăm). Claude chọn được mọi loại nhờ registry.
 
 ## 6. Thứ tự và tệp nóng
 

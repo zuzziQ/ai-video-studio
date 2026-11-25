@@ -1,6 +1,6 @@
 # S20 — Tạo và chỉnh element ngay trên khung xem trước (kiểu CapCut, Canva)
 
-Lập 2026-11-18. Mục ROADMAP: `M139`–`M144`, quyết định `C19`, `C20`. Nguồn: so sánh CapCut (web / desktop), Canva video, Clipchamp, VEED, Kapwing, Descript với Studio sau `S19` (main ở `b08c4b5`).
+Lập 2026-11-18. Mục ROADMAP: `M139`–`M144`, quyết định `M307`, `M308`. Nguồn: so sánh CapCut (web / desktop), Canva video, Clipchamp, VEED, Kapwing, Descript với Studio sau `S19` (main ở `b08c4b5`).
 
 ## 1. Các editor web làm thế nào
 
@@ -34,7 +34,7 @@ Mẫu chung (đã đối chiếu tài liệu trợ giúp của CapCut, Clipchamp
 | | Mục |
 |---|---|
 | **Giữ** | Preview = engine thật, chọn bằng `data-cid`; `StageCore` (đường gióng, tay nắm cạnh, căn nhóm, QC nhanh sau khi thả); inspector theo tab là nơi chỉnh đầy đủ; khung cắt clip chính; ⌘D, Delete, ⌘B, ⌘Z; mũi tên = lùi / tiến khung khi không chọn element; `_orig` + Về thiết kế; ghi chú cho Claude. |
-| **Nâng cấp** | Bấm đúp → **sửa chữ tại chỗ** trên khung (chữ thêm, chữ graphic, node sơ đồ; phụ đề vẫn sang inspector vì từng từ có mốc giờ). Ô số Xoay → thêm **tay nắm xoay** (Shift bắt 15°). Canvas → timeline: **cuộn timeline tới khối** đang chọn; **viền rê chuột** trên khung. Khoá theo track → thêm **khoá từng element** (`obj.locked`). Alt + mũi tên → **mũi tên dời khi đang chọn element trên khung** (`C19`). Panel Thành phần → **bảng Lớp tại playhead** (thứ tự kéo thả, mắt, khoá). Thêm element bằng bấm → thêm **kéo thả vào khung / timeline**. |
+| **Nâng cấp** | Bấm đúp → **sửa chữ tại chỗ** trên khung (chữ thêm, chữ graphic, node sơ đồ; phụ đề vẫn sang inspector vì từng từ có mốc giờ). Ô số Xoay → thêm **tay nắm xoay** (Shift bắt 15°). Canvas → timeline: **cuộn timeline tới khối** đang chọn; **viền rê chuột** trên khung. Khoá theo track → thêm **khoá từng element** (`obj.locked`). Alt + mũi tên → **mũi tên dời khi đang chọn element trên khung** (`M307`). Panel Thành phần → **bảng Lớp tại playhead** (thứ tự kéo thả, mắt, khoá). Thêm element bằng bấm → thêm **kéo thả vào khung / timeline**. |
 | **Thêm** | **Thanh nổi theo ngữ cảnh** trên khung chọn + **menu chuột phải** (khung và timeline, cùng một bảng lệnh). **Clipboard** ⌘C / ⌘X / ⌘V (dán tại playhead, cùng vị trí; dán lặp lệch 24 px), ⌥ + kéo nhân bản. **Thứ tự lớp** ⌘] / ⌘[ / ⌘⌥] / ⌘⌥[. **Quét chọn** (marquee). **Bấm lặp chọn lớp dưới**. **Hình khối**: loại cảnh `shape` mới trong engine (chữ nhật, bo góc, tròn, đường, mũi tên; nền, viền, độ mờ), có tay nắm cạnh qua `StageCore.GEO`. Bảng phím tắt (`?`). |
 | **Loại** | Nhóm cố định (⌘G) — engine không có khái niệm nhóm, chọn nhiều tạm thời đã đủ. Số đo khoảng cách kiểu Figma. Cắt tự do ảnh phủ trên khung (đã có mặt nạ; để sau nếu người dùng hỏi). Chỉnh bằng cảm ứng / pinch. Đổi phím tắt trong Cài đặt. Sửa phụ đề tại chỗ (đổi chữ làm lệch mốc giờ từng từ; giữ ở tab Lời thoại / inspector). |
 
@@ -55,7 +55,7 @@ Mẫu chung (đã đối chiếu tài liệu trợ giúp của CapCut, Clipchamp
 
 ### `M141` Phím tắt, clipboard, thứ tự lớp, khoá từng element
 - ⌘C / ⌘X / ⌘V (clipboard trong trang, nhiều element; dán tại playhead, giữ vị trí, dán lặp lệch 24 px), ⌥ + kéo nhân bản, ⌘] / ⌘[ / ⌘⌥] / ⌘⌥[ (đổi chỗ trong `TL.scenes`; chỉ đổi giữa các cảnh cùng lớp `front` / `back` của engine; chữ graphic đổi thứ tự trong `lines`), ⌥⇧L khoá (`obj.locked`, `pick` bỏ qua; bấm khối trên timeline vẫn chọn được để mở khoá), ⌘A chọn mọi element đang hiện tại playhead.
-- Mũi tên: theo `C19`.
+- Mũi tên: theo `M307`.
 - Bảng phím tắt (phím `?` và mục trong ⋯).
 
 ### `M142` Bảng Lớp, quét chọn, bấm lặp chọn lớp dưới
@@ -75,8 +75,8 @@ Mẫu chung (đã đối chiếu tài liệu trợ giúp của CapCut, Clipchamp
 
 ## 5. Quyết định cần chốt
 
-- **`C19`**: phím mũi tên khi đang chọn element trên khung. Đề xuất: theo **vùng đang focus** — vừa bấm trên khung (hoặc đang có khung chọn từ khung) thì mũi tên dời 1 px / Shift 10 px như Canva; vừa bấm timeline hoặc không chọn gì thì lùi / tiến khung như CapCut. Alt + mũi tên vẫn luôn dời (giữ thói quen M124). Phương án khác: giữ nguyên (chỉ Alt + mũi tên dời).
-- **`C20`**: thanh nổi có thay một phần inspector không. Đề xuất: không — thanh nổi chỉ là lối tắt 5–6 thao tác hay dùng, inspector vẫn là nơi đủ mọi trường (người dùng cũ không mất chỗ quen).
+- **`M307`**: phím mũi tên khi đang chọn element trên khung. Đề xuất: theo **vùng đang focus** — vừa bấm trên khung (hoặc đang có khung chọn từ khung) thì mũi tên dời 1 px / Shift 10 px như Canva; vừa bấm timeline hoặc không chọn gì thì lùi / tiến khung như CapCut. Alt + mũi tên vẫn luôn dời (giữ thói quen M124). Phương án khác: giữ nguyên (chỉ Alt + mũi tên dời).
+- **`M308`**: thanh nổi có thay một phần inspector không. Đề xuất: không — thanh nổi chỉ là lối tắt 5–6 thao tác hay dùng, inspector vẫn là nơi đủ mọi trường (người dùng cũ không mất chỗ quen).
 
 ## 6. Thứ tự và tệp nóng
 

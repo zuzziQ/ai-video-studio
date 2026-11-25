@@ -1,6 +1,6 @@
 # S25 — Nền sáng và nền tối cho giao diện Studio
 
-Lập 2026-11-19. Mục ROADMAP: `M177`–`M179`, quyết định `C38`. Nguồn: chủ repo yêu cầu "xem và build cả lựa chọn nền sáng
+Lập 2026-11-19. Mục ROADMAP: `M177`–`M179`, quyết định `M326`. Nguồn: chủ repo yêu cầu "xem và build cả lựa chọn nền sáng
 tối, tổng hợp vào design token giống cách dashboard lychee main làm", thêm "phần /ui trong dashboard-lychee-main nữa".
 
 ## 1. Lychee (`dashboard-lychee-main`, nhánh `main`) làm thế nào
@@ -76,7 +76,7 @@ mắt**, thành phần mới phải có mẫu ở đây trước khi feature dù
 
 ## 5. Quyết định cần chủ repo
 
-- **`C38`: nền mặc định.** `C14` chốt Studio tối (dựng video cần nền tối để không lệch cảm nhận màu). Đề xuất: **mặc định
+- **`M326`: nền mặc định.** `M302` chốt Studio tối (dựng video cần nền tối để không lệch cảm nhận màu). Đề xuất: **mặc định
   Tối** cho cả người mới và người đang dùng; Sáng và Theo hệ thống là lựa chọn trong ⋯. Khung xem trước luôn xám trung tính
   dù chọn nền nào. Phương án khác: mặc định Theo hệ thống như lychee.
 
