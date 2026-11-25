@@ -1,6 +1,6 @@
 # DESIGN.md: giao diện AI Video Studio
 
-> **Kế thừa hub.** Studio dùng hệ thiết kế chung 82X / Lychee ở `D:/ai/templates/design-system/` (`DESIGN.md`, `tokens.css`, `components.css`): 3 tầng, token theo vai trò cùng tên, thang navy/neutral/trạng thái, chuyển động, 5 trạng thái, luật `:where()`. File này **chỉ ghi điểm khác** hub và luật dùng trong repo này. Mục `M81` (`docs/ROADMAP.md`), quyết định `C14`.
+> **Kế thừa hub.** Studio dùng hệ thiết kế chung 82X / Lychee ở `D:/ai/templates/design-system/` (`DESIGN.md`, `tokens.css`, `components.css`): 3 tầng, token theo vai trò cùng tên, thang navy/neutral/trạng thái, chuyển động, 5 trạng thái, luật `:where()`. File này **chỉ ghi điểm khác** hub và luật dùng trong repo này. Mục `M81` (`docs/ROADMAP.md`), quyết định `M302`.
 
 ## 1. Ba tầng trong repo
 
@@ -16,7 +16,7 @@
 
 | Hạng mục | Hub | Studio | Lý do |
 |---|---|---|---|
-| Nền | Sáng (`canvas #F1F4FA`, `surface #FFF`) | **Tối**: canvas neutral-950, surface neutral-900, raised 850, muted 800, hover 750 | `C14`: phần mềm dựng video cần nền tối để không lệch cảm nhận màu video |
+| Nền | Sáng (`canvas #F1F4FA`, `surface #FFF`) | **Tối**: canvas neutral-950, surface neutral-900, raised 850, muted 800, hover 750 | `M302`: phần mềm dựng video cần nền tối để không lệch cảm nhận màu video |
 | Màu nhấn | navy-600 cho mọi chỗ | **Nền** navy-600 (chữ trắng 11,1:1); **chữ, icon, viền focus** navy-300 (`--color-accent-text`, `--color-focus`) | navy-600 trên neutral-900 chỉ 1,6:1, không đọc được làm chữ |
 | Hover nút chính | navy-700 (tối hơn) | navy-500 (sáng hơn) | Trên nền tối, hover phải sáng lên mới thấy |
 | Trạng thái | Bậc 600–700 | Bậc sáng 300–400 (`success-400`, `warning-400`, `danger-400`) | Chữ sáng trên nền tối |
@@ -77,11 +77,11 @@ Chữ trắng trên nút chính navy-600 11,1:1, trên hover navy-500 8,4:1. `--
 
 Đo trong trình duyệt (Studio cổng 5191, 1440×900, `sample/clip-mau`): 68 phần tử chữ ở thanh trên, thanh trái, thư viện, inspector, đầu timeline và 25 phần tử trong modal Xuất, **0** dưới 4,5:1; trang không tràn ngang.
 
-## 4b. Nền sáng và nền tối (`S25`, `C38`)
+## 4b. Nền sáng và nền tối (`S25`, `M326`)
 
 Cách làm giống dashboard lychee (`server/ui.css`): **một bộ tên vai trò, chỉ giá trị đổi theo nền**. Studio giữ 3 tầng của mình (bảng màu → vai trò `--color-*` → bí danh cũ), thêm một khối `:root[data-theme="light"]` trong `tokens.css` chỉ ghi đè vai trò `--color-*` và bóng `--shadow-*` (test `studio_tokens_defined` chặn ghi đè thứ khác). CSS thành phần và feature không bao giờ hỏi đang ở nền nào.
 
-- **Đổi nền:** `studio/theme/theme-boot.js` nạp đồng bộ trong `<head>` trước mọi CSS, luôn đặt `<html data-theme="light|dark">` trước lần vẽ đầu (không chớp). Lựa chọn lưu `localStorage['avs.theme']` = `system` (mặc định, `C38`) | `light` | `dark`; `system` theo `prefers-color-scheme` và đổi ngay khi hệ điều hành đổi; tab khác đổi thì theo.
+- **Đổi nền:** `studio/theme/theme-boot.js` nạp đồng bộ trong `<head>` trước mọi CSS, luôn đặt `<html data-theme="light|dark">` trước lần vẽ đầu (không chớp). Lựa chọn lưu `localStorage['avs.theme']` = `system` (mặc định, `M326`) | `light` | `dark`; `system` theo `prefers-color-scheme` và đổi ngay khi hệ điều hành đổi; tab khác đổi thì theo.
 - **Chỗ chọn:** công tắc ☀/☾ trên thanh đầu ngay trước ⋯ (bấm = sang nền kia, thành lựa chọn cố định); dòng "Giao diện" Hệ thống · Sáng · Tối trong menu ⋯; ba lệnh trong ⌘K. API `Studio.theme` / `AVSTheme` (`pref`, `mode`, `set`, `toggle`), sự kiện `avs:theme` cho phần tự vẽ canvas.
 - **Không đổi theo nền:** khung xem trước `--stage-*`, khối track `--track-*` (chữ trắng), chữ trên ảnh/video `--color-fg-on-media`, engine, ảnh thumbnail. Ô xem trước **kiểu chữ của video** (mẫu chữ ở thư viện, `.txgrid .tx`) cũng nằm trên nền `--stage-*`: chữ mẫu là màu của video (trắng, vàng có bóng), đặt trên bề mặt sáng sẽ mất.
 - **Trang khoá** (`server.mjs`, không nạp CSS): tự mang 4 giá trị mỗi nền (`LOCKED_LIGHT` chép khối sáng; test so với `tokens.css`), theo `avs.theme` đã lưu hoặc `prefers-color-scheme`.
@@ -134,7 +134,7 @@ Một cấu trúc riêng, không ghép CapCut / Premiere: **khung video ở gi�
 |---|---|---|---|
 | Thanh icon trái | luôn có | luôn có | 68 px |
 | Thư viện | ngăn trượt đè lên khung (`data-lib=flyout`), tự đóng | cột (`panel`), gấp bằng `[` | ngăn 420 px; cột `--libw: clamp(312px, 22vw, 420px)` |
-| Cột phải | Thuộc tính · Claude, gấp bằng `]` | Thuộc tính · Lớp · Claude, gấp bằng `]` | 340 px, mọi khổ (`C35`: Cơ bản giống Chuyên nghiệp, chỉ ít mục chỉnh tay hơn) |
+| Cột phải | Thuộc tính · Claude, gấp bằng `]` | Thuộc tính · Lớp · Claude, gấp bằng `]` | 340 px, mọi khổ (`M323`: Cơ bản giống Chuyên nghiệp, chỉ ít mục chỉnh tay hơn) |
 | Claude | tab Claude ở cột phải; không chọn gì → Claude | như Cơ bản | `/`, ✦ mở tab (mở cột đang gấp); ô hỏi dính đáy tab, luồng cuộn cùng `#right` |
 | Xem lại kết quả | thanh Nhận / Bỏ `#rvbar` ngay dưới khung | như Cơ bản | không nằm trong tab Claude (gắn với bản đang xem trước) |
 | Chú thích | chấm số 24 px / khung vùng trên khung, ô hỏi nổi 268 px cạnh chấm | như Cơ bản | phím C; lớp chỉ nhận chuột khi bật chế độ |
@@ -144,7 +144,7 @@ Một cấu trúc riêng, không ghép CapCut / Premiere: **khung video ở gi�
 
 Luật:
 
-1. **Một chỗ cho AI, một chỗ cho chỉnh tay** (`C34`–`C37`): mọi lối vào Claude (✦, `/`, "Hỏi Claude về mục này", Hỏi ngay của chú thích,
+1. **Một chỗ cho AI, một chỗ cho chỉnh tay** (`M322`–`M325`): mọi lối vào Claude (✦, `/`, "Hỏi Claude về mục này", Hỏi ngay của chú thích,
    việc từ popover thanh bước) đi vào tab Claude qua `Studio.ask.open` / `Studio.right.show('claude')`; không tạo thanh hay cột Claude
    mới, không đặt ô AI trong Thuộc tính. Ngưỡng cửa sổ (< 1280 px) và gấp cột ở `LayoutCore`, không viết `@media` mới cho vùng.
 2. **Chừa chỗ cho khung:** timeline mọi mức để lại ít nhất 320 px cho thanh trên + khung + nút phát (`FULL.keep`); thứ nổi (thông báo,

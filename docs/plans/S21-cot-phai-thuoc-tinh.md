@@ -1,6 +1,6 @@
 # S21 — Cột phải kiểu Adobe: Thuộc tính · Lớp · Dự án, chi tiết cho mục bên trái, núm điều chỉnh kiểu Claude Design
 
-Lập 2026-11-18. Mục ROADMAP: `M145`–`M150`, quyết định `C21`–`C23`. Nguồn: chủ repo yêu cầu "bên trái là công cụ, quản lí project, các mẫu; bên phải chia tab để hiển thị chi tiết đầy đủ cho tính năng bên trái (layout, font, layer…) như Adobe", và "học Claude Design xem nên làm sáng tạo thế nào". Nền: main sau `S20` (`0f6b552`).
+Lập 2026-11-18. Mục ROADMAP: `M145`–`M150`, quyết định `M309`–`M311`. Nguồn: chủ repo yêu cầu "bên trái là công cụ, quản lí project, các mẫu; bên phải chia tab để hiển thị chi tiết đầy đủ cho tính năng bên trái (layout, font, layer…) như Adobe", và "học Claude Design xem nên làm sáng tạo thế nào". Nền: main sau `S20` (`0f6b552`).
 
 ## 1. Hiện trạng (đọc mã)
 
@@ -78,9 +78,9 @@ Theo các bài giới thiệu lúc ra mắt: khung chat bên trái + canvas bên
 
 ## 7. Quyết định cần chốt
 
-- **`C21`**: Lớp nằm ở đâu. Đề xuất: tab **Lớp** cột phải (cạnh Thuộc tính như Photoshop); panel trái Thành phần giữ Tại đây / Tất cả / Đã chỉnh.
-- **`C22`**: tab con của inspector thành mục xếp chồng. Đề xuất: có (như Premiere Properties) + dải mục nhảy nhanh; Chế độ Cơ bản ẩn mục Keyframe / Mặt nạ / Nâng cao như ẩn tab hôm nay.
-- **`C23`**: Hỏi Claude / Gợi ý núm / Biến thể tốn lượt Claude. Đề xuất: chỉ chạy khi người dùng bấm, dùng mô hình đã chọn ở Mô hình & giọng (Ollama được), không tự gọi.
+- **`M309`**: Lớp nằm ở đâu. Đề xuất: tab **Lớp** cột phải (cạnh Thuộc tính như Photoshop); panel trái Thành phần giữ Tại đây / Tất cả / Đã chỉnh.
+- **`M310`**: tab con của inspector thành mục xếp chồng. Đề xuất: có (như Premiere Properties) + dải mục nhảy nhanh; Chế độ Cơ bản ẩn mục Keyframe / Mặt nạ / Nâng cao như ẩn tab hôm nay.
+- **`M311`**: Hỏi Claude / Gợi ý núm / Biến thể tốn lượt Claude. Đề xuất: chỉ chạy khi người dùng bấm, dùng mô hình đã chọn ở Mô hình & giọng (Ollama được), không tự gọi.
 
 ## 8. Rủi ro
 

@@ -2,7 +2,7 @@
 
 Lập 2026-11-23 từ yêu cầu của chủ repo: thêm tính năng lấy ý tưởng từ [KKenny0/videowipe](https://github.com/KKenny0/videowipe) (v0.11.1, Python, **GPL-3.0**): phát hiện chữ in cứng trong hình, gom thành track theo thời gian, cho xem trước và chọn xoá / giữ từng track, thử 3 giây, rồi tô lại nền (STTN, tuỳ chọn ProPainter), giữ âm thanh gốc.
 
-## 1. Ràng buộc (quyết định `C54`, chốt 2026-11-23)
+## 1. Ràng buộc (quyết định `M342`, chốt 2026-11-23)
 
 **Giấy phép.** Repo này MIT, videowipe GPL-3.0.
 - Không chép mã, prompt, model hay file mẫu của videowipe vào repo. Không `pip install` videowipe vào `scripts/.venv` và không thêm nó vào `install.ps1` / `scripts/setup.sh`.
@@ -13,7 +13,7 @@ Lập 2026-11-23 từ yêu cầu của chủ repo: thêm tính năng lấy ý t�
 - xoá phụ đề in sẵn trên video **của chính mình** trước khi đặt phụ đề mới hoặc phụ đề song ngữ (luồng dịch + lồng tiếng `dub.py`, `TL.sub2`);
 - xoá logo cũ, giờ quay, khung app quay màn hình trên footage của mình.
 
-Giao diện không dùng chữ "xoá watermark". Lần đầu dùng phải tích "Tôi có quyền chỉnh video này" (như xác nhận ở nhái giọng `28_engines`), ghi vào `.studio/wipe/consent.json`. Không có chế độ hàng loạt trong `50_batch` và không có bước tự lái `15_autopilot` cho tính năng này. `C55` (2026-11-23) nới một điểm: trong **một** dự án, người dùng được áp một bộ vùng cho mọi clip cùng khổ (mục `M276`).
+Giao diện không dùng chữ "xoá watermark". Lần đầu dùng phải tích "Tôi có quyền chỉnh video này" (như xác nhận ở nhái giọng `28_engines`), ghi vào `.studio/wipe/consent.json`. Không có chế độ hàng loạt trong `50_batch` và không có bước tự lái `15_autopilot` cho tính năng này. `M343` (2026-11-23) nới một điểm: trong **một** dự án, người dùng được áp một bộ vùng cho mọi clip cùng khổ (mục `M276`).
 
 ## 2. Nền dùng lại (không viết lại)
 
@@ -59,13 +59,13 @@ Tầng chất lượng: phụ đề chạy theo thời gian, nhiều dòng, nề
 - `references/wipe.md` (spec, giới hạn, bản videowipe đã thử, cách cài ngoài app), dòng mới ở `SKILL.md` và `references/studio.md`.
 - Test `scripts/tests/s42_wipe_dub.test.mjs`: hàm đề xuất vị trí phụ đề từ box (thuần).
 
-### `M276` Xoá chữ / logo ở bước Dựng, mọi clip cùng khổ (area/export, `C55`)
+### `M276` Xoá chữ / logo ở bước Dựng, mọi clip cùng khổ (area/export, `M343`)
 
 Việc tuỳ chọn "Xoá chữ / logo" trong ô AI dựng giúp ở bước Dựng (`26_tasks`, chạy đầu tiên). Xác nhận quyền, chọn video để vẽ, vẽ vùng, chế độ, Thử 3 giây; Làm = một bước hoàn tác gắn `clip.bake.wipe` cho mọi clip cùng width × height nguồn rồi nướng lần lượt qua job `bake`, có tiến độ và Huỷ. Clip khác khổ / ảnh tĩnh / khoá / chưa đo cỡ: bỏ qua và báo. Lõi `95_wipeall.core.js` (test `s42_wipe_all`), giao diện `95_wipeall.js`. Không sửa `scripts/queue.mjs`, `studio/server.mjs`. Chưa có trong bảng Ghép cảnh quay.
 
 ## 4. Thứ tự và PR
 
-`C54` đã chốt 2026-11-23. Thứ tự:
+`M342` đã chốt 2026-11-23. Thứ tự:
 1. `M271`: một PR. Sửa `engine/bake.js`, `86_bake.js`, `bake_job.mjs`, không đụng `scripts/queue.mjs`.
 2. `M272`: một PR sau khi `M271` merge (dùng chung track và mục giao diện). Là mục duy nhất sửa `scripts/queue.mjs`; không sửa `studio/server.mjs`. Mức High (chạy lệnh ngoài do người dùng chỉ định), nên phải chạy `detect_changes` và một lượt reviewer độc lập (`review-diff.py`).
 3. `M273`: một PR, song song với `M272` được nếu chưa cần track từ videowipe (nút "Video có phụ đề in sẵn" dùng `M271`).
@@ -75,5 +75,5 @@ Mỗi PR: `node .rag/sync.js --check`, `node --check` file đổi, `node --test`
 ## 5. Không làm
 
 - Không gộp mã hay model của videowipe vào repo, không đóng gói nó trong trình cài hay app Mac.
-- Không quảng bá, không đặt preset "xoá watermark", không xoá hàng loạt ngoài phạm vi một dự án (`C55`), không ghép vào luồng đăng tự động.
+- Không quảng bá, không đặt preset "xoá watermark", không xoá hàng loạt ngoài phạm vi một dự án (`M343`), không ghép vào luồng đăng tự động.
 - Không tự viết model tô nền bằng học sâu ở đợt này (đánh giá lại sau khi đo `M271` + `M272` trên máy).

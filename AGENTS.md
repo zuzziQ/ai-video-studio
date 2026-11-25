@@ -6,7 +6,7 @@ Mọi agent (Claude Code, Codex, Cursor, Copilot, Gemini…) khi sửa, refactor
 
 1. **Không xoá hoặc sửa** dòng `Copyright (c) 2026 Nguyễn Tất Kiểm` và nội dung file `LICENSE`, `NOTICE` (giấy phép MIT bắt buộc giữ dòng bản quyền và toàn văn giấy phép trong mọi bản sao hoặc phần đáng kể của phần mềm).
 2. Giữ dòng *"Dựa trên AI Video Studio của Nguyễn Tất Kiểm"* + link repo gốc ở đầu `README.md` và mục "Bản quyền và ghi công" (`.rag/sync.js --check` kiểm).
-3. App không hiện màn hay nút giới thiệu tác giả nữa (chủ repo chốt 2026-11-18, `C28` trong `docs/ROADMAP.md`); log khởi động `studio/server.mjs` và cuối trình cài chỉ in một dòng "Dựa trên …". Không ghi bản này là làm từ đầu.
+3. App không hiện màn hay nút giới thiệu tác giả nữa (chủ repo chốt 2026-11-18, `M316` (trước là `C28`) trong `docs/archive/ROADMAP-2026.md`); log khởi động `studio/server.mjs` và cuối trình cài chỉ in một dòng "Dựa trên …". Không ghi bản này là làm từ đầu.
 
 Tài liệu kỹ thuật: `SKILL.md` (bản đồ tính năng) và `references/*.md`. Viết thêm tính năng cho Studio: `references/studio.md`.
 
@@ -65,7 +65,7 @@ Workflow `CI` có một job `gate` (check bắt buộc): kiểm nhãn PR, dòng 
 
 ## Repo gốc
 
-Chốt 2026-11-16 (`C05`): **không kéo bản mới từ repo gốc, không đóng góp ngược**. Không gộp `upstream/main`, không push lên đó. Ghi công ở khối đầu file vẫn bắt buộc.
+Chốt 2026-11-16 (`M293`, trước là `C05`, `docs/archive/ROADMAP-2026.md`): **không kéo bản mới từ repo gốc, không đóng góp ngược**. Không gộp `upstream/main`, không push lên đó. Ghi công ở khối đầu file vẫn bắt buộc.
 
 ## Lệnh verify (2 cấp) và bàn giao
 

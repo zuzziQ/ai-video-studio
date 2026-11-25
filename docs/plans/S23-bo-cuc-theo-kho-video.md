@@ -1,6 +1,6 @@
 # S23 — Bố cục theo khổ video, timeline 3 mức, điểm trên thanh bước, dọn lỗi tồn đọng
 
-Lập 2026-11-18. Mục ROADMAP: `M157`–`M166`, quyết định `C29`–`C32`. Nguồn: chủ repo yêu cầu sau `S22` — "thanh Hỏi Claude dưới
+Lập 2026-11-18. Mục ROADMAP: `M157`–`M166`, quyết định `M317`–`M320`. Nguồn: chủ repo yêu cầu sau `S22` — "thanh Hỏi Claude dưới
 video tốn chỗ làm preview bé đi, menu trái và cột phải không để làm gì; timeline cần ẩn / thu nhỏ cho Cơ bản; video dọc thì preview
 nên dọc; điểm ở cột phải đưa lên thanh bước, hover thấy lý do; app ghép từ nhiều phần mềm, cần lối thiết kế riêng". Kèm sửa lỗi tồn
 đọng và cảnh báo trong mục "Rủi ro" của các PR #170–#194.
@@ -72,10 +72,10 @@ Gom từ mục "Rủi ro" của #170–#194 và lần chạy test. Cột "Xử l
 | #174, #177 | Chưa thử khổ 16:9 cho sửa chữ trên khung, thanh nổi | `M166` |
 | #175, #181 | Kéo thả bằng chuột thật, chuyển cảnh `openSect('trans')` chưa thử bằng chuột | `M166` |
 | #171, #173 | AI dựng / Tự lái với nhạc thương hiệu chưa chạy thật đầu-cuối | `M166` (cần `claude` đăng nhập + render trên máy) |
-| #193 | Câu tự do cho element tốn hai lượt mô hình | Chấp nhận (gợi ý nhanh đi thẳng; `C23` chỉ chạy khi bấm) |
+| #193 | Câu tự do cho element tốn hai lượt mô hình | Chấp nhận (gợi ý nhanh đi thẳng; `M311` chỉ chạy khi bấm) |
 | #194 | Hook mở đầu co chữ tối thiểu 28 px | Chấp nhận |
 | #191 | Hồ sơ Chrome nằm lại `%TEMP%` tới lần sau | Chấp nhận (dọn khi cũ hơn 1 giờ) |
-| #187 | Người đã có `onboarding.json` mở vào Chuyên nghiệp | Chấp nhận (`C13`) |
+| #187 | Người đã có `onboarding.json` mở vào Chuyên nghiệp | Chấp nhận (`M301`) |
 | #184 | Sửa tay trường của núm thì núm về 0 | Chấp nhận |
 | #183, #179, #180 | Đổi thói quen bấm (thư viện, mũi tên, Lớp sang cột phải) | Chấp nhận, đã ghi `references/studio.md` |
 
@@ -130,12 +130,12 @@ Mỗi mục một PR, test riêng `scripts/tests/s23_<mục>.test.mjs` cho lõi 
 
 ## 7. Quyết định (chốt 2026-11-18: theo đề xuất)
 
-- `C29` timeline mặc định: Cơ bản = dải tua, Chuyên nghiệp = đầy đủ; nhớ lần đổi theo từng chế độ.
-- `C30` Cơ bản có cột phải không: video dọc = cột Claude (chọn element thì mục chính + Núm trong cột); video ngang = không cột phải,
+- `M317` timeline mặc định: Cơ bản = dải tua, Chuyên nghiệp = đầy đủ; nhớ lần đổi theo từng chế độ.
+- `M318` Cơ bản có cột phải không: video dọc = cột Claude (chọn element thì mục chính + Núm trong cột); video ngang = không cột phải,
   Claude dưới khung.
-- `C31` ngưỡng tự đổi bố cục: tỉ lệ khung < 0,8 (dọc, 4:5) → Claude cạnh khung; ≥ 0,8 → dưới khung; cửa sổ < 1280 px → luôn dưới
+- `M319` ngưỡng tự đổi bố cục: tỉ lệ khung < 0,8 (dọc, 4:5) → Claude cạnh khung; ≥ 0,8 → dưới khung; cửa sổ < 1280 px → luôn dưới
   khung, timeline gọn. Người dùng ghim được một kiểu (⋯ → Bố cục).
-- `C32` điểm: bỏ chip + thanh ở tab Dự án, chỉ còn vòng điểm trên thanh bước; tab Dự án giữ danh sách việc của bước đang xem.
+- `M320` điểm: bỏ chip + thanh ở tab Dự án, chỉ còn vòng điểm trên thanh bước; tab Dự án giữ danh sách việc của bước đang xem.
 
 ## 8. Nghiệm thu (`M166`, 2026-11-18)
 

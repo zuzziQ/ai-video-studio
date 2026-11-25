@@ -76,7 +76,7 @@ node scripts/qc_quick.mjs <dự án | timeline.json> [--times 1.2,5,9.4] [--fix]
 Bản rút gọn của bước 1 để chạy ngay sau AI dựng: **không gọi Claude, không trộn âm thanh**. Một Chrome headless render các khung mẫu của QC (`domPass`), chỉ giữ các loại sửa được bằng bộ giải (`QUICK`): `face_cover`, `caption_overlap`, `text_unsafe`, `text_offcanvas`, `empty`, `empty_card`, `invented_number`, `emoji_flag`. Ba khung ở `--times` (mặc định `pickTimes`: đầu / giữa / cuối các graphic AI, lúc graphic đã hiện hẳn; thiếu thì 20/50/80 % video) được giữ làm 3 ảnh cho hộp "Đã dựng xong".
 - `--fix`: bộ giải của QC (`applyDeterministic`, ≤ 3 vòng đo lại) dời / thu nhỏ / ẩn / lấp khoảng trống, ghi `timeline.json` (có bản lịch sử). Cảnh người dùng đã chỉnh (`_orig`) được để nguyên, lỗi đó còn trong danh sách.
 - Kết quả `.studio/qc_quick.json` `{issues, stills, before, fixed, ms, hash}`, ảnh ở `.studio/qc_quick/`. `GET /api/qc/quick` thêm `stale` khi timeline đã đổi.
-- Studio: tự chạy khi hộp "Đã dựng xong" mở (`C16`) và khi bấm "Render thử 3 khung" ở panel AI dựng; "Sửa ngay" = `POST /api/qc/quick {fix: true}` rồi tải lại, một bước ⌘Z. QC đầy đủ (bước 1–3, có Claude, âm thanh) vẫn chờ bấm ở bước Kiểm tra.
+- Studio: tự chạy khi hộp "Đã dựng xong" mở (`M304`) và khi bấm "Render thử 3 khung" ở panel AI dựng; "Sửa ngay" = `POST /api/qc/quick {fix: true}` rồi tải lại, một bước ⌘Z. QC đầy đủ (bước 1–3, có Claude, âm thanh) vẫn chờ bấm ở bước Kiểm tra.
 - Đo trên bản sao `sample/clip-mau` (31,6 s): kiểm tra 7,9 s; 4 graphic gói Review ở toạ độ mặc định → 4 lỗi, "Sửa ngay" 27 s, kiểm lại 0; bản có 4 graphic giả (thẻ trống, "13%" không nói, chữ có keyframe chạy qua mặt, 21 s không graphic) → 7 lỗi, "Sửa ngay" 17,9 s, còn 0.
 
 ## 2. Nhiều phiên bản — `scripts/variants.mjs`

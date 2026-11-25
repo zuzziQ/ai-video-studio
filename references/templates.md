@@ -30,7 +30,7 @@ templates/
 | `theme` | | khoá top-level thêm vào timeline, ví dụ `{"podcast_theme":"cinematic"}`, `{"person":{…}}` cho Hype Cam |
 | `recipe_opts` | | truyền vào `recipe(ctx).opts` của gói (ví dụ `screen`/`focus` cho `screencast`, `cams`/`cuts`/`episode` cho `multicam`, `images`/`bpm` cho `beatslide`) |
 | `use_recipe` | | mặc định `true`. `false` = chỉ dùng `scenes` của template (bản dựng viết tay hoàn toàn) |
-| `v` | | `2` = mẫu bản 2 (nhóm element sửa được từng phần, xem "Mẫu bản 2" dưới). Bỏ trống = bản 1 (khối module liền); thư viện Mẫu hiện nhãn "Chưa tách element" (`C45`), `index.json` có `v` |
+| `v` | | `2` = mẫu bản 2 (nhóm element sửa được từng phần, xem "Mẫu bản 2" dưới). Bỏ trống = bản 1 (khối module liền); thư viện Mẫu hiện nhãn "Chưa tách element" (`M333`), `index.json` có `v` |
 | `base_dur` | ✔ | độ dài (giây) mà các `scenes` được viết cho. Tất cả template hiện tại viết cho 20,2 s |
 | `scenes` | | scene thêm (ngoài recipe), thời gian **tuyệt đối** theo `base_dur`. Mọi type phải có trong `MODULES` (có thể trộn module của gói khác). Áp vào video khác hướng (`aspect` 16:9 trên video dọc hoặc ngược lại): `x` bị bỏ (thẻ về giữa), `y`/`px`/`py` đổi theo tỉ lệ khung; scene có `on_vertical: {…}` / `on_landscape: {…}` thì dùng các trường đó thay cho phép đổi tự động (ví dụ `"on_vertical": {"size": 175}` cho khối HF ngang) |
 | `fx` | | hiệu ứng toàn khung `[{t, type, amp}]` (punch, shake, whip, flash, glitch, blur_in, zoom_in) |
@@ -69,9 +69,9 @@ Hàm `window.applyTemplate(tl, tpl, captions, title)` ở cuối `engine/packs/c
 
 Scene của mẫu là element của kho (`text` một dòng, `shape`, `photo`, `celem`, `icon`, `sticker`) gom theo nhóm `grp` + `grp_name` (một thẻ = một
 nhóm), mỗi phần đã rã mang `xpl: "<module gốc>"`. Scene module chưa có bộ chuyển giữ nguyên, nên một mẫu có thể trộn module với nhóm element;
-phần động theo `C44` (vd. số slam của `top_number`, ảnh lắc 3D của `rv_product`) là một scene module trong nhóm. Chuyển mẫu bằng bộ chuyển
+phần động theo `M332` (vd. số slam của `top_number`, ảnh lắc 3D của `rv_product`) là một scene module trong nhóm. Chuyển mẫu bằng bộ chuyển
 `engine/explode.js` + bộ chuyển theo gói ở `engine/explode/<gói>.js` (đo 2026-11-22: 124 loại; 84/88 mẫu là bản 2; 254/505 scene của
-mẫu gốc đã rã, 251 scene còn module, gồm khung phủ và phần động theo `C44`; vd. `top_*`, `kinetic_*`, `re_*` (`re_gallery`: mỗi ảnh một `photo`,
+mẫu gốc đã rã, 251 scene còn module, gồm khung phủ và phần động theo `M332`; vd. `top_*`, `kinetic_*`, `re_*` (`re_gallery`: mỗi ảnh một `photo`,
 đổi ảnh ở Thuộc tính của ảnh), `rv_*`, `sh_*`, `course_*`, `luxury_*`, `news_*`, khối HF):
 
 ```bash

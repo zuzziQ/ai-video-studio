@@ -1,6 +1,6 @@
 # S24 — Tab Claude ở cột phải, chế độ chú thích trên khung, tách AI khỏi chỉnh tay
 
-Lập 2026-11-18. Mục ROADMAP: `M170`–`M175`, quyết định `C34`–`C37`. Nguồn: chủ repo yêu cầu sau `S23`:
+Lập 2026-11-18. Mục ROADMAP: `M170`–`M175`, quyết định `M322`–`M325`. Nguồn: chủ repo yêu cầu sau `S23`:
 
 1. Điểm và lý do từng bước đã hiện khi rê chuột lên thanh bước (`M164`), vậy tab Dự án ở cột phải còn cần không?
 2. Nếu không, chuyển Hỏi Claude thành một tab ở cột phải cho gọn: câu trả lời dài, cột phải cao hết màn hình là chỗ hợp lý nhất.
@@ -15,7 +15,7 @@ Lập 2026-11-18. Mục ROADMAP: `M170`–`M175`, quyết định `C34`–`C37`.
 | Cột phải, không chọn gì | Tab Dự án (`03_nextstep.js`): tiêu chí đạt / thiếu của bước đang mở + nút Sửa, khối "Ghi chú cho Claude (N)" của ghim (hook `S._proj`), mục thu gọn "Cài đặt dự án" | Tiêu chí trùng popover điểm trên thanh bước (`03_stepscore.js`, `M164`) |
 | Hỏi Claude | `75_ask.js` hai dạng theo `LayoutCore.askPos`: Cơ bản + video dọc = cột 380 px thay cột phải; còn lại (video ngang, Chuyên nghiệp, cửa sổ < 1280 px) = một dòng 47 px dưới khung, gợi ý và kết quả bung lên khi gõ | Hai dạng, hai bộ CSS; dạng dòng ăn chiều cao khung và không có chỗ cho câu trả lời dài; không giữ lịch sử hỏi đáp |
 | Cột phải, chọn element | Chuyên nghiệp: tab Thuộc tính · Lớp · Dự án (`S21`). Trong Thuộc tính có mục "Hỏi Claude" của element (`72_elem_ai.js`, `M149`: ô nhập, gợi ý nhanh, 3 biến thể) và ✦ trên thanh nổi | Ba lối vào Claude cho cùng một element (mục Thuộc tính, ✦, thanh Hỏi Claude với chip element); AI lẫn trong ô chỉnh tay |
-| Ghim ghi chú | `73_pins.js`: nút "Ghim ghi chú" / phím C, bấm lên khung = ghim vào element dưới điểm bấm hoặc ghim chung (`TL.pins`), ghi `.studio/notes.md`; danh sách ở tab Dự án; "Giao Claude sửa hết" chỉ chép câu lệnh (`C23`) | Ghim chỉ là ghi chú để sau, không hỏi ngay được; không chú thích được một vùng (chỉ một điểm) |
+| Ghim ghi chú | `73_pins.js`: nút "Ghim ghi chú" / phím C, bấm lên khung = ghim vào element dưới điểm bấm hoặc ghim chung (`TL.pins`), ghi `.studio/notes.md`; danh sách ở tab Dự án; "Giao Claude sửa hết" chỉ chép câu lệnh (`M311`) | Ghim chỉ là ghi chú để sau, không hỏi ngay được; không chú thích được một vùng (chỉ một điểm) |
 
 Lõi bố cục (`76_layout.core.js`) đang ra `right = panel | claude | none` và `askPos = side | bottom`; Cơ bản + video ngang
 không có cột phải.
@@ -23,7 +23,7 @@ không có cột phải.
 ## 2. Hướng: AI ở một chỗ, chỉnh tay ở một chỗ
 
 - **Cột phải có tab Claude ở cả hai chế độ, mọi khổ video.** Bỏ dạng dòng dưới khung và dạng cột cạnh khung của `M163`; khung
-  video lấy lại phần đó. Cột phải của Cơ bản giống hệt Chuyên nghiệp (`C35`): cùng vị trí, cùng tab **Thuộc tính · Lớp ·
+  video lấy lại phần đó. Cột phải của Cơ bản giống hệt Chuyên nghiệp (`M323`): cùng vị trí, cùng tab **Thuộc tính · Lớp ·
   Claude** (bỏ Dự án; Cơ bản vẫn ẩn Lớp theo `M151`), cùng gấp `]`, cùng luật cửa sổ hẹp của `M168`; khác nhau chỉ ở số mục
   chỉnh tay trong Thuộc tính (bảng mức `01_level.core.js`). Không có ngăn trượt riêng cho Cơ bản.
 - **Tab Claude là một luồng hội thoại của dự án:** chip phạm vi (khoảng thời gian → element / clip → vùng chú thích → bước), gợi
@@ -38,7 +38,7 @@ không có cột phải.
   - Kéo một hình chữ nhật: chú thích một vùng (x, y, w, h theo px thiết kế, t = playhead; Shift + kéo trên thước vẫn là khoảng
     thời gian). Hợp cho chỗ không có element (mặt người, nền, một góc video gốc).
   - Ô hỏi nổi có hai nút: **Hỏi ngay** (gửi vào tab Claude với phạm vi đó, chạy luôn) và **Để sau** (lưu như ghim hiện giờ, giao
-    Claude sửa hết một lần). Đúng `C23`: chỉ gọi mô hình khi người dùng bấm.
+    Claude sửa hết một lần). Đúng `M311`: chỉ gọi mô hình khi người dùng bấm.
   - Mỗi chú thích là một chấm số (hoặc khung vùng) trên khung; danh sách chú thích nằm trong tab Claude (thay khối "Ghi chú cho
     Claude" của tab Dự án); bấm chấm → tab Claude cuộn tới chú thích đó. `.studio/notes.md` giữ định dạng cho Claude Code đọc.
   - Hỏi về vùng: route `75_ask` nhận phạm vi `region` (toạ độ + t), server cắt ảnh khung tại t làm ngữ cảnh cho mô hình.
@@ -49,7 +49,7 @@ không có cột phải.
 
 | Rủi ro | Cách giữ |
 |---|---|
-| Cơ bản + video ngang thêm cột phải → khung 16:9 nhỏ đi | `C35`: dùng chung luật của Chuyên nghiệp — gấp `]`, cửa sổ hẹp theo `M168`; đo lại ma trận `s23_layout_matrix` |
+| Cơ bản + video ngang thêm cột phải → khung 16:9 nhỏ đi | `M323`: dùng chung luật của Chuyên nghiệp — gấp `]`, cửa sổ hẹp theo `M168`; đo lại ma trận `s23_layout_matrix` |
 | Bỏ dạng dòng dưới khung làm mất "hỏi nhanh không rời mắt khỏi video" | Chế độ chú thích hỏi ngay trên khung; `/` vẫn mở ô hỏi |
 | Người quen mục Hỏi Claude trong Thuộc tính | Nút "Hỏi Claude về mục này" ở đúng chỗ cũ; ghi `references/studio.md` |
 | Lịch sử hỏi đáp phình to | `.studio/ask_log.json` giữ 200 lượt gần nhất; không lưu ảnh, chỉ toạ độ |
@@ -60,7 +60,7 @@ không có cột phải.
 
 | Mục | Việc | File chính | Không đụng |
 |---|---|---|---|
-| `M170` | **Nền:** lõi bố cục ra `right = panel / none` thay `askPos` cho cả hai chế độ; cột phải có tab Claude ở mọi khổ × chế độ; Cơ bản dùng chung cột phải với Chuyên nghiệp (`C35`); `75_ask.js` một dạng (tab), bỏ dạng dòng + cột cạnh khung; `/` và ✦ ở thanh nút phát | `76_layout.core.js`, `76_layout.js`, `75_ask.js` (vỏ), `studio.css` khối cột phải, `scripts/tests/s23_layout_matrix.test.mjs` | `75_ask.core.js` (hợp đồng việc), `74_review*.js` |
+| `M170` | **Nền:** lõi bố cục ra `right = panel / none` thay `askPos` cho cả hai chế độ; cột phải có tab Claude ở mọi khổ × chế độ; Cơ bản dùng chung cột phải với Chuyên nghiệp (`M323`); `75_ask.js` một dạng (tab), bỏ dạng dòng + cột cạnh khung; `/` và ✦ ở thanh nút phát | `76_layout.core.js`, `76_layout.js`, `75_ask.js` (vỏ), `studio.css` khối cột phải, `scripts/tests/s23_layout_matrix.test.mjs` | `75_ask.core.js` (hợp đồng việc), `74_review*.js` |
 | `M171` | Nội dung tab Claude: luồng hỏi đáp có lưu (`.studio/ask_log.json`), chip phạm vi, gợi ý nhanh, thẻ kết quả có nút Xem → `Studio.review`, ô đề xuất | `75_ask.js`, `studio/routes/75_ask.mjs` | `studio/server.mjs` |
 | `M172` | Thuộc tính chỉ chỉnh tay: bỏ mục Hỏi Claude của element và ✦ trên thanh nổi, thêm nút "Hỏi Claude về mục này"; luồng bản vá / 3 biến thể của `M149` gọi từ tab Claude | `72_elem_ai.js`, phần thanh nổi trong `studio/studio.js` (chỉ lời gọi), `01_level.core.js` (mục Thuộc tính theo mức) | `75_ask.js` (của `M171`) |
 | `M173` | Chế độ chú thích thay chế độ ghim: bấm element / kéo vùng, ô hỏi nổi Hỏi ngay / Để sau, danh sách trong tab Claude, phạm vi `region` (cắt ảnh khung tại t) | `73_pins.js`, `73_pins.core.js`, `75_ask.core.js` (thêm phạm vi `region`), `studio/routes/75_ask.mjs` | `09_stage.core.js` (chọn / kéo element) |
@@ -89,15 +89,15 @@ Mỗi mục một PR, lõi thuần có test `scripts/tests/s24_<mục>.test.mjs`
 
 | Giữ | Nâng cấp | Thêm | Loại |
 |---|---|---|---|
-| `Studio.review` và thanh Nhận / Bỏ dưới khung; hợp đồng việc `75_ask.core.js`; luồng bản vá `M149`; `notes.md`; `C23` | Hỏi Claude thành tab cột phải; ghim thành chú thích (điểm + vùng, hỏi ngay hoặc để sau) | Lịch sử hỏi đáp của dự án; phạm vi `region`; nút "Hỏi Claude về mục này"; ✦ ở thanh nút phát | Thanh Hỏi Claude dưới khung (`C25`); cột Claude cạnh khung (`C30`, `M163`); mục Hỏi Claude trong Thuộc tính và ✦ thanh nổi; tab Dự án |
+| `Studio.review` và thanh Nhận / Bỏ dưới khung; hợp đồng việc `75_ask.core.js`; luồng bản vá `M149`; `notes.md`; `M311` | Hỏi Claude thành tab cột phải; ghim thành chú thích (điểm + vùng, hỏi ngay hoặc để sau) | Lịch sử hỏi đáp của dự án; phạm vi `region`; nút "Hỏi Claude về mục này"; ✦ ở thanh nút phát | Thanh Hỏi Claude dưới khung (`M313`); cột Claude cạnh khung (`M318`, `M163`); mục Hỏi Claude trong Thuộc tính và ✦ thanh nổi; tab Dự án |
 
 ## 7. Quyết định (chốt 2026-11-18)
 
-- `C34` Hỏi Claude là tab ở cột phải, mọi khổ × chế độ; thay `C25` và phần Claude của `C30`.
-- `C35` (khác đề xuất ban đầu) Cơ bản có cột phải giống Chuyên nghiệp ở mọi khổ, chỉ ít mục chỉnh tay hơn; không ngăn trượt
-  riêng. Thay `C31` (ngưỡng tỉ lệ khung không còn quyết định chỗ của Claude).
-- `C36` Thuộc tính chỉ chỉnh tay; mọi lối vào AI của element đi qua tab Claude.
-- `C37` Chế độ chú thích thay chế độ ghim: bấm element hoặc kéo vùng, Hỏi ngay / Để sau; bỏ tab Dự án, "Cài đặt dự án" sang
+- `M322` Hỏi Claude là tab ở cột phải, mọi khổ × chế độ; thay `M313` và phần Claude của `M318`.
+- `M323` (khác đề xuất ban đầu) Cơ bản có cột phải giống Chuyên nghiệp ở mọi khổ, chỉ ít mục chỉnh tay hơn; không ngăn trượt
+  riêng. Thay `M319` (ngưỡng tỉ lệ khung không còn quyết định chỗ của Claude).
+- `M324` Thuộc tính chỉ chỉnh tay; mọi lối vào AI của element đi qua tab Claude.
+- `M325` Chế độ chú thích thay chế độ ghim: bấm element hoặc kéo vùng, Hỏi ngay / Để sau; bỏ tab Dự án, "Cài đặt dự án" sang
   bước Chuẩn bị.
 
 ## 8. Nghiệm thu (`M175`, 2026-11-18)

@@ -1,6 +1,6 @@
 # S13 — Luồng 5 bước gọn lại, soát chất lượng ngay từ lúc dựng
 
-Lập 2026-11-17. Mục ROADMAP: `M103`–`M109`, quyết định `C15`–`C16`. Nguồn: chủ repo thử dự án thật (82x Beauty, gói Review, 78 s, `Du an/mwk0nt0z_FSave.com_Reels…`) sau khi gộp `S12`.
+Lập 2026-11-17. Mục ROADMAP: `M103`–`M109`, quyết định `M303`–`M304`. Nguồn: chủ repo thử dự án thật (82x Beauty, gói Review, 78 s, `Du an/mwk0nt0z_FSave.com_Reels…`) sau khi gộp `S12`.
 
 ## 1. Hiện trạng (rà soát 2026-11-17)
 
@@ -51,14 +51,14 @@ Chỉ tiêu nghiệm thu trên dự án mẫu (dựng lại bằng gói Review):
 | `M105` | qc | QC nhanh sau AI dựng: render 3 khung (đúng 3 ô trong hộp "Đã dựng xong"), chạy kiểm tra hình học (`face_cover`, `text_unsafe`, `caption_overlap`, `empty`) không gọi Claude, hiện danh sách lỗi + nút "Sửa ngay" | `M104` |
 | `M106` | qc | QC tự sửa mạnh hơn: dời cả cảnh có keyframe (dời cả đường đi), ẩn thẻ trống, đánh dấu số không có trong lời thoại, lấp khoảng trống dài bằng chữ nhấn từ khoá, nhận sửa chính tả từ AI soát lời thoại (`M90`/`M96`) | `M104` |
 | `M107` | infra | Bước Nguồn theo trạng thái: thẻ "Video nguồn" (tên, độ dài, chỗ trong Kho, đã tách lời thoại/phụ đề/mặt chưa, nút Đổi video, Tạo dự án khác); chưa có dự án mới hiện bộ chọn. Panel "AI" đổi thành "Làm sạch lời nói" và gộp vào tab Lời thoại. "Video dài" đổi tên "Cắt clip từ video dài", chỉ gợi ý khi video nguồn > 5 phút (vẫn mở được từ ⋯) | — |
-| `M108` | infra | Bước Dựng một nút "AI dựng": AI dựng giúp + tuỳ chọn "Thêm b-roll", "Thêm âm thanh" (chính là Tự động, chạy nối sau); xong mở hộp `M105`. Tự lái ra khỏi bước Dựng theo `C15` | `M105`, `C15` |
+| `M108` | infra | Bước Dựng một nút "AI dựng": AI dựng giúp + tuỳ chọn "Thêm b-roll", "Thêm âm thanh" (chính là Tự động, chạy nối sau); xong mở hộp `M105`. Tự lái ra khỏi bước Dựng theo `M303` | `M105`, `M303` |
 | `M110` | qc | Video nguồn có phụ đề cháy sẵn: dò, báo ở thẻ Video nguồn, chọn tắt / dời phụ đề mới hoặc che dải chữ cũ (phát sinh khi đo `M104`) | `M107` |
 | `M111` | qc | Chữ graphic không bị cắt "…" giữa từ khoá; emoji cờ hiện thành chữ trên Chrome Windows (phát sinh khi đo `M104`) | — |
 | `M109` | docs | `references/studio.md` (bước, panel), `references/ai-edit.md`, `references/qc-variants.md`, `references/autofill.md`, hướng dẫn người mới (`S10`), `SKILL.md` | `M103`–`M108` |
 
 Kết quả `M103`–`M104` (2026-11-17): new_project đã có `timeline.face_track` nên `M103` chỉ thêm `faceZone`; `M104` không tách `layout_solve.mjs` (dùng thẳng `applyDeterministic` qua `placePlan`), vùng mặt gửi Claude là của cả video. Trên dự án mẫu: che mặt 11 → 0, QC đầy đủ có Claude 48 (chính tả phụ đề, khoảng trống, phụ đề cháy sẵn, chữ bị cắt) → phần nghiệm thu còn lại ở `M106`, `M110`, `M111`.
 
-Kết quả `M105` (2026-11-17): `scripts/qc_quick.mjs` + job `qc_quick` (`/api/qc/quick`), tự chạy khi hộp "Đã dựng xong" mở (`C16`); ảnh 3 ô lấy từ chính các khung QC render (không qua `/api/still`). Kiểm tra ~8 s, "Sửa ngay" ~27 s trên clip mẫu 31,6 s.
+Kết quả `M105` (2026-11-17): `scripts/qc_quick.mjs` + job `qc_quick` (`/api/qc/quick`), tự chạy khi hộp "Đã dựng xong" mở (`M304`); ảnh 3 ô lấy từ chính các khung QC render (không qua `/api/still`). Kiểm tra ~8 s, "Sửa ngay" ~27 s trên clip mẫu 31,6 s.
 
 Kết quả `M107` (2026-11-17): thẻ Video nguồn đọc `source.json` qua `GET /api/source` (dự án cũ không có thì ghi "chưa ghi video gốc"); "Đổi video" mở hộp tạo dự án mới (dự án hiện tại giữ trong Kho), "Tạo dự án khác" mở trang chủ. Trạng thái AI dựng giúp rời bước Nguồn sang panel AI dựng ở bước Dựng, để `M108` gộp tiếp.
 
@@ -70,8 +70,8 @@ Thứ tự đề xuất: `M103` → `M104` (kéo điểm nhiều nhất) → `M1
 
 ## 4. Quyết định (chốt 2026-11-17: theo đề xuất)
 
-- **`C15`** Tự lái đặt ở đâu. Đề xuất: nút "Tự lái" trên thanh đầu (cạnh Kho/thương hiệu) mở màn hàng đợi riêng, không thuộc bước nào; bước Nguồn có một dòng "Có nhiều video? Thả vào `Nguon/Tha vao day/` để Tự lái làm hết".
-- **`C16`** QC nhanh tự chạy sau AI dựng hay chờ bấm. Đề xuất: tự chạy (chỉ render 3 khung + kiểm hình học, ~10–20 s, không tốn lượt Claude); QC đầy đủ có Claude vẫn chờ bấm.
+- **`M303`** Tự lái đặt ở đâu. Đề xuất: nút "Tự lái" trên thanh đầu (cạnh Kho/thương hiệu) mở màn hàng đợi riêng, không thuộc bước nào; bước Nguồn có một dòng "Có nhiều video? Thả vào `Nguon/Tha vao day/` để Tự lái làm hết".
+- **`M304`** QC nhanh tự chạy sau AI dựng hay chờ bấm. Đề xuất: tự chạy (chỉ render 3 khung + kiểm hình học, ~10–20 s, không tốn lượt Claude); QC đầy đủ có Claude vẫn chờ bấm.
 
 ## 5. Rủi ro
 
@@ -99,8 +99,8 @@ Luồng (mục 1.2), kiểm trong trình duyệt trên clip mẫu ở 1440×900 
 | Nguồn → Video mới | Thẻ Video nguồn theo trạng thái (`M107`), báo phụ đề cháy sẵn + ba cách xử lý (`M110`) |
 | Nguồn → Video dài | "Cắt clip từ video dài", chỉ hiện trên thanh trái khi video > 5 phút (thử bằng giả lập 400 s), luôn có trong ⋯ và trang chủ |
 | Nguồn → AI | "Làm sạch lời nói", tab thứ hai của Lời thoại |
-| Dựng → Dựng nhanh AI | Một nút AI dựng (+ Thêm b-roll, Thêm âm thanh), xong mở hộp có QC nhanh (~70 s cả luồng trên clip mẫu, `M108`); Tự lái lên thanh đầu (`C15`) |
-| Kiểm tra chạy sau cùng | QC nhanh tự chạy ngay sau AI dựng (`C16`, ~8 s, không Claude); QC đầy đủ vẫn ở bước Kiểm tra |
+| Dựng → Dựng nhanh AI | Một nút AI dựng (+ Thêm b-roll, Thêm âm thanh), xong mở hộp có QC nhanh (~70 s cả luồng trên clip mẫu, `M108`); Tự lái lên thanh đầu (`M303`) |
+| Kiểm tra chạy sau cùng | QC nhanh tự chạy ngay sau AI dựng (`M304`, ~8 s, không Claude); QC đầy đủ vẫn ở bước Kiểm tra |
 
 Còn chờ chủ repo (trên máy có dự án 82x): dựng lại dự án mẫu bằng gói Review, chạy AI dựng (bật Thêm b-roll, Thêm âm thanh), xem QC nhanh, rồi QC đầy đủ có Claude; ghi `face_cover`, thẻ trống, số bịa, điểm trước / sau tự sửa vào mục `M109` của ROADMAP. Video gốc 82x tải từ Reels nên cũng là ca thật đầu tiên cho dò phụ đề cháy sẵn (`M110` chỉ thử trên chữ drawtext giả). Còn mở: số nghe nhầm ("15 đến 3 phút") QC không tự sửa, cần Nghe lại bằng AI (`M95`).
 

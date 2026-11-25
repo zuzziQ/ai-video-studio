@@ -1,8 +1,8 @@
 # Cây module và tiến độ theo tính năng — AI Video Studio
 
-> Loại: Trạng thái. Cập nhật 2026-11-25. Nguồn: [`ROADMAP.md`](ROADMAP.md) (mã `S`, `M`, `N`, `C`), kế hoạch ở `plans/`, mã trên nhánh mặc định. Commit đang chạy trên production: không áp dụng (app chạy trên máy người dùng, xem 1.4).
+> Loại: Trạng thái. Cập nhật 2026-11-25. Nguồn: [`ROADMAP.md`](ROADMAP.md) (mã `S`, `M`), kế hoạch ở `plans/`, mã trên nhánh mặc định. Commit đang chạy trên production: không áp dụng (app chạy trên máy người dùng, xem 1.4).
 
-File này dành cho người theo dõi tiến độ (chủ dự án, quản lý): mỗi dòng là **một tính năng viết bằng lời người dùng**, xếp theo cây **Module > Phân hệ > Tính năng**, kèm bằng chứng (mã ROADMAP, issue, PR, code). Việc kỹ thuật và thứ tự làm vẫn ở `ROADMAP.md` (Milestone là đợt theo thời gian); bảng tổng quan theo module trên bảng theo dõi (Lark) sinh từ file này. Sửa file này trong cùng PR đổi trạng thái tính năng (luật P2 `CI-BUDGET.md`); sau khi merge chạy `python3 D:/ai/scripts/gh-modules.py <thư mục dự án> --apply` (luật I11 `ISSUE-PR-STANDARD.md`).
+File này dành cho người theo dõi tiến độ (chủ dự án, quản lý): mỗi dòng là **một tính năng viết bằng lời người dùng**, xếp theo cây **Module > Phân hệ > Tính năng**, kèm bằng chứng (mã ROADMAP, issue, PR, code). Việc kỹ thuật và thứ tự làm vẫn ở `ROADMAP.md` (Milestone là đợt theo thời gian); bảng tổng quan theo module trên bảng theo dõi (Lark) sinh từ file này. Sửa file này trong cùng PR đổi trạng thái tính năng (luật P2 `CI-BUDGET.md`); sau khi merge chạy `python3 D:/ai/scripts/gh-features.py <thư mục dự án> --apply` (luật I11 `ISSUE-PR-STANDARD.md`).
 
 ## 1. Cách đọc
 
@@ -262,6 +262,6 @@ Chủ máy muốn render nhanh, an toàn, chạy ổn trên máy và có thể �
 1. Tính năng nào chủ repo đã tự thử và thấy đạt, để chuyển từ Xong code sang Thử trên staging (gợi ý: Dựng theo kịch bản trên 16 video ORDER 3056, Tự lái, xuất)?
 2. Quy ước Thử trên staging cho app local có hợp lý không, hay muốn dùng nghĩa khác (ví dụ "đã dùng trên video thật của chủ")?
 3. README còn nói về dịch, lồng tiếng, phụ đề song ngữ, bám mặt, tách nền, nhiều track âm thanh, gói đăng TikTok/YouTube/Facebook, agent Telegram, nhưng ROADMAP không có mục nào cho các việc này. Có thêm module Dịch/lồng tiếng và Đăng bài vào MODULES không?
-4. Render tập trung (server, máy render) đang Chưa làm và chờ chốt C06 đến C12; có định làm không, hay đưa ra khỏi danh sách?
+4. Render tập trung (server, máy render) đang Chưa làm và chờ chốt M294 đến M300; có định làm không, hay đưa ra khỏi danh sách?
 5. Các mục ROADMAP nhận trước từ dự án khác (Factory) về quảng cáo có gom chung một module Quảng cáo như bản nháp, hay tách riêng khỏi phần dựng video?
 6. Có muốn tách Hiệu năng và Nền tảng (bảo mật, CI, repo) khỏi cây module người dùng nhìn thấy, vì đây là việc kỹ thuật?

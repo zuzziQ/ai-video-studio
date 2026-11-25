@@ -1,6 +1,6 @@
 # S14 — Kết quả xuất không mất, cột phải đi cùng thanh trái, chấm điểm từng bước
 
-Lập 2026-11-17. Mục ROADMAP: `M112`–`M114`, quyết định `C17`. Nguồn: chủ repo báo khi dùng Studio sau `S13`.
+Lập 2026-11-17. Mục ROADMAP: `M112`–`M114`, quyết định `M305`. Nguồn: chủ repo báo khi dùng Studio sau `S13`.
 
 ## 1. Hiện trạng
 
@@ -43,7 +43,7 @@ Rà lại 2026-11-17 trước khi làm `M113` (sau `M105`–`M112`):
 |---|---|---|---|
 | `M112` | export | Lịch sử xuất `.studio/exports.json`; panel Xuất hiện bản gần nhất + danh sách, Xem trong Studio, Mở thư mục, Mở Thành phẩm, Chép đường dẫn; nhãn theo hệ điều hành; file mất thì đánh dấu | — |
 | `M113` | infra | Cột phải theo bước đang mở bên trái: việc thiếu, kết quả gần nhất, nút đi tiếp; bấm mở đúng panel trái; bỏ phần trùng | `M112` (khối bản xuất) |
-| `M114` | qc | Điểm 0–100 mỗi bước (Chuẩn bị, Nguồn, Dựng, Kiểm tra, Xuất) với tiêu chí đạt / thiếu và nút sửa | `M105`, `M106`, `M112`, `C17` |
+| `M114` | qc | Điểm 0–100 mỗi bước (Chuẩn bị, Nguồn, Dựng, Kiểm tra, Xuất) với tiêu chí đạt / thiếu và nút sửa | `M105`, `M106`, `M112`, `M305` |
 
 Tiêu chí điểm đề xuất cho `M114` (chỉnh khi làm, ghi lại trong PR):
 
@@ -57,7 +57,7 @@ Tiêu chí điểm đề xuất cho `M114` (chỉnh khi làm, ghi lại trong PR
 
 ## 4. Quyết định
 
-- **`C17`** Điểm có chặn Xuất không. Chốt 2026-11-17 theo đề xuất: không chặn; Kiểm tra dưới 60 điểm thì bấm Xuất hiện cảnh báo kèm chỗ thiếu và nút "Vẫn xuất".
+- **`M305`** Điểm có chặn Xuất không. Chốt 2026-11-17 theo đề xuất: không chặn; Kiểm tra dưới 60 điểm thì bấm Xuất hiện cảnh báo kèm chỗ thiếu và nút "Vẫn xuất".
 
 ## 5. Rủi ro
 
