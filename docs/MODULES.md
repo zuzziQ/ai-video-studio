@@ -11,11 +11,13 @@ File này dành cho người theo dõi tiến độ (chủ dự án, quản lý)
 | Bước | Nghĩa | % | Môi trường | Đọc từ đâu |
 |---|---|---|---|---|
 | `Chưa làm` | chưa có code nào cho tính năng | 0 | – | máy: không có PR nào trong cột Issue / PR đã merge |
-| `Đang làm` | có một phần code hoặc PR đang mở; cột % ghi mức (mặc định 30, tối đa 50) | 30 | Máy dev | máy: PR đang mở, hoặc mục ROADMAP `[~]` |
-| `Xong code` | mọi PR của tính năng đã vào nhánh mặc định | 60 | `main` | máy: PR đã merge |
-| `Thử trên staging` | đã thử xong trên staging, chờ lên production. **Đây là "xong" khi báo cáo cho quản lý.** | 80 | Staging | **người tick** (tên người thử và ngày ở Ghi chú) |
-| `Lên production` | commit của mọi PR đã nằm trong commit đang chạy trên production | 90 | Production | máy: commit merge là tổ tiên của commit prod |
+| `Đang làm` | có một phần code hoặc PR đang mở; cột % ghi mức (mặc định 50, tối đa 80) | 50 | Máy dev | máy: PR đang mở, hoặc mục ROADMAP `[~]` |
+| `Xong code` | mọi PR của tính năng đã vào nhánh mặc định | 90 | `main` | máy: PR đã merge |
+| `Thử trên staging` | đã thử xong trên staging, chờ lên production. **Đây là "xong" khi báo cáo cho quản lý.** | 95 | Staging | **người tick** (tên người thử và ngày ở Ghi chú) |
+| `Lên production` | commit của mọi PR đã nằm trong commit đang chạy trên production | 98 | Production | máy: commit merge là tổ tiên của commit prod |
 | `Người dùng nghiệm thu` | người dùng thật xác nhận dùng được | 100 | Production | **người tick** (tên và ngày ở Ghi chú) |
+
+Thang % (chủ hub chốt 2026-11-25): `Xong code` tính 90 % vì phần việc của đội làm đã xong; 10 % còn lại là thử, lên production và người dùng nghiệm thu, thường làm dồn cuối nên không kéo tiến độ xuống.
 
 % của phân hệ là trung bình % các tính năng của nó; % của module là trung bình các tính năng trong module. Máy chỉ **báo lệch** (ghi `Xong code` mà còn PR mở, ghi `Lên production` mà commit chưa có trên prod), không tự sửa file. Dự án không có staging hay production (app chạy trên máy người dùng) ghi rõ ở đây bước nào thay cho hai bước đó.
 
@@ -25,7 +27,7 @@ Mỗi module một nhãn `mod/<module>`, mỗi phân hệ một nhãn `sub/<phâ
 
 ### 1.3. Quy ước cột
 
-`Mã` = `<MODULE>-<PHÂN HỆ>-<số>` chữ hoa (ví dụ `BH-DH-01`), không đổi khi sửa tên. `Roadmap` = mã ở `ROADMAP.md`, bước của pha kế hoạch trong ngoặc nếu có (`S12 (3.7)`). `Issue / PR` = số `#N` trên repo, cách nhau dấu cách. `Bằng chứng` = module API, màn hình, file. `Phụ trách` = người làm tiếp. `Hạn` = `YYYY-MM-DD` khi chủ dự án đặt. Cột `%` để trống, trừ `Đang làm` (1–50).
+`Mã` = `<MODULE>-<PHÂN HỆ>-<số>` chữ hoa (ví dụ `BH-DH-01`), không đổi khi sửa tên. `Roadmap` = mã ở `ROADMAP.md`, bước của pha kế hoạch trong ngoặc nếu có (`S12 (3.7)`). `Issue / PR` = số `#N` trên repo, cách nhau dấu cách. `Bằng chứng` = module API, màn hình, file. `Phụ trách` = người làm tiếp. `Hạn` = `YYYY-MM-DD` khi chủ dự án đặt. Cột `%` để trống, trừ `Đang làm` (1–80).
 
 ### 1.4. Riêng AI Video Studio
 
@@ -52,7 +54,7 @@ Người làm video thả video thô vào và để AI (Claude) dựng, tự lá
 
 | Mã | Tính năng | Trạng thái | % | Phụ trách | Hạn | Roadmap | Issue / PR | Bằng chứng | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| DA-HCT-01 | Hỏi Claude sửa element hoặc cả khung bằng câu thường, có chú thích vùng trên khung, xem trước khác biệt rồi nhận hoặc bỏ. Xong khi: khoanh vùng trên khung, gõ yêu cầu, thấy bản xem trước trước-sau và nhận hoặc bỏ được từng bước. | Xong code |  |  |  | M149, M152, M153, M154, M170, M171, M172, M173 | #716 |  |  |
+| DA-HCT-01 | Hỏi Claude sửa element hoặc cả khung bằng câu thường, có chú thích vùng trên khung, xem trước khác biệt rồi nhận hoặc bỏ. Xong khi: khoanh vùng trên khung, gõ yêu cầu, thấy bản xem trước trước-sau và nhận hoặc bỏ được từng bước. | Xong code |  |  |  | M149, M152, M153, M154, M170, M171, M172, M173, M150, M159 | #716 |  |  |
 | DA-HCT-02 | Lệnh ⌘K hiểu câu thường (ví dụ "làm phụ đề to hơn, màu vàng") và đổi thành lệnh Studio có xem trước. Xong khi: gõ một câu vào ⌘K, thấy lệnh được đề xuất và xem trước trước khi áp. | Chưa làm |  |  |  | M93 | #717 |  |  |
 | DA-HCT-03 | Trợ lý chữ (viết giúp, ngắn hơn, giật tít hơn, thêm CTA) ngay ở panel Chữ. Xong khi: chọn một đoạn chữ, bấm trợ lý và nhận bản chữ mới thay được tại chỗ. | Xong code |  |  |  | M91, M92 | #718 |  |  |
 
@@ -105,13 +107,13 @@ Người làm video chỉnh tay chữ, hình, hiệu ứng và timeline kiểu C
 | CST-CTT-01 | Bấm đúp để gõ chữ ngay trên khung, thanh nổi theo ngữ cảnh và phím tắt kiểu editor web. Xong khi: bấm đúp chữ, gõ ngay trên khung; copy, dán, nhân bản, xếp lớp bằng phím tắt. | Xong code |  |  |  | M139, M140, M141 | #733 |  |  |
 | CST-CTT-02 | Bảng Lớp tại playhead và kéo mục từ thư viện thả vào khung. Xong khi: kéo một sticker hay hiệu ứng thả vào khung, đổi thứ tự lớp, ẩn hoặc khoá được. | Xong code |  |  |  | M142, M143, M169 | #734 |  |  |
 | CST-CTT-03 | Hình khối cơ bản (chữ nhật, tròn, đường, mũi tên) chỉnh được bo góc, viền, bóng, gradient. Xong khi: thêm một hình khối, chỉnh bo góc, viền, bóng và gradient. | Xong code |  |  |  | M144, M242 | #735 |  |  |
-| CST-CTT-04 | Chỉnh tay element đầy đủ: tay nắm cạnh, kéo mép preview, bảng Thuộc tính chia mục rõ. Xong khi: chọn element ở mép preview vẫn kéo được, chỉnh rộng cao riêng. | Xong code |  |  |  | M124, M230, M232 | #736 |  |  |
+| CST-CTT-04 | Chỉnh tay element đầy đủ: tay nắm cạnh, kéo mép preview, bảng Thuộc tính chia mục rõ. Xong khi: chọn element ở mép preview vẫn kéo được, chỉnh rộng cao riêng. | Xong code |  |  |  | M124, M230, M232, M160 | #736 |  |  |
 
 ### 4.2. Thuộc tính và núm · `sub/thuoc-tinh`
 
 | Mã | Tính năng | Trạng thái | % | Phụ trách | Hạn | Roadmap | Issue / PR | Bằng chứng | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| CST-TTN-01 | Cột phải kiểu Adobe: Thuộc tính, Lớp, chi tiết mục thư viện, gọn và chạy đúng. Xong khi: chọn mục, cột phải đổi theo; các nút trong cột phải đều chạy. | Xong code |  |  |  | M137, M145, M146, M147, M174 | #737 |  |  |
+| CST-TTN-01 | Cột phải kiểu Adobe: Thuộc tính, Lớp, chi tiết mục thư viện, gọn và chạy đúng. Xong khi: chọn mục, cột phải đổi theo; các nút trong cột phải đều chạy. | Xong code |  |  |  | M137, M145, M146, M147, M174, M113 | #737 |  |  |
 | CST-TTN-02 | Núm điều chỉnh: vài thanh trượt mức cao cho mỗi loại cảnh, gói, khối. Xong khi: chọn một cảnh, chỉnh bằng 2 đến 4 thanh trượt mà hình đổi đúng. | Xong code |  |  |  | M148 | #738 |  |  |
 
 ### 4.3. Timeline và dự án · `sub/timeline`
@@ -150,6 +152,7 @@ Người làm video chọn style, mẫu và element có sẵn, tạo style từ 
 | SMT-THK-01 | Kho dự án theo thương hiệu: mọi bước (Nguồn, Dựng, Xuất) đồng bộ thư mục, dọn file cũ có hỏi. Xong khi: tạo thương hiệu, thấy thư mục Kho; video nguồn và thành phẩm nằm đúng chỗ. | Xong code |  |  |  | M97, M98, M99, M100, M101, M102 | #749 |  |  |
 | SMT-THK-02 | Mẫu riêng và gu của từng thương hiệu, Style Lab điền sẵn màu, font, logo. Xong khi: lưu mẫu cho thương hiệu, chọn thương hiệu thì Style Lab điền sẵn. | Xong code |  |  |  | M133, M134, M189, M190, M192 | #750 |  |  |
 | SMT-THK-03 | Trang chủ dễ tìm dự án và bắt đầu video mới kiểu CapCut: lưới ảnh bìa, chọn hoặc tạo thương hiệu. Xong khi: mở trang chủ thấy dự án gần đây có ảnh bìa, tạo Video mới đi lần lượt Chuẩn bị, Nguồn, Dựng. | Xong code |  |  |  | M126, M136, M188, M234, M265 | #751 |  |  |
+| SMT-THK-04 | Ảnh tải lên ở mọi chỗ (Media, chat Claude, chụp element, logo, ảnh sản phẩm, Điền bằng AI, b-roll / stock) lưu theo một quy ước thư mục của Kho. Xong khi: bảng hiện trạng và đề xuất được chủ repo duyệt, mọi chỗ tải lên ghi vào đúng thư mục mới | Chưa làm | | | | M215 | | | Chờ chủ repo duyệt đề xuất trước khi đổi chỗ lưu |
 
 ### 5.3. Style Lab · `sub/style-lab`
 
@@ -209,14 +212,14 @@ Người dùng mới và cũ dễ làm quen, theo đúng luồng 5 bước, bố
 
 | Mã | Tính năng | Trạng thái | % | Phụ trách | Hạn | Roadmap | Issue / PR | Bằng chứng | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| GDS-L5B-01 | Bố cục theo 5 bước, gộp chỗ trùng, hướng dẫn lần đầu mở và màn Kiểm tra máy cài giúp thư viện thiếu. Xong khi: mở lần đầu, đi hết hướng dẫn 3 bước; thiếu thư viện thì bấm cài, không gõ lệnh. | Xong code |  |  |  | M82, M83, M84, M115, M116, M117, M125, M156 | #764 |  |  |
+| GDS-L5B-01 | Bố cục theo 5 bước, gộp chỗ trùng, hướng dẫn lần đầu mở và màn Kiểm tra máy cài giúp thư viện thiếu. Xong khi: mở lần đầu, đi hết hướng dẫn 3 bước; thiếu thư viện thì bấm cài, không gõ lệnh. | Xong code |  |  |  | M82, M83, M84, M115, M116, M117, M125, M156, M176 | #764 |  |  |
 | GDS-L5B-02 | Thử giao diện với 2 đến 3 người chưa dùng Studio, đo thời gian tới video đầu. Xong khi: chủ dự án chạy bộ thử với 2 đến 3 người mới và ghi thời gian. | Chưa làm |  |  |  | M88 | #765 |  |  |
 
 ### 8.2. Chế độ và bố cục · `sub/che-do-bo-cuc`
 
 | Mã | Tính năng | Trạng thái | % | Phụ trách | Hạn | Roadmap | Issue / PR | Bằng chứng | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
-| GDS-CDB-01 | Chế độ Cơ bản và Chuyên nghiệp tách rõ, thanh trái vừa màn hình, bớt chữ giải thích. Xong khi: đổi chế độ, thanh trái và cột phải đổi theo; không mục nào bị cắt. | Xong code |  |  |  | M151, M155, M235, M263 | #766 |  |  |
+| GDS-CDB-01 | Chế độ Cơ bản và Chuyên nghiệp tách rõ, thanh trái vừa màn hình, bớt chữ giải thích. Xong khi: đổi chế độ, thanh trái và cột phải đổi theo; không mục nào bị cắt. | Xong code |  |  |  | M151, M155, M235, M263, M130 | #766 |  |  |
 | GDS-CDB-02 | Bố cục theo khổ video 9:16, 1:1, 16:9 và nghiệm thu nhiều cỡ màn hình. Xong khi: mở dự án từng khổ ở 1024, 1440, 1920 px, bố cục không vỡ. | Đang làm |  |  |  | M161, M163, M165, M166, M167, M168, M175 | #767 |  |  |
 
 ### 8.3. Nền sáng tối và design token · `sub/nen-token`
@@ -252,6 +255,7 @@ Chủ máy muốn render nhanh, an toàn, chạy ổn trên máy và có thể �
 | HNR-BMN-02 | Hàng đợi, lịch đăng và khoá file ổn định, test cho phần nền, sửa lỗi input sai trả đúng mã. Xong khi: chạy bộ test nền xanh; huỷ job trên Windows dừng được render. | Xong code |  |  |  | M39, M40, M41, M59, M157, M158, M61 | #775 |  |  |
 | HNR-BMN-03 | Dựng repo riêng, nối hub, ghi công tác giả gốc và CI. Xong khi: repo có CI gate xanh, README ghi công tác giả gốc. | Xong code |  |  |  | M01, M02, M03, M04, M05, M06, M07, M08, M09 | #776 |  |  |
 | HNR-BMN-04 | Giữ video mẫu nặng, chuyển Git LFS nếu repo vượt giới hạn. Xong khi: repo dưới 1 GB hoặc đã chuyển sang LFS. | Chưa làm |  |  |  | M10 | #777 |  |  |
+| HNR-BMN-05 | Một lớp gọi AI dùng chung và chọn được Ollama cho việc chỉ có chữ (hook, kịch bản, caption); việc cần xem ảnh vẫn dùng Claude. Xong khi: đổi nhà cung cấp trong cấu hình, chạy thử với Ollama thật | Đang làm | 80 | | | M25, M26 | | `scripts/llm.mjs`, `references/llm.md` | Lớp chung (M25) xong; Ollama (M26) có code và test giả lập, chưa thử với Ollama thật |
 
 ## 10. Câu hỏi còn mở
 
