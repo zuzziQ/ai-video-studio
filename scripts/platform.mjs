@@ -123,16 +123,44 @@ export function killTree(p, { group = false } = {}) {
   return Promise.resolve();
 }
 const bg = (cmd, args) => { try { const p = spawn(cmd, args, { stdio: 'ignore', detached: true, windowsHide: true }); p.on('error', () => {}); p.unref(); } catch { /* no opener */ } };
+// Windows: Explorer started by the (background) server opens behind the browser, and every click adds another window.
+// This PowerShell reuses the window already showing the folder (or opens one), optionally selects a file in it, and brings
+// it to the front (Alt tap lets SetForegroundWindow pass the focus-stealing guard). Paths go in env vars, the script as
+// -EncodedCommand, so no quoting of user paths. Falls back to plain explorer.exe if PowerShell fails.
+const WIN_FRONT = String.raw`$ErrorActionPreference='Stop'
+$d=$env:AVS_OPEN_DIR; $f=$env:AVS_OPEN_SEL; $sh=New-Object -ComObject Shell.Application
+function Find { foreach($w in @($sh.Windows())){ try{ if($w.Document.Folder.Self.Path -eq $d){ return $w } }catch{} } }
+$w=Find
+if(-not $w){ $sh.Open($d); for($i=0;$i -lt 50 -and -not $w;$i++){ Start-Sleep -Milliseconds 100; $w=Find } }
+if(-not $w){ exit 2 }
+if($f){ for($i=0;$i -lt 30;$i++){ try{ $it=$w.Document.Folder.ParseName($f); if($it){ $w.Document.SelectItem($it,29); break } }catch{}; Start-Sleep -Milliseconds 100 } }
+Add-Type -Namespace AVS -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n); [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, int f, IntPtr e);'
+$h=[IntPtr]$w.HWND
+if([AVS.U]::IsIconic($h)){ [void][AVS.U]::ShowWindow($h,9) }
+[AVS.U]::keybd_event(0x12,0,0,[IntPtr]::Zero); [AVS.U]::keybd_event(0x12,0,2,[IntPtr]::Zero)
+[void][AVS.U]::SetForegroundWindow($h)`;
+export const winFrontArgs = () => ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(WIN_FRONT, 'utf16le').toString('base64')];
+function winFront(dir, sel, fallback) {
+  try {
+    const p = spawn('powershell.exe', winFrontArgs(), { stdio: 'ignore', windowsHide: true, env: { ...process.env, AVS_OPEN_DIR: dir, AVS_OPEN_SEL: sel || '' } });
+    p.on('error', () => bg('explorer.exe', fallback)); p.on('close', c => { if (c) bg('explorer.exe', fallback); });
+  } catch { bg('explorer.exe', fallback); }
+}
+const isDir = p => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
 // Open a file, folder or URL with the system's default app.
 export function openPath(target) {
   if (IS_MAC) return bg('open', [target]);
-  if (IS_WIN) return /^https?:/i.test(target) ? bg('rundll32', ['url.dll,FileProtocolHandler', target]) : bg('explorer.exe', [target]);
+  if (IS_WIN) {
+    if (/^https?:/i.test(target)) return bg('rundll32', ['url.dll,FileProtocolHandler', target]);
+    const t = path.resolve(target);
+    return isDir(t) ? winFront(t, '', [t]) : bg('explorer.exe', [t]);
+  }
   bg('xdg-open', [target]);
 }
 // Show a file selected in Finder / Explorer.
 export function revealPath(file) {
   if (IS_MAC) return bg('open', ['-R', file]);
-  if (IS_WIN) return bg('explorer.exe', [`/select,${path.resolve(file)}`]);
+  if (IS_WIN) { const f = path.resolve(file); return winFront(path.dirname(f), path.basename(f), [`/select,${f}`]); }
   bg('xdg-open', [path.dirname(file)]);
 }
 export function copyText(text) {
