@@ -20,6 +20,7 @@ export const LAYOUT_VERSION = 1;
 export const KHO_DIRS = Object.freeze({
   source: 'Nguon', inbox: 'Nguon/Tha vao day', image: 'Anh', broll: 'BRoll', music: 'Nhac', brand: 'Thuong hieu',
   projects: 'Du an', delivered: 'Thanh pham',
+  ref: 'Tham khao', // S43 M287: video tải từ kênh tham khảo (chỉ để học, không đưa vào video của mình)
 });
 // Thư mục người dùng tải file lên được (Du an / Thanh pham do Studio tự ghi, không liệt kê trong Kho)
 export const UPLOAD_KINDS = Object.freeze(['source', 'inbox', 'image', 'broll', 'music', 'brand']);
@@ -218,7 +219,7 @@ export const readSource = projectDir => readJson(path.join(projectDir, 'source.j
  * → [{ rel, name, kind, dir: thư mục con cấp 1 ('' = gốc), size, mtime }]
  */
 export function listWorkspace(ws, { kind = null, depth = 4, max = 5000, scan = 20000 } = {}) {
-  const out = [], skip = new Set([KHO_DIRS.projects, KHO_DIRS.delivered].map(key));
+  const out = [], skip = new Set([KHO_DIRS.projects, KHO_DIRS.delivered, KHO_DIRS.ref].map(key)); // Tham khao/ (M344): video của người khác, không vào lưới Kho / b-roll
   const walk = (d, rel, lv) => {
     if (out.length >= scan) return;
     let ents = []; try { ents = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }

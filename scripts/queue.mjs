@@ -109,12 +109,18 @@ export const KINDS = {
   // S41 M266: ghép nhiều video quay (scripts/merge_takes.mjs): input = thư mục dự án, danh sách video ở .studio/merge/input.json;
   // opts.ai false = không hỏi Claude; chỉ ghi .studio/merge/plan.json, Studio dựng track chính (một bước hoàn tác)
   merge_takes: { name: 'Ghép cảnh quay', script: 'merge_takes.mjs' },
+  // S43 M285 / M287: Kênh tham khảo (scripts/refs_job.mjs, lõi scripts/refs.mjs): input = id kênh hoặc 'all'; chỉ ghi $AVS_HOME/refs.json
+  // (refscan) và <Kho>/Tham khao/<kênh>/ (refdl, opts.videos). yt-dlp lỗi thì không thử lại (site đổi cơ chế chặn: cập nhật yt-dlp)
+  refscan: { name: 'Quét kênh tham khảo', script: 'refs_job.mjs' },
+  refdl: { name: 'Tải video tham khảo', script: 'refs_job.mjs' },
 };
 // own keys only: KINDS['constructor'] / KINDS['toString'] are inherited functions, not job kinds
 export const isKind = kind => typeof kind === 'string' && Object.hasOwn(KINDS, kind);
 // S41 M275: kinds added after S40 that a runner whose lock has no `kinds` list (a Studio started from an older build) cannot run.
-// Newer kinds are checked against the holder's `kinds` list instead; add nothing here.
-const PRE_LIST_KINDS = new Set(['merge_takes']);
+// Newer kinds are checked against the holder's `kinds` list instead. A kind added later is listed here too, so a holder from before M275 is reported (not silently waited on).
+const PRE_LIST_KINDS = new Set(['merge_takes', 'refscan', 'refdl']); // S43: khoá không `kinds` = bản trước M275, chắc chắn không biết hai loại này
+// Loại việc lỗi thì không thử lại: refscan / refdl lỗi gần như luôn do site chặn hay yt-dlp cũ (thử lại cũng vậy, tốn lượt mạng)
+const NO_RETRY_KINDS = new Set(['refscan', 'refdl']);
 // Runner holding queue.lock (null when none is alive). `port` is best effort: written by newer builds, looked up for older ones.
 export function lockHolder() {
   const l = readLock(); if (!l || !alive(l.pid)) return null;
@@ -130,12 +136,12 @@ export function holderLacks(kind, l = readLock()) {
   if (!Array.isArray(l.kinds)) return `Một Studio bản cũ (pid ${l.pid}${port ? `, cổng ${port}` : ''}) đang giữ hàng đợi, có thể chưa biết việc “${KINDS[kind]?.name || kind}”. Tắt Studio đó (đóng cửa sổ dòng lệnh của nó) rồi bấm lại; Studio này sẽ nhận hàng đợi.`;
   return `Một Studio bản cũ (pid ${l.pid}${port ? `, cổng ${port}` : ''}) đang giữ hàng đợi và chưa biết việc “${KINDS[kind]?.name || kind}”. Tắt Studio đó (đóng cửa sổ dòng lệnh của nó) rồi bấm lại; Studio này sẽ nhận hàng đợi.`;
 }
-export function addItem({ kind, input, opts = {}, source = 'ui', batch }) {
+export function addItem({ kind, input, opts = {}, source = 'ui', batch, title }) {
   if (!isKind(kind)) throw new Error(`Loại việc lạ: ${kind}`);
   const lacks = holderLacks(kind); if (lacks) throw Object.assign(new Error(lacks), { status: 409 });
   if (!input) throw new Error('Thiếu đầu vào');
   const it = { id: crypto.randomBytes(4).toString('hex'), kind, input: String(input), opts, source, state: 'queued', progress: 0, step: 'Đang chờ', created: new Date().toISOString(),
-    started: null, finished: null, outputs: [], error: null, attempt: 0, title: kind === 'topic' ? String(input).slice(0, 60) : path.basename(String(input)), ...(batch ? { batch: String(batch) } : {}) };
+    started: null, finished: null, outputs: [], error: null, attempt: 0, title: typeof title === 'string' && title ? title.slice(0, 80) : kind === 'topic' ? String(input).slice(0, 60) : path.basename(String(input)), ...(batch ? { batch: String(batch) } : {}) };
   mutate(q => q.items.push(it));
   return it;
 }
@@ -205,6 +211,8 @@ export function argsFor(it) {
   }
   else if (k === 'export_ae') { A.push(it.input, '--targets', (Array.isArray(o.targets) ? o.targets : ['ae']).filter(t => t === 'ae' || t === 'premiere').join(',') || 'ae'); if (o.bake === false) A.push('--no-bake'); } // export_ae_job.mjs lọc lại
   else if (k === 'merge_takes') { A.push(it.input); if (o.ai === false) A.push('--no-ai'); if (['small', 'medium', 'large-v3-turbo', 'large-v3'].includes(o.model)) A.push('--model', o.model); }
+  else if (k === 'refscan') { A.push('scan', /^[0-9a-f]{8}$/.test(it.input) ? it.input : 'all'); if (o.auto) A.push('--auto'); }
+  else if (k === 'refdl') { A.push('download', it.input, '--videos', (Array.isArray(o.videos) ? o.videos : []).map(String).filter(v => /^[\w.-]{1,80}$/.test(v)).join(',')); }
   else if (k === 'script_draft') A.push(it.input); // mọi tham số (kịch bản, thương hiệu, khổ, tốc độ đọc) nằm trong draft.json của thư mục nháp
   else if (k === 'publish') { A.push(o.action || 'youtube-upload', it.input); if (o.meta) A.push('--meta', o.meta); if (o.schedule) A.push('--schedule', o.schedule); }
   if (Array.isArray(o.args)) A.push(...o.args.map(String));
@@ -405,7 +413,7 @@ export class Runner {
         if (code === 0) Object.assign(it, { state: 'done', progress: 1, step: 'Xong', finished: now, outputs, result, ...tail });
         else if (this.cancelled || it.cancel) Object.assign(it, { state: 'cancelled', step: 'Đã huỷ', finished: now, ...tail });
         else if (isGateStop(errLine)) Object.assign(it, { state: FAILED, blocked: true, step: 'Dừng ở bước QC: chặn xuất', error: errLine, finished: now, ...tail });
-        else if (attempt < 2 && !/chưa được cài|Chỉ nhận tệp|Không thấy |videowipe/.test(errLine)) Object.assign(requeue(it, `Lỗi, sẽ thử lại: ${errLine}`.slice(0, 300)), { error: errLine, ...tail });
+        else if (attempt < 2 && !NO_RETRY_KINDS.has(it0.kind) && !/chưa được cài|Chỉ nhận tệp|Không thấy |videowipe|yt-dlp/.test(errLine)) Object.assign(requeue(it, `Lỗi, sẽ thử lại: ${errLine}`.slice(0, 300)), { error: errLine, ...tail });
         else Object.assign(it, { state: FAILED, step: 'Lỗi', error: errLine, finished: now, ...tail });
         return it.state;
       });

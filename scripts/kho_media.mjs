@@ -67,7 +67,7 @@ export function resolveRel(ws, rel) {
   if (parts.some(p => p.includes(':')) || /[. ]$/.test(parts[0]) || parts[0].includes('~')) throw bad('Tên thư mục/file không hợp lệ');
   // macOS (APFS) cũng không phân biệt hoa thường; tên có thể ở dạng NFD: so sau khi chuẩn hoá
   const top = s => s.normalize('NFC').toLowerCase();
-  if ([KHO_DIRS.projects, KHO_DIRS.delivered].some(d => top(d) === top(parts[0]))) throw bad('Không lấy file từ Du an/ hay Thanh pham/');
+  if ([KHO_DIRS.projects, KHO_DIRS.delivered, KHO_DIRS.ref].some(d => top(d) === top(parts[0]))) throw bad('Không lấy file từ Du an/, Thanh pham/ hay Tham khao/');
   const abs = path.join(ws.root, ...parts);
   if (!inWorkspace(ws, abs)) throw bad('Đường dẫn ra ngoài Kho');
   if (!USE_KINDS.has(kindOf(abs))) throw bad('Chỉ chèn được ảnh, video hoặc âm thanh');
@@ -75,8 +75,8 @@ export function resolveRel(ws, rel) {
   if (!st.isFile()) throw bad('Không phải file', 400);
   // đường dẫn thật (symlink/junction trong Kho trỏ vào Du an/, Thanh pham/ hay file ẩn): kiểm lại trên đích thật
   const realRel = path.relative(fs.realpathSync.native(ws.root), fs.realpathSync.native(abs)).split(path.sep);
-  if (realRel[0] === '..' || path.isAbsolute(realRel.join('/')) || realRel.some(p => p.startsWith('.')) || [KHO_DIRS.projects, KHO_DIRS.delivered].some(d => top(d) === top(realRel[0])))
-    throw bad('Không lấy file từ Du an/ hay Thanh pham/');
+  if (realRel[0] === '..' || path.isAbsolute(realRel.join('/')) || realRel.some(p => p.startsWith('.')) || [KHO_DIRS.projects, KHO_DIRS.delivered, KHO_DIRS.ref].some(d => top(d) === top(realRel[0])))
+    throw bad('Không lấy file từ Du an/, Thanh pham/ hay Tham khao/');
   return abs;
 }
 

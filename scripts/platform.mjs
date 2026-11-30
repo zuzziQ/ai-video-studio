@@ -177,9 +177,11 @@ export function notifyDesktop(title, msg) {
       return execFile('osascript', ['-e', `display notification ${q(msg)} with title ${q(title)}`], { timeout: 5000 }, e => ok(!e));
     }
     if (IS_WIN) {
-      const q = s => `'${String(s).replace(/'/g, "''")}'`;
-      const ps = `Add-Type -AssemblyName System.Windows.Forms;$n=New-Object System.Windows.Forms.NotifyIcon;$n.Icon=[System.Drawing.SystemIcons]::Information;$n.Visible=$true;$n.ShowBalloonTip(6000,${q(title)},${q(msg)},'Info');Start-Sleep 7;$n.Dispose()`;
-      return execFile('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', ps], { timeout: 15000, windowsHide: true }, e => ok(!e));
+      // tiêu đề / nội dung có thể đến từ ngoài (tên video của kênh tham khảo): truyền qua biến môi trường, không ghép vào lệnh
+      // (PowerShell coi cả ‘ ’ ‚ ‛ là nháy đơn, thoát riêng ' không đủ)
+      const ps = `Add-Type -AssemblyName System.Windows.Forms;$n=New-Object System.Windows.Forms.NotifyIcon;$n.Icon=[System.Drawing.SystemIcons]::Information;$n.Visible=$true;$n.ShowBalloonTip(6000,$env:AVS_NOTIFY_TITLE,$env:AVS_NOTIFY_MSG,'Info');Start-Sleep 7;$n.Dispose()`;
+      const env = { ...process.env, AVS_NOTIFY_TITLE: String(title ?? '').slice(0, 220) || ' ', AVS_NOTIFY_MSG: String(msg ?? '').slice(0, 220) || ' ' };
+      return execFile('powershell.exe', ['-NoProfile', '-WindowStyle', 'Hidden', '-Command', ps], { timeout: 15000, windowsHide: true, env }, e => ok(!e));
     }
     execFile('notify-send', [title, msg], { timeout: 5000 }, e => ok(!e));
   });
