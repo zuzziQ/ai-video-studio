@@ -157,6 +157,8 @@
     return lim;
   }
 
+  /** Khúc s cùng file bắt đầu lại trong phần khúc liền trước p đã phát (p.in < s.in < p.out) = lặp tiếng; khúc đảo thứ tự (s.in ≤ p.in) không tính. */
+  const dupOf = (p, s) => !!(p && p.key === s.key && s.in > p.in && s.in < p.out - K.DUP && s.out > p.out + K.MIN_LEN);
   /**
    * Track chính: clips = TL.clips, anOf(file) → phân tích | null, trim(i, 'l' | 'r', d) = trimClip (giây đầu ra, ripple).
    * Ghi c.afi / c.afo (fade tiếng, giây) khi mép còn tiếng. → [{ i, file, in0, out0, in, out, fix }] những khúc đã đổi.
@@ -167,7 +169,7 @@
     for (let x = 0; x < L.length; x++) {
       const s = L[x], an = anOf(s.key); if (!an || !plain(s.c) || !(s.out > s.in)) continue;
       const p = L[x - 1], lim = limOf(L, x);
-      if (p && p.key === s.key && s.in < p.out - K.DUP && s.out > p.out + K.MIN_LEN) { lim.lo = p.out; lim.gapIn = true; delete lim.keepIn; s.in = p.out; s._dup = true; } // lặp tiếng với khúc trước
+      if (dupOf(p, s)) { lim.lo = p.out; lim.gapIn = true; delete lim.keepIn; s.in = p.out; s._dup = true; } // lặp tiếng với khúc trước
       const r = snapSpan(s, an, lim, { trim: opt.trim !== false && s.c.trim !== false });
       if (s._dup) r.fix.unshift('dup_trim');
       const sp = +s.c.speed || 1, in0 = +s.c.in || 0, out0 = +s.c.out;
@@ -188,7 +190,10 @@
     for (let x = 0; x < L.length; x++) {
       const s = L[x], an = anOf(s.key); if (!an || !(s.out > s.in)) continue;
       const p = L[x - 1], lim = limOf(L, x);
-      if (p && p.key === s.key && s.in < p.out - K.DUP && s.out > p.out + K.MIN_LEN) { lim.lo = p.out; lim.gapIn = true; delete lim.keepIn; s.in = p.out; s._dup = true; }
+      if (dupOf(p, s)) { lim.lo = p.out; lim.gapIn = true; delete lim.keepIn; s.in = p.out; s._dup = true; }
+      // mép ra nới thêm không được đè khúc voice off kế tiếp trên timeline (khác file hoặc không liền nguồn)
+      const t0s = +s.it.t0 || 0, nx = Math.min(...L.map(q => +q.it.t0).filter(t => t > t0s + 1e-6));
+      if (Number.isFinite(nx)) lim.hi = Math.min(lim.hi != null ? lim.hi : Infinity, (+s.it.in || 0) + nx - t0s);
       const r = snapSpan(s, an, lim, { trim: opt.trim !== false });
       if (s._dup) r.fix.unshift('dup_trim');
       const it = s.it, in0 = +it.in || 0, d = r.in - in0;
@@ -210,7 +215,7 @@
     return [n.edge && `nới ${n.edge} mép cắt sát tiếng`, n.tail && `bỏ ${n.tail} đoạn không lời dư`, n.dup && `gỡ ${n.dup} chỗ lặp tiếng`].filter(Boolean).join(', ');
   }
 
-  const T = { K, voicedFromDb, envOf, valley, vsum, inside, snapSpan, tightAt, edgeIssues, limOf, keyOf, snapClips, snapVo, fixSummary };
+  const T = { K, voicedFromDb, envOf, valley, vsum, inside, snapSpan, tightAt, edgeIssues, limOf, dupOf, keyOf, snapClips, snapVo, fixSummary };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.CutEdgesCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

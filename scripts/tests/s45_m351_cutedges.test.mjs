@@ -85,3 +85,22 @@ test('snapVo: gỡ chồng nguồn giữa hai khúc voice off, t0 giữ không c
   assert.ok(items[1].t0 >= 4.06);
   assert.ok(done.some(d => d.fix.includes('dup_trim')));
 });
+
+test('review S45: khúc cùng file đảo thứ tự (s.in ≤ p.in) không bị coi là lặp tiếng, không mất phần đầu', () => {
+  const an = AN([[0.5, 9.5], [10.5, 29]], 30);
+  const clips = [{ audio: 'a.mp4', in: 10.4, out: 20 }, { audio: 'a.mp4', in: 0.4, out: 25 }];
+  const done = C.snapClips(clips, () => an, (i, e, d) => { const c = clips[i]; if (e === 'l') c.in += d; else c.out += d; });
+  assert.ok(!done.some(d => d.fix.includes('dup_trim')));
+  assert.ok(clips[1].in < 1, `khúc sau giữ phần đầu, in = ${clips[1].in}`);
+  assert.equal(C.dupOf({ key: 'a', in: 10, out: 20 }, { key: 'a', in: 0, out: 25 }), false);
+  assert.equal(C.dupOf({ key: 'a', in: 10, out: 20 }, { key: 'a', in: 18, out: 25 }), true);
+});
+
+test('review S45: snapVo nới mép ra không đè khúc voice off kế tiếp trên timeline', () => {
+  const an = AN([[1.0, 5.5]], 10), bn = AN([[0.5, 3]], 5);
+  // khúc 1 cắt ở 5.0 (giữa tiếng, tiếng tới 5.5) nhưng khúc 2 (file khác) bắt đầu ngay ở 4.1 trên timeline
+  const items = [{ file: 'v.mp4', t0: 0, in: 1.0, out: 5.0 }, { file: 'w.mp4', t0: 4.1, in: 0.4, out: 3 }];
+  C.snapVo(items, k => (k === 'v.mp4' ? an : bn));
+  const end = items[0].t0 + items[0].out - items[0].in;
+  assert.ok(end <= 4.1 + 1e-6, `khúc 1 kết thúc ${end} > 4.1`);
+});
