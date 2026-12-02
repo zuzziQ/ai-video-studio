@@ -157,6 +157,14 @@
     return lim;
   }
 
+  /** Mép đã qua lõi và chưa bị sửa tay từ đó (c._ce = [in, out] ghi sau lần snap trước) → giữ nguyên: snap lại không làm mép xê dịch dần
+   *  (mỗi lần lấn thêm INTO vào phần đã cắt bỏ). Mép người dùng kéo lại (khác _ce) thì lõi xử lý lại. */
+  function keepSnapped(c, lim) {
+    const m = c && c._ce; if (!Array.isArray(m)) return lim;
+    if (Math.abs((+c.in || 0) - m[0]) < 0.005) lim.keepIn = true;
+    if (Math.abs(+c.out - m[1]) < 0.005) lim.keepOut = true;
+    return lim;
+  }
   /** Khúc s cùng file bắt đầu lại trong phần khúc liền trước p đã phát (p.in < s.in < p.out) = lặp tiếng; khúc đảo thứ tự (s.in ≤ p.in) không tính. */
   const dupOf = (p, s) => !!(p && p.key === s.key && s.in > p.in && s.in < p.out - K.DUP && s.out > p.out + K.MIN_LEN);
   /**
@@ -168,7 +176,7 @@
     const done = [];
     for (let x = 0; x < L.length; x++) {
       const s = L[x], an = anOf(s.key); if (!an || !plain(s.c) || !(s.out > s.in)) continue;
-      const p = L[x - 1], lim = limOf(L, x);
+      const p = L[x - 1], lim = keepSnapped(s.c, limOf(L, x));
       if (dupOf(p, s)) { lim.lo = p.out; lim.gapIn = true; delete lim.keepIn; s.in = p.out; s._dup = true; } // lặp tiếng với khúc trước
       const r = snapSpan(s, an, lim, { trim: opt.trim !== false && s.c.trim !== false });
       if (s._dup) r.fix.unshift('dup_trim');
@@ -176,8 +184,9 @@
       if (Math.abs(r.out - out0) >= 0.005) trim(s.i, 'r', (r.out - out0) / sp);
       if (Math.abs(r.in - in0) >= 0.005) trim(s.i, 'l', (r.in - in0) / sp);
       s.in = +s.c.in || 0; s.out = +s.c.out;
-      if (r.fi) s.c.afi = r.fi; else delete s.c.afi;
-      if (r.fo) s.c.afo = r.fo; else delete s.c.afo;
+      if (r.fi) s.c.afi = r.fi; else if (!lim.keepIn) delete s.c.afi;
+      if (r.fo) s.c.afo = r.fo; else if (!lim.keepOut) delete s.c.afo;
+      s.c._ce = [s.in, s.out];
       if (r.fix.length) done.push({ i: s.i, file: s.key, in0, out0, in: s.in, out: s.out, fix: r.fix });
     }
     return done;
@@ -189,7 +198,7 @@
     const done = [];
     for (let x = 0; x < L.length; x++) {
       const s = L[x], an = anOf(s.key); if (!an || !(s.out > s.in)) continue;
-      const p = L[x - 1], lim = limOf(L, x);
+      const p = L[x - 1], lim = keepSnapped(s.it, limOf(L, x));
       if (dupOf(p, s)) { lim.lo = p.out; lim.gapIn = true; delete lim.keepIn; s.in = p.out; s._dup = true; }
       // mép ra nới thêm không được đè khúc voice off kế tiếp trên timeline (khác file hoặc không liền nguồn)
       const t0s = +s.it.t0 || 0, nx = Math.min(...L.map(q => +q.it.t0).filter(t => t > t0s + 1e-6));
@@ -199,10 +208,11 @@
       const it = s.it, in0 = +it.in || 0, d = r.in - in0;
       // vào sớm hơn: t0 lùi theo nhưng không chồng khúc voice off trước trên timeline
       const pe = p ? +p.it.t0 + (+p.it.out - +p.it.in) : 0, t0 = Math.max(pe, +it.t0 + d), rin = r2(in0 + (t0 - +it.t0));
-      if (!r.fix.length && Math.abs(r.out - +it.out) < 0.005) continue;
+      if (!r.fix.length && Math.abs(r.out - +it.out) < 0.005) { it._ce = [+it.in || 0, +it.out]; continue; }
       it.t0 = r2(t0); it.in = rin; it.out = r.out; s.in = rin; s.out = r.out;
-      if (r.fi && rin === r.in) it.afi = r.fi; else delete it.afi;
-      if (r.fo) it.afo = r.fo; else delete it.afo;
+      if (r.fi && rin === r.in) it.afi = r.fi; else if (!lim.keepIn) delete it.afi;
+      if (r.fo) it.afo = r.fo; else if (!lim.keepOut) delete it.afo;
+      it._ce = [it.in, it.out];
       if (r.fix.length) done.push({ k: s.k, file: s.key, fix: r.fix });
     }
     return done;
@@ -215,7 +225,7 @@
     return [n.edge && `nới ${n.edge} mép cắt sát tiếng`, n.tail && `bỏ ${n.tail} đoạn không lời dư`, n.dup && `gỡ ${n.dup} chỗ lặp tiếng`].filter(Boolean).join(', ');
   }
 
-  const T = { K, voicedFromDb, envOf, valley, vsum, inside, snapSpan, tightAt, edgeIssues, limOf, dupOf, keyOf, snapClips, snapVo, fixSummary };
+  const T = { K, voicedFromDb, envOf, valley, vsum, inside, snapSpan, tightAt, edgeIssues, limOf, dupOf, keepSnapped, keyOf, snapClips, snapVo, fixSummary };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.CutEdgesCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

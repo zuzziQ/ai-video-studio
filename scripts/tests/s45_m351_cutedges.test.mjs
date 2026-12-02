@@ -104,3 +104,18 @@ test('review S45: snapVo nới mép ra không đè khúc voice off kế tiếp t
   const end = items[0].t0 + items[0].out - items[0].in;
   assert.ok(end <= 4.1 + 1e-6, `khúc 1 kết thúc ${end} > 4.1`);
 });
+
+test('S45: snap lại lần hai không xê dịch mép (dấu _ce), mép người dùng kéo lại thì lõi xử lý lại', () => {
+  const env = Array.from({ length: 500 }, (_, i) => -20 - (Math.abs(i * 0.02 - 2.3) < 0.2 ? 30 * (1 - Math.abs(i * 0.02 - 2.3) / 0.2) : 0) + (i % 3)); // trũng dần quanh 2,3 s
+  const an = { voiced: [[0.5, 9]], env, dur: 10 };
+  const clips = [{ audio: 'a.mp4', in: 0.4, out: 2.0 }, { audio: 'a.mp4', in: 2.4, out: 8 }];
+  const trim = (i, e, d) => { const c = clips[i]; if (e === 'l') c.in = Math.round((c.in + d) * 100) / 100; else c.out = Math.round((c.out + d) * 100) / 100; };
+  C.snapClips(clips, () => an, trim);
+  const once = JSON.stringify(clips.map(c => [c.in, c.out]));
+  assert.ok(Array.isArray(clips[1]._ce));
+  for (let k = 0; k < 4; k++) C.snapClips(clips, () => an, trim);
+  assert.equal(JSON.stringify(clips.map(c => [c.in, c.out])), once);
+  clips[1].in = 2.45; // người dùng kéo mép vào sườn chỗ trũng
+  C.snapClips(clips, () => an, trim);
+  assert.ok(clips[1].in < 2.45, String(clips[1].in));
+});
