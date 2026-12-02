@@ -3,7 +3,7 @@
 // snapTimeline), Studio gọi qua POST /api/cut/check (studio/routes/97_cutedges.mjs) sau AI dựng, Dựng theo kịch bản và trước khi xuất.
 //
 // Lỗi (t = giây đầu ra):
-//   cut_tight   mép cắt ngang tiếng, không ở điểm trũng (CE.edgeIssues; mép nối liền nguồn bỏ qua)         · sửa được (snapTimeline)
+//   cut_tight   mép cắt ngang tiếng, không ở điểm trũng, mà lõi còn dời được (CE.edgeIssues + snapSpan)       · sửa được (snapTimeline)
 //   tail_extra  đầu / đuôi không lời > 0,6 s trong khúc có lời                                              · sửa được
 //   dup_speech  hai khúc liền nhau cùng file chồng nguồn có tiếng (sửa được), hoặc chuỗi ≥ 4 chữ phụ đề lặp lại trong 6 s (chỉ báo)
 //   voice_lost  câu kịch bản đã chọn lần nói (.studio/merge/plan.json, mode script) mà tiếng của lần nói đó không còn ≥ 50 % trên
@@ -46,6 +46,9 @@ const sumOverlap = (A, B) => { let n = 0; for (const [a, b] of A) for (const [x,
 const voicedIn = (an, a, b) => (an?.voiced || []).map(([x, y]) => clipSpan(a, b, x, y)).filter(([x, y]) => y > x);
 const norm = w => String(w || '').toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '');
 const short = (s, n = 50) => (s.length > n ? s.slice(0, n) + '…' : s);
+/** Mép sát tiếng mà lõi còn dời được (snapSpan đổi mép đó). Mép lõi đã đặt ở chỗ tốt nhất (cắt giữa cụm nói liền, không có điểm trũng sâu
+ *  hơn, đã fade) không báo nữa, nên kiểm lại sau khi sửa luôn về 0. */
+const movable = (e, s, an, lim, trim) => { if (e.kind !== 'cut_tight') return true; const r = CE.snapSpan(s, an, lim, { trim }); return e.side === 'in' ? Math.abs(r.in - s.in) >= 0.005 : Math.abs(r.out - s.out) >= 0.005; };
 
 /** Tiếng nói theo giờ đầu ra: main = track chính (khúc không tắt tiếng), vo = mỗi khúc Voice off. */
 export function voicedOut(tl, anOf) {
@@ -75,13 +78,14 @@ export function cutIssues(tl, anOf, { caps = [], plan = null } = {}) {
   const LL = A.map(k => ({ i: k.i, key: k.key, in: +k.c.in || 0, out: +k.c.out, k }));
   LL.forEach((s, x) => {
     const an = anOf(s.key); if (!an || !plainClip(s.k.c) || !(s.out > s.in)) return;
-    const p = LL[x - 1], lim = CE.limOf(LL, x), name = path.basename(s.key);
-    if (p && p.key === s.key && p.k.i === s.i - 1 && s.in < p.out - CE.K.DUP) {
+    const p = LL[x - 1], lim = CE.keepSnapped(s.k.c, CE.limOf(LL, x)), name = path.basename(s.key);
+    if (p && p.k.i === s.i - 1 && CE.dupOf(p, s)) {
       const d = CE.vsum(an.voiced, s.in, Math.min(p.out, s.out));
       if (d >= CK.DUP_MIN) push({ t: s.k.t0, kind: 'dup_speech', severity: 'med', fixable: true, file: s.key, msg: `Lặp tiếng ${d.toFixed(2)}s ở chỗ nối ${name}: khúc sau bắt đầu lại phần lời khúc trước đã nói` });
       lim.keepIn = true;
     }
     for (const e of CE.edgeIssues(s, an, { keepIn: lim.keepIn, keepOut: lim.keepOut, trim: s.k.c.trim !== false })) {
+      if (!movable(e, s, an, lim, s.k.c.trim !== false)) continue;
       const t = e.side === 'in' ? s.k.t0 : e.kind === 'tail_extra' ? outOf(s.k, e.at) : s.k.t1;
       push(e.kind === 'cut_tight'
         ? { t, kind: 'cut_tight', severity: 'med', fixable: true, file: s.key, side: e.side, msg: `Cắt sát tiếng ở ${e.side === 'in' ? 'đầu' : 'cuối'} khúc ${name}: mép rơi giữa lời, nghe cụt` }
@@ -93,13 +97,14 @@ export function cutIssues(tl, anOf, { caps = [], plan = null } = {}) {
     const V = (tr.items || []).map((it, k) => ({ k, i: k, it, key: it && it.file, in: +it?.in || 0, out: +it?.out })).filter(s => s.key);
     V.forEach((s, x) => {
       const an = anOf(s.key); if (!an || !(s.out > s.in)) return;
-      const p = V[x - 1], lim = CE.limOf(V, x), t0 = +s.it.t0 || 0, name = path.basename(s.key);
-      if (p && p.key === s.key && s.in < p.out - CE.K.DUP) {
+      const p = V[x - 1], lim = CE.keepSnapped(s.it, CE.limOf(V, x)), t0 = +s.it.t0 || 0, name = path.basename(s.key);
+      if (CE.dupOf(p, s)) {
         const d = CE.vsum(an.voiced, s.in, Math.min(p.out, s.out));
         if (d >= CK.DUP_MIN) push({ t: t0, kind: 'dup_speech', severity: 'med', fixable: true, file: s.key, msg: `Voice off lặp tiếng ${d.toFixed(2)}s (${name}): khúc sau nói lại phần khúc trước đã có` });
         lim.keepIn = true;
       }
       for (const e of CE.edgeIssues(s, an, { keepIn: lim.keepIn, keepOut: lim.keepOut })) {
+        if (!movable(e, s, an, lim, true)) continue;
         const t = e.side === 'in' ? t0 : e.kind === 'tail_extra' ? t0 + e.at - s.in : t0 + s.out - s.in;
         push(e.kind === 'cut_tight'
           ? { t, kind: 'cut_tight', severity: 'med', fixable: true, file: s.key, side: e.side, msg: `Voice off cắt sát tiếng ở ${e.side === 'in' ? 'đầu' : 'cuối'} khúc ${name}` }
@@ -168,7 +173,7 @@ function planFiles(plan) {
 }
 
 /**
- * Kiểm dự án: { before, after?, fixes?, summary?, tl?, caps?, an }. opt.tl / opt.caps: timeline đang sửa (mặc định đọc file);
+ * Kiểm dự án: { before, after?, fixes?, summary?, tl?, caps?, an, plan }. opt.tl / opt.caps: timeline đang sửa (mặc định đọc file);
  * opt.fix: áp lõi mép cắt (snapTimeline, không ghi đĩa) rồi kiểm lại.
  */
 export async function checkProject(dir, { tl = null, caps = null, fix = false, an = null } = {}) {
@@ -179,9 +184,9 @@ export async function checkProject(dir, { tl = null, caps = null, fix = false, a
   const A = an || await analysesFor(dir, [...audibleFiles(tl), ...muted, ...planFiles(plan)]);
   const anOf = k => A.get(k) || null;
   const before = cutIssues(tl, anOf, { caps, plan });
-  if (!fix) return { before, an: A };
+  if (!fix) return { before, an: A, plan };
   const r = await snapTimeline(dir, tl, caps, { an: A });
-  return { before, after: cutIssues(r.tl, anOf, { caps: r.caps, plan }), fixes: r.fixes, summary: r.summary, tl: r.tl, caps: r.caps, an: A };
+  return { before, after: cutIssues(r.tl, anOf, { caps: r.caps, plan }), fixes: r.fixes, summary: r.summary, tl: r.tl, caps: r.caps, an: A, plan };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

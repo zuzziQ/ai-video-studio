@@ -25,6 +25,8 @@ import { txCheckEdit } from './assist.mjs';
 import { burnBand, burnIssues } from './burnin.mjs'; // S13 M110: phụ đề mới chồng phụ đề cháy sẵn của video gốc
 import { readScript, scriptMarks, markMissing, gateScript } from './script_doc.mjs'; // S17 M123: kịch bản có sẵn
 import { moodOf, sfxOf } from './script_build.mjs'; // S27 M194: dấu dựng (MOOD, SFX) ánh xạ về catalog
+import { checkProject, cutIssues, CUT_KINDS } from './cut_check.mjs'; // S45 M353: kiểm cắt ghép và tiếng
+import { snapTimeline } from './cut_edges.mjs';
 const TC = createRequire(import.meta.url)('../studio/features/21_transcript.core.js');
 const GC = createRequire(import.meta.url)('../studio/features/88_group.core.js'); // S31 M223: nhóm element (grp) dời như một đơn vị
 
@@ -74,6 +76,7 @@ export const KIND_VI = {
   ad_policy: 'Chính sách quảng cáo', ad_claim: 'Claim quảng cáo', ad_originality: 'Nguyên bản',
   empty_card: 'Thẻ trống', invented_number: 'Số không có trong lời thoại', text_cut: 'Chữ bị cắt', emoji_flag: 'Emoji cờ hiện sai',
   script_unspoken: 'Kịch bản chưa nói', script_drift: 'Nói lệch kịch bản', script_mark: 'Dấu kịch bản chưa đặt',
+  ...CUT_KINDS, // S45 M353: cut_tight, tail_extra, dup_speech, voice_lost, vo_overlap (scripts/cut_check.mjs)
 };
 
 // ---------- ad gates (references/ad-gates.md) ----------
@@ -1053,6 +1056,9 @@ export async function runQC(src, o = {}) {
   }
   say(.02, 'Kiểm tra timeline (chồng lớp, khoảng trống, phụ đề, file thiếu)');
   const stat = staticIssues(tl, caps, dir);
+  // S45 M353: mép cắt, đuôi dư, lời lặp, mất tiếng, voice off đè tiếng (scripts/cut_check.mjs); lỗi ở đây không làm hỏng cả lần kiểm
+  let cut = null;
+  try { say(.04, 'Kiểm cắt ghép và tiếng'); cut = await checkProject(dir, { tl, caps }); stat.push(...cut.before); } catch (e) { console.error('[qc] kiểm cắt: ' + String(e.message).slice(0, 200)); }
   say(.06, 'Render ảnh kiểm tra bằng engine (1 Chrome)');
   const E = await openEngine(dir);
   let result;
@@ -1136,6 +1142,16 @@ export async function runQC(src, o = {}) {
       touched.gainDb = applied.filter(p => p.op === 'gain').reduce((a, p) => a + (+p.db || 0), 0); // dB gain Claude đã áp (cộng dồn)
       const fixedDet = applyDeterministic(tl, caps, detSel, P, touched);
       for (const i of det) if (fixedDet.has(i)) i.fixed = true;
+      // S45 M353: mép cắt sát tiếng / đuôi dư / chồng nguồn → lõi mép cắt (snapTimeline, phụ đề và cảnh dời theo), rồi kiểm cắt lại
+      let cutAfter = [];
+      if (cut && detSel.some(i => i.fixable && CUT_KINDS[i.kind])) {
+        try {
+          const r = await snapTimeline(dir, tl, caps, { an: cut.an });
+          if (r.fixes.length) { tl = r.tl; caps = r.caps; applied.push({ op: 'cut_edges', n: r.fixes.length, summary: r.summary }); }
+          cutAfter = cutIssues(tl, k => cut.an.get(k) || null, { caps, plan: cut.plan });
+          for (const i of det) if (i.fixable && CUT_KINDS[i.kind] && pick(i) && !cutAfter.some(x => same(x, i))) i.fixed = true;
+        } catch (e) { console.error('[qc] sửa mép cắt: ' + String(e.message).slice(0, 200)); }
+      } else if (cut) cutAfter = cut.before;
       // re-check on the patched timeline (stills at the same times + every issue time); a 2nd placement round uses the new boxes
       const issueTimes = before.flatMap(i => [i.t, (i.fix?.t ?? i.fix?.t0) != null ? (i.fix.t ?? i.fix.t0) + .6 : null]).filter(x => x != null);
       let P2 = null, recheck = [];
@@ -1154,7 +1170,7 @@ export async function runQC(src, o = {}) {
       let a2 = { issues: [] };
       if (!o.noAudio && (applied.some(p => p.op === 'gain') || det.some(i => (i.kind === 'music_masking' || i.kind === 'music_quiet') && i.fixed))) { try { a2 = await audioPass(tl, dir, qcDir); audio.after = a2.stats; } catch {} }
       else a2.issues = audio.issues.filter(i => !i.fixed);
-      recheck.push(...a2.issues.map(i => ({ ...i, src: 'auto' })));
+      recheck.push(...a2.issues.map(i => ({ ...i, src: 'auto' })), ...cutAfter.map(i => ({ ...i, src: 'auto' })));
       // an auto issue counts as fixed only if the re-check no longer finds it
       for (const i of det) if (i.fixed && recheck.some(r => same(r, i))) { i.fixed = false; i.note = i.note || 'đã thử sửa nhưng kiểm tra lại vẫn còn'; }
       for (const i of det) if (!i.fixed && PLACE.has(i.kind) && !recheck.some(r => same(r, i)) && touched.has(i.target)) i.fixed = true; // solved by a Claude patch
