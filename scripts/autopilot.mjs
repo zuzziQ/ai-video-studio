@@ -404,7 +404,15 @@ export async function autopilot(input, { profile: profId, brand: brandArg, produ
       return notes.length ? `${notes.join(' · ')} · ${res.sfx.sfx} SFX, nhạc: ${res.sfx.music.join(', ') || '—'}` : { skip: 'tắt trong phong cách dựng' };
     },
     async qc() {
-      if (!prof.qc) return { skip: 'tắt trong phong cách dựng' };
+      if (!prof.qc) { // S45 M353: QC tắt vẫn sửa mép cắt theo tiếng và báo lỗi cắt ghép (scripts/cut_check.mjs), không cần Chrome / Claude
+        try {
+          const { checkProject, cutLine } = await import('./cut_check.mjs'), { tl, caps, capFile } = loadTL(dir), r = await checkProject(dir, { tl, caps, fix: true });
+          if (r.fixes.length) saveTL(dir, r.tl, r.caps, capFile);
+          res.cut = { before: r.before.length, after: r.after.length, summary: r.summary };
+          const ln = cutLine(r.after);
+          return `QC tắt · kiểm cắt: ${r.summary || 'mép cắt ổn'}${ln ? ` · còn ${ln}` : ''}`;
+        } catch (e) { return { skip: `tắt trong phong cách dựng (kiểm cắt lỗi: ${String(e.message).slice(0, 120)})` }; }
+      }
       if (!fs.existsSync(S('ai_qc.mjs'))) return { skip: 'chưa có scripts/ai_qc.mjs' };
       await run('node', [S('ai_qc.mjs'), dir, '--fix'], l => { const m = /^@@ ([\d.]+) (.*)$/.exec(l); if (m) sayS(+m[1], m[2]); });
       const q = rd(P('.studio/qc.json'));
@@ -469,7 +477,7 @@ export async function autopilot(input, { profile: profId, brand: brandArg, produ
         created: new Date().toISOString(), seconds: null,
         steps: Object.fromEntries(STEPS.map(([id, label]) => [id, { label, ...(st.steps[id] || {}) }])),
         videos: (res.videos || []).map(v => ({ ...v, out: P(v.out) })), cover: res.cover && P(res.cover), srt: res.srt && P(res.srt),
-        publish: (res.publish || []).map(f => P(f)), qc: res.qc || null, ai: res.ai || null, fillers: res.fillers || null, broll: res.broll || null, sfx: res.sfx || null,
+        publish: (res.publish || []).map(f => P(f)), qc: res.qc || null, cut: res.cut || null, ai: res.ai || null, fillers: res.fillers || null, broll: res.broll || null, sfx: res.sfx || null,
         schedule_slot: prof.slot || null,
       };
       // Thành phẩm vào <Kho>/Thanh pham/<YYYY-MM>/ (Kho chứa dự án, không thì theo brand kit của dự án)

@@ -307,6 +307,7 @@
   let passGate = false;
   const KCODE = { ad_policy: 'Chính sách', ad_claim: 'Claim', ad_originality: 'Nguyên bản' };
   async function checkGate() {
+    try { await S.cutEdges?.review('Trước khi xuất'); } catch { /* không chặn xuất */ } // S45 M353: sửa mép cắt, báo lỗi cắt ghép còn lại
     if (dirty() && !await S.saveNow()) return null;
     const g = await S.api('/api/qc/gate').catch(() => null);
     if (!g?.blocked) { passGate = true; return $('#xgo')?.click(); }

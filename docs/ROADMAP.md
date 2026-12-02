@@ -209,8 +209,8 @@ Lập 2026-12-02 theo yêu cầu chủ repo (không phải nhắc lại cắt d�
 
 - [x] **`M351`** (`area/voice`): lõi mép cắt theo tiếng thật `studio/features/97_cutedges.core.js` (UMD) + `scripts/cut_edges.mjs` (đo tiếng có cache, tái dùng cache Ghép cảnh, `snapTimeline`). Test `s45_m351_cutedges` (8), `s45_m352_snaptimeline` (3).
 - [x] **`M352`** (`area/voice`): mọi đường cắt dùng lõi: Ghép cảnh / Dựng theo kịch bản / Chèn, A-roll theo kịch bản, cắt lỗi nói và xoá chữ (`cutRanges`), xoá clip (trình duyệt qua `POST /api/cut/edges` + `Studio.cutEdges.snap`, cùng bước hoàn tác); bước fillers của Tự lái (`snapTimeline`); cắt khoảng lặng `cut.py --voiced` (`scripts/cut_snap.py`, Video mới / hàng loạt / Cắt clip); Cắt clip lấy khoảng lặng từ tiếng thật; biến thể rút độ dài không cắt ngang câu; fade 0,03 s ở mép còn tiếng (`afi` / `afo` trong `speed_curve.py`, `mix_audio.py`). Test `test_cut_snap` (5).
-- [ ] **`M353`** (`area/qc`): bước kiểm cắt `scripts/cut_check.mjs` (`cut_tight`, `tail_extra`, `voice_lost`, `dup_speech`, `vo_overlap`), QC gọi; tự chạy sau AI dựng / Tự lái / Dựng theo kịch bản và trước khi xuất, tự sửa bằng lõi, còn lại báo một dòng ở bước Dựng. Sửa `scripts/ai_qc.mjs` (High).
-- [ ] **`M354`** (`area/qc`): đo `ORDER 3056 test` trước / sau (chỉ đọc) và test hồi quy từng loại lỗi trong `scripts/tests/`.
+- [x] **`M353`** (`area/qc`): bước kiểm cắt `scripts/cut_check.mjs` (`cut_tight`, `tail_extra`, `voice_lost`, `dup_speech`, `vo_overlap`), QC gọi; tự chạy sau AI dựng / Tự lái / Dựng theo kịch bản và trước khi xuất, tự sửa bằng lõi, còn lại báo một dòng ở bước Dựng. Sửa `scripts/ai_qc.mjs` (High).
+- [x] **`M354`** (`area/qc`): đo `ORDER 3056 test` trước / sau (chỉ đọc) và test hồi quy từng loại lỗi trong `scripts/tests/`. Đo: `cut_tight` 3 → 0, `tail_extra` 0 → 0, `dup_speech` 4 → 2 (còn hai chỗ lặp chữ thật, chỉ báo), `voice_lost` 0 → 0, `vo_overlap` 0 → 0.
 
 ## 4. Bị chặn: cần quyết định
 
