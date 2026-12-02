@@ -15,6 +15,7 @@ import { pyBin } from './platform.mjs';
 import { defaultAudio } from './audio_defaults.mjs';
 import { projectFix, fixArgs, fixWords } from './dict.mjs';
 import { faceTrack } from './face_track_project.mjs';
+import { voicedArgs } from './cut_edges.mjs';
 import { forbiddenDir, AVS_HOME } from '../studio/security.mjs';
 import { freeName, workspaceFor, ensureWorkspace, projectDirFor, workspaceOfProject, writeSource, hashFile, sub } from './workspace.mjs';
 
@@ -151,7 +152,8 @@ async function build(d, ws, { src, model, pack, title, orient, lang, kit, manual
   // S27 M201: tự làm (manual) thì giữ nguyên cả clip, chỉ đổi sang 30 fps; cắt là việc người dùng chọn ở bước Dựng (Cắt chỗ thừa)
   onStep(speech || manual ? `Chuẩn bị video${more ? ` 1/${more.length + 1}` : ''} (giữ nguyên cả clip)` : 'Cắt khoảng lặng', more ? .05 : .45);
   rmSync(path.join(d, 'work/aroll.mp4'), { force: true }); // M54: không ghi đè tại chỗ (có thể là liên kết cứng của bản anh em)
-  await run(PY, ['-I', '-X', 'utf8', S('cut.py'), src, path.join(d, 'work/words_raw.json'), path.join(d, 'work'), ...(manual ? ['--keep'] : [])]);
+  const vArgs = manual || speech || more ? [] : await voicedArgs(d, src); // S45 M352: mép đảo lời theo tiếng thật
+  await run(PY, ['-I', '-X', 'utf8', S('cut.py'), src, path.join(d, 'work/words_raw.json'), path.join(d, 'work'), ...(manual ? ['--keep'] : vArgs)]);
   onStep(`Trích khung hình ${orient === 'horizontal' ? '16:9' : '9:16'}`, more ? .12 : .6);
   const [FW, FH] = orient === 'horizontal' ? [1280, 720] : [720, 1280];
   // stale frames from an interrupted earlier run would make the clip longer than the audio

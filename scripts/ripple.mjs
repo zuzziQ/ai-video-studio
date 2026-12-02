@@ -40,10 +40,16 @@ function cutOne(a, b) {
 }
 `;
 
-export function rippleCut(tl, caps, ranges, frames) {
+/** Ngữ cảnh vm chạy studio/clips.js + cutRanges trên bản sao tl / caps (S45 M352: cut_edges.mjs gọi trimClip qua đây). */
+export function clipsContext(tl, caps, frames, extra = {}) {
   const src = fs.readFileSync(path.join(SKILL, 'studio/clips.js'), 'utf8');
-  const c = vm.createContext({ SpeedMap, TL: JSON.parse(JSON.stringify(tl)), CAP: JSON.parse(JSON.stringify(caps)), META: { frames }, FX, GroupCore, console });
+  const c = vm.createContext({ SpeedMap, TL: JSON.parse(JSON.stringify(tl)), CAP: JSON.parse(JSON.stringify(caps || [])), META: { frames }, FX, GroupCore, console, ...extra });
   vm.runInContext(src + '\n' + CUT_SRC, c, { filename: 'clips.js' });
+  return c;
+}
+
+export function rippleCut(tl, caps, ranges, frames) {
+  const c = clipsContext(tl, caps, frames);
   c.__R = JSON.parse(JSON.stringify(ranges));
   const r = vm.runInContext('cutRanges(__R)', c);
   return { tl: JSON.parse(JSON.stringify(c.TL)), caps: JSON.parse(JSON.stringify(c.CAP)), removed: +r.removed.toFixed(3), n: r.n };

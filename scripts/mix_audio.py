@@ -213,7 +213,9 @@ for ti, tr in enumerate(tracks):
             b = float(b) + vm["post"]
         d = (float(b) - a) if b is not None else None
         ch = [f"atrim=start={a}" + (f":end={b}" if b is not None else ""), "asetpts=PTS-STARTPTS", "aresample=48000", "aformat=channel_layouts=stereo"]
-        fi, fo = max(it.get("fade_in") or 0, vm["fade"] if vm else 0), max(it.get("fade_out") or 0, vm["fade"] if vm else 0)
+        # S45 M352: afi / afo = fade ngắn do lõi mép cắt đặt khi mép còn tiếng (studio/features/97_cutedges.core.js)
+        fi = max(it.get("fade_in") or 0, it.get("afi") or 0, vm["fade"] if vm else 0)
+        fo = max(it.get("fade_out") or 0, it.get("afo") or 0, vm["fade"] if vm else 0)
         if fi:
             ch.append(f"afade=t=in:d={fi}")
         if fo and d:

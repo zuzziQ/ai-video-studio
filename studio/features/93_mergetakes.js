@@ -302,6 +302,7 @@ button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hov
     const { words, duration } = C.heardOf(clips, V), noWords = clips.filter(c => !(V.find(v => v.file === c._mt)?.words || []).length).length;
     const nAi = applyTrack(clips, words, duration);
     close();
+    S.cutEdges?.snap('Đã dựng'); // S45 M352: mép cắt theo tiếng thật
     S.toast(`Đã dựng ${clips.length} video thành track chính${nAi ? ' · graphic cũ giữ giờ cũ, bấm AI dựng lại nếu cần' : ''}${noWords ? ` · ${noWords} video chưa có lời: bấm Đọc lại để có phụ đề` : ''}${TL.caption_style === 'none' ? ' · Tiếp: bước Dựng → Thêm phụ đề lên video' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
@@ -475,6 +476,7 @@ button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hov
     const nAi = applyTrack(clips, asm.words, asm.duration);
     saveBroll(asm.fillers.map(x => ({ file: live(x.vid)?.file, in: x.in, out: x.out })).filter(x => x.file));
     close();
+    S.cutEdges?.snap('Đã dựng theo kịch bản'); // S45 M352: lưới an toàn (lõi kịch bản đã nới mép theo tiếng): lặp tiếng, đuôi dư
     S.toast(`Đã dựng theo kịch bản: ${A.sp.frames.length} frame, ${clips.length} khúc hình${items.length ? `, ${items.length} khúc voice off` : ''} · ${s1(asm.duration)}s${nAi ? ' · graphic cũ giữ giờ cũ' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
@@ -498,6 +500,7 @@ button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hov
     }
     S.build?.(); S.changed(true);
     close(); S.toast(`Đã chèn ${out.length} video, phần còn lại giữ nguyên (⌘Z để hoàn tác)`);
+    S.cutEdges?.snap('Đã chèn'); // S45 M352
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
   document.addEventListener('click', e => {

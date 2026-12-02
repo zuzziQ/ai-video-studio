@@ -21,6 +21,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { newProject, PY, videoOrient, endCard } from './new_project.mjs';
 import { rippleCut } from './ripple.mjs';
+import { snapTimeline } from './cut_edges.mjs';
 import { AVS_HOME, getProfile, effectiveProfile, saveDelivered } from './profile.mjs';
 import { notify } from './notify.mjs';
 import { findChrome } from './platform.mjs';
@@ -303,6 +304,9 @@ export async function autopilot(input, { profile: profId, brand: brandArg, produ
       const cuts = (rd(outF)?.cuts || []).filter(c => c.conf >= .6);
       if (!cuts.length) return 'không có lỗi nói cần cắt';
       const r = rippleCut(tl, caps, cuts.map(c => [c.a, c.b]), frameCount(dir, tl));
+      // S45 M352: mép chỗ cắt theo tiếng thật (fillers.py cắt theo giờ chữ whisper ± 0,03 s), cùng lõi với Studio
+      const sn = await snapTimeline(dir, r.tl, r.caps, { frames: frameCount(dir, r.tl) }).catch(() => null);
+      if (sn) { r.tl = sn.tl; r.caps = sn.caps; }
       saveTL(dir, r.tl, r.caps, capFile);
       const kinds = {}; for (const c of cuts) kinds[c.kind] = (kinds[c.kind] || 0) + 1;
       res.fillers = { cuts: cuts.length, removed: r.removed, kinds };
