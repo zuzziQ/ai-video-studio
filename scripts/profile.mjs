@@ -213,22 +213,45 @@ const strings = (o, out = [], d = 0) => {
 const claimsOf = tl => (tl.scenes || []).filter(MINE).flatMap(s => strings({ text: s.text, title: s.title, params: s.params })).filter(t => CLAIM.test(t));
 // một từ của phụ đề: bỏ dấu câu ở hai đầu (giống cleanSide của dict.mjs)
 const bare = w => String(w || '').normalize('NFC').trim().replace(/^[,.!?:;"'“”…()[\]-]+|[,.!?:;"'“”…()[\]-]+$/g, '').trim();
-// Chữ phụ đề bị sửa: ghép từng dòng (cùng t0, cùng số từ), từng từ khác nhau → cặp [sai, đúng] (≤ 40)
+// Chữ phụ đề bị sửa: ghép từng dòng (cùng t0, cùng số từ), từng từ khác nhau → cặp [sai, đúng] (≤ 40).
+// Người sửa chính tả chỉ đổi vài từ trong một dòng. Dòng đổi quá 1/3 số từ (hoặc > 3 từ) là chữ bị viết lại / lệch
+// (vd Dựng theo kịch bản thay phụ đề bằng chữ kịch bản, M283): bỏ cả dòng. Đa số dòng ghép được đều đổi → phụ đề
+// được dựng lại hàng loạt, không phải người sửa: không học cặp nào.
 export function captionFixes(before = [], after = []) {
   const out = [], seen = new Set();
   if (!Array.isArray(before) || !Array.isArray(after)) return out;
+  let matched = 0, changed = 0;
   for (const c of after) {
     const b = before.find(x => Math.abs((x.t0 ?? -9) - (c.t0 ?? -1)) < .05 && (x.words || []).length === (c.words || []).length);
     if (!b) continue;
+    matched++;
+    const pairs = [];
+    let diff = 0;
     c.words.forEach((w, j) => {
       const f = bare(b.words[j]?.w), t = bare(w?.w);
+      if (f.toLocaleLowerCase('vi') !== t.toLocaleLowerCase('vi')) diff++;
       if (!f || !t || f === t || f.length > 40 || t.length > 40 || /[=;]/.test(f + t)) return;
+      pairs.push([f, t]);
+    });
+    if (diff) changed++;
+    if (diff > Math.min(3, Math.max(1, Math.round(c.words.length / 3)))) continue;
+    for (const [f, t] of pairs) {
       const k = f.toLocaleLowerCase('vi') + '\u0000' + t;
       if (!seen.has(k) && out.length < 40) { seen.add(k); out.push([f, t]); }
-    });
+    }
   }
+  if (changed >= 3 && changed > matched / 2) return [];
   return out;
 }
+// Bản sao dự án trong thư mục tạm (phiên Claude Code / test chép dự án ra scratchpad) mà vẫn dùng AVS_HOME thật: không học
+// vào thương hiệu thật. Test đặt AVS_HOME riêng nên vẫn học được từ dự án ở thư mục tạm.
+export function isTempCopy(dir, env = process.env) {
+  if (!dir || env.AVS_HOME) return false;
+  const norm = p => path.resolve(p).toLowerCase();
+  return norm(dir).startsWith(norm(os.tmpdir()) + path.sep);
+}
+// Định danh video nguồn (sha256 trong source.json): nhiều bản sao của cùng một video chỉ tính là một video.
+const srcOf = dir => { try { const s = JSON.parse(fs.readFileSync(path.join(dir, 'source.json'), 'utf8')); return typeof s?.sha256 === 'string' ? s.sha256.slice(0, 16) : ''; } catch { return ''; } };
 const ctaOf = tl => String(tl?.brand?.outro || '').trim();
 // extra (S19 M134, không bắt buộc): { capsBefore, capsAfter } — giữ chữ ký cũ observe(before, after)
 export function observe(before, after, extra = {}) {
@@ -321,7 +344,7 @@ function tasteRules(learned, all, add, forgot) {
 // S19 M134: mỗi điều là một "thói quen" có khoá (items[]) — learned.off[] tắt hẳn, learned.forgot{khoá: thời điểm} quên các
 // quan sát trước thời điểm đó (học lại được từ video mới), opts.skip tắt cho riêng một lần chạy (panel AI dựng).
 export function deriveRules(learned, { skip = [] } = {}) {
-  const all = Object.values(learned?.projects || {}).filter(o => o && o.edited).sort((a, b) => (b.t || '').localeCompare(a.t || '')).slice(0, 10);
+  const all = Object.values(learned?.projects || {}).filter(o => o && o.edited && !isTempCopy(o.dir)).sort((a, b) => (b.t || '').localeCompare(a.t || '')).slice(0, 10);
   const off = new Set([...(Array.isArray(learned?.off) ? learned.off : []), ...skip]), forgot = learned?.forgot && typeof learned.forgot === 'object' ? learned.forgot : {};
   const rules = { n: all.length, adjust: {}, notes: [], items: [] };
   // S27 M192: không còn trả sớm khi chưa có video sửa: phương án mẫu dựng sẵn / element đã giữ vẫn là gu (mọi luật dưới cần ≥ 2 quan sát)
@@ -359,13 +382,17 @@ export function deriveRules(learned, { skip = [] } = {}) {
   // câu khẳng định của AI bị xoá ở ≥ 2 video, tổng ≥ 50 %
   { const obs = use('no_claims').filter(o => o.claims?.[0]), del = obs.filter(o => o.claims[1] < o.claims[0]), s = sum(obs, o => o.claims), r = rem(s);
     if (del.length >= 2 && r >= .5) { const ex = del.flatMap(o => o.claims[2] || [])[0]; add('no_claims', `Bạn hay xoá câu khẳng định AI chèn (đã xoá ${pct(r)}${ex ? `, vd “${ex.slice(0, 50)}”` : ''}) → AI không viết số liệu, cam kết tuyệt đối`, { no_claims: true }); } }
-  // chữ phụ đề: cùng một cặp sai → đúng ở ≥ 2 video → từ điển chính tả của thương hiệu (mỗi cặp một điều, tối đa 12)
+  // chữ phụ đề: cùng một cặp sai → đúng ở ≥ 2 video → từ điển chính tả của thương hiệu (mỗi cặp một điều, tối đa 12).
+  // Đếm theo video nguồn (o.src): nhiều bản sao của cùng một video chỉ là một video.
   { const cnt = new Map();
-    for (const o of all) for (const [f, t] of new Map((o.words || []).map(([f, t]) => [f.toLocaleLowerCase('vi') + '\u0000' + t, [f, t]])).values()) {
+    all.forEach((o, i) => { for (const [f, t] of new Map((o.words || []).map(([f, t]) => [f.toLocaleLowerCase('vi') + '\u0000' + t, [f, t]])).values()) {
       const key = 'dict:' + f.toLocaleLowerCase('vi');
       if (forgot[key] && (o.t || '') <= forgot[key]) continue;
-      const k = key + '\u0000' + t, c = cnt.get(k) || { key, f, t, n: 0 }; c.n++; cnt.set(k, c);
-    }
+      const k = key + '\u0000' + t, c = cnt.get(k) || { key, f, t, n: 0, seen: new Set() };
+      const id = o.src || 'obs' + i;
+      if (!c.seen.has(id)) { c.seen.add(id); c.n++; }
+      cnt.set(k, c);
+    } });
     const best = new Map();
     for (const c of cnt.values()) if (c.n >= 2 && (!best.has(c.key) || best.get(c.key).n < c.n)) best.set(c.key, c);
     for (const c of [...best.values()].sort((a, b) => b.n - a.n).slice(0, 12)) add(c.key, `Bạn sửa chữ phụ đề “${c.f}” thành “${c.t}” ở ${c.n} video → thêm vào từ điển chính tả của thương hiệu`, { dict: [{ from: c.f, to: c.t }] });
@@ -499,6 +526,7 @@ export function learnFromProject(dir) {
   if (ai?.timeline) { before = ai.timeline; ms = Math.max(+ai.ms || 0, ai.source === 'autopilot' ? +ap?.finishedMs || 0 : 0); capsBefore = Array.isArray(ai.captions) ? ai.captions : null; }
   else if (ap?.profile) { before = rdJ(path.join(st, 'autopilot_result.json')); ms = ap.finishedMs || 0; }
   if (!before || !after) return { ok: false, why: 'dự án chưa có bản AI giao (AI dựng, Tự động hoặc Tự lái)' };
+  if (isTempCopy(dir)) return { ok: false, why: 'bản sao dự án ở thư mục tạm: không học vào thương hiệu' };
   const mt = fs.statSync(path.join(dir, 'timeline.json')).mtimeMs;
   if (mt <= ms + 1000) return { ok: false, why: 'chưa có chỉnh sửa sau bản AI giao' };
   let id; try { id = resolveStyleId(workspaceOfProject(dir, after).brand || CHUNG); } catch { id = null; }
@@ -506,6 +534,7 @@ export function learnFromProject(dir) {
   if (!getProfile(id).learn) return { ok: false, why: 'phong cách tắt “Học từ chỉnh sửa”' };
   const key = crypto.createHash('md5').update(path.resolve(dir)).digest('hex').slice(0, 10);
   const o = { ...observe(before, after, { capsBefore, capsAfter: capsBefore ? capsOf(dir, after) : null }), t: new Date().toISOString(), dir: path.resolve(dir), name: path.basename(dir), source: ai?.source || 'autopilot' };
+  const src = srcOf(dir); if (src) o.src = src;
   const p = patchStyle(id, s => {
     s.learned = s.learned || { projects: {} };
     s.learned.projects = s.learned.projects || {};
