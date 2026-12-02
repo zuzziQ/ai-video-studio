@@ -912,7 +912,8 @@ function removeSel() {
     if (TRK.video.lock) return toast('Track video đang khoá');
     pushUndo();
     if (!deleteClip(c.idx)) { undoStack.pop(); return toast('Không thể xoá clip duy nhất'); }
-    sel = null; changed(true); return toast('Đã xoá clip · phần sau tự dồn lại');
+    sel = null; changed(true); toast('Đã xoá clip · phần sau tự dồn lại');
+    return window.Studio?.cutEdges?.snap('Đã xoá clip'); // S45 M352: mép hai bên chỗ xoá theo tiếng thật
   }
   const list = [sel, ...multi]; // S20 M141: xoá cả nhóm đang chọn
   if (list.some(x => x.obj.locked)) return toast(LOCK_MSG);

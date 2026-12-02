@@ -23,6 +23,7 @@ ap.add_argument("--pad", type=float, default=0.06)
 ap.add_argument("--join", type=float, default=0.12)
 ap.add_argument("--fps", type=int, default=30)
 ap.add_argument("--keep", action="store_true")
+ap.add_argument("--voiced", default="", help="S45 M352: JSON [[a, b]] giây có tiếng (scripts/cut_edges.mjs): mép đảo lời theo tiếng thật")
 a = ap.parse_args()
 
 words = json.load(open(a.words))
@@ -40,6 +41,14 @@ for _, w in kept:
         spans[-1][1] = max(spans[-1][1], e)
     else:
         spans.append([s, e])
+if a.voiced and spans:
+    from cut_snap import snap_islands  # noqa: E402
+    try:
+        voiced = json.load(open(a.voiced))
+    except (OSError, ValueError):
+        voiced = None
+    if voiced:
+        spans = snap_islands(spans, voiced, words, drop, a.join)
 
 # Remap word times onto the concatenated timeline.
 out_words, si = [], 0

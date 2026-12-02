@@ -66,6 +66,7 @@
     if (!removed) { S.toast('Không cắt được (đoạn quá ngắn)'); return 0; }
     S.changed(true);
     S.toast(`${label || 'Đã cắt'}: bỏ ${merged.length} đoạn, ngắn đi ${removed.toFixed(1)}s`);
+    S.cutEdges?.snap(label || 'Đã cắt'); // S45 M352: mép chỗ cắt theo tiếng thật (cùng bước hoàn tác)
     return removed;
   }
   function cutOne(a, b) {
