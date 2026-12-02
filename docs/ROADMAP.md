@@ -207,11 +207,11 @@ Chủ repo chốt 2026-11-24 theo đề xuất: tìm kênh tương tự, lưu k�
 
 Lập 2026-12-02 (chủ repo: dự án test sửa ổn thì các dự án khác cùng loại cũng ổn, không sửa đi sửa lại). Thiết kế `docs/plans/S44-cong-thuc-dung.md`: bốn tầng code → công thức theo loại video → thương hiệu → dự án (chỉ nội dung). Nền đã sửa trước: #785 (bộ học từ chỉnh sửa không học thay đổi do máy và bản sao ở thư mục tạm).
 
-- [ ] **`M345`** (`area/qc`): bộ dự án mẫu theo loại video (đầu tiên là bản cắt của `ORDER 3056 test`) và `scripts/golden.mjs` dựng lại kế hoạch không render, so cấu trúc timeline, điểm QC, số đo với kết quả đã duyệt; footage ở `~/.ai-video-studio/golden/`, repo chỉ giữ số đo. Chạy trên máy, không trong CI.
-- [ ] **`M346`** (`area/infra`): công thức dựng `{kind, steps, params, rv}` (ghép clip, dựng theo kịch bản, voice off, xoá logo; gói, phụ đề, `audio.match`, `duck`, EQ voice off, khổ xuất); thương hiệu chọn công thức theo loại + ghi đè; `scripts/recipe.mjs` `applyRecipe`, gộp ở `effectiveProfile`. Sau `M350`.
-- [ ] **`M347`** (`area/infra`): đưa thiết lập dự án lên công thức / thương hiệu: so bản AI giao với bản hiện tại, chia nội dung / thiết lập / có vẻ lỗi, hộp tick chọn ở bước Xuất và Sửa thương hiệu. Sau `M346`.
-- [ ] **`M348`** (`area/infra`): dấu `TL._built = {recipe, rv, engine}`, báo "công thức đã cập nhật: dựng lại?", dựng lại giữ chỉnh tay, bỏ cache `.studio/` cũ; `recipe.mjs rebuild --dry-run` cho cả Kho. Sau `M346`.
-- [ ] **`M349`** (`area/docs`): skill `.agents/skills/sua-theo-tang` cho Claude Code (tái hiện, ghi tầng, cấm sửa tay `timeline.json` / `if` theo thương hiệu / chép dự án ra thư mục tạm với `AVS_HOME` thật, chạy `golden.mjs`), dòng định tuyến trong `AGENTS.md`, hook nhắc khi sửa `timeline.json` trong Kho.
+- [ ] **`M355`** (`area/qc`): bộ dự án mẫu theo loại video (đầu tiên là bản cắt của `ORDER 3056 test`) và `scripts/golden.mjs` dựng lại kế hoạch không render, so cấu trúc timeline, điểm QC, số đo với kết quả đã duyệt; footage ở `~/.ai-video-studio/golden/`, repo chỉ giữ số đo. Chạy trên máy, không trong CI.
+- [ ] **`M356`** (`area/infra`): công thức dựng `{kind, steps, params, rv}` (ghép clip, dựng theo kịch bản, voice off, xoá logo; gói, phụ đề, `audio.match`, `duck`, EQ voice off, khổ xuất); thương hiệu chọn công thức theo loại + ghi đè; `scripts/recipe.mjs` `applyRecipe`, gộp ở `effectiveProfile`. Sau `M360`.
+- [ ] **`M357`** (`area/infra`): đưa thiết lập dự án lên công thức / thương hiệu: so bản AI giao với bản hiện tại, chia nội dung / thiết lập / có vẻ lỗi, hộp tick chọn ở bước Xuất và Sửa thương hiệu. Sau `M356`.
+- [ ] **`M358`** (`area/infra`): dấu `TL._built = {recipe, rv, engine}`, báo "công thức đã cập nhật: dựng lại?", dựng lại giữ chỉnh tay, bỏ cache `.studio/` cũ; `recipe.mjs rebuild --dry-run` cho cả Kho. Sau `M356`.
+- [ ] **`M359`** (`area/docs`): skill `.agents/skills/sua-theo-tang` cho Claude Code (tái hiện, ghi tầng, cấm sửa tay `timeline.json` / `if` theo thương hiệu / chép dự án ra thư mục tạm với `AVS_HOME` thật, chạy `golden.mjs`), dòng định tuyến trong `AGENTS.md`, hook nhắc khi sửa `timeline.json` trong Kho.
 
 ## 4. Bị chặn: cần quyết định
 
@@ -224,7 +224,7 @@ Lập 2026-12-02 (chủ repo: dự án test sửa ổn thì các dự án khác 
 - [ ] **`M300`** (`area/infra`): **server vẫn lưu bằng JSON, không dùng cơ sở dữ liệu (`S09`).** Đề xuất: vẫn JSON vì server là một tiến trình duy nhất ghi; job đã xong chuyển sang file theo tháng; xem lại khi vượt khoảng 10.000 job đang hoạt động.
 - [ ] **`M302`** (`area/infra`): **Studio giữ giao diện tối (`S10`).** Hệ thiết kế chung của hub chỉ có giao diện sáng và chặn màu tím (mục 8.3). Đề xuất: Studio giữ nền tối (phần mềm dựng video cần nền tối để không làm lệch cảm nhận màu video), đổi màu nhấn tím `#8B7BFF` sang navy 82X. 2026-11-16: chủ repo cho bắt đầu `S10` theo đề xuất này.
 - [ ] **`M306`** (`area/infra`): **có làm bộ cài một file `AI-Video-Studio-Setup.exe` không (`S15`).** Bộ cài kiểu Next → Finish (Inno Setup) kèm Node, Python, ffmpeg bản portable: người dùng không cần cài gì trước, kể cả Node. Giá: file 1–2 GB sau khi tải thư viện Python (hoặc bộ cài nhỏ tải dần), cần build trên Windows và ký số để SmartScreen không chặn (chứng chỉ ký mã có phí hằng năm). Đề xuất: làm sau `M116`, bắt đầu bằng bộ cài nhỏ tải dần, chưa ký số.
-- [ ] **`M350`** (`area/infra`): **công thức dựng (`S44` `M346`) lưu ở đâu.** Đề xuất: file riêng (`templates/recipes/` có sẵn + `~/.ai-video-studio/recipes.json`), thương hiệu chỉ trỏ tới và ghi đè, vì một công thức dùng chung cho nhiều thương hiệu; nhét vào `styles.json` từng thương hiệu thì sửa một lần không lan sang thương hiệu khác.
+- [ ] **`M360`** (`area/infra`): **công thức dựng (`S44` `M356`) lưu ở đâu.** Đề xuất: file riêng (`templates/recipes/` có sẵn + `~/.ai-video-studio/recipes.json`), thương hiệu chỉ trỏ tới và ghi đè, vì một công thức dùng chung cho nhiều thương hiệu; nhét vào `styles.json` từng thương hiệu thì sửa một lần không lan sang thương hiệu khác.
 
 ## 5. Ưu tiên tiếp theo
 
@@ -253,7 +253,7 @@ Lập 2026-12-02 (chủ repo: dự án test sửa ổn thì các dự án khác 
 23. **`S28`**: duyệt 2026-11-21; đợt 1 song song `M202` ∥ `M207` ∥ `M210` (ba session, khác vùng file; `M210` chưa làm phần hiệu ứng theo nhịp); đợt 2 sau `M202`: `M206` ∥ `M204` ∥ `M205`; rồi `S29`: `M211`, `M203`, `M208` → `M209`, cuối `M212`. `scripts/queue.mjs` chỉ `M210`, `M212` và job trích 540p của `M207`, làm nối tiếp; không mục nào sửa `studio/server.mjs`, `scripts/ai_qc.mjs`.
 24. **`S42`**: `M342` chốt 2026-11-23; `M271` → `M272` (sửa `scripts/queue.mjs`, High: `detect_changes` + reviewer độc lập); `M273` song song với `M272`; `M276` (bước Dựng, theo `M343`) sau `M271`. Không mục nào sửa `studio/server.mjs`.
 25. **`S43`**: `M344` chốt 2026-11-24; `M285` trước (nền dữ liệu `refs.json`); rồi song song `M284` ∥ `M286` (khác file, cùng đọc `refs.json`); `M287` sau `M285` (sửa `scripts/queue.mjs`, High: `detect_changes` + reviewer độc lập; job `refscan` của `M285` / `M286` cũng ở tệp này nên các mục sửa `scripts/queue.mjs` làm nối tiếp); `M288` sau `M287` (cần video trong `Tham khảo/`), kèm cảnh báo Xuất / Đăng của `M344`. Không mục nào sửa `studio/server.mjs`.
-26. **`S44`**: `M345` trước (lưới an toàn); chủ repo chốt `M350` rồi `M346`; sau đó `M347` ∥ `M348` (khác file, nối tiếp nếu cùng sửa `scripts/recipe.mjs`); `M349` song song từ đầu. Không mục nào sửa `studio/server.mjs`; `scripts/queue.mjs` chỉ khi `M348` thêm job dựng lại hàng loạt (High).
+26. **`S44`**: `M355` trước (lưới an toàn); chủ repo chốt `M360` rồi `M356`; sau đó `M357` ∥ `M358` (khác file, nối tiếp nếu cùng sửa `scripts/recipe.mjs`); `M359` song song từ đầu. Không mục nào sửa `studio/server.mjs`; `scripts/queue.mjs` chỉ khi `M358` thêm job dựng lại hàng loạt (High).
 
 ## 6. Không làm
 
