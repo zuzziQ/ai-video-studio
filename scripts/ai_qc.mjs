@@ -1143,15 +1143,20 @@ export async function runQC(src, o = {}) {
       const fixedDet = applyDeterministic(tl, caps, detSel, P, touched);
       for (const i of det) if (fixedDet.has(i)) i.fixed = true;
       // S45 M353: mép cắt sát tiếng / đuôi dư / chồng nguồn → lõi mép cắt (snapTimeline, phụ đề và cảnh dời theo), rồi kiểm cắt lại
+      // snap sửa mọi mép của timeline: chỉ chạy khi mọi lỗi cắt sửa được đều được chọn (o.only bỏ một mục thì chỉ báo, không đổi ngầm)
       let cutAfter = [];
-      if (cut && detSel.some(i => i.fixable && CUT_KINDS[i.kind])) {
+      const cutFix = det.filter(i => i.fixable && CUT_KINDS[i.kind]);
+      if (cut && cutFix.length && cutFix.every(pick)) {
         try {
           const r = await snapTimeline(dir, tl, caps, { an: cut.an });
           if (r.fixes.length) { tl = r.tl; caps = r.caps; applied.push({ op: 'cut_edges', n: r.fixes.length, summary: r.summary }); }
-          cutAfter = cutIssues(tl, k => cut.an.get(k) || null, { caps, plan: cut.plan });
-          for (const i of det) if (i.fixable && CUT_KINDS[i.kind] && pick(i) && !cutAfter.some(x => same(x, i))) i.fixed = true;
         } catch (e) { console.error('[qc] sửa mép cắt: ' + String(e.message).slice(0, 200)); }
-      } else if (cut) cutAfter = cut.before;
+      }
+      if (cut) { // kiểm lại trên timeline sau mọi bản sửa (Claude, xếp chỗ, mép cắt): hàm thuần, không đo tiếng lại
+        cutAfter = cutIssues(tl, k => cut.an.get(k) || null, { caps, plan: cut.plan });
+        for (const i of cutFix) if (pick(i) && !cutAfter.some(x => same(x, i))) i.fixed = true;
+        if (!cutFix.every(pick)) for (const i of cutFix) if (pick(i) && !i.fixed) i.note = 'sửa mép cắt chạy cho cả timeline: chọn mọi mục cắt ghép (hoặc bấm Sửa mép ở bước Dựng) để sửa';
+      }
       // re-check on the patched timeline (stills at the same times + every issue time); a 2nd placement round uses the new boxes
       const issueTimes = before.flatMap(i => [i.t, (i.fix?.t ?? i.fix?.t0) != null ? (i.fix.t ?? i.fix.t0) + .6 : null]).filter(x => x != null);
       let P2 = null, recheck = [];

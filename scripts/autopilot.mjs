@@ -407,7 +407,7 @@ export async function autopilot(input, { profile: profId, brand: brandArg, produ
       if (!prof.qc) { // S45 M353: QC tắt vẫn sửa mép cắt theo tiếng và báo lỗi cắt ghép (scripts/cut_check.mjs), không cần Chrome / Claude
         try {
           const { checkProject, cutLine } = await import('./cut_check.mjs'), { tl, caps, capFile } = loadTL(dir), r = await checkProject(dir, { tl, caps, fix: true });
-          if (r.fixes.length) saveTL(dir, r.tl, r.caps, capFile);
+          if (r.fixes.length) { fs.copyFileSync(path.join(dir, 'timeline.json'), path.join(dir, 'timeline.json.bak')); saveTL(dir, r.tl, r.caps, capFile); }
           res.cut = { before: r.before.length, after: r.after.length, summary: r.summary };
           const ln = cutLine(r.after);
           return `QC tắt · kiểm cắt: ${r.summary || 'mép cắt ổn'}${ln ? ` · còn ${ln}` : ''}`;
