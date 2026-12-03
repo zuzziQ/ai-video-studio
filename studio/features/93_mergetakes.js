@@ -476,7 +476,7 @@ button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hov
     const nAi = applyTrack(clips, asm.words, asm.duration);
     saveBroll(asm.fillers.map(x => ({ file: live(x.vid)?.file, in: x.in, out: x.out })).filter(x => x.file));
     close();
-    S.cutEdges?.snap('Đã dựng theo kịch bản'); // S45 M352: lưới an toàn (lõi kịch bản đã nới mép theo tiếng): lặp tiếng, đuôi dư
+    S.cutEdges?.review('Đã dựng theo kịch bản'); // S45 M352–M353: lưới an toàn (lõi kịch bản đã nới mép theo tiếng): lặp tiếng, đuôi dư; rồi kiểm cắt
     S.toast(`Đã dựng theo kịch bản: ${A.sp.frames.length} frame, ${clips.length} khúc hình${items.length ? `, ${items.length} khúc voice off` : ''} · ${s1(asm.duration)}s${nAi ? ' · graphic cũ giữ giờ cũ' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
   }
