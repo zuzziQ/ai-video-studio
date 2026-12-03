@@ -72,7 +72,7 @@ Người làm video thả video thô vào và để AI (Claude) dựng, tự lá
 | Mã | Tính năng | Trạng thái | % | Phụ trách | Hạn | Roadmap | Issue / PR | Bằng chứng | Ghi chú |
 |---|---|---|---|---|---|---|---|---|---|
 | DA-KTK-01 | Tìm kênh tương tự từ link kênh hoặc chủ đề và lưu kênh, video để tham khảo. Xong khi: nhập một link kênh, nhận danh sách kênh tương tự và lưu lại được. | Chưa làm |  |  |  | M284, M285 | #723 |  |  |
-| DA-KTK-02 | Tải video từ kênh (YouTube, TikTok, Facebook, Instagram) về Kho chỉ để tham khảo. Xong khi: dán link kênh hoặc video, video về đúng thư mục tham khảo của thương hiệu. | Chưa làm |  |  |  | M287 | #724 |  |  |
+| DA-KTK-02 | Tải video từ kênh (YouTube, TikTok, Facebook, Instagram) về Kho chỉ để tham khảo. Xong khi: dán link kênh hoặc video, video về đúng thư mục tham khảo của thương hiệu. | Đang làm |  |  |  | M287 | #724 |  |  |
 | DA-KTK-03 | Học từ video mẫu (hook, nhịp cắt, style) và dựng lại theo mẫu. Xong khi: bấm Phân tích trên video đã lưu, nhận bản tóm tắt và dựng lại được theo mẫu. | Chưa làm |  |  |  | M286, M288 | #725 |  |  |
 
 ## 3. Phụ đề và giọng · `mod/phu-de-long-tieng`

@@ -4,7 +4,7 @@
 //   S12/M97: Kho của thương hiệu vừa lưu, không cần dự án đang mở)
 //   + /api/products/save (53_products); (c) Mục đích → /api/onboarding (02_onboarding.mjs).
 //   Bước (a) có "Gợi ý bằng AI" (trợ lý brand), bước (b) có "Điền bằng AI" (trợ lý product): 05_assist.js, M91. Chỉ ghi khi bấm Nhận.
-// - Trang chủ (#onb-home): các cách bắt đầu, mỗi thẻ mở đúng luồng có sẵn (Video mới, Tự lái, Mẫu, Cắt clip từ video dài, Hàng loạt)
+// - Trang chủ (#onb-home): các cách bắt đầu, mỗi thẻ mở đúng luồng có sẵn (Video mới, Tự lái, Mẫu, Cắt clip từ video dài, Hàng loạt, Kênh tham khảo)
 //   + dự án gần đây. Tự hiện khi chưa mở dự án; nút nhà trên thanh trên mở lại. Studio.openOnboarding() / Studio.openHome().
 //   S19 M132: Tự lái bắt đầu ở thẻ của trang chủ (thả nhiều video → /api/autopilot/upload, chọn thương hiệu); thanh trên chỉ còn
 //   chỉ báo việc nền (15_autopilot.js). S19 M136: dự án gần đây là lưới thẻ có ảnh bìa (/api/onboarding/thumb?i=, tạo nền ở
@@ -778,7 +778,8 @@
         <button class="hopen" data-h="opendir"><span class="ic"><i class="ti ti-folder-open"></i></span><div><b>Mở thư mục…</b><span>Mở một thư mục dự án có sẵn trên máy (có timeline.json).</span></div></button></div>
       <div class="strip">${chip('auto', 'ti-rocket', 'Tự lái', 'Thả video, AI dựng và xuất hết, chạy nền')}${chip('tpl', 'ti-layout-grid', 'Dựng theo mẫu', p ? `Chọn mẫu trước, gợi ý cho ${p[2]}` : 'Chọn mẫu trước rồi thay video, chữ')}
         ${chip('draft', 'ti-layout-board-split', 'Dựng trước khi quay', 'Có kịch bản, chưa quay: Claude dựng sẵn 3 phương án kèm danh sách cảnh cần quay')}
-        ${chip('long', 'ti-scissors', 'Tách từ video dài', 'Livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Hàng loạt', 'Từ file Excel hoặc CSV, nhiều video cùng mẫu')}</div>
+        ${chip('long', 'ti-scissors', 'Tách từ video dài', 'Livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Hàng loạt', 'Từ file Excel hoặc CSV, nhiều video cùng mẫu')}
+        ${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}</div>
       <div class="apbox" id="onb-apbox" ${apOpen ? '' : 'hidden'}>${apCard(BR)}</div>
       <div class="rhd"><h3>Dự án gần đây</h3>${rec.length > 1 ? `<input type="search" id="onb-q" placeholder="Tìm dự án theo tên" title="Gõ có dấu hay không dấu đều được" aria-label="Tìm dự án theo tên">` : ''}
         ${kb.length > 1 ? `<select id="onb-kb" aria-label="Lọc theo thương hiệu"><option value="*">Mọi thương hiệu</option>${kb.map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('')}</select>` : ''}</div>
@@ -796,7 +797,7 @@
     // thả tệp ra ngoài ô thả: không để trình chỉnh sửa (đang mở bên dưới) chép tệp vào media/ của dự án
     for (const ev of ['dragover', 'drop']) HOME.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); });
     document.body.appendChild(HOME);
-    paintSel(); wireNew(); wireAp();
+    paintSel(); wireNew(); wireAp(); Studio.refs?.paintHome(); // S43 M285: số video mới của kênh tham khảo
     document.addEventListener('keydown', homeKey, true);
     pollThumbs(); pollAp();
   }
@@ -855,6 +856,7 @@
     if (a === 'opendir') return openDir(b);
     if (a === 'wiz') return openWizard(0, { replay: true });
     if (a === 'prep') return openWizard(0);
+    if (a === 'refs') { hideHome(); return Studio.refs?.open(); } // S43 M285: panel Kênh tham khảo (96_refs)
     if (a === 'draft') return Studio.scriptDraft?.open(); // S27 M191: hộp nổi trên trang chủ; Dùng cho video mới thì trang tải lại
     if (a === 'bnew') return openNewBrand();
     if (a === 'bedit') return SEL && openWizard(0, { brand: SEL });
