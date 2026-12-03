@@ -1,6 +1,6 @@
 # S45 · Cắt ghép và tiếng tự đúng ở mọi dự án
 
-Lập 2026-12-02 theo yêu cầu chủ repo: mỗi lần dựng lại phải nhắc các lỗi cắt dư (đuôi không lời), cắt sát làm cụt đầu / đuôi câu, mất voice, lời bị lặp. S41 (`M277`–`M283`, `M355` của PR #784) đã sửa cách tìm mép câu theo tiếng thật, nhưng chỉ trong đường Dựng theo kịch bản; các đường cắt khác vẫn cắt theo giờ chữ whisper ± một khoảng đệm cố định. QC chỉ có `silence`, `script_unspoken`, `loudness`, `overlap`, chưa kiểm mép cắt hay lời lặp. Đợt này là lát đầu phần "đo cắt ghép" của `M345` (S44, bộ dự án mẫu).
+Lập 2026-12-02 theo yêu cầu chủ repo: mỗi lần dựng lại phải nhắc các lỗi cắt dư (đuôi không lời), cắt sát làm cụt đầu / đuôi câu, mất voice, lời bị lặp. S41 (`M277`–`M283`, `M345` của PR #784) đã sửa cách tìm mép câu theo tiếng thật, nhưng chỉ trong đường Dựng theo kịch bản; các đường cắt khác vẫn cắt theo giờ chữ whisper ± một khoảng đệm cố định. QC chỉ có `silence`, `script_unspoken`, `loudness`, `overlap`, chưa kiểm mép cắt hay lời lặp. Đợt này là lát đầu phần "đo cắt ghép" của `M345` (S44, bộ dự án mẫu).
 
 Bài học nền: dev-memory `ai-video-studio-089` (whisper ghi giờ sớm 0,26–0,7 s, phải đối chiếu năng lượng tiếng của chính file) và `ai-video-studio-097` (nới mép tới hết cụm nói liền, hai khúc liền nhau cùng file không được chồng giờ).
 
