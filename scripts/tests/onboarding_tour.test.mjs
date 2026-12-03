@@ -35,6 +35,14 @@ test('pickSteps bỏ bước không có chỗ neo; advance tới -1 ở bước 
   assert.equal(C.advance(0, 4), 1); assert.equal(C.advance(3, 4), -1); assert.equal(C.advance(0, 1), -1);
 });
 
+test('anchor: ngăn thư viện đang đóng thì chỉ vào thanh trái; mở thì chỉ vào thư viện; chọn lại theo trạng thái lúc vẽ', () => {
+  const lib = C.STEPS[0], at = (...v) => C.anchor(lib, s => v.includes(s));
+  assert.equal(at('#lib', '#rail').sel, '#lib');
+  const a = at('#rail'); assert.equal(a.sel, '#rail'); assert.equal(a.title, 'Thư viện'); assert.notEqual(a.text, lib.text);
+  assert.equal(at(), null);
+  assert.equal(C.pickSteps(C.STEPS, s => s === '#rail')[0], lib, 'giữ bước gốc');
+});
+
 test('place: phải → trái → dưới → trên → trong khung; luôn trong màn', () => {
   const W = 1440, H = 900, w = 260, h = 110;
   const lib = C.place({ left: 60, top: 50, right: 340, bottom: 600 }, w, h, W, H);
@@ -47,5 +55,14 @@ test('place: phải → trái → dưới → trên → trong khung; luôn trong
   assert.equal(full.side, 'inside');
   for (const p of [lib, right, wide, full]) { assert.ok(p.x >= 8 && p.x + w <= W - 8, `x ${p.side}`); assert.ok(p.y >= 8 && p.y + h <= H - 8, `y ${p.side}`); }
   const exp = C.place({ left: 1360, top: 8, right: 1432, bottom: 40 }, w, h, W, H);
-  assert.equal(exp.side, 'left'); assert.ok(exp.y >= 8);
+  assert.equal(exp.side, 'below', 'nút thấp: dưới nút, không che nút bên cạnh'); assert.ok(exp.x + w <= W - 8);
+});
+
+test('place: vùng cao đặt ngang đầu vùng; nút thấp ở góc phải đặt dưới nút; ring không tràn màn', () => {
+  const rail = { left: 0, top: 50, right: 68, bottom: 1157 };
+  const p = C.place(rail, 260, 101, 1842, 1197);
+  assert.equal(p.side, 'right'); assert.equal(p.y, 62, 'gần các nút đầu thanh, không ở giữa màn');
+  const ex = C.place({ left: 1746, top: 9, right: 1830, bottom: 41 }, 260, 102, 1842, 1197);
+  assert.equal(ex.side, 'below'); assert.equal(ex.x, 1842 - 260 - 8);
+  assert.deepEqual(C.ring(rail, 1842, 1197), { left: 2, top: 47, width: 69, height: 1113 });
 });

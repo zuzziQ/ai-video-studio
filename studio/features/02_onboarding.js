@@ -1028,7 +1028,7 @@
 
   // ---------- S41 M265: 4 coachmark lần đầu vào màn dựng (lõi 02_tour.core.js) ----------
   let TOUR = null, tourWait = false;
-  const shown = sel => { const el = document.querySelector(sel); if (!el || el.closest('[hidden]')) return false; const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8; };
+  const shown = sel => { const el = document.querySelector(sel); if (!el || el.closest('[hidden]') || getComputedStyle(el).visibility !== 'visible') return false; const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8; }; // ngăn thư viện đóng vẫn có kích thước, chỉ visibility: hidden
   function startTour(o = {}) {
     const C = window.TourCore; if (!C) return;
     endTour(true);
@@ -1041,13 +1041,13 @@
   }
   function drawTour() {
     if (!TOUR) return;
-    const C = window.TourCore, n = TOUR.steps.length, s = TOUR.steps[TOUR.i], el = document.querySelector(s.sel);
+    const C = window.TourCore, n = TOUR.steps.length, s = C.anchor(TOUR.steps[TOUR.i], shown), el = s && document.querySelector(s.sel);
     if (!el) return endTour();
     const mk = (id, cls) => document.getElementById(id) || Object.assign(document.body.appendChild(document.createElement('div')), { id, className: cls });
     const ring = mk('onb-ring', 'onb-ring'), bub = mk('onb-tour', 'onb-tour');
     bub.setAttribute('role', 'dialog'); bub.setAttribute('aria-label', `Hướng dẫn ${TOUR.i + 1}/${n}: ${s.title}`);
     const r = el.getBoundingClientRect();
-    Object.assign(ring.style, { left: r.left - 3 + 'px', top: r.top - 3 + 'px', width: r.width + 6 + 'px', height: r.height + 6 + 'px' });
+    for (const [k, v] of Object.entries(C.ring(r, innerWidth, innerHeight))) ring.style[k] = v + 'px';
     bub.innerHTML = `<b>${esc(s.title)}</b>${esc(s.text)}<div class="ta"><small>${TOUR.i + 1}/${n}</small><span class="grow"></span>
       <button type="button" class="ghost" data-t="off">Tắt hướng dẫn</button><button type="button" class="primary" data-t="next">${TOUR.i + 1 < n ? 'Tiếp' : 'Xong'}</button></div>`;
     const p = C.place(r, bub.offsetWidth, bub.offsetHeight, innerWidth, innerHeight);
