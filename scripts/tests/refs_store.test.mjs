@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readSrc } from './_src.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url)), SKILL = path.resolve(HERE, '../..');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-refs-')), KHO = fs.mkdtempSync(path.join(os.tmpdir(), 'avs-refs-kho-'));
@@ -167,7 +168,7 @@ test('Studio bản trước M275 (khoá không có kinds) giữ hàng đợi: re
 });
 
 test('notifyDesktop (Windows): tiêu đề / nội dung đi qua biến môi trường, không ghép vào lệnh PowerShell (devmem 096)', () => {
-  const src = fs.readFileSync(path.join(SKILL, 'scripts', 'platform.mjs'), 'utf8');
+  const src = readSrc('scripts/platform.mjs');
   const win = src.slice(src.indexOf('export function notifyDesktop'), src.indexOf('export function linkPath'));
   assert.match(win, /\$env:AVS_NOTIFY_TITLE,\$env:AVS_NOTIFY_MSG/);
   assert.doesNotMatch(win, /ShowBalloonTip\([^)]*\$\{/);

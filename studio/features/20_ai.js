@@ -66,6 +66,7 @@
     if (!removed) { S.toast('Không cắt được (đoạn quá ngắn)'); return 0; }
     S.changed(true);
     S.toast(`${label || 'Đã cắt'}: bỏ ${merged.length} đoạn, ngắn đi ${removed.toFixed(1)}s`);
+    S.cutEdges?.snap(label || 'Đã cắt'); // S45 M352: mép chỗ cắt theo tiếng thật (cùng bước hoàn tác)
     return removed;
   }
   function cutOne(a, b) {
@@ -181,6 +182,7 @@
     const plan = await S.api('/api/ai/plan');
     if (plan.error) return { error: true, text: plan.error };
     lastPlan = plan; applyPlan(plan);
+    S.cutEdges?.review('AI dựng xong'); // S45 M353: mép cắt theo tiếng + kiểm cắt ghép (một dòng ở bước Dựng)
     // M108: Thêm b-roll / Thêm âm thanh = Tự động chạy nối ngay, cùng bước hoàn tác với bản dựng AI
     const out = af ? await S.autofill.run(af, { noUndo: true }) : undefined;
     // S19 M134: bản AI giao (đã lưu) để "Học từ chỉnh sửa" so với các lần bạn sửa sau
@@ -489,7 +491,7 @@
       // S27 M201: mở đầu bằng "Bạn muốn làm gì?" (26_tasks.js): mỗi việc một lựa chọn, không tick sẵn; nút AI dựng làm hết chỉ còn ở hộp (⌘K)
       $('#libbody').innerHTML = (CAP.length ? '' : S.ctaTranscribe('AI dựng')) + (S.tasks ? S.tasks.html() : `<button class="wide primary" data-ai="build"><i class="ti ti-wand"></i> AI dựng</button>
         ${afterOpts('aip')}`) + `<div id="aip-hab"></div>
-        ${S.aroll?.line() || '' /* S27 M196: lời ngoài kịch bản · nhiều take (24_aroll.js) */}
+        ${S.aroll?.line() || '' /* S27 M196: lời ngoài kịch bản · nhiều take (24_aroll.js) */}${S.cutEdges?.line() || '' /* S45 M353: kiểm cắt ghép (97_cutedges.js) */}
         ${S.tasks ? '' : `<div class="help">Claude dựng từ lời thoại: style, graphic, nhạc, SFX. ${S.tip('Claude đọc lời thoại rồi chọn gói style, sửa lỗi nhận dạng trong phụ đề (giữ nguyên thời gian từng từ), viết hook, đặt 6–15 graphic đúng lúc nói từ khoá, chọn nhạc và SFX; rồi thêm b-roll, âm thanh nếu bạn chọn. Xong có QC nhanh 3 khung. Cần Claude Code (lệnh claude) trên máy.')}${S.autofill ? ' <button class="ai-lnk" data-ai="af">Tuỳ chỉnh b-roll, âm thanh</button>' : ''}</div>`}
         ${S.scriptNotes?.line(lastPlan) || '' /* S27 M194: Theo kịch bản x/y (23_scriptnotes.js) */}${lastPlan ? planCard(lastPlan, true) : ''}
         <div class="ai-card"><h4><i class="ti ti-info-circle"></i> Trên timeline</h4><p>${nAi} cảnh do AI tạo${nEd ? `, ${nEd} cảnh bạn đã chỉnh (sẽ được giữ khi dựng lại)` : ''}${nAuto ? `, ${nAuto} b-roll tự động` : ''}.</p>
