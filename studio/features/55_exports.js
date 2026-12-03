@@ -170,9 +170,9 @@
     if ($('#libbody [data-exp]')) render();
     S.nextStep?.refresh?.();
     const f = x.files[0], kh = x.deliveredNow || x.delivered.length;
-    return { text: `${base(f)} · ${meta(x)}${x.deliveredNow ? ' · đã giao Thành phẩm' : x.deliverError ? ' · chưa giao được Thành phẩm' : ''}`, toast: 'Xuất xong: ' + base(f),
+    return { title: 'Video đã xong', open: true, text: `${base(f)} · ${meta(x)}${x.deliveredNow ? ' · đã giao Thành phẩm' : x.deliverError ? ' · chưa giao được Thành phẩm' : ''}`, toast: 'Xuất xong: ' + base(f),
       acts: [{ label: 'Xem', icon: 'ti-player-play', primary: true, on: () => play(x, 0) }, { label: revealLabel(), icon: 'ti-folder', on: () => reveal(x, 0) },
-        ...(kh ? [{ label: 'Mở Thành phẩm', icon: 'ti-package', on: () => kho(x) }] : []), { label: 'Chi tiết', icon: 'ti-list-details', on: () => showDone(x, j) }] };
+        ...(kh ? [{ label: 'Mở Thành phẩm', icon: 'ti-package', on: () => kho(x) }] : []), { label: 'Đăng', icon: 'ti-send', on: () => S.jobs.open('wf-publish') }, { label: 'Chi tiết', icon: 'ti-list-details', on: () => showDone(x, j) }] };
   }
   S.exports = { render, done, finish, refresh, latest: () => DATA?.items?.[0] || null, list: () => DATA?.items || [], loaded: () => DATA != null, edited: () => DATA?.edited || null };
 })();

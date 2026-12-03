@@ -71,6 +71,7 @@
     #np-wait .ti { font-size: var(--text-xl); color: rgb(var(--color-accent-text)); }`;
   document.head.appendChild(st);
 
+  const subs = []; // S46 M362: nghe thay đổi thẻ (Studio.jobs.on), vd. thẻ dự án đang tạo ở trang chủ
   const cards = [], LOCK_SEL = '#tracks, #tllabels, #tlhead .tools, #overlay, #right, #undo, #redo, #save';
   // S26 M187: khay nổi che timeline và cột phải → nút chuông trên thanh đầu (#top, trước Lưu); bấm thì xổ danh sách thẻ. Trang chủ
   // (#onb-home, chưa mở dự án hoặc bấm về trang chủ) che cả thanh đầu: nút chuyển ra nổi ở góc trên phải (jt-float) tới khi trang chủ đóng.
@@ -142,6 +143,7 @@
   }
   // nút chuông: số việc, vòng % + "42%" khi đang chạy, đỏ khi có việc lỗi (JobsCore.bell). Không dựng lại danh sách: nút Dừng không bị nuốt
   function paintBell() {
+    for (const f of subs) { try { f(); } catch (e) { console.error(e); } }
     const v = J.bell(cards, ap.line);
     root().hidden = !v.n; if (!v.n) { if (isOpen) setOpen(false); return v; }
     for (const t of ['run', 'err', 'ok']) btn.classList.toggle('is-' + t, v.tone === t);
@@ -183,7 +185,7 @@
   }
   // Theo dõi một việc server đã nhận (gọi sau khi POST trả ok). → Promise<{ok, job}> khi việc dừng (done / error / cancelled)
   function track(o = {}) {
-    const c = { id: 'j' + (++seq), kind: o.kind || 'job', title: o.title || 'Việc nền', lock: !!o.lock, note: o.note || '', phase: 'run', job: { state: 'running', step: 'Bắt đầu', progress: 0, log: '' }, acts: [], result: null };
+    const c = { id: 'j' + (++seq), kind: o.kind || 'job', title: o.title || 'Việc nền', name: o.name || '', lock: !!o.lock, note: o.note || '', phase: 'run', job: { state: 'running', step: 'Bắt đầu', progress: 0, log: '' }, acts: [], result: null };
     const fin = cards.filter(x => phase(x) !== 'run'); while (fin.length >= 3) cards.splice(cards.indexOf(fin.shift()), 1); // giữ tối đa 3 thẻ đã xong
     cards.push(c); syncLock(); render(); ping(); // bắt đầu việc: không tự xổ danh sách, chỉ nút đổi trạng thái
     return new Promise(done => {
@@ -205,13 +207,15 @@
           else if (c.phase === 'err') res = await o.onFail?.(j);
         } catch (e) { console.error(e); c.phase = 'err'; res = { text: e.message }; }
         if (res && c.phase === 'ok' && res.error) { c.phase = 'err'; }
-        c.result = res || null;
+        c.result = res || null; if (res?.title) c.title = res.title;
         c.acts = [...(c.phase === 'err' ? [{ label: 'Xem log', icon: 'ti-file-text', on: () => showLog(j) }] : []), ...(res?.acts || [])];
         render();
         if (c.phase === 'ok') S.toast(res?.toast || `${c.title}: xong`);
         else if (c.phase === 'err') S.toast(`${c.title}: chưa xong`);
         else S.toast(`${c.title}: ${J.view(c).line.toLowerCase()}`);
         if (c.phase === 'err') setOpen(true); // việc lỗi: tự xổ danh sách một lần (thẻ đỏ + Xem log); xong thì chỉ toast
+        // S46 M362: kết quả cần người dùng thấy ngay (video xuất xong) tự xổ danh sách, không lấy focus, không chặn thao tác
+        if (c.phase === 'ok' && res?.open) { setOpen(true); pop?.querySelector(`[data-id="${c.id}"]`)?.scrollIntoView({ block: 'nearest' }); }
         done({ ok: c.phase === 'ok', job: j, result: res });
       };
       setTimeout(tick, 700);
@@ -271,7 +275,7 @@
     if (S.layout?.get().foldLib) S.layout.set('foldLib', false);
   };
 
-  S.jobs = { exportNote: J.exportNote, track, start, refuse, resumable, open, locked, running: () => running()?.title || '', autopilot, show: () => setOpen(true), log: showLog, cards: () => cards.slice() };
+  S.jobs = { on: f => subs.push(f), exportNote: J.exportNote, track, start, refuse, resumable, open, locked, running: () => running()?.title || '', autopilot, show: () => setOpen(true), log: showLog, cards: () => cards.slice() };
   // tạo dự án mới (studio.js): trình chỉnh sửa hiện chỗ chờ, trang chủ và Tự lái vẫn dùng được
   if (!cl('np-wait')) { const w = document.createElement('div'); w.id = 'np-wait'; w.setAttribute('role', 'status'); w.innerHTML = '<i class="ti ti-loader-2 spin"></i><b>Đang tạo dự án mới…</b><span>Xong sẽ tự mở. Trang chủ và Tự lái vẫn dùng được trong lúc chờ.</span>'; (cl('center') || document.body).appendChild(w); }
 })();

@@ -224,6 +224,12 @@ Lập 2026-12-02 theo yêu cầu chủ repo (không phải nhắc lại cắt d�
 - [x] **`M353`** (`area/qc`): bước kiểm cắt `scripts/cut_check.mjs` (`cut_tight`, `tail_extra`, `voice_lost`, `dup_speech`, `vo_overlap`), QC gọi; tự chạy sau AI dựng / Tự lái / Dựng theo kịch bản và trước khi xuất, tự sửa bằng lõi, còn lại báo một dòng ở bước Dựng. Sửa `scripts/ai_qc.mjs` (High).
 - [x] **`M354`** (`area/qc`): đo `ORDER 3056 test` trước / sau (chỉ đọc) và test hồi quy từng loại lỗi trong `scripts/tests/`. Đo: `cut_tight` 3 → 0, `tail_extra` 0 → 0, `dup_speech` 4 → 2 (còn hai chỗ lặp chữ thật, chỉ báo), `voice_lost` 0 → 0, `vo_overlap` 0 → 0.
 
+### **`S46`** Dẫn đường cho người mới, đi thử 2026-12-03
+
+Đi thử từ trang chủ tới file MP4 (Cơ bản, 1440×900): tạo dự án xong trang chủ trông như không chạy, bấm bước không mở nội dung, không có nút đi tiếp, xuất xong chỉ có số trên chuông.
+
+- [x] **`M362`** (`area/infra`): bốn chỗ gây kẹt. Thẻ dự án đang tạo có tiến độ ở "Dự án gần đây"; bấm bước mở luôn nội dung, dự án vừa tạo mở sẵn ngăn (vẫn ở Chuẩn bị, S41 `M267`); nút Tiếp ở chân ngăn và cuối thanh điều khiển; xuất xong khay tự xổ thẻ "Video đã xong" có Xem / Mở thư mục / Đăng. `98_newflow.js` + lõi, test `s46_m362`. Xong 2026-12-03, thử trên Studio thật (tạo dự án, đi 3 bước, xuất 720p, 1024 và 1440 px).
+
 ## 4. Bị chặn: cần quyết định
 
 - [ ] **`M294`** (`area/infra`): **server là máy riêng hay một máy trạm kiêm luôn (`S09`).** Đề xuất: máy riêng (mini PC hoặc NAS) chạy liên tục, ổ lớn, không tự render để khỏi tranh tài nguyên với job.

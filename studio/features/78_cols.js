@@ -86,5 +86,5 @@
   S.layout.on(st => { if (st.lib !== 'flyout') { open = false; body.removeAttribute('data-libopen'); lib.removeAttribute('aria-hidden'); } else if (!open) lib.setAttribute('aria-hidden', 'true'); });
   if (flyout()) lib.setAttribute('aria-hidden', 'true');
 
-  S.cols = { open: () => setOpen(true), close, toggle: () => setOpen(!open), get isOpen() { return open; } };
+  S.cols = { open: () => setOpen(true), reveal: unfoldLib, close, toggle: () => setOpen(!open), get isOpen() { return open; } };
 })();
