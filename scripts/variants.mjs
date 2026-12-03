@@ -236,6 +236,10 @@ function newSibling(dir, i) {
 // ---------- cut the timeline to `dur` seconds (matrix duration axis); 0 or ≥ length = keep ----------
 export function trimTo(tl, caps, dur) {
   if (!(dur > 0) || dur >= (tl.duration || 0) - .3) return false;
+  // S45 M352: không cắt ngang câu ở mốc độ dài: lùi về sau chữ cuối nói xong trước mốc (≤ 2 s), chừa 0,25 s đuôi tiếng
+  const ends = caps.flatMap(c => (c.hidden ? [] : (c.words || []).map(w => +w.e))).filter(e => e <= dur - .25 && e >= dur - 2.25);
+  const inWord = caps.some(c => (c.words || []).some(w => w.s < dur && w.e > dur));
+  if (inWord && ends.length) dur = r2(Math.max(...ends) + .25);
   const cut = arr => (arr || []).filter(x => (x.t0 ?? x.t ?? 0) < dur - .05).map(x => (x.t1 > dur ? { ...x, t1: dur } : x));
   tl.scenes = cut(tl.scenes);
   const kept = caps.filter(c => c.t0 < dur - .1).map(c => ({ ...c, t1: Math.min(c.t1, dur), words: (c.words || []).filter(w => w.s < dur).map(w => (w.e > dur ? { ...w, e: dur } : w)) })).filter(c => c.words.length);

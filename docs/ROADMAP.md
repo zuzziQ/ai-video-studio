@@ -213,6 +213,15 @@ Lập 2026-12-02 (chủ repo: dự án test sửa ổn thì các dự án khác 
 - [ ] **`M358`** (`area/infra`): dấu `TL._built = {recipe, rv, engine}`, báo "công thức đã cập nhật: dựng lại?", dựng lại giữ chỉnh tay, bỏ cache `.studio/` cũ; `recipe.mjs rebuild --dry-run` cho cả Kho. Sau `M356`.
 - [ ] **`M359`** (`area/docs`): skill `.agents/skills/sua-theo-tang` cho Claude Code (tái hiện, ghi tầng, cấm sửa tay `timeline.json` / `if` theo thương hiệu / chép dự án ra thư mục tạm với `AVS_HOME` thật, chạy `golden.mjs`), dòng định tuyến trong `AGENTS.md`, hook nhắc khi sửa `timeline.json` trong Kho.
 
+### **`S45`** Cắt ghép và tiếng tự đúng ở mọi dự án
+
+Lập 2026-12-02 theo yêu cầu chủ repo (không phải nhắc lại cắt dư, cắt sát, mất voice, lời lặp). Kế hoạch `docs/plans/S45-cat-ghep-tieng.md`; là lát đầu phần đo cắt ghép của `M355` (S44). Bài học nền dev-memory `ai-video-studio-089`, `ai-video-studio-097`.
+
+- [x] **`M351`** (`area/voice`): lõi mép cắt theo tiếng thật `studio/features/97_cutedges.core.js` (UMD) + `scripts/cut_edges.mjs` (đo tiếng có cache, tái dùng cache Ghép cảnh, `snapTimeline`). Test `s45_m351_cutedges` (8), `s45_m352_snaptimeline` (3).
+- [x] **`M352`** (`area/voice`): mọi đường cắt dùng lõi: Ghép cảnh / Dựng theo kịch bản / Chèn, A-roll theo kịch bản, cắt lỗi nói và xoá chữ (`cutRanges`), xoá clip (trình duyệt qua `POST /api/cut/edges` + `Studio.cutEdges.snap`, cùng bước hoàn tác); bước fillers của Tự lái (`snapTimeline`); cắt khoảng lặng `cut.py --voiced` (`scripts/cut_snap.py`, Video mới / hàng loạt / Cắt clip); Cắt clip lấy khoảng lặng từ tiếng thật; biến thể rút độ dài không cắt ngang câu; fade 0,03 s ở mép còn tiếng (`afi` / `afo` trong `speed_curve.py`, `mix_audio.py`). Test `test_cut_snap` (5).
+- [x] **`M353`** (`area/qc`): bước kiểm cắt `scripts/cut_check.mjs` (`cut_tight`, `tail_extra`, `voice_lost`, `dup_speech`, `vo_overlap`), QC gọi; tự chạy sau AI dựng / Tự lái / Dựng theo kịch bản và trước khi xuất, tự sửa bằng lõi, còn lại báo một dòng ở bước Dựng. Sửa `scripts/ai_qc.mjs` (High).
+- [x] **`M354`** (`area/qc`): đo `ORDER 3056 test` trước / sau (chỉ đọc) và test hồi quy từng loại lỗi trong `scripts/tests/`. Đo: `cut_tight` 3 → 0, `tail_extra` 0 → 0, `dup_speech` 4 → 2 (còn hai chỗ lặp chữ thật, chỉ báo), `voice_lost` 0 → 0, `vo_overlap` 0 → 0.
+
 ## 4. Bị chặn: cần quyết định
 
 - [ ] **`M294`** (`area/infra`): **server là máy riêng hay một máy trạm kiêm luôn (`S09`).** Đề xuất: máy riêng (mini PC hoặc NAS) chạy liên tục, ổ lớn, không tự render để khỏi tranh tài nguyên với job.

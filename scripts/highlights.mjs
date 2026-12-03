@@ -22,6 +22,7 @@ import { pyBin } from './platform.mjs';
 import { defaultAudio } from './audio_defaults.mjs';
 import { projectFix, fixArgs, fixWords } from './dict.mjs';
 import { videoArgs } from './encoder_cli.mjs';
+import { analysisOf, silencesOf, voicedArgs } from './cut_edges.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SKILL = path.resolve(HERE, '..');
@@ -211,7 +212,8 @@ export async function findHighlights(src, o) {
   const tr = await transcript(src, o.model, info.dur), words = tr.words.filter(w => w.w && w.e > w.s);
   if (words.length < 20) throw new Error(`Nhận giọng chỉ được ${words.length} từ — video quá ngắn hoặc không có lời nói.`);
   say(.31, 'Dò khoảng lặng');
-  const sil = await silences(src);
+  // S45 M352: khoảng lặng = phần bù của tiếng thật (ngưỡng theo chính file, không ghi cache cạnh video gốc); lỗi đo thì silencedetect -35 dB
+  const an = await analysisOf(path.dirname(src), src, null, { cache: false }).catch(() => null), sil = an ? silencesOf(an) : await silences(src);
   const sents = sentences(words, tr.segs || []);
   const chunks = chunkSentences(sents, o.chunk);
   const k = Math.min(6, Math.max(2, Math.ceil(o.n * 2 / chunks.length)));
@@ -279,7 +281,7 @@ export async function buildProject(src, h, dir, o, info, words, onStep = () => {
   const ws = words.slice(h.w0, h.w1 + 1).map(w => ({ w: w.w, s: r3(Math.max(0, w.s - h.t0)), e: r3(Math.min(h.t1 - h.t0, w.e - h.t0)) }));
   fs.writeFileSync(W('words_raw.json'), JSON.stringify(ws, null, 1));
   onStep('cắt khoảng lặng');
-  await sh(PY, ['-I', '-X', 'utf8', S('cut.py'), W('source.mp4'), W('words_raw.json'), path.join(dir, 'work')]);
+  await sh(PY, ['-I', '-X', 'utf8', S('cut.py'), W('source.mp4'), W('words_raw.json'), path.join(dir, 'work'), ...await voicedArgs(dir, W('source.mp4'))]); // S45 M352
   const vertSrc = info.h > info.w, vert = o.orient !== 'horizontal';
   const mode = vert && !vertSrc ? 'reframe' : !vert && vertSrc ? 'blurfill' : 'crop';
   const [FW, FH] = vert ? [720, 1280] : [1280, 720];
