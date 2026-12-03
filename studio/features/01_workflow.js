@@ -322,7 +322,9 @@
     if (g) id = RAIL.some(r => r[0] === last) ? last : g.tabs.map(t => t[0]).find(x => RAIL.some(r => r[0] === x)) || id;
     if (id) openPanel(id); else renderRail();
   }
-  nav.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) goStep(b.dataset.step); });
+  // S46 M362: người dùng bấm bước (thanh bước, nút Tiếp) thì mở luôn nội dung: ở Cơ bản ngăn thư viện đang đóng nên trước đây chỉ đổi icon
+  function openStep(st) { goStep(st); S.cols?.reveal(); S.stepScore?.hide(true); }
+  nav.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) openStep(b.dataset.step); });
   // S33 M234: Video mới theo bước: mở Chuẩn bị với thương hiệu chọn sẵn (51_brands.js vẽ thẻ "Video mới"), không mở hộp tạo dự án.
   // Nguồn (Video nguồn / Kịch bản) có thẻ Chọn video → hộp tạo dự án của thương hiệu đó; tạo xong mở lại ở Nguồn (OPEN_KEY).
   function startNew(brand, title) {
@@ -535,13 +537,13 @@
   }
 
   // cho 03_nextstep / 04_cmdk: đổi bước, tra bước/nhóm của panel, mở panel + tô sáng (focus)
-  S.workflow = { STEPS, SETTINGS, PANELS, goStep, focus, meta, groupOf, setLevel, hidden, get step() { return step; }, get level() { return level; }, openMore, closeMore,
+  S.workflow = { STEPS, SETTINGS, PANELS, goStep, openStep, focus, meta, groupOf, setLevel, hidden, get step() { return step; }, get level() { return level; }, openMore, closeMore,
     startNew, setNewBrand, cancelNew, get newFlow() { return NEW; }, OPEN_KEY };
   // C13: chưa từng chọn chế độ → hỏi trạng thái hướng dẫn; người mới (chưa có onboarding.json) vào Cơ bản, còn lại Chuyên nghiệp
   if (L && !L.LEVELS.includes(savedLevel)) S.api('/api/onboarding').then(r => {
     if (!r || r.error || store.get('uiLevel', '')) return; // lỗi đọc: giữ Chuyên nghiệp, hỏi lại lần sau; người dùng đã bấm công tắc trong lúc chờ
     setLevel(L.initialLevel('', !!r.isNew), true);
   }).catch(() => {});
-  S.onReady(() => { if (want && meta(panel).step !== want) goStep(want); else renderRail(); });
+  S.onReady(() => { if (want && meta(panel).step !== want) goStep(want); else renderRail(); if (opened) S.cols?.reveal(); }); // M362: dự án vừa tạo: mở sẵn nội dung bước
   renderRail();
 })();

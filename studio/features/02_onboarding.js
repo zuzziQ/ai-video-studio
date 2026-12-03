@@ -797,7 +797,7 @@
     // thả tệp ra ngoài ô thả: không để trình chỉnh sửa (đang mở bên dưới) chép tệp vào media/ của dự án
     for (const ev of ['dragover', 'drop']) HOME.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); });
     document.body.appendChild(HOME);
-    paintSel(); wireNew(); wireAp(); Studio.refs?.paintHome(); // S43 M285: số video mới của kênh tham khảo
+    paintSel(); wireNew(); wireAp(); Studio.newflow?.paintHome(); Studio.refs?.paintHome(); // S43 M285: số video mới của kênh tham khảo
     document.addEventListener('keydown', homeKey, true);
     pollThumbs(); pollAp();
   }
@@ -963,7 +963,7 @@
     const b = BR.find(x => x.id === brand);
     // khoá timeline khi còn dự án cũ mở (không tự lưu đè); xong thì mở dự án mới ở bước Chuẩn bị (01_workflow.js đọc OPEN_KEY một lần).
     // S41 M267: đi lần lượt từng bước (chủ repo 2026-11-23), không nhảy thẳng tới Dựng
-    Studio.jobs?.track({ kind: 'new', title: 'Tạo dự án mới', lock: open, note: b ? `Kho ${brName(b)}` : 'Kho Chung',
+    Studio.jobs?.track({ kind: 'new', title: 'Tạo dự án mới', name: more ? `${title} và ${more} video khác` : title, lock: open, note: b ? `Kho ${brName(b)}` : 'Kho Chung',
       onDone: () => { try { sessionStorage.setItem(Studio.workflow?.OPEN_KEY || 'avs-open-step', 'prep'); } catch { /* không có sessionStorage */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
       onFail: j => { document.body.classList.remove('np-busy'); return { text: j.step || 'Chưa tạo được dự án mới', acts: [{ label: 'Tải lại trang', icon: 'ti-refresh', on: () => location.reload() }] }; } });
     toast(more ? `Đang chuẩn bị ${more + 1} video (chưa chép lời, chưa dựng), xong tự mở bước Chuẩn bị.` : 'Đang tạo dự án: nhận giọng làm lời thoại, xong tự mở bước Chuẩn bị.');
