@@ -105,6 +105,7 @@
     S.build?.(); S.changed(true);
     const nAi = (TL.scenes || []).filter(s => (s._ai || s._auto || s._sheet != null) && !s._base).length;
     S.toast(`Đã áp A-roll: ${pl.clips.length} đoạn${pl.missing?.length ? `, ${pl.missing.length} đoạn chưa quay` : ''}${nAi ? ' · bấm AI dựng lại để graphic theo giờ mới' : ''} (⌘Z để hoàn tác)`);
+    await S.cutEdges?.snap('Đã áp A-roll'); // S45 M352: mép đoạn theo tiếng thật thay vì giờ whisper ± 0,15 s
     await S.saveNow(true, true);
     try { const r = await S.api('/api/aroll/applied', { at: pl.at }); if (r.error) S.toast(r.error); } catch { /* lần sau */ }
     refresh();

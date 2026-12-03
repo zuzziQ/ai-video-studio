@@ -148,3 +148,27 @@ test('route trang Thương hiệu: action habit; stylesOut có habits', async ()
   assert.equal((await call(h, ctx, 'POST', '/api/brands/style', { action: 'habit', id: 'nha-dep', key: 'no_claims', op: 'lung-tung' })).code, 400);
   assert.ok(B);
 });
+
+// Lỗi 2026-12-02 (thương hiệu 82x Beauty học "hạt → lên", "giảm → và"…): phụ đề bị dựng lại / lệch sau bản AI giao
+// không phải người sửa chính tả; bản sao dự án ở thư mục tạm và nhiều bản sao cùng một video không tính thành nhiều video.
+test('chính tả: dòng bị viết lại hay phụ đề dựng lại hàng loạt thì không học cặp nào', () => {
+  // một từ sửa trong dòng 4 từ: học
+  assert.deepEqual(P.captionFixes([cap(0, ['uống', 'colagen', 'mỗi', 'ngày'])], [cap(0, ['uống', 'Collagen', 'mỗi', 'ngày'])]), [['colagen', 'Collagen']]);
+  // cả dòng bị thay bằng chữ khác cùng số từ: bỏ
+  assert.deepEqual(P.captionFixes([cap(0, ['Nhật', 'Bản', 'nên', 'uống'])], [cap(0, ['nhẹ', 'bụng', 'vô', 'cùng'])]), []);
+  // đa số dòng đều đổi (mỗi dòng một từ) → dựng lại hàng loạt, không phải người sửa
+  const b = [0, 2, 4, 6].map(t => cap(t, ['a' + t, 'b', 'c'])), a = [0, 2, 4, 6].map(t => cap(t, ['x' + t, 'b', 'c']));
+  assert.deepEqual(P.captionFixes(b, a), []);
+});
+
+test('chính tả: bản sao ở thư mục tạm không học; nhiều bản sao cùng video nguồn chỉ là một video', () => {
+  const tmp = path.join(os.tmpdir(), 'scratchpad', 'order-copy');
+  assert.equal(P.isTempCopy(tmp, {}), true, 'AVS_HOME thật + thư mục tạm');
+  assert.equal(P.isTempCopy(tmp, { AVS_HOME: HOME }), false, 'test có AVS_HOME riêng vẫn học');
+  assert.equal(P.isTempCopy(path.join(path.parse(os.tmpdir()).root, 'avs-not-temp', 'x'), {}), false);
+  const o = (src, i) => ({ edited: true, t: `2026-12-02T0${i}:00:00Z`, src, words: [['hàm', 'Hằm']] });
+  const one = P.deriveRules({ projects: { a: o('sha1', 1), b: o('sha1', 2), c: o('sha1', 3) } });
+  assert.ok(!one.items.some(i => i.key === 'dict:hàm'), 'ba bản sao một video: chưa thành thói quen');
+  const two = P.deriveRules({ projects: { a: o('sha1', 1), b: o('sha2', 2) } });
+  assert.ok(two.items.some(i => i.key === 'dict:hàm'), 'hai video khác nhau: thành thói quen');
+});

@@ -19,6 +19,7 @@ import { alignTakes, MIN_RATIO, takeHash } from './script_takes.mjs';
 import { askJSON } from './llm.mjs';
 import { pyBin } from './platform.mjs';
 import { rmSync } from './fs_rm.mjs';
+import { measureDb } from './cut_edges.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const Core = createRequire(import.meta.url)('../studio/features/93_mergetakes.core.js');
@@ -73,12 +74,8 @@ export function listVideos(dir, tl) {
 }
 
 /** S41 M277: đoạn có tiếng của video ([[a, b]] giây): ffmpeg giải mã mono 8 kHz vào bộ nhớ, RMS cửa sổ 10 ms → dB → SC.voicedFromDb. Lỗi → null. */
-const voicedOf = abs => new Promise(ok => execFile('ffmpeg', ['-v', 'error', '-i', abs, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { encoding: 'buffer', maxBuffer: 512 * 1024 * 1024, timeout: 300000, windowsHide: true }, (e, out) => {
-  if (e || !out || out.length < 1600) return ok(null);
-  const n = Math.floor(out.length / 160), db = new Float64Array(n); // 80 mẫu × 2 byte = 10 ms
-  for (let i = 0; i < n; i++) { let sum = 0; for (let k = 0; k < 80; k++) { const x = out.readInt16LE(i * 160 + k * 2) / 32768; sum += x * x; } db[i] = 20 * Math.log10(Math.sqrt(sum / 80) + 1e-9); }
-  ok({ voiced: SC.voicedFromDb(db, 0.01), env: SC.envOf(db, 0.01) });
-}));
+// S45 M351: giải mã + RMS dùng chung với lõi mép cắt (scripts/cut_edges.mjs measureDb)
+const voicedOf = async abs => { const db = await measureDb(abs); return db ? { voiced: SC.voicedFromDb(db, 0.01), env: SC.envOf(db, 0.01) } : null; };
 /**
  * S41 M280: chữ ký ảnh của video = 3 khung (đầu sau 0,5 s, giữa, cuối trước 0,5 s) thu 8×8 xám → hex 128 ký tự mỗi khung, đọc từ
  * chuỗi khung seq có sẵn (không giải mã video). Lõi so bằng tương quan (SC.sigSim) để nhận video trùng cảnh. Lỗi → null.

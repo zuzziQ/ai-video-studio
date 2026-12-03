@@ -29,6 +29,7 @@ import { defaultEngine } from './tts_config.mjs';
 import { workspaceOfProject } from './workspace.mjs';
 import { deliverProject, fileName } from './kho_deliver.mjs';
 import { createRequire } from 'node:module';
+import { voicedArgs } from './cut_edges.mjs';
 import { EXPLODE } from './explode_load.mjs'; // S31 M227: graphic recipe → nhóm element như Studio / autopilot
 const GroupCore = createRequire(import.meta.url)('../studio/features/88_group.core.js');
 
@@ -354,7 +355,7 @@ export async function buildRow(job, i, { preview = false, dirOverride, log = () 
         if (preview) throw new Error('xem trước không hỗ trợ dòng có video người nói (cần nhận giọng ~1 phút) — bấm Bắt đầu để dựng');
         const v = await resolveFile(video, ctx, dl), S = f => path.join(HERE, f);
         log('nhận giọng nói (whisper)'); await sh(PY, ['-I', '-X', 'utf8', S('transcribe.py'), v, path.join(dir, 'work/words_raw.json'), '--model', job.model || 'large-v3-turbo']);
-        log('cắt khoảng lặng'); await sh(PY, ['-I', '-X', 'utf8', S('cut.py'), v, path.join(dir, 'work/words_raw.json'), path.join(dir, 'work')]);
+        log('cắt khoảng lặng'); await sh(PY, ['-I', '-X', 'utf8', S('cut.py'), v, path.join(dir, 'work/words_raw.json'), path.join(dir, 'work'), ...await voicedArgs(dir, v)]); // S45 M352: mép theo tiếng thật
         fs.mkdirSync(path.join(dir, 'work/frames'), { recursive: true });
         const [FW, FH] = vert ? [720, 1280] : [1280, 720];
         log('trích khung hình'); await sh('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 'work/aroll.mp4'), '-vf', `scale=${FW}:${FH}:force_original_aspect_ratio=increase,crop=${FW}:${FH}`, '-q:v', '3', path.join(dir, 'work/frames/%05d.jpg')]);

@@ -126,8 +126,11 @@ def clip_graph(c, inp, label, d):
     ps = pieces(c)
     if len(ps) == 1:
         a, b, _, sp = ps[0]
+        # S45 M352: fade ngắn ở mép còn tiếng (afi / afo, giây đầu ra) do lõi mép cắt đặt, tránh tiếng bụp chỗ nối
+        fi, fo = float(c.get("afi") or 0), float(c.get("afo") or 0)
+        fade = (f",afade=t=in:st=0:d={fi:.3f}" if fi > 0 else "") + (f",afade=t=out:st={max(0.0, (b - a) / sp - fo):.3f}:d={fo:.3f}" if fo > 0 else "")
         return [f"[{inp}]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,{SR}{rev},{','.join(tempo_chain(sp))},"
-                f"volume={vol},apad,atrim=duration={d:.3f}[{label}]"]
+                f"volume={vol}{fade},apad,atrim=duration={d:.3f}[{label}]"]
     fc, parts, live = [], [], [i for i, p in enumerate(ps) if p[3] <= MUTE_ABOVE]
     if live:
         fc.append(f"[{inp}]asplit={len(live)}" + "".join(f"[{label}s{i}]" for i in live) if len(live) > 1 else f"[{inp}]anull[{label}s{live[0]}]")
