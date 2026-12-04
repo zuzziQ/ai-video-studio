@@ -111,7 +111,15 @@ const tick = () => {
 
 // Abort (failed worker, or SIGTERM from the studio's cancel): stop every Chrome + ffmpeg, drop temp segments.
 const procs = []; let tmp = null;
-const abort = () => { for (const p of procs) p.kill('SIGKILL'); for (const b of browsers) b.process()?.kill('SIGKILL'); if (tmp) rmSync(tmp, { recursive: true, force: true }); };
+// M365: dọn thư mục tạm không bao giờ ném lỗi. Windows: ffmpeg vừa bị kill / vừa thoát, hay Defender đang quét seg*.mp4, còn giữ file
+// → EPERM / EBUSY; ném ở đây thì che mất lỗi thật của worker và làm hỏng cả lượt xuất đã ra file. Thử lại (retries) khi còn thời gian;
+// còn sót thì hàng đợi dọn .render_* sau job hỏng (queue.mjs) và lần xuất sau trong cùng thư mục dọn nốt (sweepOld).
+const dropTmp = (retries = 0, quiet = false) => {
+  if (!tmp) return;
+  try { rmSync(tmp, { recursive: true, force: true, maxRetries: retries, retryDelay: 200 }); tmp = null; }
+  catch (e) { if (!quiet) console.error(`[render] chưa xoá được thư mục tạm ${path.basename(tmp)} (${e.code || e.message}), để lần sau dọn`); }
+};
+const abort = () => { for (const p of procs) p.kill('SIGKILL'); for (const b of browsers) b.process()?.kill('SIGKILL'); dropTmp(0, true); }; // tiến trình vừa bị kill còn giữ file: lần dọn sau (finally) thử lại
 for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => { abort(); process.exit(130); });
 // The studio server died (app quit): progress writes hit a closed pipe — clean up instead of leaving Chrome running.
 for (const s of [process.stdout, process.stderr]) s.on('error', () => { abort(); process.exit(1); });
@@ -128,10 +136,17 @@ async function renderRange(a, b, file, withAudio) {
   ], { stdio: ['pipe', 'inherit', 'inherit'] });
   procs.push(ff);
   lowerPriority(ff.pid, perf.priority);
-  const closed = new Promise((ok, bad) => ff.on('close', c => c ? bad(new Error(`ffmpeg exit ${c}`)) : ok()));
+  // M365: ffmpeg chết giữa chừng (bị kill, hết đĩa) → ghi stdin báo EOF / EPIPE; không bắt thì Node sập "Unhandled 'error' event",
+  // bỏ qua mọi bước dọn và Studio chỉ thấy "node lỗi (mã 1)". Bắt lỗi ghi, chờ `closed` để ném lỗi có mã thoát của ffmpeg.
+  let pipeErr = null;
+  ff.stdin.on('error', e => { pipeErr = e; });
+  const closed = new Promise((ok, bad) => ff.on('close', (c, sig) => c === 0 ? ok() : bad(new Error(`ffmpeg của worker dừng (${sig || 'mã ' + c})`))));
+  closed.catch(() => {}); // vòng dưới có thể ném trước khi tới `await closed`
   for (let i = a; i < b; i++) {
     const buf = await shot(t0 + i / fps);
-    if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+    if (pipeErr) { await closed; throw pipeErr; }
+    if (!ff.stdin.write(buf)) await Promise.race([new Promise(r => ff.stdin.once('drain', r)), closed]);
+    if (pipeErr) { await closed; throw pipeErr; }
     tick();
   }
   ff.stdin.end();
@@ -139,9 +154,13 @@ async function renderRange(a, b, file, withAudio) {
   await browser.close();
 }
 
+// .render_* cũ (tạm còn sót của lượt trước, quá 1 giờ: không phải của lượt đang chạy song song) trong thư mục xuất
+const sweepOld = dir => { try { for (const f of fs.readdirSync(dir)) if (f.startsWith('.render_')) { const p = path.join(dir, f); if (Date.now() - fs.statSync(p).mtimeMs > 3600e3) rmSync(p, { recursive: true, force: true }); } } catch {} };
+try {
 if (workers === 1) {
   await renderRange(0, n, outPath, !!audio);
 } else {
+  sweepOld(path.dirname(path.resolve(outPath)));
   tmp = fs.mkdtempSync(path.join(path.dirname(path.resolve(outPath)), '.render_'));
   try {
     const segs = segmentRanges(n, workers, fps).map(([a, b], w) => ({ a, b, file: path.join(tmp, `seg${w}.mp4`) })); // M69: µs-exact lengths
@@ -153,7 +172,12 @@ if (workers === 1) {
       '-map', '0:v', '-c:v', 'copy', ...(audio ? ['-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest'] : []),
       '-movflags', '+faststart', outPath,
     ]);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  } finally { dropTmp(10); }
+}
+} catch (e) { // lỗi thật của worker / ffmpeg: in dòng LỖI cho Studio (server.mjs run()) thay vì "node lỗi (mã 1)"
+  abort();
+  process.stderr.write('LỖI: Xuất video hỏng: ' + String(e?.message || e).replace(/\s+/g, ' ').slice(0, 300) + '\n', () => process.exit(1));
+  await new Promise(() => {}); // chờ stderr ghi xong (pipe trên Windows ghi bất đồng bộ) rồi mới thoát
 }
 process.stdout.write(`\r${t1.toFixed(1)}s / ${t1}s  (${((Date.now() - started) / 1000).toFixed(0)}s elapsed)`);
 slot.release();
