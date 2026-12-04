@@ -91,3 +91,8 @@ Giới hạn: Thử 3 giây dò lại đoạn ngắn nên track có thể lệch
 ## Áp cho mọi clip ở bước Dựng (`M276`, `M343`)
 
 Ở bước Dựng, ô AI dựng giúp có việc tuỳ chọn "Xoá chữ / logo" (chạy đầu tiên). Xác nhận quyền như trên, chọn video để vẽ khung, vẽ tối đa 8 vùng, chọn chế độ (`delogo`, `soft`, làm mờ), Thử 3 giây. Bấm Làm: một bước hoàn tác gắn cùng `clip.bake.wipe` cho mọi clip có cùng width × height nguồn với video đã vẽ (giữ `vw` / `auto` sẵn có của clip), rồi nướng lần lượt qua job `bake`, có tiến độ và Huỷ. Clip khác khổ, ảnh tĩnh, clip khoá hay chưa đo được cỡ thì bỏ qua và báo trong câu "Áp cho N clip khổ W×H · bỏ qua …". Lõi `studio/features/95_wipeall.core.js`, giao diện `95_wipeall.js`, test `scripts/tests/s42_wipe_all.test.mjs`.
+
+## Cắt sau khi xoá và lúc xuất (`M363`)
+
+- Gắn kết quả thì ghi thêm đoạn đã nướng `clip.bake.n0` / `n1`. Tách hay cắt ngắn clip trong đoạn đó vẫn dùng chuỗi đã xoá (cả kết quả videowipe); đổi vùng, đổi chế độ hay nới ra ngoài đoạn thì phải xử lý lại. Clip nướng trước `M363` không có `n0` / `n1`: cắt xong phải xử lý lại như cũ.
+- `scripts/render.mjs` gọi `ensureWiped` (`scripts/bake_job.mjs`) trước khi dựng khung, nên mọi luồng xuất đều qua: clip còn thiếu thì nướng ngay (không ghi `timeline.json`), không nướng được thì dừng với lỗi nêu clip. Ảnh tĩnh `--still` không kiểm.

@@ -21,6 +21,7 @@ import puppeteer from 'puppeteer-core';
 import { findChrome } from './platform.mjs';
 import { interceptCdn } from './net_cache.mjs';
 import { launchChrome, renderPlan, segmentRanges, pickEncoder, encoderArgs, encoderLabel, BACKGROUND_FLAGS } from './render_hw.mjs';
+import { ensureWiped } from './bake_job.mjs';
 import { resolvePerf, lowerPriority, acquireRenderSlot, appendPerfLog } from './perf_profile.mjs';
 
 const args = process.argv.slice(2);
@@ -90,6 +91,8 @@ lowerPriority(process.pid, perf.priority); // tiet-kiem: Chrome + ffmpeg mở sa
 // Tối đa perf.slots lượt render cùng lúc trên cả máy (Studio, hàng đợi, CLI); chỗ tự nhả khi thoát. Xin chỗ trước rồi mới
 // đo RAM: lúc đang chờ thì lượt kia còn chiếm RAM.
 const slot = await acquireRenderSlot({ slots: perf.slots, info: { W, H, frames: n }, onWait: () => process.stdout.write('Đang chờ lượt render khác…\n') });
+// Xoá chữ / logo chưa xử lý xong thì xử lý nốt; không được thì dừng, không xuất video còn chữ cũ (references/wipe.md)
+try { await ensureWiped(tlDir, tl); } catch (e) { console.error('LỖI: ' + e.message); process.exit(1); }
 // RAM chỉ hạ worker tự động/của profile, không hạ --workers gõ tay; macOS: os.freemem() bỏ qua bộ nhớ cache nên không dùng.
 const freeGB = perf.from.workers === 'cli' || process.platform === 'darwin' ? null : os.freemem() / 2 ** 30;
 const { workers, threads, preset, ramCap } = renderPlan({ W, H, n, fps, workers: perf.workers, preset: perf.preset, freeMemGB: freeGB });

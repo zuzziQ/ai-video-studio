@@ -166,8 +166,8 @@
     let n = 0;
     for (const o of S.TL?.clips || []) {
       const sp = BK.spec(o, fps()); if (!sp || sp.hash !== hash) continue;
-      if (o.bake.seq === r.seq && o.bake.hash === hash && !!o.bake.p540 === !!r.p540) continue;
-      Object.assign(o.bake, { seq: r.seq, hash }); if (r.p540) o.bake.p540 = true; else delete o.bake.p540;
+      if (o.bake.seq === r.seq && o.bake.hash === hash && o.bake.n0 === sp.n0 && o.bake.n1 === sp.n1 && !!o.bake.p540 === !!r.p540) continue;
+      Object.assign(o.bake, { seq: r.seq, hash, n0: sp.n0, n1: sp.n1 }); if (r.p540) o.bake.p540 = true; else delete o.bake.p540; // n0–n1: đoạn đã nướng, tách / cắt ngắn clip vẫn dùng (engine/bake.js baseOf)
       n++;
     }
     if (n) S.changed(true);

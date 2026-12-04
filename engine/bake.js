@@ -88,9 +88,9 @@
   const hex8 = h => ('0000000' + h.toString(16)).slice(-8);
   const hashOf = str => hex8(fnv(str, 2166136261)) + hex8(fnv(str, 0x811c9dc5 ^ 0x5bd1e995));
   // tên khoá JSON theo thứ tự cố định (ops() luôn dựng cùng thứ tự) → chuỗi giống nhau thì hash giống nhau
-  function spec(c, tlFps = 30) {
+  function spec(c, tlFps = 30, at = null) { // at = { n0, n1 }: tính theo đoạn khác đoạn in–out hiện tại (đoạn đã nướng, xem baseOf)
     let o = ops(c && c.bake), vwStale = false;
-    const r = range(c, tlFps);
+    const r0 = range(c, tlFps), r = r0 && at ? { ...r0, n0: at.n0, n1: at.n1 } : r0;
     if (!o || !r) return null;
     // S42 M272: vw dò trên đoạn khác (cắt lại in/out sau khi Áp) → bỏ vw, chỉ giữ vùng vẽ tay; không chặn LUT / phông xanh / ổn định
     if (o.wipe && o.wipe.vw && o.wipe.vw.d !== vwRange(r)) {
@@ -102,6 +102,12 @@
     const ext = o.chroma ? 'png' : 'jpg';
     return { ...r, ops: o, hash, ext, out: `${DIR}/${hash}/%05d.${ext}`, ...(vwStale ? { vwStale } : {}) };
   }
+  // đoạn đã nướng (bake.n0–n1, ghi lúc gắn kết quả) phủ trọn đoạn in–out hiện tại → đoạn đó: tách / cắt ngắn clip không mất kết quả.
+  // Hash tính lại theo đoạn đã nướng nên đổi tham số, nguồn hay nới ra ngoài đoạn thì vẫn là 'stale'. Clip nướng trước đây không có n0 / n1 → null
+  function baseOf(c, tlFps) {
+    const b = c.bake, r = range(c, tlFps);
+    return r && Number.isInteger(b.n0) && Number.isInteger(b.n1) && b.n0 >= 1 && b.n0 <= r.n0 && b.n1 >= r.n1 ? { n0: b.n0, n1: b.n1 } : null;
+  }
   const cache = typeof WeakMap === 'function' ? new WeakMap() : null;
   // chuỗi engine đọc cho clip c: { seq, n0, n1, p540 } khi chuỗi nướng khớp tham số hiện tại, không thì null
   function active(c, tlFps = 30) {
@@ -109,7 +115,7 @@
     if (!b || typeof b.seq !== 'string' || !b.hash) return null;
     let s = cache && cache.get(b);
     const k = JSON.stringify([b, c.in, c.out, c.src && c.src.seq, tlFps]);
-    if (!s || s.k !== k) { s = { k, v: spec(c, tlFps) }; if (cache) cache.set(b, s); }
+    if (!s || s.k !== k) { s = { k, v: spec(c, tlFps, baseOf(c, tlFps)) }; if (cache) cache.set(b, s); }
     const sp = s.v;
     return sp && sp.hash === b.hash && sp.out === b.seq ? { seq: b.seq, n0: sp.n0, n1: sp.n1, p540: !!b.p540 } : null;
   }
