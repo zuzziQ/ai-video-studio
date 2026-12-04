@@ -69,28 +69,72 @@ function ff(args, cwd, onLine) {
 }
 const count = d => { try { return fs.readdirSync(d).filter(f => /^\d{5}\.(jpg|png)$/.test(f)).length; } catch { return 0; } };
 
-async function bakeInto(dir, final, want, args, p0, p1, msg) {
+async function bakeInto(dir, final, want, args, p0, p1, msg, run = ff) {
   const tmp = `${final}.tmp-${process.pid}`;
   rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   const rel = path.relative(dir, tmp).split(path.sep).join('/');
   const tick = setInterval(() => console.log(`@@ ${(p0 + (p1 - p0) * Math.min(1, count(tmp) / want)).toFixed(3)} ${msg} ${count(tmp)}/${want} khung`), 1000);
-  try { await ff(args(rel), dir); } catch (e) { rmSync(tmp, { recursive: true, force: true }); throw e; } finally { clearInterval(tick); }
+  try { await run(args(rel), dir); } catch (e) { rmSync(tmp, { recursive: true, force: true }); throw e; } finally { clearInterval(tick); }
   if (count(tmp) < want) { rmSync(tmp, { recursive: true, force: true }); throw new Error(`ffmpeg mới xuất được ${count(tmp)}/${want} khung`); }
   rmSync(final, { recursive: true, force: true });
   fs.renameSync(tmp, final);
 }
 
-/** nướng spec đã qua checkSpec vào .studio/bake/<hash>/ (+ bản 540p, .ok) → readResult. Job `wipe` (M272) gọi lại sau khi có MP4 sạch */
-export async function bake(dir, sp) {
+// M364: khoá theo hash. Job `bake` / `wipe` của hàng đợi và ensureWiped lúc Xuất (render.mjs chạy ngoài hàng đợi) có thể cùng nướng
+// một hash: bên đến sau chờ bên đang nướng xong rồi dùng lại kết quả, không nướng lần hai và không xoá thư mục tạm của bên kia.
+// Khoá là file .studio/bake/<hash>.lock { pid, id }; bên giữ khoá chạm mtime mỗi LOCK_BEAT ms, khoá của tiến trình đã chết hoặc
+// lâu không chạm (pid bị dùng lại sau khi máy khởi động lại) là khoá bỏ quên, được lấy lại.
+export const LOCK_BEAT = 2000, LOCK_STALE = 30000;
+export const lockFile = (dir, hash) => path.join(dir, B.DIR, `${hash}.lock`);
+const alive = pid => { if (!(pid > 0)) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function staleLock(f) {
+  let st, raw; try { st = fs.statSync(f); raw = fs.readFileSync(f, 'utf8'); } catch { return null; } // vừa được nhả: thử lấy lại ngay
+  const old = Date.now() - st.mtimeMs > LOCK_STALE;
+  let pid = 0; try { pid = JSON.parse(raw).pid; } catch { return old ? raw : false; } // đang được ghi dở: chỉ coi là bỏ quên khi đã cũ
+  return old || !alive(pid) ? raw : false;
+}
+/** chạy fn() khi giữ khoá của hash (chờ nếu tiến trình / lời gọi khác đang giữ) */
+export async function withHashLock(dir, hash, fn, { poll = 200, onWait } = {}) {
+  if (!HASH.test(hash || '')) throw new Error('Mã thiết lập xử lý không hợp lệ');
+  const f = lockFile(dir, hash), id = `${process.pid}-${Math.random().toString(36).slice(2)}`, me = JSON.stringify({ pid: process.pid, id });
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  for (let waited = false; ;) {
+    try { const fd = fs.openSync(f, 'wx'); try { fs.writeSync(fd, me); } finally { fs.closeSync(fd); } break; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    const st = staleLock(f);
+    if (st) { try { if (fs.readFileSync(f, 'utf8') === st) fs.unlinkSync(f); } catch {} continue; } // vẫn đúng khoá cũ mới gỡ
+    if (st === null) continue;
+    if (!waited) { waited = true; onWait?.(); }
+    await sleep(poll);
+  }
+  const beat = setInterval(() => { try { const t = new Date(); fs.utimesSync(f, t, t); } catch {} }, LOCK_BEAT);
+  beat.unref?.();
+  try { return await fn(); } finally {
+    clearInterval(beat);
+    try { if (fs.readFileSync(f, 'utf8') === me) fs.unlinkSync(f); } catch {}
+  }
+}
+
+/** nướng spec đã qua checkSpec vào .studio/bake/<hash>/ (+ bản 540p, .ok) → readResult. Job `wipe` (M272) gọi lại sau khi có MP4 sạch.
+ *  run: thay ffmpeg (test). Cùng hash đang nướng ở nơi khác thì chờ rồi dùng lại (withHashLock). */
+export function bake(dir, sp, { run = ff } = {}) {
+  return withHashLock(dir, sp.hash, () => bakeLocked(dir, sp, run), { onWait: () => console.log(`@@ 0.02 Chờ lượt xử lý khác cùng thiết lập (${B.label(sp.ops)}) xong`) });
+}
+async function bakeLocked(dir, sp, run) {
   const want = sp.n1 - sp.n0 + 1, final = outDir(dir, sp.hash);
-  // việc huỷ / hỏng để lại thư mục tạm: dọn trước
-  try { for (const f of fs.readdirSync(path.join(dir, B.DIR))) if (/\.tmp-\d+$/.test(f) && f.startsWith(sp.hash)) rmSync(path.join(dir, B.DIR, f), { recursive: true, force: true }); } catch {}
+  // việc huỷ / hỏng để lại thư mục tạm: dọn trước. Đang giữ khoá nên không ai khác nướng hash này; vẫn chỉ xoá tạm của tiến trình đã chết
+  try {
+    for (const f of fs.readdirSync(path.join(dir, B.DIR))) {
+      const m = /\.tmp-(\d+)$/.exec(f);
+      if (m && f.startsWith(sp.hash) && (+m[1] === process.pid || !alive(+m[1]))) rmSync(path.join(dir, B.DIR, f), { recursive: true, force: true });
+    }
+  } catch {}
   const t0 = Date.now();
   if (!readResult(dir, sp.hash)) {
     const first = path.join(dir, path.dirname(sp.seq), String(sp.n0).padStart(5, '0') + '.jpg');
     const dims = (sp.ops.stab || sp.ops.wipe) && fs.existsSync(first) ? jpegSize(first) : {}; // S42 M271: xoá vùng cần cỡ khung để đổi % → điểm ảnh
     console.log(`@@ 0.02 Xử lý ${B.label(sp.ops)} (${want} khung)`);
-    await bakeInto(dir, final, want, rel => B.ffArgs(sp, `${rel}/%05d.${sp.ext}`, dims), 0.02, 0.85, 'Đang xử lý');
+    await bakeInto(dir, final, want, rel => B.ffArgs(sp, `${rel}/%05d.${sp.ext}`, dims), 0.02, 0.85, 'Đang xử lý', run);
   } else console.log('@@ 0.85 Đã xử lý trước đó, dùng lại');
   // M213: nguồn có chuỗi 540p đã trích đủ → nướng luôn bản 540p từ chuỗi vừa nướng (cùng số khung)
   const px = PP.proxySeq(sp.seq), pxOk = px && fs.existsSync(path.join(dir, path.dirname(px), PP.OK));
@@ -99,7 +143,7 @@ export async function bake(dir, sp) {
     const pa = PP.ffArgs(src, 'x', sp.n0), scale = pa[pa.indexOf('-vf') + 1]; // cùng cỡ 540p với chuỗi gốc
     // bản 540p chỉ để xem trước cho nhẹ: lỗi thì bỏ qua, chuỗi chính vẫn xong (engine đọc bản đủ cỡ)
     try { await bakeInto(dir, f540, want, rel => ['-v', 'error', '-y', '-start_number', String(sp.n0), '-i', src, '-frames:v', String(want), '-vf', scale,
-      ...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', String(PP.Q)]), '-start_number', String(sp.n0), `${rel}/%05d.${sp.ext}`], 0.85, 0.98, 'Bản 540p');
+      ...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', String(PP.Q)]), '-start_number', String(sp.n0), `${rel}/%05d.${sp.ext}`], 0.85, 0.98, 'Bản 540p', run);
       fs.writeFileSync(path.join(f540, B.OK), JSON.stringify({ n: want })); } catch (e) { console.log(`@@ 0.98 Bỏ qua bản 540p: ${String(e.message || e).slice(0, 120)}`); }
   }
   // .ok của chuỗi chính ghi sau cùng (sau cả bản 540p): Studio thấy "xong" là đã đủ mọi bản
