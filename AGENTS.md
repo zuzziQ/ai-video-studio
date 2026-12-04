@@ -84,3 +84,4 @@ Mức rủi ro High của dự án: `studio/server.mjs` (đường dẫn, xác t
 
 Khi hoàn tất mục đã qua verify: sửa trạng thái ở `docs/ROADMAP.md` (`[x]` / `[~]`) trong cùng PR; không ghi lịch sử vào `CLAUDE.md`/`AGENTS.md`.
 Bàn giao ≤ 5 dòng: trạng thái, file đổi, lệnh test + kết quả, rủi ro còn lại.
+Thứ mới đặt ở thư mục nào: `docs/STRUCTURE.md` (bản đồ thư mục cấp 1).
