@@ -47,3 +47,26 @@ test('giao bản chép của dự án tên có dấu: không còn file .part tro
     assert.deepEqual(fs.readdirSync(r.dir).filter(n => n.includes('.part')), [], 'file tạm .part đã xoá');
   } finally { fs.linkSync = real; }
 });
+
+// M365: file bị tiến trình khác giữ (ffmpeg vừa bị kill, Defender quét): fs.rmSync của Node 24 bỏ qua maxRetries và ném EPERM
+// ngay; rmSync phải tự thử lại cho cả đường dẫn ASCII lẫn có dấu. Chỉ Windows mới chặn xoá file đang mở (POSIX xoá được).
+test('maxRetries: thử lại tới khi tiến trình khác nhả file (Windows)', { skip: process.platform !== 'win32' && 'chỉ Windows giữ khoá xoá' }, async () => {
+  const { spawn } = await import('node:child_process');
+  const hold = async (f, ms) => {
+    const p = spawn('powershell', ['-NoProfile', '-Command', `$f=[IO.File]::Open($env:F,'Open','ReadWrite','None'); 'READY'; Start-Sleep -Milliseconds ${ms}; $f.Close()`], { env: { ...process.env, F: f } });
+    await new Promise((ok, bad) => { p.stdout.on('data', d => String(d).includes('READY') && ok()); p.on('exit', c => bad(new Error('powershell thoát ' + c))); });
+    return { gone: new Promise(r => p.on('exit', r)) }; // bọc: async trả Promise thì await chờ luôn tới khi nhả
+  };
+  for (const name of ['ascii_dir', 'Thư mục có dấu']) {
+    const d = path.join(TMP, 'hold', name), f = W(path.join(d, 'seg0.mp4'));
+    let { gone } = await hold(f, 1500);
+    assert.throws(() => rmSync(d, { recursive: true, force: true }), e => ['EPERM', 'EBUSY'].includes(e.code), `${name}: không thử lại thì EPERM / EBUSY`);
+    await gone;
+    ({ gone } = await hold(f, 800));
+    const t = Date.now();
+    rmSync(d, { recursive: true, force: true, maxRetries: 8, retryDelay: 100 });
+    assert.ok(!fs.existsSync(d), `${name}: đã xoá`);
+    assert.ok(Date.now() - t >= 300, `${name}: có chờ trước khi xoá được`);
+    await gone;
+  }
+});

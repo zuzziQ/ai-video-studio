@@ -27,9 +27,10 @@ function rmWin(p, o) {
 export function rmSync(p, o = {}) {
   p = String(p);
   // path.resolve: đường dẫn tương đối ASCII dưới thư mục hiện tại có dấu cũng dính lỗi
-  if (process.platform !== 'win32' || ASCII.test(path.resolve(p))) return fs.rmSync(p, o);
+  const native = process.platform !== 'win32' || ASCII.test(path.resolve(p));
+  // M365: fs.rmSync của Node 24 (Windows) bỏ qua maxRetries: file bị giữ thì ném EPERM sau 0 ms. Tự thử lại cho cả hai nhánh.
   const tries = Math.max(0, o.maxRetries | 0), delay = o.retryDelay ?? 100;
   for (let i = 0; ; i++) {
-    try { return rmWin(p, o); } catch (e) { if (i >= tries || !RETRY.has(e.code)) throw e; sleep(delay * (i + 1)); }
+    try { return native ? fs.rmSync(p, { ...o, maxRetries: 0 }) : rmWin(p, o); } catch (e) { if (i >= tries || !RETRY.has(e.code)) throw e; sleep(delay * (i + 1)); }
   }
 }
