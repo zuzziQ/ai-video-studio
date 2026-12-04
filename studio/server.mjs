@@ -328,6 +328,9 @@ function run(cmd, argv, onLine) {
     p.on('error', e => bad(new Error(e.code === 'ENOENT' ? `Không tìm thấy ${path.basename(cmd)} — chạy lại bộ cài (install)` : e.message)));
     p.on('close', code => {
       if (code === 0) return ok();
+      // render.mjs dừng có lý do (vd. clip chưa xoá được chữ / logo): hiện câu đó thay vì "node lỗi (mã 1)"
+      const why = argv.some(x => path.basename(String(x)) === 'render.mjs') ? /^LỖI: (.+)$/m.exec(own)?.[1].trim() : null;
+      if (why) return bad(new Error(why));
       // Python without the installer's venv: name the missing module instead of a bare "python lỗi (mã 1)".
       const mod = /python/i.test(path.basename(cmd)) ? /ModuleNotFoundError: No module named '([\w.]+)'/.exec(own)?.[1] : null;
       bad(new Error(mod ? `Thiếu thư viện Python "${mod.split('.')[0]}" — chạy lại bộ cài (install.cmd / install.sh)` : `${path.basename(cmd)} lỗi (mã ${code})`));

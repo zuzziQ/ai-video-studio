@@ -108,6 +108,37 @@ export async function bake(dir, sp) {
   return readResult(dir, sp.hash);
 }
 
+/**
+ * Trước khi render: mọi clip có xoá chữ / logo phải có chuỗi đã xoá, không để engine lặng lẽ đọc khung gốc (chữ cũ hiện lại trong
+ * video xuất). Clip còn thiếu (cắt nới ra, vẽ vùng chưa Áp, mất thư mục nướng) thì nướng ngay và gắn vào tl trong bộ nhớ (không ghi
+ * timeline.json); không nướng được thì ném lỗi nêu clip. → số clip vừa nướng
+ */
+export async function ensureWiped(dir, tl, { bakeFn = bake } = {}) {
+  const fps = tl.fps || 30, done = new Map();
+  for (const [i, c] of (tl.clips || []).entries()) {
+    const o = B.ops(c?.bake);
+    if (!o?.wipe || !c.src || typeof c.src !== 'object') continue;
+    if (B.active(c, fps) && readResult(dir, c.bake.hash)) continue;
+    try {
+      const sp = B.spec(c, fps);
+      if (!B.range(c, fps)) throw new Error('clip không có đoạn khung hình hợp lệ');
+      if (!sp || sp.vwStale) throw new Error('đoạn clip đã đổi sau khi Tự tìm chữ, bấm Tự tìm chữ rồi Áp lại');
+      let r = done.get(sp.hash);
+      if (!r) {
+        console.log(`Xoá chữ / logo clip ${i + 1} trước khi xuất`);
+        r = await bakeFn(dir, checkSpec(dir, { seq: sp.seq, fps: sp.fps, n0: sp.n0, n1: sp.n1, ops: sp.ops, hash: sp.hash }));
+        if (!r?.seq) throw new Error('không thấy kết quả xử lý');
+        done.set(sp.hash, r);
+      }
+      c.bake = { ...c.bake, seq: r.seq, hash: sp.hash, n0: sp.n0, n1: sp.n1 }; delete c.bake.p540;
+      if (!B.active(c, fps)) throw new Error('kết quả xử lý không khớp clip');
+    } catch (e) {
+      throw new Error(`Clip ${i + 1} chưa xoá được chữ / logo (${String(e.message || e).replace(/\s+/g, ' ').slice(0, 200)}). Mở Thuộc tính clip → Màu → Nâng cao → Xoá chữ / logo để Áp lại, hoặc bỏ vùng xoá rồi xuất.`);
+    }
+  }
+  return done.size;
+}
+
 async function main(args) {
   const opt = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
   const dir = args[0] && !args[0].startsWith('--') ? path.resolve(args[0]) : null;
