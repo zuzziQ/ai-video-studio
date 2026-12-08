@@ -113,14 +113,19 @@ export const KINDS = {
   // (refscan) và <Kho>/Tham khao/<kênh>/ (refdl, opts.videos). yt-dlp lỗi thì không thử lại (site đổi cơ chế chặn: cập nhật yt-dlp)
   refscan: { name: 'Quét kênh tham khảo', script: 'refs_job.mjs' },
   refdl: { name: 'Tải video tham khảo', script: 'refs_job.mjs' },
+  // S47 M365: Kênh tự động (scripts/autochan_job.mjs, lõi scripts/autochan.mjs): autoscan input = id hồ sơ hoặc 'all' (opts.auto: chỉ hồ sơ
+  // tới lượt), chỉ ghi $AVS_HOME/autochan.json và xếp autorun; autorun input = id hồ sơ, opts.video: tải → dự án → mẫu → xuất → chờ duyệt
+  autoscan: { name: 'Kiểm kênh tự động', script: 'autochan_job.mjs' },
+  autorun: { name: 'Kênh tự động: tải và xử lý', script: 'autochan_job.mjs' },
 };
 // own keys only: KINDS['constructor'] / KINDS['toString'] are inherited functions, not job kinds
 export const isKind = kind => typeof kind === 'string' && Object.hasOwn(KINDS, kind);
 // S41 M275: kinds added after S40 that a runner whose lock has no `kinds` list (a Studio started from an older build) cannot run.
 // Newer kinds are checked against the holder's `kinds` list instead. A kind added later is listed here too, so a holder from before M275 is reported (not silently waited on).
-const PRE_LIST_KINDS = new Set(['merge_takes', 'refscan', 'refdl']); // S43: khoá không `kinds` = bản trước M275, chắc chắn không biết hai loại này
-// Loại việc lỗi thì không thử lại: refscan / refdl lỗi gần như luôn do site chặn hay yt-dlp cũ (thử lại cũng vậy, tốn lượt mạng)
-const NO_RETRY_KINDS = new Set(['refscan', 'refdl']);
+const PRE_LIST_KINDS = new Set(['merge_takes', 'refscan', 'refdl', 'autoscan', 'autorun']); // S43, S47: khoá không `kinds` = bản trước M275, chắc chắn không biết các loại này
+// Loại việc lỗi thì không thử lại: refscan / refdl lỗi gần như luôn do site chặn hay yt-dlp cũ (thử lại cũng vậy, tốn lượt mạng);
+// autoscan / autorun (M365): mỗi video chỉ xử lý một lần, lỗi thì dừng ở video đó
+const NO_RETRY_KINDS = new Set(['refscan', 'refdl', 'autoscan', 'autorun']);
 // Runner holding queue.lock (null when none is alive). `port` is best effort: written by newer builds, looked up for older ones.
 export function lockHolder() {
   const l = readLock(); if (!l || !alive(l.pid)) return null;
@@ -213,6 +218,8 @@ export function argsFor(it) {
   else if (k === 'merge_takes') { A.push(it.input); if (o.ai === false) A.push('--no-ai'); if (['small', 'medium', 'large-v3-turbo', 'large-v3'].includes(o.model)) A.push('--model', o.model); }
   else if (k === 'refscan') { A.push('scan', /^[0-9a-f]{8}$/.test(it.input) ? it.input : 'all'); if (o.auto) A.push('--auto'); }
   else if (k === 'refdl') { A.push('download', it.input, '--videos', (Array.isArray(o.videos) ? o.videos : []).map(String).filter(v => /^[\w.-]{1,80}$/.test(v)).join(',')); }
+  else if (k === 'autoscan') { A.push('scan', /^[0-9a-f]{8}$/.test(it.input) ? it.input : 'all'); if (o.auto) A.push('--auto'); }
+  else if (k === 'autorun') { A.push('run', /^[0-9a-f]{8}$/.test(it.input) ? it.input : '-', '--video', /^[\w.-]{1,80}$/.test(String(o.video || '')) ? String(o.video) : '-', '--job', String(it.id || '')); }
   else if (k === 'script_draft') A.push(it.input); // mọi tham số (kịch bản, thương hiệu, khổ, tốc độ đọc) nằm trong draft.json của thư mục nháp
   else if (k === 'publish') { A.push(o.action || 'youtube-upload', it.input); if (o.meta) A.push('--meta', o.meta); if (o.schedule) A.push('--schedule', o.schedule); }
   if (Array.isArray(o.args)) A.push(...o.args.map(String));

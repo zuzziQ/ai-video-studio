@@ -162,7 +162,8 @@ async function applyTemplate(dir, id) {
 }
 
 // Export like studio/server.mjs exportVideo(): mix_audio.py → render.mjs --audio → export_multi deriveAspects for extra formats.
-async function exportProject(dir, { quality = '1080', aspects = [] }, say) {
+// Also used by the Kênh tự động job (scripts/autochan_job.mjs, S47 M365).
+export async function exportProject(dir, { quality = '1080', aspects = [] }, say) {
   const { tlFile, tl } = loadTL(dir);
   const P = rel => path.resolve(dir, rel);
   for (const f of [tl.aroll?.frames && path.dirname(tl.aroll.frames), tl.audio?.voice]) if (f && !fs.existsSync(P(f))) throw new Error(`Thiếu file nguồn: ${f}`);
