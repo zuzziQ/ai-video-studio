@@ -204,7 +204,9 @@
       if (b.w < 1 || b.h < 1) return; // bấm nhầm, không kéo thì bỏ
       // chỉ nới lúc vẽ (mẫu đã lưu mở lại giữ nguyên), kẹp trong khung
       const top = Math.max(0, b.y - PAD_Y), bottom = Math.min(100, b.y + b.h + PAD_Y);
-      S.tpl.boxes.push({ ...b, y: r2(top), h: r2(bottom - top) }); paintTpl();
+      // cạnh cách mép ngang dưới 4% thì kéo ra sát mép: câu phụ đề dài hơn khung mẫu không thò chữ ra hai bên
+      const left = b.x < 4 ? 0 : b.x, right = b.x + b.w > 96 ? 100 : b.x + b.w;
+      S.tpl.boxes.push({ ...b, x: r2(left), w: r2(right - left), y: r2(top), h: r2(bottom - top) }); paintTpl();
     };
     fr.setPointerCapture(e.pointerId);
     fr.addEventListener('pointermove', move); fr.addEventListener('pointerup', up); fr.addEventListener('pointercancel', up);
