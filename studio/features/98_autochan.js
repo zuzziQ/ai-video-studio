@@ -123,12 +123,14 @@
 
   // ---------- Đặt mẫu ----------
   async function openTpl(id) {
-    const r = await api('/api/autochan/channel?id=' + id);
+    // M367: ô chọn videowipe chỉ bật khi máy có lệnh (config.wipe.cmd hoặc PATH, như mục Xoá chữ / logo)
+    const [r, vw] = await Promise.all([api('/api/autochan/channel?id=' + id), api('/api/wipe/status')]);
     if (r.error) return toast(r.error);
+    S.vw = vw?.cmd ? vw : null;
     const c = r.channel, t = c.template;
     // khung: khung đã lấy riêng, không có thì khung kiểm của video đã xuất
     const done = (c.videos || []).find(v => v.check?.frame);
-    S.tpl = { id, title: c.title || c.url, brand: c.brand, old: t, boxes: (t?.wipe?.boxes || []).map(b => ({ ...b })), corner: t?.logo?.corner || 'tr', y: t?.sub?.y ?? 78,
+    S.tpl = { id, title: c.title || c.url, brand: c.brand, old: t, boxes: (t?.wipe?.boxes || []).map(b => ({ ...b })), engine: t?.wipe?.engine || 'ffmpeg', corner: t?.logo?.corner || 'tr', y: t?.sub?.y ?? 78,
       src: r.sample ? fileUrl(id, 'sample') : done ? fileUrl(id, 'frame', done.id) : '', ar: 9 / 16, job: r.jobs?.frame || null };
     S.view = 'tpl'; render(); root.scrollTop = 0; refresh();
   }
@@ -151,6 +153,12 @@
         <div class="ac-row"><button data-a="frame" class="${t.src ? 'ghost' : 'primary'}" ${running(t.job) ? 'disabled' : ''}><i class="ti ti-photo"></i> ${t.src ? 'Lấy lại khung' : 'Lấy khung từ video mới nhất'}</button></div>
         ${jobText(t.job)}${t.job?.state === 'error' ? `<p class="ac-err">${esc(t.job.error || 'Không lấy được khung')}</p>` : ''}
         <h3>Vùng xoá chữ cũ</h3><div class="ac-mt">Kéo trên khung để vẽ (tối đa ${MAX_BOXES} vùng).</div><div class="ac-row" id="ac-boxes"></div>
+        <label class="ac-mt" for="ac-engine">Cách xoá</label>
+        <select id="ac-engine"><option value="ffmpeg" ${t.engine === 'ffmpeg' ? 'selected' : ''}>ffmpeg (nhanh, lấp từ viền)</option>
+          <option value="videowipe" ${t.engine === 'videowipe' ? 'selected' : ''} ${S.vw ? '' : 'disabled'}>videowipe (AI, sạch hơn)</option></select>
+        <div class="ac-mt">${S.vw ? 'videowipe chậm hơn nhiều (vài phút mỗi phút video, mỗi lần một video); vùng "Chỉ N giây đầu" vẫn xoá bằng ffmpeg.'
+          : t.engine === 'videowipe' ? '<span class="ac-err">Mẫu chọn videowipe nhưng máy không còn thấy lệnh videowipe: video sẽ lỗi. Chọn ffmpeg hoặc cài lại.</span>'
+          : 'videowipe chưa cài (engine ngoài, tự cài; xem mục Xoá chữ / logo trong Thuộc tính clip).'}</div>
         <h3>Góc đặt logo</h3><div class="ac-seg">${CORNERS.map(([k, l]) => `<button data-a="corner" data-c="${k}" class="${t.corner === k ? 'on' : ''}" aria-pressed="${t.corner === k}">${l}</button>`).join('')}</div>
         ${brand(t.brand)?.logoUrl ? '' : '<div class="ac-mt">Kênh này chưa có logo thương hiệu nên video sẽ không được gắn logo.</div>'}
         <h3>Vị trí phụ đề</h3><div class="ac-mt">Kéo dòng chữ mẫu lên xuống (hoặc phím mũi tên).</div>
@@ -204,7 +212,7 @@
   async function saveTpl() {
     const t = S.tpl;
     // giữ nguyên phần không có trên màn hình (chế độ xoá, cỡ logo, x / cỡ phụ đề, ngôn ngữ): cleanTemplate điền mặc định
-    const template = { wipe: { mode: t.old?.wipe?.mode, boxes: t.boxes }, logo: { ...(t.old?.logo || {}), corner: t.corner }, sub: { ...(t.old?.sub || {}), y: t.y }, lang: t.old?.lang };
+    const template = { wipe: { mode: t.old?.wipe?.mode, engine: t.engine, boxes: t.boxes }, logo: { ...(t.old?.logo || {}), corner: t.corner }, sub: { ...(t.old?.sub || {}), y: t.y }, lang: t.old?.lang };
     const r = await api('/api/autochan/update', { id: t.id, template });
     if (r.error) return toast(r.error);
     toast('Đã lưu mẫu'); go('list');
@@ -295,6 +303,7 @@
     const t = e.target, id = t.closest('[data-id]')?.dataset.id;
     if (t.dataset.head) { const b = S.tpl.boxes[+t.dataset.head]; if (t.checked) Object.assign(b, { t0: 0, t1: HEAD_SEC }); else { delete b.t0; delete b.t1; } paintTpl(); }
     else if (t.dataset.sec) { const b = S.tpl.boxes[+t.dataset.sec]; if (+t.value > (+b.t0 || 0)) b.t1 = +t.value; else t.value = b.t1; }
+    else if (t.id === 'ac-engine') S.tpl.engine = t.value;
     else if (t.id === 'ac-brand') S.form.brand = t.value;
     else if (t.id === 'ac-rights') S.form.rights = t.checked;
     else if (t.dataset.v) { const p = picks(id); t.checked ? p.add(t.dataset.v) : p.delete(t.dataset.v); t.closest('[data-id]').querySelector('[data-a="process"]').disabled = !p.size; }

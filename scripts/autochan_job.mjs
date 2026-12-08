@@ -4,7 +4,8 @@
 //   node scripts/autochan_job.mjs scan <id hồ sơ> --frame                lấy một khung của video mới nhất để đặt mẫu (M366)
 //   node scripts/autochan_job.mjs run <id hồ sơ> --video <id> [--job <mã việc>]
 //        tải video (≤ 1080p) vào <Kho>/Nguon/Kenh tu dong/<kênh>/ → chưa có mẫu: dừng ở "đã tải" và báo
-//        → tạo dự án (new_project.mjs: whisper, khung hình) → áp mẫu (xoá vùng, logo, sub) → nướng vùng xoá → xuất → "chờ duyệt".
+//        → tạo dự án (new_project.mjs: whisper, khung hình) → áp mẫu (xoá vùng, logo, sub) → [M367: mẫu chọn videowipe thì xoá vùng
+//        cả video bằng videowipe theo mặt nạ] → nướng vùng xoá → xuất → "chờ duyệt".
 // Mỗi video chỉ chạy một lần: lỗi thì video ở trạng thái lỗi, việc không thử lại (NO_RETRY_KINDS). Không tự đăng.
 // Tiến độ "@@ <0..1> <bước>", lỗi "LỖI: …", "PROJECT <thư mục>", kết quả "RESULT {…}" (giao thức của queue.mjs).
 import fs from 'node:fs';
@@ -144,6 +145,27 @@ async function realDeps() {
     exportProject: async (dir, onStep) => (await import('./autopilot.mjs')).exportProject(dir, { quality: '1080' }, onStep),
   };
 }
+// M367: mẫu chọn engine videowipe (engine ngoài, người dùng tự cài; scripts/wipe_job.mjs). Thiếu / lỗi thì video lỗi kèm lý do,
+// không âm thầm đổi sang ffmpeg. Một videowipe một lúc (khoá GPU trong wipe_job.mjs); huỷ việc thì giết cả cây và dọn tạm.
+let WJ = null;
+async function vwDeps() {
+  WJ = await import('./wipe_job.mjs');
+  const B = (await import('node:module')).createRequire(import.meta.url)('../engine/bake.js');
+  return {
+    vwCmd: () => {
+      const f = WJ.findCmd();
+      if (f?.cmd) return f.cmd;
+      throw new Error(f?.bad ? 'Mẫu chọn xoá bằng videowipe nhưng không thấy videowipe ở đường dẫn đã lưu (mục Xoá chữ / logo). Sửa đường dẫn hoặc đổi mẫu sang ffmpeg'
+        : 'Mẫu chọn xoá bằng videowipe nhưng máy chưa cài videowipe (engine ngoài, tự cài). Cài rồi xử lý video khác, hoặc đổi mẫu sang ffmpeg');
+    },
+    videowipe: async (dir, clip, fps, boxes, cmd, { old = [] } = {}) => {
+      for (const p of old) WJ.sweepDead(p); // tạm của lần chạy bị huỷ bằng taskkill /f (không kịp dọn)
+      const r = B.range(clip, fps);
+      if (!r) throw new Error('Dự án không có đoạn khung hình để xoá');
+      return WJ.maskClean(dir, r, boxes, cmd, [0.6, 0.66]);
+    },
+  };
+}
 const rdJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const frameCount = d => { try { return fs.readdirSync(path.join(d, 'work/frames')).filter(n => n.endsWith('.jpg')).length; } catch { return 0; } };
 
@@ -184,8 +206,10 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
   if (interrupted) throw new Error('Video bị dừng giữa chừng lần trước (Studio tắt), không chạy lại');
   const set = patch => A.patchVideo(id, vid, { ...patch, at: now() });
   try {
-    const D = { ytdlp, ...(deps.newProject ? {} : await realDeps()), ...deps };
-    const tpl = A.cleanTemplate(ch.template);
+    const tpl = A.cleanTemplate(ch.template), split = tpl ? A.splitWipe(tpl.wipe.boxes) : null;
+    const useVw = tpl?.wipe.engine === 'videowipe' && split.mask.length > 0;
+    const D = { ytdlp, ...(deps.newProject ? {} : await realDeps()), ...(useVw && !deps.videowipe ? await vwDeps() : {}), ...deps };
+    const vwCmd = useVw ? D.vwCmd() : null; // trước khi tải: thiếu videowipe thì báo ngay, không tải / dựng phí
     let file = v.file && fs.existsSync(v.file) ? v.file : null;
     if (!file) {
       const y = D.ytdlp(); if (!y) throw new Error(YTDLP_MISSING);
@@ -215,8 +239,16 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
     const { tl, caps, notes } = A.applyTemplate(tl0, caps0, tpl, { count: n, video: { profile: id, video: vid, url: v.url } });
     fs.writeFileSync(path.join(dir, capRel), JSON.stringify(caps, null, 1)); tl.captions = capRel;
     fs.writeFileSync(tlFile, JSON.stringify(tl, null, 1));
+    if (useVw) {
+      say(0.58, `Xoá ${split.mask.length} vùng chữ cũ bằng videowipe (chậm hơn ffmpeg)`);
+      const old = (ch.videos || []).filter(x => x.id !== vid && x.state === 'error' && x.project && fs.existsSync(x.project)).map(x => x.project);
+      const res = await D.videowipe(dir, tl.clips[0], tl.fps || 30, split.mask, vwCmd, { old });
+      // vùng chỉ một đoạn (N giây đầu) vẫn xoá bằng ffmpeg trên MP4 đã sạch; job bake tách khung đúng số khung gốc
+      tl.clips[0].bake = { wipe: { mode: tpl.wipe.mode, boxes: split.timed.map(b => ({ ...b })), vw: { d: res.d, a: res.a } } };
+      if (res.cpu) notes.push('videowipe chạy bằng CPU (log có "Falling back to [\'CPUExecutionProvider\']"): GPU không dùng được, thường do thiếu DLL CUDA / cuDNN. Vẫn xoá được nhưng chậm hơn nhiều');
+    }
     if (tpl.wipe.boxes.length) {
-      say(0.6, `Xoá vùng chữ cũ (${tpl.wipe.mode})`);
+      say(0.66, `Xoá vùng chữ cũ (${useVw ? 'videowipe' + (split.timed.length ? ' + ' + tpl.wipe.mode : '') : tpl.wipe.mode})`);
       await D.bake(dir, tl);
       fs.writeFileSync(tlFile, JSON.stringify(tl, null, 1)); // clip.bake.seq / hash: Studio mở ra thấy ngay bản đã xoá
     }
@@ -226,7 +258,7 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
     if (!out || !fs.existsSync(out)) throw new Error('Xuất xong nhưng không thấy file video');
     // khung giữa video gốc + vùng xoá: người duyệt so được vùng xoá còn khớp bố cục video này không (kênh đổi bố cục thì lệch)
     const mid = Math.max(1, Math.round(n / 2)), frame = path.join(dir, 'work/frames', String(mid).padStart(5, '0') + '.jpg');
-    const check = { frame: fs.existsSync(frame) ? frame : null, boxes: tpl.wipe.boxes, design: A.designOf(tl), sub: tpl.sub };
+    const check = { frame: fs.existsSync(frame) ? frame : null, boxes: tpl.wipe.boxes, engine: useVw ? 'videowipe' : 'ffmpeg', design: A.designOf(tl), sub: tpl.sub };
     set({ state: 'review', output: out, project: dir, check, notes });
     await notify('Video mới chờ duyệt', `${v.title.slice(0, 80)} · ${label(ch)}`);
     console.log('RESULT ' + JSON.stringify({ state: 'review', project: dir, outputs: [out], notes }));
@@ -240,6 +272,9 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(path.resolve(process.argv[1]))).href) {
   const [cmd, target] = process.argv.slice(2), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+  // huỷ (POSIX: SIGTERM cả nhóm): giết videowipe / ffmpeg đang chạy, xoá tạm. Windows taskkill /t /f giết cả cây, tạm dọn ở lần chạy sau (sweepDead)
+  const stop = async () => { try { await WJ?.abort(); } catch {} process.exit(1); };
+  process.on('SIGTERM', stop); process.on('SIGINT', stop);
   const go = cmd === 'scan' && process.argv.includes('--frame') ? sampleFrame(target)
     : cmd === 'scan' ? scan(target || 'all', { auto: process.argv.includes('--auto') })
     : cmd === 'run' ? runVideo(target, String(arg('--video') || ''), { job: arg('--job') })

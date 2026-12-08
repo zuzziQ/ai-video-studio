@@ -95,9 +95,13 @@ function staleLock(f) {
   return old || !alive(pid) ? raw : false;
 }
 /** chạy fn() khi giữ khoá của hash (chờ nếu tiến trình / lời gọi khác đang giữ) */
-export async function withHashLock(dir, hash, fn, { poll = 200, onWait } = {}) {
+export async function withHashLock(dir, hash, fn, opts) {
   if (!HASH.test(hash || '')) throw new Error('Mã thiết lập xử lý không hợp lệ');
-  const f = lockFile(dir, hash), id = `${process.pid}-${Math.random().toString(36).slice(2)}`, me = JSON.stringify({ pid: process.pid, id });
+  return withLockFile(lockFile(dir, hash), fn, opts);
+}
+/** cùng cơ chế với file khoá bất kỳ (M367: một videowipe một lúc trên cả máy, scripts/wipe_job.mjs) */
+export async function withLockFile(f, fn, { poll = 200, onWait } = {}) {
+  const id = `${process.pid}-${Math.random().toString(36).slice(2)}`, me = JSON.stringify({ pid: process.pid, id });
   fs.mkdirSync(path.dirname(f), { recursive: true });
   for (let waited = false; ;) {
     try { const fd = fs.openSync(f, 'wx'); try { fs.writeSync(fd, me); } finally { fs.closeSync(fd); } break; } catch (e) { if (e.code !== 'EEXIST') throw e; }

@@ -102,7 +102,7 @@ test('engine: wipe.vw vào hash nướng; clip chỉ có vùng vẽ tay giữ ha
   assert.equal(args[args.indexOf('-i') + 1], B.vwClean({ d, a }));
   assert.ok(!args.includes('-start_number') || args.indexOf('-start_number') > args.indexOf('-i'), 'MP4 không cần -start_number đầu vào');
   assert.equal(args[args.indexOf('-frames:v') + 1], String(sp.n1 - sp.n0 + 1));
-  assert.match(args[args.indexOf('-vf') + 1], /^tpad=stop=-1:stop_mode=clone,crop=1081:1919:0:0,format=yuvj420p$/);
+  assert.match(args[args.indexOf('-vf') + 1], /^tpad=stop=-1:stop_mode=clone,crop=1081:1919:0:0:exact=1,format=yuvj420p$/);
   assert.equal(B.vwKey({ x: 'remove', y: 'keep' }), B.vwKey({ x: 'remove' }), 'Giữ là mặc định');
   assert.equal(B.vwKey({ x: 'remove', z: 'remove' }), B.vwKey({ z: 'remove', x: 'remove' }));
   assert.match(B.label(sp.ops), /videowipe/);

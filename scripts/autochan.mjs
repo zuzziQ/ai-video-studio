@@ -22,6 +22,8 @@ export const BUSY = ['queued', 'running'];
 export const PROCESSABLE = ['new', 'downloaded'];   // mỗi video chỉ xử lý một lần: lỗi / đã duyệt / đã bỏ thì không chạy lại
 export const LOGO_CORNERS = ['tl', 'tr', 'bl', 'br'];
 export const WIPE_MODES = ['soft', 'delogo', 'blur'];
+// M367 (chốt 2026-12-08): videowipe (engine ngoài, người dùng tự cài) được chạy hàng loạt ở đây; mặc định vẫn ffmpeg (nhanh, không cần cài)
+export const WIPE_ENGINES = ['ffmpeg', 'videowipe'];
 export const LANGS = ['vi', 'auto', 'en', 'zh', 'ja', 'ko', 'th', 'id', 'es', 'fr', 'de'];
 export const CAPTION_STYLE = 'glow';     // chữ trắng, tấm tối mờ phía sau: đọc được trên mọi nền (kiểu `review` tô từ bằng màu thương hiệu, nền tối thì không đọc được)
 
@@ -45,12 +47,18 @@ export function cleanTemplate(t) {
   }).filter(Boolean);
   const lg = t.logo && typeof t.logo === 'object' ? t.logo : null, sb = t.sub && typeof t.sub === 'object' ? t.sub : {};
   return {
-    wipe: { mode: WIPE_MODES.includes(t.wipe?.mode) ? t.wipe.mode : 'soft', boxes },
+    wipe: { mode: WIPE_MODES.includes(t.wipe?.mode) ? t.wipe.mode : 'soft', engine: WIPE_ENGINES.includes(t.wipe?.engine) ? t.wipe.engine : 'ffmpeg', boxes },
     logo: lg && lg.on !== false ? { corner: LOGO_CORNERS.includes(lg.corner) ? lg.corner : 'tr', size: r2(num(lg.size, 5, 40, 16)), margin: r2(num(lg.margin, 0, 20, 4)) } : null,
     sub: { x: r2(num(sb.x, 5, 95, 50)), y: r2(num(sb.y, 5, 95, 78)), ...(sb.size != null ? { size: Math.round(num(sb.size, 28, 90, 54)) } : {}) },
     lang: LANGS.includes(t.lang) ? t.lang : 'vi',
   };
 }
+
+/**
+ * M367 · engine videowipe: vùng có hiệu lực cả video → mặt nạ videowipe; vùng chỉ một đoạn (t0 / t1, vd. "N giây đầu") → vẫn xoá
+ * bằng ffmpeg theo chế độ của mẫu, chạy trên MP4 đã sạch (videowipe chỉ nhận một mặt nạ cho cả video, không theo thời gian).
+ */
+export const splitWipe = boxes => ({ mask: boxes.filter(b => b.t1 == null), timed: boxes.filter(b => b.t1 != null) });
 
 /** Khung thiết kế của engine (engine/engine.js: dọc 720x1280, ngang 1280x720, TL.design ghi đè). */
 export const designOf = tl => (Array.isArray(tl.design) && tl.design.length === 2 ? tl.design : (tl.height || 720) > (tl.width || 1280) ? [720, 1280] : [1280, 720]);
