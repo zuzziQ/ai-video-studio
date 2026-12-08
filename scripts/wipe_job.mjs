@@ -257,7 +257,8 @@ export async function maskClean(dir, r, boxes, cmd, [p0, p1] = [0.02, 0.95]) {
     const draw = boxes.map(b => { const p = maskRect(b, f.w, f.h); return `drawbox=x=${p.X}:y=${p.Y}:w=${p.w}:h=${p.h}:color=white:t=fill`; }).join(',');
     await ff(['-f', 'lavfi', '-i', `color=c=black:s=${PW}x${PH}`, '-frames:v', '1', '-vf', `${draw},format=gray`, mask], tmp);
     say(p0 + (p1 - p0) * 0.1, 'videowipe đang xoá vùng của mẫu');
-    const res = await vw(cmd, ['clean', src, '-m', mask, '-o', o], { cwd: tmp, p0: p0 + (p1 - p0) * 0.1, p1, msg: 'videowipe đang xoá' });
+    // Đường dẫn tương đối so với cwd: OpenCV của videowipe không đọc được đường dẫn có dấu tiếng Việt trên Windows
+    const res = await vw(cmd, ['clean', 'src.mp4', '-m', 'mask.png', '-o', 'out'], { cwd: tmp, p0: p0 + (p1 - p0) * 0.1, p1, msg: 'videowipe đang xoá' });
     const got = outMp4(o), n = packets(got);
     if (n && n < N - Math.max(2, Math.ceil(N * 0.01))) throw new Error(`videowipe trả về ${n}/${N} khung`);
     fs.mkdirSync(path.join(tmp, 'res'));

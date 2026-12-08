@@ -66,6 +66,8 @@ test('maskClean: mặt nạ đúng cỡ MP4 đã độn, `clean -m`, đủ số 
   assert.equal(res.d, r.d); assert.equal(res.a, WJ.maskKey([BOX])); assert.equal(res.cpu, false); assert.equal(res.reused, false);
   const call = logLines().find(a => a.includes('-m'));
   assert.ok(call, 'gọi clean -m'); assert.ok(!call.includes('--preview') && !call.includes('--plan'), 'không tự dò');
+  // thư mục dự án thường có dấu tiếng Việt, OpenCV của videowipe không đọc được: chỉ truyền đường dẫn tương đối
+  assert.deepEqual(['src.mp4', 'mask.png', 'out'].filter(x => !call.includes(x)), [], 'đường dẫn tương đối');
   assert.ok(fs.existsSync(res.mp4));
   assert.equal(+execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', res.mp4], { encoding: 'utf8' }).trim(), N);
   const W = WJ.wipeDir(dir, r.d);
