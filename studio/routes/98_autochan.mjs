@@ -5,6 +5,8 @@
 //   GET  /api/autochan/channel?id=             → { channel (kèm videos, mỗi video có job: tiến độ việc nếu đang chờ / làm), dir }
 //   GET  /api/autochan/review                  → { videos:[video 'review' của mọi hồ sơ + channel { id, title, brand }] }
 //   GET  /api/autochan/file?id=&video=&kind=output|frame   → file xuất (mp4) / khung kiểm vùng xoá (jpg) của video đó
+//   GET  /api/autochan/file?id=&kind=sample    → khung để đặt mẫu (M366); /channel trả sample (đã có chưa) và jobs.frame
+//   POST /api/autochan/frame { id }            → { item }  job autoscan opts.frame: lấy khung của video mới nhất
 //   POST /api/autochan/add { url, rights:true, brand?, auto? } → { channel, existed, item }  thêm hồ sơ rồi kiểm lần đầu (chỉ ghi nhận video đã có)
 //   POST /api/autochan/update { id, auto?, brand?, template? }  → { channel }   template null = bỏ mẫu
 //   POST /api/autochan/remove { id }           → { ok }   (file đã tải, dự án, video xuất giữ nguyên)
@@ -17,9 +19,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { addItem, loadQueue } from '../../scripts/queue.mjs';
 import * as A from '../../scripts/autochan.mjs';
-import { autoDir, enqueueRun } from '../../scripts/autochan_job.mjs';
+import { autoDir, enqueueRun, sampleFile } from '../../scripts/autochan_job.mjs';
 import { brandParam } from './26_pick.mjs';
 import { openPath } from '../../scripts/platform.mjs';
+import { rmSync } from '../../scripts/fs_rm.mjs';
 
 const ACTIVE = ['queued', 'running', 'paused'];
 const jobOf = j => j && { id: j.id, kind: j.kind, input: j.input, state: j.state, step: j.step, progress: j.progress, error: j.error, finished: j.finished };
@@ -31,7 +34,7 @@ const needId = id => { if (!A.validId(id)) throw bad('Mã hồ sơ lạ'); retur
 const needVid = v => { if (!A.validVideoId(v)) throw bad('Mã video lạ'); return v; };
 
 function enqueueScan(target, { auto = false, title, source = 'ui' } = {}) {
-  const cur = activeJob('autoscan', x => (x.input === target || x.input === 'all') && (auto || !x.opts?.auto));
+  const cur = activeJob('autoscan', x => !x.opts?.frame && (x.input === target || x.input === 'all') && (auto || !x.opts?.auto));
   if (cur) return cur;
   return addItem({ kind: 'autoscan', input: target, opts: auto ? { auto: true } : {}, source, title: title || (target === 'all' ? 'Mọi kênh tự động' : target) });
 }
@@ -48,7 +51,7 @@ function tick({ open = false, log = () => {} } = {}) {
   try {
     reconcileNow();
     const s = A.loadAuto();
-    if (!s.channels.length || activeJob('autoscan')) return;
+    if (!s.channels.length || activeJob('autoscan', x => !x.opts?.frame)) return;
     if (open) enqueueScan('all', { source: 'watch', title: 'Kiểm kênh tự động (mở Studio)' });
     else if (A.dueProfiles(s).length) enqueueScan('all', { auto: true, source: 'watch', title: 'Kiểm kênh tự động' });
   } catch (e) { log('autochan: ' + e.message); }
@@ -68,7 +71,7 @@ export default ctx => {
           reconcileNow();
           const chs = A.loadAuto().channels.map(c => A.summary(c));
           const totals = chs.reduce((t, c) => ({ fresh: t.fresh + c.counts.fresh, review: t.review + c.counts.review, busy: t.busy + c.counts.busy }), { fresh: 0, review: 0, busy: 0 });
-          return J({ channels: chs, totals, checkHours: A.CHECK_HOURS, jobs: { scan: jobOf(lastJob('autoscan')) } });
+          return J({ channels: chs, totals, checkHours: A.CHECK_HOURS, jobs: { scan: jobOf(lastJob('autoscan', x => !x.opts?.frame)) } });
         }
         if (p === '/api/autochan/channel') {
           reconcileNow();
@@ -78,17 +81,17 @@ export default ctx => {
           const out = A.summary(ch, { videos: true });
           out.videos = out.videos.map(v => ({ ...v, job: v.job ? jobOf(q.get(v.job)) || { id: v.job, state: 'gone' } : null }));
           let dir = null; try { dir = autoDir(ch); } catch {}
-          return J({ channel: out, dir, jobs: { scan: jobOf(lastJob('autoscan', x => x.input === ch.id || x.input === 'all')) } });
+          return J({ channel: out, dir, sample: fs.existsSync(sampleFile(ch.id)), jobs: { scan: jobOf(lastJob('autoscan', x => !x.opts?.frame && (x.input === ch.id || x.input === 'all'))), frame: jobOf(lastJob('autoscan', x => x.opts?.frame && x.input === ch.id)) } });
         }
         if (p === '/api/autochan/review') {
           const videos = A.loadAuto().channels.flatMap(c => (c.videos || []).filter(v => v.state === 'review').map(v => ({ ...v, channel: { id: c.id, title: c.title || c.url, brand: c.brand } })));
           return J({ videos });
         }
         if (p === '/api/autochan/file') {
-          const ch = A.findProfile(A.loadAuto(), needId(u.searchParams.get('id'))), v = A.findVideo(ch, needVid(u.searchParams.get('video')));
-          const kind = u.searchParams.get('kind');
+          const ch = A.findProfile(A.loadAuto(), needId(u.searchParams.get('id'))), kind = u.searchParams.get('kind');
+          const v = kind === 'sample' ? null : A.findVideo(ch, needVid(u.searchParams.get('video')));
           // chỉ đúng file job đã ghi vào hồ sơ (không nhận đường dẫn từ bên gọi)
-          const f = !v ? null : kind === 'output' ? v.output : kind === 'frame' ? v.check?.frame : null;
+          const f = kind === 'sample' ? ch && sampleFile(ch.id) : !v ? null : kind === 'output' ? v.output : kind === 'frame' ? v.check?.frame : null;
           if (!f || !/\.(mp4|jpe?g)$/i.test(f) || !fs.existsSync(f)) return J({ error: 'Không thấy file' }, 404);
           return ctx.sendFile(req, res, f), true;
         }
@@ -108,7 +111,17 @@ export default ctx => {
         if ('template' in b) patch.template = b.template && typeof b.template === 'object' ? b.template : null;
         return J({ ok: true, channel: A.summary(A.updateProfile(needId(b.id), patch)) });
       }
-      if (p === '/api/autochan/remove') return J({ ok: A.removeProfile(needId(b.id)) });
+      if (p === '/api/autochan/remove') {
+        const id = needId(b.id), ok = A.removeProfile(id);
+        if (ok) rmSync(sampleFile(id), { force: true });
+        return J({ ok });
+      }
+      if (p === '/api/autochan/frame') {
+        const id = needId(b.id), ch = A.findProfile(A.loadAuto(), id);
+        if (!ch) return J({ error: 'Không thấy hồ sơ kênh' }, 404);
+        const cur = activeJob('autoscan', x => x.opts?.frame && x.input === id);
+        return J({ ok: true, item: jobOf(cur || addItem({ kind: 'autoscan', input: id, opts: { frame: true }, source: 'ui', title: `Lấy khung đặt mẫu · ${ch.title || ch.url}` })) });
+      }
       if (p === '/api/autochan/scan') {
         const target = b.id === 'all' ? 'all' : needId(b.id);
         const ch = target === 'all' ? null : A.findProfile(A.loadAuto(), target);

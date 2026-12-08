@@ -261,3 +261,20 @@ test('route 98_autochan: thêm thiếu xác nhận quyền → 400, danh sách, 
   assert.equal(up.o.channel.auto, false); assert.equal(up.o.channel.template, null);
   assert.equal((await call('POST', '/api/autochan/update', { id: 'zz' })).c, 400);
 });
+
+test('khung đặt mẫu (M366): kênh chưa có video đã tải thì tải tạm video mới nhất, không ghi vào hồ sơ; có file rồi thì không tải; job --frame', async () => {
+  const ch = A.addProfile('https://www.youtube.com/@khungmau', { rights: true }).channel, seen = [];
+  const extract = (file, out) => { seen.push(fs.readFileSync(file, 'utf8')); fs.writeFileSync(out, 'jpg'); };
+  const out = await J.sampleFrame(ch.id, { deps: { extract } });
+  assert.equal(out, J.sampleFile(ch.id)); assert.equal(fs.readFileSync(out, 'utf8'), 'jpg');
+  assert.match(seen[0], /^fake mp4 /);
+  assert.deepEqual(A.findProfile(A.loadAuto(), ch.id).videos, []);
+  assert.deepEqual(fs.readdirSync(path.dirname(out)), [`${ch.id}.jpg`], 'dọn thư mục tạm');
+  const local = path.join(HOME, 'co_san.mp4'); fs.writeFileSync(local, 'file đã tải');
+  A.mutateAuto(s => { A.findProfile(s, ch.id).videos = [{ id: 'x', state: 'downloaded', file: local }]; });
+  await J.sampleFrame(ch.id, { deps: { extract, ytdlp: () => { throw new Error('không được tải'); } } });
+  assert.equal(seen[1], 'file đã tải');
+  assert.match(readSrc('scripts/queue.mjs'), /o\.frame\) A\.push\('--frame'\)/);
+  await assert.rejects(J.sampleFrame('ffffffff'), /Không thấy hồ sơ/);
+});
+

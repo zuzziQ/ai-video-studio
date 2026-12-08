@@ -779,7 +779,8 @@
       <div class="strip">${chip('auto', 'ti-rocket', 'Tự lái', 'Thả video, AI dựng và xuất hết, chạy nền')}${chip('tpl', 'ti-layout-grid', 'Dựng theo mẫu', p ? `Chọn mẫu trước, gợi ý cho ${p[2]}` : 'Chọn mẫu trước rồi thay video, chữ')}
         ${chip('draft', 'ti-layout-board-split', 'Dựng trước khi quay', 'Có kịch bản, chưa quay: Claude dựng sẵn 3 phương án kèm danh sách cảnh cần quay')}
         ${chip('long', 'ti-scissors', 'Tách từ video dài', 'Livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Hàng loạt', 'Từ file Excel hoặc CSV, nhiều video cùng mẫu')}
-        ${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}</div>
+        ${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}
+        ${chip('autochan', 'ti-refresh-dot', 'Kênh tự động', 'Kênh bạn có quyền lấy video: video mới được xoá chữ cũ, gắn logo, đổi phụ đề rồi chờ bạn duyệt')}</div>
       <div class="apbox" id="onb-apbox" ${apOpen ? '' : 'hidden'}>${apCard(BR)}</div>
       <div class="rhd"><h3>Dự án gần đây</h3>${rec.length > 1 ? `<input type="search" id="onb-q" placeholder="Tìm dự án theo tên" title="Gõ có dấu hay không dấu đều được" aria-label="Tìm dự án theo tên">` : ''}
         ${kb.length > 1 ? `<select id="onb-kb" aria-label="Lọc theo thương hiệu"><option value="*">Mọi thương hiệu</option>${kb.map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('')}</select>` : ''}</div>
@@ -857,6 +858,7 @@
     if (a === 'wiz') return openWizard(0, { replay: true });
     if (a === 'prep') return openWizard(0);
     if (a === 'refs') { hideHome(); return Studio.refs?.open(); } // S43 M285: panel Kênh tham khảo (96_refs)
+    if (a === 'autochan') return Studio.autochan?.open(); // S47 M366: màn nổi trên trang chủ (98_autochan)
     if (a === 'draft') return Studio.scriptDraft?.open(); // S27 M191: hộp nổi trên trang chủ; Dùng cho video mới thì trang tải lại
     if (a === 'bnew') return openNewBrand();
     if (a === 'bedit') return SEL && openWizard(0, { brand: SEL });

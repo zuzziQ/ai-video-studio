@@ -218,7 +218,7 @@ export function argsFor(it) {
   else if (k === 'merge_takes') { A.push(it.input); if (o.ai === false) A.push('--no-ai'); if (['small', 'medium', 'large-v3-turbo', 'large-v3'].includes(o.model)) A.push('--model', o.model); }
   else if (k === 'refscan') { A.push('scan', /^[0-9a-f]{8}$/.test(it.input) ? it.input : 'all'); if (o.auto) A.push('--auto'); }
   else if (k === 'refdl') { A.push('download', it.input, '--videos', (Array.isArray(o.videos) ? o.videos : []).map(String).filter(v => /^[\w.-]{1,80}$/.test(v)).join(',')); }
-  else if (k === 'autoscan') { A.push('scan', /^[0-9a-f]{8}$/.test(it.input) ? it.input : 'all'); if (o.auto) A.push('--auto'); }
+  else if (k === 'autoscan') { A.push('scan', /^[0-9a-f]{8}$/.test(it.input) ? it.input : 'all'); if (o.auto) A.push('--auto'); if (o.frame) A.push('--frame'); }
   else if (k === 'autorun') { A.push('run', /^[0-9a-f]{8}$/.test(it.input) ? it.input : '-', '--video', /^[\w.-]{1,80}$/.test(String(o.video || '')) ? String(o.video) : '-', '--job', String(it.id || '')); }
   else if (k === 'script_draft') A.push(it.input); // mọi tham số (kịch bản, thương hiệu, khổ, tốc độ đọc) nằm trong draft.json của thư mục nháp
   else if (k === 'publish') { A.push(o.action || 'youtube-upload', it.input); if (o.meta) A.push('--meta', o.meta); if (o.schedule) A.push('--schedule', o.schedule); }
