@@ -38,6 +38,15 @@ test('cleanTemplate: kẹp số, mặc định soft / góc phải trên / sub 50
   assert.equal(A.cleanTemplate({ logo: { on: false } }).logo, null);
 });
 
+test('vùng theo giây: cleanTemplate giữ t0/t1 hợp lệ, applyTemplate đưa tới clip.bake.wipe.boxes', () => {
+  const box = { x: 10, y: 5, w: 80, h: 8 };
+  const boxes = [{ ...box, t0: 0, t1: 2 }, { ...box, t1: 3 }, { ...box, t0: 4, t1: 4 }, { ...box, t0: 1 }, { ...box, t1: 'x' }];
+  const want = [{ ...box, t0: 0, t1: 2 }, { ...box, t0: 0, t1: 3 }, box, box, box];
+  assert.deepEqual(A.cleanTemplate({ wipe: { boxes } }).wipe.boxes, want);
+  const { tl } = A.applyTemplate(starter(), CAPS, { wipe: { boxes } }, { count: 300 });
+  assert.deepEqual(tl.clips[0].bake.wipe.boxes, want);
+});
+
 const starter = () => ({
   width: 1080, height: 1920, fps: 30, duration: 12.5, pack: 'basic', _starter: { pack: 'basic' }, aroll: { frames: 'work/frames/%05d.jpg' },
   caption_style: 'none', caption_prev: 'slate', captions: 'work/captions.json', brand: { name: 'B', logo: 'media/brand_b.png' },

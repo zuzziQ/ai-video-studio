@@ -10,6 +10,8 @@
   const toast = m => St.toast?.(m);
   const CORNERS = [['tl', 'Trên trái'], ['tr', 'Trên phải'], ['bl', 'Dưới trái'], ['br', 'Dưới phải']];
   const MAX_BOXES = 8;
+  const PAD_Y = 1.5, HEAD_SEC = 2; // vùng vừa vẽ nới thêm % chiều cao mỗi phía (sub cũ nhích lên xuống); số giây mặc định của "Chỉ N giây đầu"
+  const when = b => (b.t1 == null ? '' : +b.t0 > 0 ? `giây ${+b.t0}–${+b.t1}` : `${+b.t1} giây đầu`);
   // view: list | tpl | review. sig: dữ liệu đã vẽ (không đổi thì không vẽ lại: giữ chỗ cuộn, video đang phát, chữ đang gõ)
   const S = { view: 'list', list: null, detail: {}, review: [], brands: [], pick: {}, form: { url: '', rights: false, brand: '' }, tpl: null, sig: '', timer: 0, busy: false };
   let root = null;
@@ -38,6 +40,7 @@
   .ac-box b { position: absolute; left: 0; top: 0; font-size: 10px; padding: 0 3px; background: rgb(var(--color-black) / .75); color: rgb(var(--color-white)); }
   .ac-logo { position: absolute; aspect-ratio: 1; display: grid; place-items: center; border: 1px dashed rgb(var(--color-white)); background: rgb(var(--color-black) / .45); color: rgb(var(--color-white)); font-size: 4cqw; pointer-events: none; }
   .ac-logo img { width: 100%; height: 100%; object-fit: contain; }
+  #ac-boxes { flex-direction: column; align-items: stretch; } #ac-boxes .ac-row { margin: 0; } #ac-boxes input[type="number"] { width: 72px; flex: none; }
   .ac-sub { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 800; font-size: 5.5cqw; padding: 1cqw 3cqw; border-radius: 2cqw; background: rgb(var(--color-black) / .72); color: rgb(var(--color-white)); text-shadow: 0 1px 3px rgb(var(--color-black)); cursor: ns-resize; }
   #ac-root .ac-seg { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); max-width: 260px; } #ac-root .ac-seg button.on { background: rgb(var(--color-accent)); color: rgb(var(--color-white)); }
   .ac-ed h3 { font-size: var(--text-xs); margin: var(--space-3) 0 var(--space-1); } .ac-ed h3:first-child { margin-top: 0; }
@@ -154,7 +157,7 @@
         <div class="ac-row"><button class="primary" data-a="save"><i class="ti ti-check"></i> Lưu mẫu</button><button class="ghost" data-a="list">Huỷ</button></div></div></div>`;
   }
   const place = (el, b) => Object.assign(el.style, { left: b.x + '%', top: b.y + '%', width: b.w + '%', height: b.h + '%' });
-  const boxEl = (b, i) => { const d = document.createElement('div'); d.className = 'ac-box'; if (i != null) d.innerHTML = `<b>${i + 1}</b>`; place(d, b); return d; };
+  const boxEl = (b, i) => { const d = document.createElement('div'); d.className = 'ac-box'; if (i != null) d.innerHTML = `<b>${i + 1}${b.t1 == null ? '' : ' · ' + when(b)}</b>`; place(d, b); return d; };
   // vẽ lại lớp phủ (vùng xoá, logo, sub) mà không dựng lại khung
   function paintTpl() {
     const t = S.tpl, fr = root?.querySelector('#ac-frame'); if (!fr) return;
@@ -169,7 +172,9 @@
     sb.setAttribute('aria-label', 'Vị trí phụ đề theo chiều dọc (%)'); sb.setAttribute('aria-valuemin', '5'); sb.setAttribute('aria-valuemax', '95'); sb.setAttribute('aria-valuenow', Math.round(t.y));
     Object.assign(sb.style, { left: (t.old?.sub?.x ?? 50) + '%', top: t.y + '%' });
     fr.append(logo, sb);
-    root.querySelector('#ac-boxes').innerHTML = t.boxes.map((_, i) => `<button data-a="rmbox" data-i="${i}" aria-label="Bỏ vùng ${i + 1}">Vùng ${i + 1} <i class="ti ti-x"></i></button>`).join('') || '<span class="ac-mt">Chưa vẽ vùng nào: không xoá gì.</span>';
+    root.querySelector('#ac-boxes').innerHTML = t.boxes.map((b, i) => `<div class="ac-row"><button data-a="rmbox" data-i="${i}" aria-label="Bỏ vùng ${i + 1}">Vùng ${i + 1} <i class="ti ti-x"></i></button>
+      <label class="ac-ck"><input type="checkbox" data-head="${i}" ${b.t1 == null ? '' : 'checked'}> Chỉ N giây đầu</label>
+      ${b.t1 == null ? '' : `<input type="number" data-sec="${i}" min="0.5" step="0.5" value="${+b.t1}" aria-label="Số giây đầu của vùng ${i + 1}">${+b.t0 > 0 ? `<span class="ac-mt">từ giây ${+b.t0}</span>` : ''}`}</div>`).join('') || '<span class="ac-mt">Chưa vẽ vùng nào: không xoá gì.</span>';
   }
   const setY = y => { S.tpl.y = Math.round(Math.min(95, Math.max(5, y)) * 10) / 10; const sb = root.querySelector('.ac-sub'); sb.style.top = S.tpl.y + '%'; sb.setAttribute('aria-valuenow', Math.round(S.tpl.y)); };
   function onPointer(e) {
@@ -188,7 +193,10 @@
       fr.removeEventListener('pointermove', move); fr.removeEventListener('pointerup', up); fr.removeEventListener('pointercancel', up);
       if (sub) return;
       const b = rect(last); draft.remove();
-      if (b.w >= 1 && b.h >= 1) { S.tpl.boxes.push(b); paintTpl(); } // bấm nhầm, không kéo thì bỏ
+      if (b.w < 1 || b.h < 1) return; // bấm nhầm, không kéo thì bỏ
+      // chỉ nới lúc vẽ (mẫu đã lưu mở lại giữ nguyên), kẹp trong khung
+      const top = Math.max(0, b.y - PAD_Y), bottom = Math.min(100, b.y + b.h + PAD_Y);
+      S.tpl.boxes.push({ ...b, y: r2(top), h: r2(bottom - top) }); paintTpl();
     };
     fr.setPointerCapture(e.pointerId);
     fr.addEventListener('pointermove', move); fr.addEventListener('pointerup', up); fr.addEventListener('pointercancel', up);
@@ -208,7 +216,7 @@
       const c = v.channel;
       return `<section class="ac-card" data-id="${esc(c.id)}" data-vid="${esc(v.id)}"><span class="ac-title">${esc(v.title)}</span><div class="ac-mt">${esc(c.title)}</div>
         <div class="ac-rv"><figure><video controls playsinline preload="metadata" src="${fileUrl(c.id, 'output', v.id)}"></video><figcaption class="ac-mt">Video đã xuất</figcaption></figure>
-          ${v.check?.frame ? `<figure><span class="ac-shot"><img src="${fileUrl(c.id, 'frame', v.id)}" alt="Khung gốc">${(v.check.boxes || []).map((b, i) => `<span class="ac-box" data-box="${[b.x, b.y, b.w, b.h].map(Number).join()}"><b>${i + 1}</b></span>`).join('')}</span>
+          ${v.check?.frame ? `<figure><span class="ac-shot"><img src="${fileUrl(c.id, 'frame', v.id)}" alt="Khung gốc">${(v.check.boxes || []).map((b, i) => `<span class="ac-box" data-box="${[b.x, b.y, b.w, b.h].map(Number).join()}"><b>${i + 1}${b.t1 == null ? '' : ' · ' + when(b)}</b></span>`).join('')}</span>
             <figcaption class="ac-mt">Khung gốc và vùng xoá: kiểm vùng còn che đúng chữ cũ</figcaption></figure>` : ''}</div>
         ${(v.notes || []).map(n => `<p class="ac-err">${esc(n)}</p>`).join('')}
         <div class="ac-row"><button class="primary" data-a="approve"><i class="ti ti-check"></i> Duyệt</button><button data-a="reject"><i class="ti ti-x"></i> Bỏ</button><span class="ac-grow"></span>
@@ -285,7 +293,9 @@
   }
   function onChange(e) {
     const t = e.target, id = t.closest('[data-id]')?.dataset.id;
-    if (t.id === 'ac-brand') S.form.brand = t.value;
+    if (t.dataset.head) { const b = S.tpl.boxes[+t.dataset.head]; if (t.checked) Object.assign(b, { t0: 0, t1: HEAD_SEC }); else { delete b.t0; delete b.t1; } paintTpl(); }
+    else if (t.dataset.sec) { const b = S.tpl.boxes[+t.dataset.sec]; if (+t.value > (+b.t0 || 0)) b.t1 = +t.value; else t.value = b.t1; }
+    else if (t.id === 'ac-brand') S.form.brand = t.value;
     else if (t.id === 'ac-rights') S.form.rights = t.checked;
     else if (t.dataset.v) { const p = picks(id); t.checked ? p.add(t.dataset.v) : p.delete(t.dataset.v); t.closest('[data-id]').querySelector('[data-a="process"]').disabled = !p.size; }
     else if (t.hasAttribute('data-auto')) api('/api/autochan/update', { id, auto: t.checked }).then(r => { if (r.error) toast(r.error); refresh(true); });
@@ -305,7 +315,12 @@
     root.innerHTML = '<div class="ac-in"></div>';
     root.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { e.preventDefault(); act(b.dataset.a, b); } });
     root.addEventListener('change', onChange);
-    root.addEventListener('input', e => { if (e.target.id === 'ac-url') S.form.url = e.target.value; });
+    root.addEventListener('input', e => {
+      const t = e.target;
+      if (t.id === 'ac-url') S.form.url = t.value;
+      const b = t.dataset.sec && S.tpl?.boxes[+t.dataset.sec];
+      if (b && +t.value > (+b.t0 || 0)) { b.t1 = +t.value; root.querySelectorAll('#ac-frame .ac-box b')[+t.dataset.sec].textContent = `${+t.dataset.sec + 1} · ${when(b)}`; }
+    });
     root.addEventListener('submit', add);
     root.addEventListener('pointerdown', onPointer);
     for (const ev of ['dragover', 'drop']) root.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); });
