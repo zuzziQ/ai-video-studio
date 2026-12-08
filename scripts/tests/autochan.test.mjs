@@ -25,6 +25,9 @@ const TPL = { wipe: { mode: 'soft', boxes: [{ x: 10, y: 80, w: 80, h: 8 }] }, lo
 
 test('cleanTemplate: kẹp số, mặc định soft / góc phải trên / sub 50,78; rỗng → null', () => {
   assert.equal(A.cleanTemplate(null), null);
+  assert.equal(A.cleanTemplate({}), null, 'không có wipe / logo / sub = chưa đặt mẫu');
+  assert.equal(A.cleanTemplate({ lang: 'en' }), null);
+  assert.equal(A.cleanTemplate({ sub: {} }).sub.y, 78);
   const t = A.cleanTemplate({ wipe: { mode: 'xx', boxes: [{ x: -5, y: 50, w: 200, h: 3 }, { x: 1, y: 1, w: 0, h: 5 }, 'rác', ...Array(10).fill({ x: 1, y: 1, w: 2, h: 2 })] }, logo: { corner: 'zz', size: 99 }, sub: { y: 120 }, lang: 'xx' });
   assert.equal(t.wipe.mode, 'soft');
   assert.deepEqual(t.wipe.boxes[0], { x: 0, y: 50, w: 100, h: 3 });
@@ -82,6 +85,16 @@ test('mergeFound: lần đầu chỉ ghi nhận, lần sau video chưa biết l�
   assert.equal(ch.videos[0].state, 'new'); assert.ok(ch.known.includes('old'));
   assert.deepEqual(A.mergeFound(ch, {}, [{ id: 'c' }, { id: 'old' }], 't3'), [], 'đã biết thì không mới lại');
   assert.deepEqual(A.counts(ch), { fresh: 1, busy: 0, review: 0, downloaded: 0, error: 0 });
+});
+
+test('mergeFound: lần đầu lỗi (cả kênh hoặc một tab) không đặt mốc; lần kiểm thành công sau mới ghi nhận, không coi cả kênh là mới', () => {
+  const ch = { id: 'bbbbbbbb', added: '2026-12-01T00:00:00Z', scanned: '2026-12-02T00:00:00Z', known: [], videos: [] }; // lần đầu lỗi: chỉ có scanned
+  assert.deepEqual(A.mergeFound(ch, {}, [{ id: 'a', date: '2026-12-05' }], 't1', { complete: false }), [], 'một tab lỗi ở lần đầu');
+  assert.equal(ch.based, undefined); assert.deepEqual(ch.known, []); assert.match(ch.err, /chưa đọc đủ/);
+  assert.deepEqual(A.mergeFound(ch, {}, [{ id: 'a', date: '2026-12-05' }, { id: 'b', date: '2026-12-05' }], 't2'), [], 'lần thành công đầu = ghi nhận');
+  assert.equal(ch.based, 't2'); assert.equal(ch.err, null);
+  assert.deepEqual(A.mergeFound(ch, {}, [{ id: 'c', date: '2026-12-06' }, { id: 'a' }], 't3', { complete: false }).map(v => v.id), ['c'], 'đã có mốc: tab lỗi không chặn video mới');
+  assert.equal(ch.based, 't2');
 });
 
 test('kho: thêm hồ sơ bắt xác nhận quyền, Tự tải mặc định tắt; mỗi video giữ chỗ một lần; duyệt / bỏ; xoá bị chặn khi đang làm; reconcile', () => {
@@ -164,6 +177,15 @@ test('job scan + run (yt-dlp giả): lần đầu không kéo cả kênh, video 
   r = job('scan', bad.id);
   assert.equal(r.status, 1); assert.match(A.findProfile(A.loadAuto(), bad.id).err, /403/);
   assert.ok(A.findProfile(A.loadAuto(), bad.id).scanned);
+  assert.ok(!A.findProfile(A.loadAuto(), bad.id).based, 'lỗi không đặt mốc ghi nhận');
+  // site hết chặn: lần kiểm thành công đầu tiên chỉ ghi nhận, không coi cả kênh là mới, không xếp việc
+  A.updateProfile(bad.id, { auto: true });
+  A.mutateAuto(s => { A.findProfile(s, bad.id).tabs = ['https://www.tiktok.com/@okkenh']; });
+  r = job('scan', bad.id);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(result(r.stdout).queued, 0);
+  const ok = A.findProfile(A.loadAuto(), bad.id);
+  assert.equal(ok.videos.length, 0); assert.equal(ok.known.length, 5); assert.ok(ok.based);
   A.removeProfile(bad.id);
 });
 
@@ -195,6 +217,11 @@ test('runVideo có mẫu: tải → dự án → áp mẫu → nướng → xu�
   assert.ok(tl.scenes.some(s => s.type === 'photo' && s.mode === 'card' && s._auto === 'logo'));
   assert.ok(JSON.parse(readSrc(path.join(v.project, 'work/captions.json'))).every(c => c.x === 360 && c.y === 896));
   await assert.rejects(J.runVideo(id, 'v4', { deps }), /một lần/);
+  // Studio tắt giữa chừng: hàng đợi xếp lại cùng việc khi video đang 'running' → không làm lại, ghi rõ lý do
+  A.mutateAuto(s => { const x = A.findVideo(A.findProfile(s, id), 's4'); Object.assign(x, { state: 'running', job: 'abcd1234' }); });
+  await assert.rejects(J.runVideo(id, 's4', { job: 'abcd1234', deps }), /dừng giữa chừng/);
+  const s4 = A.findVideo(A.findProfile(A.loadAuto(), id), 's4');
+  assert.equal(s4.state, 'error'); assert.match(s4.error, /Studio tắt.*không tự chạy lại/);
   // video đã tải (chưa có mẫu lúc đó): giờ có mẫu, xử lý được một lần, không tải lại
   J.enqueueRun(id, 'v5', {});
   const before = A.findVideo(A.findProfile(A.loadAuto(), id), 'v5').file;

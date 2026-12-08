@@ -34,7 +34,7 @@ const num = (v, lo, hi, d) => { const n = +v; return Number.isFinite(n) && v !==
 const r2 = n => Math.round(n * 100) / 100;
 /** Mẫu người dùng gửi → mẫu đã kẹp. null / {} → null (chưa đặt mẫu). Vùng xoá theo % khung dự án (khung đã đổi sang 9:16 / 16:9). */
 export function cleanTemplate(t) {
-  if (!t || typeof t !== 'object') return null;
+  if (!t || typeof t !== 'object' || !['wipe', 'logo', 'sub'].some(k => t[k] != null)) return null;
   const boxes = (Array.isArray(t.wipe?.boxes) ? t.wipe.boxes : []).slice(0, 8).map(b => {
     if (!b || typeof b !== 'object') return null;
     const x = r2(num(b.x, 0, 99, NaN)), y = r2(num(b.y, 0, 99, NaN));
@@ -97,9 +97,15 @@ export function applyTemplate(tl0, caps0, tpl0, { count, video = null } = {}) {
 /**
  * Gộp kết quả quét vào hồ sơ. Lần quét đầu chỉ ghi nhận id đã có (không kéo cả kênh). Lần sau: video chưa biết, không cũ hơn ngày thêm
  * hồ sơ → thêm vào ch.videos ở trạng thái 'new'. Trả danh sách video mới. Thuần, không I/O.
+ * Mốc ghi nhận `ch.based` chỉ đặt ở lần kiểm thành công đủ mọi tab (`complete`): lần đầu lỗi (cả kênh hay một tab Video / Shorts) thì
+ * chưa có mốc, lần kiểm sau vẫn là lần ghi nhận, không coi video cũ của tab hỏng là mới (`scanned` chỉ để hẹn lần kiểm).
  */
-export function mergeFound(ch, info, videos, now = new Date().toISOString()) {
-  const known = new Set(ch.known || []), first = !ch.scanned, fresh = [];
+export function mergeFound(ch, info, videos, now = new Date().toISOString(), { complete = true } = {}) {
+  const known = new Set(ch.known || []), first = !ch.based, fresh = [];
+  if (first && !complete) {
+    Object.assign(ch, { title: info.title || ch.title || ch.url, scanned: now, err: 'Lần kiểm đầu chưa đọc đủ kênh (một tab lỗi), sẽ ghi nhận lại ở lần kiểm sau' });
+    return fresh;
+  }
   const addedDay = String(ch.added || '').slice(0, 10);
   for (const v of videos) {
     if (!v || !validVideoId(v.id) || known.has(v.id)) continue;
@@ -112,7 +118,7 @@ export function mergeFound(ch, info, videos, now = new Date().toISOString()) {
     const keep = all.slice(0, MAX_VIDEOS), stuck = all.slice(MAX_VIDEOS).filter(v => BUSY.includes(v.state) || v.state === 'review');
     ch.videos = [...keep, ...stuck];
   } else ch.videos = all;
-  Object.assign(ch, { known: [...known].slice(-MAX_KNOWN), title: info.title || ch.title || ch.url, handle: info.handle || ch.handle || '', avatar: info.avatar || ch.avatar || '', scanned: now, err: null });
+  Object.assign(ch, { known: [...known].slice(-MAX_KNOWN), title: info.title || ch.title || ch.url, handle: info.handle || ch.handle || '', avatar: info.avatar || ch.avatar || '', scanned: now, based: ch.based || now, err: null });
   return fresh;
 }
 export const counts = ch => {
@@ -175,7 +181,7 @@ export function addProfile(rawUrl, { brand = '', rights = false, auto = false } 
     if (s.channels.length >= MAX_PROFILES) throw bad(`Đã có tối đa ${MAX_PROFILES} hồ sơ. Xoá bớt hồ sơ cũ trước.`);
     const now = new Date().toISOString();
     const ch = { id: crypto.randomBytes(4).toString('hex'), key: n.key, url: n.url, tabs: n.tabs, platform: n.platform, title: '', handle: '', avatar: '', brand: String(brand || '').slice(0, 80),
-      rights: { at: now }, auto: !!auto, template: null, added: now, scanned: null, err: null, known: [], videos: [] };
+      rights: { at: now }, auto: !!auto, template: null, added: now, scanned: null, based: null, err: null, known: [], videos: [] };
     s.channels.unshift(ch);
     return { channel: ch, existed: false };
   });

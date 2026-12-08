@@ -53,7 +53,7 @@ export async function scan(target, { auto = false } = {}) {
   for (let i = 0; i < list.length; i++) {
     const ch = list[i];
     say(i / list.length, `Kiểm kênh ${label(ch)} (${i + 1}/${list.length})`);
-    let info = {}, videos = [], err = null;
+    let info = {}, videos = [], err = null, tabErr = false;
     for (const tab of ch.tabs?.length ? ch.tabs : [ch.url]) {
       try {
         const out = await R.runYtDlp(y, R.listArgs(tab), { timeout: 90e3 });
@@ -61,16 +61,19 @@ export async function scan(target, { auto = false } = {}) {
         info = { ...r.info, ...Object.fromEntries(Object.entries(info).filter(([, v]) => v)) };
         const have = new Set(videos.map(v => v.id));
         videos.push(...r.videos.filter(v => !have.has(v.id)));
-      } catch (e) { err = e.message; } // tab Shorts có thể không có: chỉ lỗi khi mọi tab đều hỏng
+      } catch (e) {
+        // kênh không có tab này (Shorts / Streams) = tab rỗng; lỗi khác (mạng, bị chặn) = tab chưa đọc được
+        if (!/does not have an? \w+ tab/i.test(e.message)) { err = e.message; tabErr = true; }
+      }
     }
     if (!videos.length && err) {
       errs.push(`${label(ch)}: ${err}`);
-      // lỗi cũng tính là đã kiểm: không gọi lại site mỗi 10 phút
+      // lỗi: chỉ hẹn lần kiểm sau (scanned), không đặt mốc ghi nhận (based) — mốc chỉ có ở lần kiểm thành công (mergeFound)
       A.mutateAuto(st => { const c = A.findProfile(st, ch.id); if (c) Object.assign(c, { err: `${err}. Thử cập nhật yt-dlp ("${YTDLP_UPDATE}") rồi Kiểm ngay.`, scanned: new Date().toISOString() }); });
       continue;
     }
     if (videos.some(v => v.date)) videos.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    const got = A.mutateAuto(st => { const c = A.findProfile(st, ch.id); return c ? A.mergeFound(c, info, videos) : []; });
+    const got = A.mutateAuto(st => { const c = A.findProfile(st, ch.id); return c ? A.mergeFound(c, info, videos, undefined, { complete: !tabErr }) : []; });
     if (!got.length) continue;
     fresh[ch.id] = got.length;
     const cur = A.findProfile(A.loadAuto(), ch.id);
@@ -120,13 +123,19 @@ async function download(y, ch, v) {
 export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
   const now = () => new Date().toISOString();
   // giữ video dưới khoá: chỉ video 'queued' (đã giữ chỗ qua enqueueRun) mới chạy; việc khác đã nhận thì thôi
-  const { ch, v } = A.mutateAuto(s => {
+  const { ch, v, interrupted } = A.mutateAuto(s => {
     const c = A.findProfile(s, id), x = A.findVideo(c, vid);
     if (!c || !x) throw new Error('Không thấy video trong hồ sơ kênh');
+    // cùng việc chạy lại khi video đang 'running': Studio / runner tắt giữa chừng và hàng đợi xếp lại việc. Không làm lại (mỗi video một lần)
+    if (x.state === 'running' && job && x.job === job) {
+      Object.assign(x, { state: 'error', error: 'Studio tắt hoặc việc bị dừng giữa chừng khi đang xử lý; không tự chạy lại (mỗi video chỉ xử lý một lần). Mở dự án để làm tay nếu cần.', at: now() });
+      return { interrupted: true };
+    }
     if (x.state !== 'queued' || (job && x.job && x.job !== job)) throw new Error('Video đã xử lý hoặc đang làm ở việc khác (mỗi video chỉ xử lý một lần)');
     Object.assign(x, { state: 'running', ...(job ? { job } : {}), at: now(), error: null });
     return { ch: structuredClone(c), v: structuredClone(x) };
   });
+  if (interrupted) throw new Error('Video bị dừng giữa chừng lần trước (Studio tắt), không chạy lại');
   const set = patch => A.patchVideo(id, vid, { ...patch, at: now() });
   try {
     const D = { ytdlp, ...(deps.newProject ? {} : await realDeps()), ...deps };

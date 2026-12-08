@@ -36,10 +36,12 @@ function enqueueScan(target, { auto = false, title, source = 'ui' } = {}) {
   return addItem({ kind: 'autoscan', input: target, opts: auto ? { auto: true } : {}, source, title: title || (target === 'all' ? 'Mọi kênh tự động' : target) });
 }
 /** Video chờ / đang làm mà việc đã mất khỏi hàng đợi → lỗi (ghi khi có thay đổi). */
+// Xem nhanh ngoài khoá; có video cần đổi thì đọc lại hàng đợi BÊN TRONG khoá autochan.json: enqueueRun ghi mã việc dưới cùng khoá
+// sau khi addItem xong, nên bản hàng đợi đọc trong khoá luôn có việc của video vừa xếp (không đánh lỗi nhầm).
 function reconcileNow() {
-  const q = new Map(items().map(x => [x.id, x.state]));
-  const s = A.loadAuto();
-  if (A.reconcile(structuredClone(s), id => q.get(id) || null)) A.mutateAuto(st => A.reconcile(st, id => q.get(id) || null));
+  const peek = new Map(items().map(x => [x.id, x.state]));
+  if (!A.reconcile(structuredClone(A.loadAuto()), id => peek.get(id) || null)) return;
+  A.mutateAuto(st => { const q = new Map(items().map(x => [x.id, x.state])); return A.reconcile(st, id => q.get(id) || null); });
 }
 // Mở Studio: kiểm mọi hồ sơ một lần (sau 30 s, để Studio lên xong). Rồi mỗi 10 phút: hồ sơ nào quá 6 giờ chưa kiểm → một việc kiểm chung.
 function tick({ open = false, log = () => {} } = {}) {
