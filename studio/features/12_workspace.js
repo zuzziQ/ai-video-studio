@@ -32,6 +32,7 @@
   .kho-t { min-width: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg1); overflow: hidden; }
   .kho-t .pv { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--bg3); color: var(--tx3); font-size: 22px; }
   .kho-t .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .kho-t .pv { position: relative; } .kho-t .pv img + .vplay { position: absolute; left: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; display: flex; align-items: center; justify-content: center; background: rgb(var(--color-scrim) / .72); color: rgb(var(--color-fg-on-media)); pointer-events: none; }
   .kho-t .nm { padding: 2px 4px 0; font-size: 11px; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-t small { display: block; padding: 0 4px 4px; font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kho-more { font-size: 11px; color: var(--tx3); margin: 4px 0; }
   .kho-link { font-size: 11px; padding: 2px 8px; flex: none; }
@@ -177,7 +178,9 @@
     return html || '<div class="help">Không có file khớp.</div>';
   }
   const tile = it => `<div class="kho-t" title="${esc(it.rel)}"><div class="pv">${it.kind === 'image'
-    ? `<img loading="lazy" alt="" src="${esc(avsUrl('/api/kho/file?' + qs({ brand, rel: it.rel })))}">` : `<i class="ti ${ICON[it.kind] || 'ti-file'}"></i>`}</div>
+    ? `<img loading="lazy" alt="" src="${esc(avsUrl('/api/kho/file?' + qs({ brand, rel: it.rel })))}">`
+    : it.kind === 'video' ? `<img loading="lazy" alt="" src="${esc(avsUrl('/api/kho/thumb?' + qs({ brand, rel: it.rel })))}" onerror="this.remove()"><i class="ti ti-player-play-filled vplay"></i>`
+    : `<i class="ti ${ICON[it.kind] || 'ti-file'}"></i>`}</div>
     <div class="nm">${esc(it.name)}</div><small>${fmt(it.size)}${it.dir && !GROUPS.some(g => g[0] === it.dir) ? ' · ' + esc(it.dir) : ''}</small></div>`;
 
   function bind() {
