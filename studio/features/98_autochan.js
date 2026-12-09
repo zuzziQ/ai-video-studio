@@ -13,7 +13,7 @@
   const PAD_Y = 1.5, HEAD_SEC = 2; // vùng vừa vẽ nới thêm % chiều cao mỗi phía (sub cũ nhích lên xuống); số giây mặc định của "Chỉ N giây đầu"
   const when = b => (b.t1 == null ? '' : +b.t0 > 0 ? `giây ${+b.t0}–${+b.t1}` : `${+b.t1} giây đầu`);
   // view: list | tpl | review. sig: dữ liệu đã vẽ (không đổi thì không vẽ lại: giữ chỗ cuộn, video đang phát, chữ đang gõ)
-  const S = { view: 'list', list: null, detail: {}, review: [], brands: [], pick: {}, form: { url: '', rights: false, brand: '' }, tpl: null, sig: '', timer: 0, busy: false };
+  const S = { sel: '', view: 'list', list: null, detail: {}, review: [], brands: [], pick: {}, form: { url: '', rights: false, brand: '' }, tpl: null, sig: '', timer: 0, busy: false };
   let root = null;
 
   const css = document.createElement('style');
@@ -53,6 +53,10 @@
   .ac-lst > .ac-add { position: sticky; top: var(--space-3); margin: 0; }
   .ac-vc .pc { cursor: default; } .ac-vc .pcx { display: block; width: 100%; } .ac-vc .ac-flat { border: 0; padding: 0 6px 6px; margin: 0; background: none; }
   .ac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--space-3); align-items: start; min-width: 0; }
+  .ac-rvw { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: var(--space-4); align-items: start; min-width: 0; }
+  .ac-rvl .pc { cursor: pointer; }
+  .ac-rvw .ac-rvd { position: sticky; top: 0; min-width: 0; } .ac-rvw .ac-rvd > .ac-card { margin: 0; }
+  @media (max-width: 900px) { .ac-rvw { grid-template-columns: minmax(0, 1fr); } .ac-rvw .ac-rvd { position: static; } }
   .ac-grid > .ac-card { margin: 0; } .ac-grid > .ac-empty { grid-column: 1 / -1; }
   .ac-first { grid-column: 1 / -1; text-align: left; padding: var(--space-4); border: 1px dashed rgb(var(--color-accent) / .5); border-radius: var(--radius-control); background: rgb(var(--color-accent) / .08); }
   .ac-first b { display: block; font-size: var(--text-sm); margin-bottom: var(--space-1); } .ac-rcol { min-width: 0; } .ac-first ul { margin: var(--space-2) 0 0; padding-left: var(--space-4); }
@@ -239,10 +243,13 @@
   }
 
   // ---------- Chờ duyệt ----------
-  function reviewView() {
-    const cards = S.review.map(v => {
-      const c = v.channel;
-      return `<section class="ac-card" data-id="${esc(c.id)}" data-vid="${esc(v.id)}"><span class="ac-title">${esc(v.title)}</span><div class="ac-mt">${esc(c.title)}</div>
+  // Chờ duyệt (S48 M383): danh sách thẻ video chung (lọc theo kênh / tìm / sắp xếp) + khung chi tiết của video đang chọn (xem, kiểm vùng xoá, Duyệt / Bỏ)
+  const rvKey = v => `${v.channel.id}|${v.id}`;
+  const rvSel = () => S.review.find(v => rvKey(v) === S.sel) || S.review[0] || null;
+  function reviewDetail(v) {
+    if (!v) return '';
+    const c = v.channel;
+    return `<section class="ac-card" data-id="${esc(c.id)}" data-vid="${esc(v.id)}"><span class="ac-title">${esc(v.title)}</span><div class="ac-mt">${esc(c.title)}</div>
         <div class="ac-rv"><figure><video controls playsinline preload="metadata" src="${fileUrl(c.id, 'output', v.id)}"></video><figcaption class="ac-mt">Video đã xuất</figcaption></figure>
           ${v.check?.frame ? `<figure><span class="ac-shot"><img src="${fileUrl(c.id, 'frame', v.id)}" alt="Khung gốc">${(v.check.boxes || []).map((b, i) => `<span class="ac-box" data-box="${[b.x, b.y, b.w, b.h].map(Number).join()}"><b>${i + 1}${b.t1 == null ? '' : ' · ' + when(b)}</b></span>`).join('')}</span>
             <figcaption class="ac-mt">Khung gốc và vùng xoá: kiểm vùng còn che đúng chữ cũ</figcaption></figure>` : ''}</div>
@@ -250,9 +257,27 @@
         ${(v.notes || []).map(n => `<p class="ac-err">${esc(n)}</p>`).join('')}
         <div class="ac-row"><button class="primary" data-a="approve"><i class="ti ti-check"></i> Duyệt</button><button data-a="reject"><i class="ti ti-x"></i> Bỏ</button><span class="ac-grow"></span>
           <button class="ghost" data-a="open" data-p="${esc(v.project || '')}"><i class="ti ti-external-link"></i> Mở trong Studio</button></div></section>`;
-    }).join('');
-    return `<div class="ac-grid">${cards || '<div class="ac-mt ac-empty">Không có video nào chờ duyệt.</div>'}</div>`;
   }
+  function reviewView() {
+    if (!S.review.length) return `<div class="ac-grid"><div class="ac-mt ac-empty">Không có video nào chờ duyệt.</div></div>`;
+    return `<div class="ac-rvw"><div class="ac-vc ac-rvl"></div><div class="ac-rvd">${reviewDetail(rvSel())}</div></div>`;
+  }
+  const rvItem = v => ({ i: rvKey(v), name: v.title, state: 'review', brand: v.channel.brand || '', edited: v.finished || v.reviewed || v.added || '', sel: rvKey(v) === (rvSel() && rvKey(rvSel())), v,
+    kho: v.channel.title || '' });
+  const rvCard = it => { const v = it.v;
+    return Studio.vcard.card(it, { menu: false, thumb: v.check?.frame ? `<img src="${fileUrl(v.channel.id, 'frame', v.id)}" alt="">` : '<i class="ti ti-movie"></i>',
+      meta: `${v.channel.title || ''}${v.qc ? ` · QC ${v.qc.score}/100${v.qc.issues ? ` · ${v.qc.issues} lỗi` : ''}` : ''}` }); };
+  function mountReview() {
+    const h = root?.querySelector('.ac-rvl'); if (!h) return;
+    const vc = Studio.vcard.mount(h, { key: 'autochan-review', view: 'list', compact: true, items: () => S.review.map(rvItem), card: rvCard,
+      brands: S.brands.map(b => [b.id, brName(b.id)]), goneLabel: n => `${n} video` });
+    h.addEventListener('click', e => {
+      const b = e.target.closest('.pc'); if (!b) return;
+      S.sel = b.dataset.r; vc.refresh();
+      const d = root.querySelector('.ac-rvd'); if (d) { d.innerHTML = reviewDetail(rvSel()); placeBoxes(); }
+    });
+  }
+  const placeBoxes = () => root.querySelectorAll('[data-box]').forEach(el => { const [x, y, w, h] = el.dataset.box.split(',').map(Number); place(el, { x, y, w, h }); });
 
   // ---------- khung màn ----------
   function render() {
@@ -265,9 +290,10 @@
       ${v === 'tpl' ? tplView() : v === 'review' ? reviewView() : listView()}`;
     S.sig = signature();
     if (v === 'list') mountChans();
+    if (v === 'review') mountReview();
     if (focus === 'ac-url') { const el = root.querySelector('#ac-url'); el?.focus(); el?.setSelectionRange(at, at); }
     // vị trí là số liệu của từng video: đặt bằng JS, không viết style vào chuỗi HTML
-    root.querySelectorAll('[data-box]').forEach(el => { const [x, y, w, h] = el.dataset.box.split(',').map(Number); place(el, { x, y, w, h }); });
+    placeBoxes();
     if (v !== 'tpl') return;
     const t = S.tpl, img = root.querySelector('#ac-img');
     root.querySelector('#ac-frame').style.setProperty('--ar', t.ar);
