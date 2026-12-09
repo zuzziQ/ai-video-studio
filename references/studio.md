@@ -218,6 +218,16 @@ Chỗ nào cần chọn ảnh / video của dự án thì dùng bộ chọn này
 - `Studio.mediaPick({ kinds, value, title, clear })` → `Promise<mục /api/media | '' | null>`: hộp lưới có ô tìm (không dấu), tab Dự án này / Kho (chọn từ Kho gọi `POST /api/media/kho/use`), Tải lên (`/api/upload`), thả file vào hộp (chặn lan lên trình thả Media của window).
 - `Studio.lazyThumbs(root)`: nạp `img[data-lz]` khi cuộn tới, tối đa 2 ảnh cùng lúc (ảnh nhỏ video Kho chờ ffmpeg, không chiếm hết kết nối của trình duyệt).
 
+## Thẻ video dùng chung (S48 M368, `features/01_vcard.js` + `01_vcard.core.js`)
+
+Danh sách video (trang chủ, sau này Thành phẩm / Chờ duyệt) dùng thẻ này, không viết thẻ riêng:
+
+- `Studio.vcard.card(item, o)` → HTML một thẻ (ảnh nhỏ theo khổ dọc / vuông / ngang, nhãn trạng thái, tên, dòng phụ). Giữ class `pcw/pc/th/nm/mt/bd/pm` và `data-r`, `data-m` để trình xử lý của trang chủ chạy tiếp.
+- `Studio.vcard.mount(host, {items, card, brands, key, emptyHtml, noneHtml, goneLabel, onClean})` → ô tìm, lọc trạng thái, sắp xếp, lưới ↔ dòng; nhớ lựa chọn ở `localStorage` `avs.vcard.<key>`; dự án mất thư mục gom vào dải thu gọn kèm nút dọn.
+- Lõi thuần `VCardCore` (`statusOf`, `filter`, `sort`, `partition`, `counts`) chạy cả Node: test ở `scripts/tests/s48_vcard.test.mjs`.
+- Kho: `GET /api/kho/thumb?brand=&rel=` (`routes/12_workspace.mjs`) trả ảnh một khung của video trong Kho (dùng lại `videoThumb`, cache `kho_thumbs`); chỉ video trong Kho, bỏ đường dẫn ẩn.
+- Dự án đang mở: nút "Dự án ▾" (`58_tabs.js`, `M370`). Timeline mặc định gọn khi chưa có clip (`76_layout.core.js`, `M372`). Kênh tự động hai cột (`98_autochan.js`, `M373`).
+
 ## Ảnh thu nhỏ hiệu ứng
 ```bash
 node <skill>/scripts/thumbs.mjs <dự án có work/frames>/timeline.json            # mọi gói (≈1 phút)
