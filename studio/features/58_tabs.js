@@ -1,5 +1,5 @@
-// S18 M129: thanh tab "Dự án đang mở" ngay dưới thanh trên (kiểu tab timeline của Premiere / tab dự án của CapCut). Hiện khi có từ
-// 2 dự án trở lên. Bấm tab = lưu dự án đang sửa rồi mở tab kia trong cửa sổ này (trạng thái giao diện từng tab giữ ở
+// S18 M129: dự án đang mở (kiểu tab timeline của Premiere / tab dự án của CapCut). S48 M370: gom thành nút "Dự án ▾" trên thanh
+// trên (menu liệt kê dự án, đóng từng cái, dòng "n dự án không còn trên máy"); dải tab 32 px chỉ hiện khi dự án nằm trong một bộ clip. Bấm tab = lưu dự án đang sửa rồi mở tab kia trong cửa sổ này (trạng thái giao diện từng tab giữ ở
 // Studio.saveTabUI); Ctrl/⌘ + bấm hoặc bấm chuột giữa = mở trong cửa sổ trình duyệt mới, sửa song song. × đóng tab (không xoá
 // dự án). + mở trang chủ để mở thêm dự án. Kéo thả để đổi thứ tự. Chấm xoay = dự án đang chạy tác vụ (xuất, QC…).
 // Clip cắt từ cùng một video dài là một NHÓM (kiểu nhóm tab của Chrome): nhãn màu "tên bộ n/N" có ‹ › sang clip trước / sau
@@ -38,6 +38,19 @@
   .pgrp .gl { max-width: 160px; overflow: hidden; text-overflow: ellipsis; } .pgrp b { font-weight: 600; }
   .ptab.ing { box-shadow: inset 0 -2px 0 rgb(var(--g) / .7); }
   .ptab.ing.on { box-shadow: inset 0 2px 0 rgb(var(--color-accent)), inset 0 -2px 0 rgb(var(--g) / .7); }
+  #ptsw { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-2); font-size: var(--text-xs); }
+  #ptsw[hidden], #ptmenu[hidden] { display: none; }
+  #ptmenu { position: fixed; z-index: 40; min-width: 240px; max-width: min(360px, calc(100vw - 16px)); max-height: 60vh; overflow: auto; padding: var(--space-1);
+    background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); box-shadow: var(--shadow-raised); }
+  #ptmenu .pmi { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1) 0 var(--space-2); height: 32px; border-radius: var(--radius-xs); cursor: pointer; font-size: var(--text-xs); color: rgb(var(--color-fg)); }
+  #ptmenu .pmi:hover, #ptmenu .pmi:focus-visible { background: rgb(var(--color-surface-hover)); outline: none; }
+  #ptmenu .pmi.on { color: rgb(var(--color-accent-text)); }
+  #ptmenu .pmi .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #ptmenu .pmi .x { flex: none; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius-xs); opacity: .55; }
+  #ptmenu .pmi .x:hover { opacity: 1; background: rgb(var(--color-surface)); }
+  #ptmenu .pmi.add { color: rgb(var(--color-fg-muted)); border-top: 1px solid rgb(var(--color-line)); border-radius: 0 0 var(--radius-xs) var(--radius-xs); margin-top: var(--space-1); }
+  #ptmenu .pmd { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) var(--space-2); font-size: var(--text-xs); color: rgb(var(--color-fg-subtle)); }
+  #ptmenu .pmd button { border: 0; background: transparent; color: rgb(var(--color-accent-text)); cursor: pointer; font-size: var(--text-xs); }
   .g0 { --g: var(--color-accent); } .g1 { --g: var(--color-audio); } .g2 { --g: var(--color-success); } .g3 { --g: var(--color-warning); }`;
   document.head.appendChild(css);
 
@@ -63,18 +76,75 @@
         ${here ? `<button data-g="next" title="Clip sau trong bộ" aria-label="Clip sau" ${nav(1) ? '' : 'disabled'}><i class="ti ti-chevron-right"></i></button>` : ''}</div>`
       + tabs.map(t => tabHTML(t, g)).join('');
   }
+  // S48 M370: dải tab 32 px chỉ còn khi dự án đang xem nằm trong một bộ clip (cần ‹ › và danh sách cả bộ). Còn lại, các dự án đang
+  // mở gom vào nút "Dự án ▾" trên thanh trên; tab mà thư mục không còn gom thành một dòng "n dự án không còn" kèm nút đóng hết.
+  const liveTabs = () => TABS.filter(t => t.exists !== false);
+  const deadTabs = () => TABS.filter(t => t.exists === false);
+  const swBtn = document.createElement('button');
+  swBtn.id = 'ptsw'; swBtn.className = 'ghost'; swBtn.hidden = true; swBtn.setAttribute('aria-haspopup', 'menu'); swBtn.setAttribute('aria-expanded', 'false');
+  document.querySelector('#top .proj')?.after(swBtn);
+  const menu = document.createElement('div');
+  menu.id = 'ptmenu'; menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Dự án đang mở');
+  document.body.appendChild(menu);
+  const menuHTML = () => {
+    const live = liveTabs(), dead = deadTabs();
+    const row = t => `<div class="pmi ${t.id === me() ? 'on' : ''}" role="menuitem" tabindex="0" data-id="${t.id}" title="${esc(t.parent || t.name)}${t.busy ? `\nĐang chạy: ${esc(t.busy)}` : ''}">
+        ${t.busy ? '<i class="ti ti-loader-2 spin busy"></i>' : `<i class="ti ${t.id === me() ? 'ti-check' : 'ti-folder'}"></i>`}<span class="nm">${esc(t.name)}</span>
+        <span class="x" role="button" aria-label="Đóng ${esc(t.name)}" title="Đóng (dự án vẫn còn trên máy)"><i class="ti ti-x"></i></span></div>`;
+    return live.map(row).join('')
+      + (dead.length ? `<div class="pmd"><span>${dead.length} dự án không còn trên máy</span><button data-a="clean">Đóng hết</button></div>` : '')
+      + '<div class="pmi add" role="menuitem" tabindex="0" data-a="add"><i class="ti ti-plus"></i><span class="nm">Mở thêm dự án…</span></div>';
+  };
+  const closeMenu = () => { menu.hidden = true; swBtn.setAttribute('aria-expanded', 'false'); };
+  function openMenu() {
+    menu.innerHTML = menuHTML(); menu.hidden = false; swBtn.setAttribute('aria-expanded', 'true');
+    const r = swBtn.getBoundingClientRect(); menu.style.left = Math.max(8, Math.min(r.left, innerWidth - menu.offsetWidth - 8)) + 'px'; menu.style.top = r.bottom + 4 + 'px';
+    menu.querySelector('.pmi.on, .pmi')?.focus();
+  }
+  swBtn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
+  document.addEventListener('mousedown', e => { if (!menu.hidden && !menu.contains(e.target) && !swBtn.contains(e.target)) closeMenu(); });
+  menu.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeMenu(); swBtn.focus(); return; }
+    const it = [...menu.querySelectorAll('.pmi')], i = it.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); it[(i + 1) % it.length]?.focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); it[(i + it.length - 1) % it.length]?.focus(); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.activeElement?.click?.(); }
+    if (e.key === 'Delete') { const id = document.activeElement?.dataset?.id; if (id) { closeMenu(); close(id); } }
+  });
+  menu.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'add') { closeMenu(); return S.openHome?.(); }
+    if (a === 'clean') { for (const t of deadTabs()) await api('/api/tabs/close', { id: t.id }); closeMenu(); return refresh(); }
+    const it = e.target.closest('.pmi[data-id]'); if (!it) return;
+    closeMenu();
+    if (e.target.closest('.x')) return close(it.dataset.id);
+    go(it.dataset.id, e.ctrlKey || e.metaKey);
+  });
+  function paintSwitcher() {
+    const live = liveTabs(), dead = deadTabs(), cur = live.find(t => t.id === me());
+    const show = live.length >= 2 || dead.length > 0 || (live.length === 1 && !cur);
+    swBtn.hidden = !show;
+    if (show) {
+      swBtn.innerHTML = `<i class="ti ti-layout-list"></i><span>${live.length}</span><i class="ti ti-chevron-down"></i>`;
+      swBtn.title = `${live.length} dự án đang mở${dead.length ? ` · ${dead.length} không còn trên máy` : ''}`;
+      swBtn.setAttribute('aria-label', swBtn.title);
+    }
+    if (!menu.hidden) { if (show) menu.innerHTML = menuHTML(); else closeMenu(); }
+  }
   function paint() {
     const inSet = !!(S.clipset?.set) || TABS.some(t => t.id === me() && t.set);
-    const show = TABS.length >= 2 || inSet || (TABS.length === 1 && TABS[0].id !== me());
+    paintSwitcher();
+    const show = inSet;
     bar.hidden = !show; document.body.classList.toggle('has-ptabs', show);
     if (!show) return requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
     // tab liền nhau cùng bộ → một nhóm (server đã xếp chúng đứng cạnh nhau)
     let html = '';
-    for (let i = 0; i < TABS.length;) {
-      const t = TABS[i];
+    const tabs = liveTabs();
+    for (let i = 0; i < tabs.length;) {
+      const t = tabs[i];
       if (!t.set) { html += tabHTML(t, ''); i++; continue; }
-      let j = i; while (j < TABS.length && TABS[j].set?.key === t.set.key) j++;
-      html += groupHTML(t.set, TABS.slice(i, j)); i = j;
+      let j = i; while (j < tabs.length && tabs[j].set?.key === t.set.key) j++;
+      html += groupHTML(t.set, tabs.slice(i, j)); i = j;
     }
     bar.innerHTML = html + '<button class="padd" title="Mở thêm dự án (trang chủ)" aria-label="Mở thêm dự án"><i class="ti ti-plus"></i></button>';
     requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); // sân khấu / timeline đo lại khi thanh tab hiện / ẩn
@@ -142,8 +212,8 @@
   });
   // phím tắt: Ctrl/⌘ + Alt + ← / → sang tab trước / sau
   document.addEventListener('keydown', e => {
-    if (!(e.altKey && (e.ctrlKey || e.metaKey)) || !['ArrowLeft', 'ArrowRight'].includes(e.key) || TABS.length < 2) return;
-    const i = TABS.findIndex(x => x.id === me()), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    if (!(e.altKey && (e.ctrlKey || e.metaKey)) || !['ArrowLeft', 'ArrowRight'].includes(e.key) || liveTabs().length < 2) return;
+    const L = liveTabs(), i = L.findIndex(x => x.id === me()), n = L[(i + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length];
     if (n) { e.preventDefault(); go(n.id); }
   });
   window.addEventListener('focus', refresh); // cửa sổ khác vừa mở / đóng tab
