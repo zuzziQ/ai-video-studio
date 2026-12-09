@@ -69,7 +69,7 @@ export default ctx => {
       if (req.method === 'GET') {
         if (p === '/api/autochan') {
           reconcileNow();
-          const chs = A.loadAuto().channels.map(c => A.summary(c));
+          const chs = A.loadAuto().channels.map(c => ({ ...A.summary(c), qc: A.qcSummary(c.videos) })); // qc: điểm QC các video đã xuất (S48 M382)
           const totals = chs.reduce((t, c) => ({ fresh: t.fresh + c.counts.fresh, review: t.review + c.counts.review, busy: t.busy + c.counts.busy }), { fresh: 0, review: 0, busy: 0 });
           return J({ channels: chs, totals, checkHours: A.CHECK_HOURS, jobs: { scan: jobOf(lastJob('autoscan', x => !x.opts?.frame)) } });
         }
@@ -79,12 +79,12 @@ export default ctx => {
           if (!ch) return J({ error: 'Không thấy hồ sơ kênh' }, 404);
           const q = new Map(items().map(x => [x.id, x]));
           const out = A.summary(ch, { videos: true });
-          out.videos = out.videos.map(v => ({ ...v, job: v.job ? jobOf(q.get(v.job)) || { id: v.job, state: 'gone' } : null }));
+          out.videos = out.videos.map(v => ({ ...v, qc: A.qcOf(v), job: v.job ? jobOf(q.get(v.job)) || { id: v.job, state: 'gone' } : null }));
           let dir = null; try { dir = autoDir(ch); } catch {}
           return J({ channel: out, dir, sample: fs.existsSync(sampleFile(ch.id)), jobs: { scan: jobOf(lastJob('autoscan', x => !x.opts?.frame && (x.input === ch.id || x.input === 'all'))), frame: jobOf(lastJob('autoscan', x => x.opts?.frame && x.input === ch.id)) } });
         }
         if (p === '/api/autochan/review') {
-          const videos = A.loadAuto().channels.flatMap(c => (c.videos || []).filter(v => v.state === 'review').map(v => ({ ...v, channel: { id: c.id, title: c.title || c.url, brand: c.brand } })));
+          const videos = A.loadAuto().channels.flatMap(c => (c.videos || []).filter(v => v.state === 'review').map(v => ({ ...v, qc: A.qcOf(v), channel: { id: c.id, title: c.title || c.url, brand: c.brand } })));
           return J({ videos });
         }
         if (p === '/api/autochan/file') {
