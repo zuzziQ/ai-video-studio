@@ -32,7 +32,7 @@
   .vc .pc .bd.tl { top: 6px; left: 6px; } .vc .pc .bd.br { bottom: 6px; right: 6px; font-variant-numeric: tabular-nums; }
   .vc .pc .bd.st::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--tx3); flex: none; }
   .vc .pc .bd.st-acc::before { background: var(--acc); } .vc .pc .bd.st-ok::before { background: var(--ok); }
-  .vc .pc .bd.st-warn::before { background: rgb(var(--color-warning)); } .vc .pc .bd.st-bad::before { background: var(--bad, #e5484d); }
+  .vc .pc .bd.st-warn::before { background: rgb(var(--color-warning)); } .vc .pc .bd.st-bad::before { background: rgb(var(--color-danger)); }
   .vc .pc .nm { margin-top: 4px; padding-right: 26px; font-size: 13px; font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vc .pc small { display: block; padding-right: 26px; font-size: 11px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vc .pc small.set { color: var(--tx2); } .vc .pc small .ti { font-size: 12px; vertical-align: -2px; } .vc .pc.gone small.mt { color: rgb(var(--color-warning)); }
