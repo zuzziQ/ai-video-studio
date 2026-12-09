@@ -1,6 +1,7 @@
 // Kho dự án theo thương hiệu (S12 / M97, docs/plans/S12-kho-du-an.md): xem, đặt, tạo, tải lên, mở Kho ở bước Chuẩn bị.
 //   GET  /api/kho?brand=&kind=            → { ws, items, warning, dirs, uploadKinds }   (kind: video|image|audio|font)
 //   GET  /api/kho/file?brand=&rel=        → ảnh trong Kho (ô xem trước của lưới; chỉ ảnh, chỉ trong Kho)
+//   GET  /api/kho/thumb?brand=&rel=       → ảnh nhỏ (jpg) của video trong Kho, một khung ffmpeg có cache (S48 M369; chỉ video, chỉ trong Kho)
 //   POST /api/kho/set {brand, dir}        → { ws }  thư mục có sẵn (phải tồn tại); 400 / 404 / 409
 //   POST /api/kho/create {brand}          → { ws }  Kho mặc định <Videos>/AI Video Studio/<tên>, ghi luôn vào brand kit
 //   POST /api/kho/upload?brand=&name=&to= → { path, rel, name, kind, dir }  thân request là file thô; tên trùng → "x (2).mp4"
@@ -13,6 +14,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import * as W from '../../scripts/workspace.mjs';
+import { videoThumb } from '../../scripts/kho_thumb.mjs';
 import { openPath } from '../../scripts/platform.mjs';
 
 const fail = (msg, status) => Object.assign(new Error(msg), { status });
@@ -96,6 +98,17 @@ export default ctx => async (req, res, p, u) => {
       res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
       res.setHeader('X-Content-Type-Options', 'nosniff');
       ctx.sendFile(req, res, f);
+      return true;
+    }
+    if (req.method === 'GET' && p === '/api/kho/thumb') {
+      const ws = W.workspaceFor(brandOf(u.searchParams.get('brand'))), rel = String(u.searchParams.get('rel') || '');
+      const f = path.resolve(ws.root, rel);
+      if (!rel || rel.split(/[\/]/).some(s => s.startsWith('.')) || W.kindOf(f) !== 'video' || !W.inWorkspace(ws, f) || !fs.existsSync(f)) throw fail('Không thấy video', 404);
+      const jpg = await videoThumb(f);
+      if (!jpg) throw fail('Không có ảnh nhỏ', 404);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      ctx.sendFile(req, res, jpg);
       return true;
     }
     if (req.method !== 'POST') return false;
