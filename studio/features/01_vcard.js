@@ -59,10 +59,30 @@
   .vc .vgone > summary button { height: 26px; font-size: 12px; }
   .vc .vgone .vgrid { padding: 4px 12px 12px; }
   @media (max-width: 720px) { .vc .vbar input[type=search] { width: 100%; } .vc .vbar select { flex: 1; max-width: none; } .vc { --vh: 120px; } }
+  .vc .pc .th .stp { position: absolute; inset: 0; background-repeat: no-repeat; background-size: 800% 100%; opacity: 0; pointer-events: none; transition: opacity var(--duration-fast) var(--ease-standard); }
+  .vc .pc .th .stp.on { opacity: 1; }
   `;
   document.head.appendChild(st);
 
-  // Thẻ một mục. o: {extra: html thêm dưới thẻ (nút thao tác của nơi dùng, S48 M378), thumb: html ảnh (rỗng = biểu tượng theo trạng thái), meta: chuỗi dòng phụ, badge: html nhãn góc trên-phải thêm, menu: false để bỏ ⋯}
+  // S48 M384: rê chuột ngang trên ảnh thẻ có data-strip thì lướt qua dải STRIP_N khung (tải một lần khi rê lần đầu; chạm / bàn phím không dùng).
+  const STRIP_N = 8;
+  const stripOf = th => {
+    let el = th.querySelector(':scope > .stp'); if (el) return el;
+    el = document.createElement('span'); el.className = 'stp'; th.appendChild(el);
+    const im = new Image(); im.onload = () => { el.style.backgroundImage = `url("${th.dataset.strip}")`; el.dataset.ok = '1'; if (th.matches(':hover')) el.classList.add('on'); };
+    im.onerror = () => { el.dataset.bad = '1'; }; im.src = th.dataset.strip;
+    return el;
+  };
+  document.addEventListener('mousemove', e => {
+    const th = e.target.closest?.('.vc .pc .th[data-strip]'); if (!th) return;
+    const el = stripOf(th); if (el.dataset.bad) return;
+    const r = th.getBoundingClientRect(), f = r.width ? Math.min(STRIP_N - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * STRIP_N))) : 0;
+    el.style.backgroundPosition = `${(f / (STRIP_N - 1)) * 100}% 50%`;
+    if (el.dataset.ok) el.classList.add('on');
+  });
+  document.addEventListener('mouseout', e => { const th = e.target.closest?.('.vc .pc .th[data-strip]'); if (th && !th.contains(e.relatedTarget)) th.querySelector(':scope > .stp')?.classList.remove('on'); });
+
+  // Thẻ một mục. o: {strip: url dải khung ngang STRIP_N khung (S48 M384: rê chuột lướt khung), extra: html thêm dưới thẻ (nút thao tác của nơi dùng, S48 M378), thumb: html ảnh (rỗng = biểu tượng theo trạng thái), meta: chuỗi dòng phụ, badge: html nhãn góc trên-phải thêm, menu: false để bỏ ⋯}
   function card(it, o = {}) {
     const si = C.statusInfo(it), cur = (si.id === 'edit' && it.current) || !!it.sel; // sel: mục đang chọn ở danh sách có khung chi tiết (S48 M383)
     const wait = !o.thumb && it.thumbPending;
@@ -71,7 +91,7 @@
     const lbl = it.label || (it.current ? 'Đang sửa' : si.id === 'edit' && it.open ? 'Đang mở' : si.label);
     const q = C.fold(`${it.name || ''} ${it.set || ''} ${it.kho || ''}`);
     return `<div class="pcw" data-q="${esc(q)}" data-b="${esc(it.brand || '')}" data-st="${si.id}"><button class="pc${cur ? ' cur' : ''}${it.gone ? ' gone' : ''}" data-r="${esc(it.i)}" title="${esc(it.set ? `${it.set} · ${it.name}` : it.name)}">
-      <span class="th${it.aspect === 'v' || it.aspect === 's' ? ' ' + it.aspect : ''}${wait ? ' wait' : ''}">${img}
+      <span class="th${it.aspect === 'v' || it.aspect === 's' ? ' ' + it.aspect : ''}${wait ? ' wait' : ''}"${o.strip ? ` data-strip="${esc(o.strip)}"` : ''}>${img}
         <span class="bd tl st st-${si.tone}" title="${esc(si.label)}">${esc(lbl)}</span>${C.fmtDur(it.dur) ? `<span class="bd br">${C.fmtDur(it.dur)}</span>` : ''}</span>
       <span class="nm">${esc(it.name)}</span>
       ${it.set ? `<small class="set"><i class="ti ti-stack-2"></i> ${esc(it.set)}${it.more ? ` · +${it.more} clip` : ''}</small>` : ''}<small class="mt">${esc(meta)}</small></button>

@@ -182,7 +182,7 @@
   // Thông tin phụ của video (thời lượng, khổ) lấy lười qua /api/kho/meta, mỗi lần hai yêu cầu; có rồi thì vá đúng thẻ, không vẽ lại cả lưới.
   const META = new Map(), metaKey = it => `${brand}|${it.rel}`;
   const vitem = it => { const m = META.get(metaKey(it)) || {}; return { i: it.rel, name: it.name, state: it.used ? 'used' : 'unused', label: it.used ? `Đã dùng ${it.used} dự án` : 'Chưa dùng', dur: m.dur, aspect: m.aspect, kho: '' }; };
-  const vtile = it => S.vcard.card(vitem(it), { menu: false, meta: fmt(it.size) + (it.dir && !GROUPS.some(g => g[0] === it.dir) ? ' · ' + it.dir : ''),
+  const vtile = it => S.vcard.card(vitem(it), { menu: false, strip: avsUrl('/api/kho/strip?' + qs({ brand, rel: it.rel })), meta: fmt(it.size) + (it.dir && !GROUPS.some(g => g[0] === it.dir) ? ' · ' + it.dir : ''),
     thumb: `<img loading="lazy" alt="" src="${esc(avsUrl('/api/kho/thumb?' + qs({ brand, rel: it.rel })))}" onerror="this.remove()">` });
   let metaGen = 0;
   function loadMeta() {

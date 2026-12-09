@@ -3,6 +3,7 @@
 //   GET  /api/kho/file?brand=&rel=        → ảnh trong Kho (ô xem trước của lưới; chỉ ảnh, chỉ trong Kho)
 //   GET  /api/kho/thumb?brand=&rel=       → ảnh nhỏ (jpg) của video trong Kho, một khung ffmpeg có cache (S48 M369; chỉ video, chỉ trong Kho)
 //   GET  /api/kho/meta?brand=&rel=        → { w, h, dur, aspect } của video trong Kho (ffprobe có cache; S48 M376)
+//   GET  /api/kho/strip?brand=&rel=       → dải 8 khung (jpg, một hàng) để rê chuột lướt trên thẻ video (S48 M384)
 //   POST /api/kho/set {brand, dir}        → { ws }  thư mục có sẵn (phải tồn tại); 400 / 404 / 409
 //   POST /api/kho/create {brand}          → { ws }  Kho mặc định <Videos>/AI Video Studio/<tên>, ghi luôn vào brand kit
 //   POST /api/kho/upload?brand=&name=&to= → { path, rel, name, kind, dir }  thân request là file thô; tên trùng → "x (2).mp4"
@@ -15,7 +16,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import * as W from '../../scripts/workspace.mjs';
-import { videoThumb } from '../../scripts/kho_thumb.mjs';
+import { videoThumb, videoStrip } from '../../scripts/kho_thumb.mjs';
 import { videoMeta, usageMap } from '../../scripts/kho_meta.mjs';
 import { openPath } from '../../scripts/platform.mjs';
 
@@ -110,6 +111,17 @@ export default ctx => async (req, res, p, u) => {
       if (!rel || rel.split(/[\\/]/).some(s => s.startsWith('.')) || W.kindOf(f) !== 'video' || !W.inWorkspace(ws, f) || !fs.existsSync(f)) throw fail('Không thấy video', 404);
       const jpg = await videoThumb(f);
       if (!jpg) throw fail('Không có ảnh nhỏ', 404);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'private, max-age=86400');
+      ctx.sendFile(req, res, jpg);
+      return true;
+    }
+    if (req.method === 'GET' && p === '/api/kho/strip') {
+      const ws = W.workspaceFor(brandOf(u.searchParams.get('brand'))), rel = String(u.searchParams.get('rel') || '');
+      const f = path.resolve(ws.root, rel);
+      if (!rel || rel.split(/[\\/]/).some(s => s.startsWith('.')) || W.kindOf(f) !== 'video' || !W.inWorkspace(ws, f) || !fs.existsSync(f)) throw fail('Không thấy video', 404);
+      const m = await videoMeta(f), jpg = m?.dur ? await videoStrip(f, m.dur) : null;
+      if (!jpg) throw fail('Không có dải khung', 404);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'private, max-age=86400');
       ctx.sendFile(req, res, jpg);
