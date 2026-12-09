@@ -9,7 +9,7 @@
   const TARGETS = [['', 'Tự theo loại file'], ['source', 'Nguồn (video quay)'], ['inbox', 'Thả vào đây (Tự lái)'], ['image', 'Ảnh'], ['broll', 'B-roll'], ['music', 'Nhạc'], ['brand', 'Thương hiệu (logo, phông)']];
   const ICON = { video: 'ti-movie', image: 'ti-photo', audio: 'ti-music', font: 'ti-typography' };
   const MAX_TILES = 240; // mỗi nhóm; Kho lớn vẫn mở nhanh
-  let BRANDS = null, brand = null, DATA = null, q = '', tab = 'all', to = '', editing = false, files = [], busy = false;
+  let BRANDS = null, brand = null, DATA = null, q = '', tab = 'all', unusedOnly = false, to = '', editing = false, files = [], busy = false;
 
   const css = document.createElement('style');
   css.textContent = `
@@ -48,6 +48,7 @@
   const fmt = n => (n >= 1 << 30 ? (n / (1 << 30)).toFixed(1) + ' GB' : n >= 1 << 20 ? (n / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
   const qs = o => Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   // Thư mục chuẩn của Kho → nhóm của nó; thư mục có sẵn không theo cấu trúc → nhóm theo loại file; Thuong hieu, phông chữ → Khác
+  const isUnused = it => it.kind === 'video' && !it.used;
   const BY_KIND = { video: 'Nguon', image: 'Anh', audio: 'Nhac' };
   const groupOf = it => (GROUPS.some(g => g[0] && g[0] === it.dir) ? it.dir : it.dir === 'Thuong hieu' ? '' : BY_KIND[it.kind] || '');
   const active = () => document.querySelector('#rail .on')?.dataset.p === 'kho';
@@ -160,17 +161,18 @@
     const items = DATA.items || [];
     const st = { up: '<i class="ti ti-loader-2 spin"></i>', ok: '<i class="ti ti-circle-check ok"></i>', bad: '<i class="ti ti-alert-circle bad"></i>' };
     const count = id => items.filter(it => groupOf(it) === id).length;
+    const unusedN = items.filter(isUnused).length; // S48 M381: lọc video chưa dùng trong dự án nào
     return `<div id="kho-mig">${migBox()}</div><div class="kho-drop" id="kho-drop" role="button" tabindex="0"><i class="ti ti-cloud-upload"></i><div><b>Kéo thả file vào Kho</b>hoặc bấm để chọn nhiều file (video, ảnh, nhạc, phông chữ)</div><input type="file" multiple hidden></div>
       <label class="kho-to">Vào thư mục <select id="kho-to">${TARGETS.map(([v, t]) => `<option value="${v}" ${v === to ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       ${files.length ? `<ul class="kho-up">${files.map(f => `<li>${st[f.st]}<span class="nm">${esc(f.name)}</span>${f.msg ? `<small class="bad">${esc(f.msg)}</small>` : f.rel ? `<small>${esc(f.rel.split('/')[0])}</small>` : ''}</li>`).join('')}</ul>` : ''}
       <div class="kho-row"><input id="kho-q" type="search" placeholder="Tìm theo tên file" value="${esc(q)}" aria-label="Tìm trong Kho"></div>
-      <div class="kho-tabs">${[['all', 'Tất cả', items.length], ...GROUPS.map(g => [g[0] || 'other', g[1], count(g[0])])].filter(([id, , c]) => id === 'all' || c || tab === id).map(([id, n, c]) => `<button class="chip ${tab === id ? 'on' : ''}" data-kt="${id}">${n} <small>${c}</small></button>`).join('')}</div>
+      <div class="kho-tabs">${[['all', 'Tất cả', items.length], ...GROUPS.map(g => [g[0] || 'other', g[1], count(g[0])])].filter(([id, , c]) => id === 'all' || c || tab === id).map(([id, n, c]) => `<button class="chip ${tab === id ? 'on' : ''}" data-kt="${id}">${n} <small>${c}</small></button>`).join('')}${unusedN || unusedOnly ? `<button class="chip ${unusedOnly ? 'on' : ''}" data-kun aria-pressed="${unusedOnly}" title="Chỉ video chưa có trong dự án nào"><i class="ti ti-circle-dashed"></i> Chưa dùng <small>${unusedN}</small></button>` : ''}</div>
       <div id="kho-list">${list()}</div>`;
   }
   function list() {
     const items = DATA.items || [], s = q.trim().toLowerCase();
     if (!items.length) return `<div class="help">Kho đang trống. Kéo thả file vào ô ở trên. ${S.tip('Hoặc chép file vào thư mục Kho rồi bấm tải lại.')}</div>`;
-    const hit = items.filter(it => !s || it.rel.toLowerCase().includes(s));
+    const hit = items.filter(it => (!s || it.rel.toLowerCase().includes(s)) && (!unusedOnly || isUnused(it)));
     const html = GROUPS.filter(g => tab === 'all' || tab === (g[0] || 'other')).map(([id, name, icon]) => {
       const g = hit.filter(it => groupOf(it) === id); if (!g.length) return '';
       const vid = g.every(it => it.kind === 'video'); // video: thẻ chung Studio.vcard (S48 M376); loại khác giữ ô vuông
@@ -208,7 +210,7 @@
 
   function bind() {
     const B = $('#libbody');
-    B.querySelector('#kho-brand').onchange = e => { brand = e.target.value; editing = false; files = []; MIG = null; q = ''; tab = 'all'; DATA = null; render(); load(); };
+    B.querySelector('#kho-brand').onchange = e => { brand = e.target.value; editing = false; files = []; MIG = null; q = ''; tab = 'all'; unusedOnly = false; DATA = null; render(); load(); };
     const ed = () => { editing = true; render(); B.querySelector('#kho-dir')?.focus(); };
     B.querySelector('#kho-edit')?.addEventListener('click', ed);
     B.querySelector('#kho-edit2')?.addEventListener('click', ed);
@@ -236,6 +238,7 @@
     inp.addEventListener('change', () => { if (inp.files.length) upload([...inp.files]); inp.value = ''; });
     B.querySelector('#kho-to').onchange = e => (to = e.target.value);
     B.querySelector('#kho-q').oninput = e => { q = e.target.value; B.querySelector('#kho-list').innerHTML = list(); loadMeta(); };
+    B.querySelector('[data-kun]')?.addEventListener('click', () => { unusedOnly = !unusedOnly; render(); loadMeta(); });
     B.querySelectorAll('[data-kt]').forEach(b => (b.onclick = () => { tab = b.dataset.kt; render(); loadMeta(); }));
     bindMig();
   }
