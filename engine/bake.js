@@ -235,7 +235,8 @@
   function ffArgs(sp, outPat, dims = {}) {
     const N = String(sp.n1 - sp.n0 + 1), vw = sp.ops.wipe && sp.ops.wipe.vw, f = vf(sp.ops, { ...dims, fps: sp.fps, n0: sp.n0, n1: sp.n1 });
     const input = vw ? ['-i', vwClean(vw)] : ['-start_number', String(sp.n0), '-i', sp.seq];
-    const chain = vw ? ['tpad=stop=-1:stop_mode=clone', dims.w && dims.h ? `crop=${dims.w}:${dims.h}:0:0` : '', f].filter(Boolean).join(',') : f;
+    // exact=1: MP4 là yuv420p, crop mặc định làm tròn cỡ lẻ xuống chẵn (khung gốc lẻ cỡ mất một hàng / cột, M367)
+    const chain = vw ? ['tpad=stop=-1:stop_mode=clone', dims.w && dims.h ? `crop=${dims.w}:${dims.h}:0:0:exact=1` : '', f].filter(Boolean).join(',') : f;
     return ['-v', 'error', '-y', ...input, '-frames:v', N,
       '-vf', chain, ...(sp.ext === 'png' ? ['-compression_level', '3'] : ['-q:v', '3']), '-start_number', String(sp.n0), outPat];
   }

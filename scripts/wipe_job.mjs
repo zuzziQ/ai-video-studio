@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { rmSync } from './fs_rm.mjs';
 import { killTree } from './platform.mjs';
-import { checkSpec, bake, SEQ, HASH } from './bake_job.mjs';
+import { checkSpec, bake, withLockFile, SEQ, HASH } from './bake_job.mjs';
 import { parsePlan, reviewPlan, normActions, mapActions } from './wipe_plan.mjs';
 
 const B = createRequire(import.meta.url)('../engine/bake.js');
@@ -30,7 +30,10 @@ const inside = (root, f) => { const r = path.relative(path.resolve(root), path.r
 const rdJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 
 // ---------- lệnh videowipe ----------
-export const CONFIG = () => path.join(process.env.AVS_HOME || path.join(os.homedir(), '.ai-video-studio'), 'config.json');
+const HOME = () => process.env.AVS_HOME || path.join(os.homedir(), '.ai-video-studio');
+export const CONFIG = () => path.join(HOME(), 'config.json');
+// M367: một videowipe một lúc trên cả máy (GPU 12 GB không đủ cho hai lượt): job `wipe` và `autorun` chờ nhau qua file khoá này
+export const GPU_LOCK = () => path.join(HOME(), 'videowipe.lock');
 export const configCmd = () => { const c = rdJson(CONFIG()); return typeof c?.wipe?.cmd === 'string' ? c.wipe.cmd : ''; };
 /** file chạy được: đường dẫn tuyệt đối, là file; Windows chỉ .exe / .com (execFile không chạy .cmd / .bat khi không có shell) */
 export function isRunnable(f) {
@@ -103,25 +106,35 @@ export const readReviewed = (dir, d) => (HASH.test(d || '') ? rdJson(path.join(w
 // ---------- tiến trình con ----------
 let CHILD = null; const TMPS = new Set();
 const say = (p, m) => console.log(`@@ ${Math.max(0, Math.min(0.999, p)).toFixed(3)} ${m}`);
+// onnxruntime thiếu DLL CUDA / cuDNN thì âm thầm chạy CPU (chậm hàng chục lần): bắt dòng này để báo người dùng
+export const CPU_FALLBACK = /Falling back to \[?'CPUExecutionProvider'/;
+/** chạy tiến trình con (execFile, không shell) → { cpu: có dòng rơi về CPU trong log } */
 function proc(exe, args, { cwd, p0 = 0, p1 = 0, msg = '', label = exe } = {}) {
   return new Promise((ok, bad) => {
-    let tail = '', last = 0;
+    let tail = '', last = 0, cpu = false;
     const ch = execFile(exe, args, { cwd, windowsHide: true, maxBuffer: 256 << 20, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' } }, (e) => {
       CHILD = null;
-      if (!e) return ok();
+      if (!e) return ok({ cpu });
       bad(new Error(`${label} lỗi: ${cleanErr(tail) || (e.signal ? 'bị dừng' : 'mã thoát ' + e.code)}`.slice(0, 300)));
     });
     CHILD = ch;
     const feed = d => {
+      if (!cpu && CPU_FALLBACK.test(tail.slice(-200) + d)) cpu = true; // nối đuôi cũ: dòng có thể bị cắt giữa hai lần đọc
       tail = (tail + d).slice(-4000);
       if (!msg || Date.now() - last < 1000) return;
-      const m = [...String(d).matchAll(/(\d{1,3})%\|/g)].pop(); // thanh tqdm "42%|████"
+      // thanh tqdm "42%|████", hoặc "Processing frames 26-50/750" (clean -m, videowipe 0.11)
+      const f = [...String(d).matchAll(/frames \d+-(\d+)\/(\d+)/g)].pop(), m = f ? [0, Math.round(+f[1] / +f[2] * 100)] : [...String(d).matchAll(/(\d{1,3})%\|/g)].pop();
       if (m) { last = Date.now(); say(p0 + (p1 - p0) * Math.min(1, +m[1] / 100), `${msg} ${m[1]}%`); }
     };
     ch.stdout?.on('data', feed); ch.stderr?.on('data', feed);
   });
 }
-const vw = (cmd, args, o) => { const [exe, pre] = argvOf(cmd); return proc(exe, [...pre, ...args], { ...o, label: 'videowipe' }); };
+const vw = (cmd, args, o) => {
+  const [exe, pre] = argvOf(cmd);
+  fs.mkdirSync(path.dirname(GPU_LOCK()), { recursive: true });
+  return withLockFile(GPU_LOCK(), () => proc(exe, [...pre, ...args], { ...o, label: 'videowipe' }),
+    { poll: 1000, onWait: () => say(o?.p0 || 0, 'Chờ lượt videowipe khác chạy xong (một lượt một lúc)') });
+};
 const ff = (args, cwd) => proc('ffmpeg', ['-v', 'error', '-y', ...args], { cwd, label: 'ffmpeg' });
 function packets(f) {
   try { return +execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-count_packets', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', f], { encoding: 'utf8', windowsHide: true, timeout: 120000 }).trim() || 0; } catch { return 0; }
@@ -138,6 +151,27 @@ function sweep(dir) { // việc huỷ / hỏng trước để lại thư mục t
   } catch {}
 }
 const want = r => r.n1 - r.n0 + 1;
+/** MP4 kết quả trong thư mục -o: benchmark.json.output_path (nằm trong thư mục), không có thì MP4 mới nhất */
+function outMp4(o) {
+  const bm = rdJson(path.join(o, 'benchmark.json')), f = bm?.output_path ? path.resolve(o, String(bm.output_path)) : '';
+  const got = f && inside(o, f) && fs.existsSync(f) ? f
+    : fs.readdirSync(o).filter(x => /\.mp4$/i.test(x)).map(x => path.join(o, x)).sort((x, y) => fs.statSync(y).mtimeMs - fs.statSync(x).mtimeMs)[0];
+  if (!got) throw new Error('videowipe chạy xong nhưng không thấy MP4 kết quả');
+  return got;
+}
+const alive = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+/** M367: dọn thư mục tạm .tmp-<pid> của tiến trình đã chết trong .studio/wipe/ của một dự án (việc huỷ bằng taskkill /f không kịp dọn) */
+export function sweepDead(dir) {
+  const root = path.join(dir, ...B.VW_DIR.split('/')), dead = f => { const m = /\.tmp-(\d+)$/.exec(f); return m && +m[1] !== process.pid && !alive(+m[1]); };
+  try {
+    for (const f of fs.readdirSync(root)) {
+      if (dead(f)) rmSync(path.join(root, f), { recursive: true, force: true });
+      else if (HASH.test(f)) for (const g of fs.readdirSync(path.join(root, f))) if (dead(g)) rmSync(path.join(root, f, g), { recursive: true, force: true });
+    }
+  } catch {}
+}
+/** huỷ việc (SIGTERM của job gọi wipe_job như thư viện): giết videowipe / ffmpeg đang chạy, xoá thư mục tạm */
+export async function abort() { if (CHILD) await killTree(CHILD); for (const t of TMPS) rmSync(t, { recursive: true, force: true }); TMPS.clear(); }
 
 // ---------- các bước ----------
 /** dò chữ trên đoạn r (đã có thì dùng lại) → readDetect */
@@ -156,6 +190,8 @@ export async function detect(dir, r, cmd, [p0, p1] = [0.02, 0.95]) {
     const plan = parsePlan(raw, { fps: r.fps, t0: (r.n0 - 1) / r.fps });
     if (!plan.ok) throw new Error(plan.error);
     fs.copyFileSync(path.join(tmp, 'plan', PLAN), path.join(tmp, 'plan', 'wipe_plan.orig.json'));
+    // kết quả theo mặt nạ của Kênh tự động (M367) không phụ thuộc plan: giữ lại; kết quả theo plan cũ thì bỏ (mã track có thể trùng tên)
+    try { for (const g of fs.readdirSync(W)) if (/^full-[0-9a-f]{16}$/.test(g) && rdJson(path.join(W, g, B.OK))?.mask) fs.renameSync(path.join(W, g), path.join(tmp, g)); } catch {}
     rmSync(W, { recursive: true, force: true }); fs.renameSync(tmp, W); TMPS.delete(tmp);
     fs.writeFileSync(path.join(W, B.OK), JSON.stringify({ seq: r.seq, fps: r.fps, n0: r.n0, n1: r.n1, n: N, tracks: plan.tracks.length, schema: plan.schema, ms: Date.now() - t0, at: new Date().toISOString() }));
     return readDetect(dir, d);
@@ -175,16 +211,63 @@ export async function cleanVideo(dir, d, actions, cmd, [p0, p1] = [0.05, 0.85]) 
   try {
     say(p0, `videowipe đang xoá ${removed} track`);
     await vw(cmd, ['clean', path.join(W, 'src.mp4'), '--plan', path.join(W, 'plan', PLAN), '-o', tmp], { cwd: tmp, p0, p1, msg: 'videowipe đang xoá' });
-    const bm = rdJson(path.join(tmp, 'benchmark.json')), o = bm?.output_path ? path.resolve(tmp, String(bm.output_path)) : '';
-    const got = o && inside(tmp, o) && fs.existsSync(o) ? o
-      : fs.readdirSync(tmp).filter(f => /\.mp4$/i.test(f)).map(f => path.join(tmp, f)).sort((x, y) => fs.statSync(y).mtimeMs - fs.statSync(x).mtimeMs)[0];
-    if (!got) throw new Error('videowipe chạy xong nhưng không thấy MP4 kết quả');
+    const got = outMp4(tmp);
     const N = det.ok.n, n = packets(got);
     if (n && n < N - Math.max(2, Math.ceil(N * 0.01))) throw new Error(`videowipe trả về ${n}/${N} khung`);
     fs.renameSync(got, path.join(tmp, 'clean.mp4'));
     fs.writeFileSync(path.join(tmp, B.OK), JSON.stringify({ a, removed, n, ms: Date.now() - t0, at: new Date().toISOString() }));
     rmSync(out, { recursive: true, force: true }); fs.renameSync(tmp, out); TMPS.delete(tmp);
     return mp4;
+  } catch (e) { dropTmp(tmp); throw e; }
+}
+
+/** mã bộ vùng của mặt nạ (M367): 16 hex như vwKey, khác không gian với mã lựa chọn track nên không đè kết quả của `--plan` */
+export const maskKey = boxes => B.hashOf(JSON.stringify({ mask: 1, boxes: boxes.map(b => [b.x, b.y, b.w, b.h]) }));
+/** vùng % (x, y, w, h) → hình chữ nhật điểm ảnh phủ trọn vùng (làm tròn ra ngoài), kẹp trong khung W×H */
+export function maskRect(b, W, H) {
+  const X = Math.max(0, Math.floor(b.x / 100 * W)), Y = Math.max(0, Math.floor(b.y / 100 * H));
+  const X1 = Math.min(W, Math.ceil((b.x + b.w) / 100 * W)), Y1 = Math.min(H, Math.ceil((b.y + b.h) / 100 * H));
+  return { X, Y, w: Math.max(1, X1 - X), h: Math.max(1, Y1 - Y) };
+}
+function frameSize(f) {
+  const [w, h] = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', f], { encoding: 'utf8', windowsHide: true, timeout: 30000 }).trim().split('x').map(Number);
+  if (!(w > 16 && h > 16)) throw new Error('Không đọc được cỡ khung của clip');
+  return { w, h };
+}
+/**
+ * M367 · Kênh tự động: xoá các vùng cố định của mẫu bằng videowipe theo mặt nạ, không tự dò (dò tự động cho khung quá sát, bỏ sót chữ).
+ * Đoạn r = { seq, fps, n0, n1 } (đã kiểm), boxes = vùng % cả video. Xuất đoạn → src.mp4, vẽ mặt nạ PNG (trắng = xoá) đúng cỡ src.mp4,
+ * `videowipe clean src.mp4 -m mask.png -o …` → .studio/wipe/<d>/full-<maskKey>/clean.mp4 (+ .ok), ghi .studio/wipe/<d>/.ok để checkSpec
+ * nhận đoạn. Job bake (ops.wipe.vw = { d, a }) tách khung từ MP4 này, đúng số khung gốc; âm thanh không đụng tới.
+ * → { d, a, mp4, cpu (onnxruntime rơi về CPU), reused }
+ */
+export async function maskClean(dir, r, boxes, cmd, [p0, p1] = [0.02, 0.95]) {
+  if (!Array.isArray(boxes) || !boxes.length) throw new Error('Không có vùng nào để xoá bằng videowipe');
+  const d = rangeKey(r), a = maskKey(boxes), W = wipeDir(dir, d), out = path.join(W, `full-${a}`), mp4 = path.join(out, 'clean.mp4'), N = want(r);
+  if (fs.existsSync(path.join(out, B.OK)) && fs.existsSync(mp4) && rdJson(path.join(W, B.OK))) { say(p1, 'Đã xoá bằng videowipe trước đó, dùng lại'); return { d, a, mp4, cpu: false, reused: true }; }
+  sweepDead(dir);
+  const tmp = tmpOf(out), t0 = Date.now();
+  try {
+    say(p0, `Xuất đoạn clip cho videowipe (${N} khung)`);
+    const src = path.join(tmp, 'src.mp4'), mask = path.join(tmp, 'mask.png'), o = path.join(tmp, 'out');
+    await ff(['-framerate', String(r.fps), '-start_number', String(r.n0), '-i', r.seq, '-frames:v', String(N), '-vf', 'pad=ceil(iw/2)*2:ceil(ih/2)*2',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', '-an', src], dir);
+    // vùng % theo khung gốc; mặt nạ cùng cỡ src.mp4 (đã độn lên cỡ chẵn ở phải / dưới, toạ độ không đổi)
+    const f = frameSize(path.join(dir, path.dirname(r.seq), String(r.n0).padStart(5, '0') + '.jpg')), PW = Math.ceil(f.w / 2) * 2, PH = Math.ceil(f.h / 2) * 2;
+    const draw = boxes.map(b => { const p = maskRect(b, f.w, f.h); return `drawbox=x=${p.X}:y=${p.Y}:w=${p.w}:h=${p.h}:color=white:t=fill`; }).join(',');
+    await ff(['-f', 'lavfi', '-i', `color=c=black:s=${PW}x${PH}`, '-frames:v', '1', '-vf', `${draw},format=gray`, mask], tmp);
+    say(p0 + (p1 - p0) * 0.1, 'videowipe đang xoá vùng của mẫu');
+    // Đường dẫn tương đối so với cwd: OpenCV của videowipe không đọc được đường dẫn có dấu tiếng Việt trên Windows
+    const res = await vw(cmd, ['clean', 'src.mp4', '-m', 'mask.png', '-o', 'out'], { cwd: tmp, p0: p0 + (p1 - p0) * 0.1, p1, msg: 'videowipe đang xoá' });
+    const got = outMp4(o), n = packets(got);
+    if (n && n < N - Math.max(2, Math.ceil(N * 0.01))) throw new Error(`videowipe trả về ${n}/${N} khung`);
+    fs.mkdirSync(path.join(tmp, 'res'));
+    fs.renameSync(got, path.join(tmp, 'res', 'clean.mp4'));
+    fs.writeFileSync(path.join(tmp, 'res', B.OK), JSON.stringify({ a, mask: boxes, n, cpu: !!res?.cpu, ms: Date.now() - t0, at: new Date().toISOString() }));
+    if (!rdJson(path.join(W, B.OK))) fs.writeFileSync(path.join(W, B.OK), JSON.stringify({ seq: r.seq, fps: r.fps, n0: r.n0, n1: r.n1, n: N, mask: true, at: new Date().toISOString() }));
+    rmSync(out, { recursive: true, force: true }); fs.renameSync(path.join(tmp, 'res'), out);
+    dropTmp(tmp);
+    return { d, a, mp4, cpu: !!res?.cpu, reused: false };
   } catch (e) { dropTmp(tmp); throw e; }
 }
 

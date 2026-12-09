@@ -5,6 +5,7 @@
 // (không có cờ này), `--help` in usage. Biến môi trường:
 //   FAKE_VW_LOG   file ghi lại argv (mỗi dòng một JSON)     FAKE_VW_FAIL=1  lỗi giữa chừng (sau khi đã ghi một phần)
 //   FAKE_VW_SLEEP mili giây chờ trước khi làm (test huỷ)   FAKE_VW_PLAN    nội dung wipe_plan.json ghi thay (test plan lạ)
+//   FAKE_VW_CPU=1 in dòng onnxruntime "Falling back to ['CPUExecutionProvider']" (M367: GPU rơi về CPU)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -42,8 +43,24 @@ if (a.includes('--preview')) {
   if (process.env.FAKE_VW_FAIL) { process.stderr.write('videowipe: detection crashed\n'); process.exit(1); }
   process.exit(0);
 }
+if (process.env.FAKE_VW_CPU) process.stderr.write("[W:onnxruntime] Failed to create CUDAExecutionProvider. Falling back to ['CPUExecutionProvider'] and retrying.\n");
+// M367 `clean <video> -m <mask.png> -o <dir>`: không dò; tô đen chỗ mặt nạ trắng (mặt nạ phải cùng cỡ video), ghi <tên>_no_sub.mp4 + benchmark.json
+const maskFile = opt('-m') ?? opt('--mask');
+if (maskFile) {
+  if (!fs.existsSync(maskFile)) { process.stderr.write('videowipe: mask not found\n'); process.exit(1); }
+  const m = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height', '-of', 'json', maskFile], { encoding: 'utf8' })).streams[0];
+  if (m.width !== W || m.height !== H) { process.stderr.write(`videowipe: mask size ${m.width}x${m.height} != video ${W}x${H}\n`); process.exit(1); }
+  const dst = path.join(out, path.basename(video, path.extname(video)) + '_no_sub.mp4');
+  if (process.env.FAKE_VW_FAIL) { fs.writeFileSync(dst + '.part', 'x'); process.stderr.write('Inpainting: 40%|####| 4/10\rvideowipe: CUDA out of memory\n'); process.exit(1); }
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', video, '-loop', '1', '-i', maskFile, '-filter_complex',
+    `color=c=black:s=${W}x${H}[k];[1:v]format=gray[m];[k][m]alphamerge[a];[0:v][a]overlay=shortest=1,format=yuv420p`,
+    '-frames:v', String(F), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', dst]);
+  fs.writeFileSync(path.join(out, 'benchmark.json'), JSON.stringify({ output_path: dst, backend: 'fake', mask: true }));
+  process.stderr.write('Inpainting: 100%|##########| 10/10\n');
+  process.exit(0);
+}
 const planFile = opt('--plan');
-if (!planFile) { process.stderr.write('videowipe: fake supports only --preview and --plan\n'); process.exit(1); }
+if (!planFile) { process.stderr.write('videowipe: fake supports only --preview, -m and --plan\n'); process.exit(1); }
 const plan = JSON.parse(fs.readFileSync(planFile, 'utf8'));
 if (plan.kind !== 'wipe_plan') { process.stderr.write('videowipe: invalid plan\n'); process.exit(1); }
 const rm = plan.tracks.filter(t => t.action === 'remove');

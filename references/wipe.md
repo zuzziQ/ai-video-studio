@@ -1,6 +1,6 @@
 # Xoá chữ / logo trên video của mình (S42)
 
-Kế hoạch và ràng buộc: `docs/plans/S42-xoa-chu-cung.md`, quyết định `M342`. Chỉ dùng cho video bạn có quyền chỉnh (phụ đề in sẵn trước khi đặt phụ đề mới, logo cũ, giờ quay, thanh app quay màn hình). Không có bước tự lái hay làm hàng loạt từ Excel/CSV; trong một dự án có thể áp một bộ vùng cho mọi clip cùng khổ ở bước Dựng (`M276`, `M343`, xem dưới).
+Kế hoạch và ràng buộc: `docs/plans/S42-xoa-chu-cung.md`, quyết định `M342` (nới bởi `M367`). Chỉ dùng cho video bạn có quyền chỉnh (phụ đề in sẵn trước khi đặt phụ đề mới, logo cũ, giờ quay, thanh app quay màn hình). Không có bước tự lái hay làm hàng loạt từ Excel/CSV; trong một dự án có thể áp một bộ vùng cho mọi clip cùng khổ ở bước Dựng (`M276`, `M343`, xem dưới); Kênh tự động (kênh người dùng có quyền) xoá vùng của mẫu cho từng video mới, bằng ffmpeg hoặc videowipe (`M367`, xem cuối file).
 
 ## Tầng ffmpeg (`M271`, không cần cài thêm)
 
@@ -35,7 +35,7 @@ Giới hạn: `delogo` chỉ hợp với vùng nhỏ trên nền đơn giản. P
 
 ## Engine ngoài videowipe (`M272`, người dùng tự cài)
 
-Theo `M342`: videowipe (`KKenny0/videowipe`, GPL-3.0) là engine **tuỳ chọn, ngoài app**. Studio không chép mã, model hay prompt của nó, không đưa vào trình cài, không tự cài; chỉ gọi CLI bằng một tiến trình riêng (`execFile`, không qua shell) và đọc file JSON / MP4 nó ghi ra. Không có chế độ hàng loạt hay tự lái, mỗi lần chạy do người dùng bấm trên một clip.
+Theo `M342`: videowipe (`KKenny0/videowipe`, GPL-3.0) là engine **tuỳ chọn, ngoài app**. Studio không chép mã, model hay prompt của nó, không đưa vào trình cài, không tự cài; chỉ gọi CLI bằng một tiến trình riêng (`execFile`, không qua shell) và đọc file JSON / MP4 nó ghi ra. Ở Studio mỗi lần chạy do người dùng bấm trên một clip; chạy hàng loạt chỉ có ở Kênh tự động (`M367`, chủ repo chốt 2026-12-08). Không có trong Tự lái hay làm hàng loạt từ Excel/CSV.
 
 ### Cài (ngoài app)
 
@@ -78,6 +78,8 @@ Bản 0.11.1 chưa lên PyPI nên cài từ mã nguồn. Rồi dán đường d�
 - `clip.bake.wipe.vw = { d, a }` (hash đoạn nguồn + hash lựa chọn) vào hash nướng; clip không có `vw` giữ hash của `M271`. `engine/bake.js` đọc `full-<a>/clean.mp4` + `tpad` + `crop` để đủ số khung. `clip.bake.wipe.auto = { d, act }` nhớ lựa chọn trong timeline để mở lại vẫn thấy thẻ.
 - Âm thanh không đụng tới (chuỗi nướng chỉ là khung hình).
 - Lỗi giữa chừng: xoá thư mục tạm, clip giữ chuỗi gốc, lỗi của videowipe không thử lại. Huỷ: runner `killTree` cả cây; job nghe SIGTERM để giết con và dọn tạm; lần chạy sau dọn nốt `*.tmp-*`.
+- Một videowipe một lúc trên cả máy (`M367`): mọi lời gọi giữ file khoá `$AVS_HOME/videowipe.lock` (`withLockFile` của `scripts/bake_job.mjs`, cùng cơ chế khoá theo hash của `M364`); bên đến sau báo "Chờ lượt videowipe khác" rồi chờ. Khoá của tiến trình đã chết được lấy lại.
+- Log có `Falling back to ['CPUExecutionProvider']` (onnxruntime thiếu DLL CUDA / cuDNN, GPU âm thầm rơi về CPU): `proc` trả `{ cpu: true }`, Kênh tự động ghi vào ghi chú của video.
 - Route `studio/routes/94_wipe.mjs`: `status`, `config`, `detect`, `trial`, `full`, `plan` (xem đầu file). Lần đầu chạy phải có xác nhận quyền chỉnh video (`.studio/wipe/consent.json`).
 
 Giao diện `studio/features/94_wipe.js`, chèn vào mục Xoá chữ / logo qua `S.wipeAuto(c)`: chưa cài → hướng dẫn cài + ô dán đường dẫn (Lưu / Kiểm lại); đã cài → **Tự tìm chữ** → thẻ track (ảnh khung giữa đoạn + khung vùng, loại, thời gian, độ tin) với Xoá / Giữ / **Vùng tay** (đổi thành vùng `delogo` của `M271`) → **Thử 3 giây** → **Áp cho cả clip (n)**.
@@ -96,3 +98,15 @@ Giới hạn: Thử 3 giây dò lại đoạn ngắn nên track có thể lệch
 
 - Gắn kết quả thì ghi thêm đoạn đã nướng `clip.bake.n0` / `n1`. Tách hay cắt ngắn clip trong đoạn đó vẫn dùng chuỗi đã xoá (cả kết quả videowipe); đổi vùng, đổi chế độ hay nới ra ngoài đoạn thì phải xử lý lại. Clip nướng trước `M363` không có `n0` / `n1`: cắt xong phải xử lý lại như cũ.
 - `scripts/render.mjs` gọi `ensureWiped` (`scripts/bake_job.mjs`) trước khi dựng khung, nên mọi luồng xuất đều qua: clip còn thiếu thì nướng ngay (không ghi `timeline.json`), không nướng được thì dừng với lỗi nêu clip. Ảnh tĩnh `--still` không kiểm.
+
+## Kênh tự động xoá bằng videowipe (`M367`)
+
+Mẫu của hồ sơ Kênh tự động (`scripts/autochan.mjs`) có `wipe.engine`: `ffmpeg` (mặc định, chế độ `soft` của tầng `M271`) hoặc `videowipe`. Ô chọn ở màn Đặt mẫu chỉ bật khi `/api/wipe/status` thấy lệnh (khoá `wipe.cmd` hoặc PATH), kèm một dòng nói chậm hơn.
+
+- **Không tự dò**: dò tự động cho khung quá sát chữ và bỏ sót chữ trên video của kênh. Job `autorun` vẽ mặt nạ PNG (trắng = xoá, cỡ MP4 đã độn chẵn, vùng % làm tròn ra ngoài) từ các vùng có hiệu lực cả video rồi gọi `videowipe clean src.mp4 -m mask.png -o …` (`maskClean` của `scripts/wipe_job.mjs`). Kết quả ở `.studio/wipe/<d>/full-<maskKey>/clean.mp4` (`maskKey` = hash bộ vùng, khác mã lựa chọn track của `--plan`), `.studio/wipe/<d>/.ok` ghi đoạn để `checkSpec` nhận. Tự tìm chữ sau này trên cùng đoạn giữ lại kết quả theo mặt nạ.
+- **Vùng chỉ N giây đầu** (`t0` / `t1`): videowipe nhận một mặt nạ cho cả video, nên các vùng này vẫn xoá bằng ffmpeg theo chế độ của mẫu, chạy trên MP4 đã sạch: `clip.bake.wipe = { mode, boxes: <vùng theo giây>, vw: { d, a } }`.
+- Job nướng tách khung đúng số khung gốc (`tpad` + `crop=…:exact=1`: khung lẻ cỡ không mất hàng / cột); âm thanh không đụng tới.
+- videowipe thiếu (kiểm trước khi tải) hoặc lỗi: video thành lỗi kèm lý do, không âm thầm đổi sang ffmpeg. Một lượt một lúc (khoá GPU ở trên). Huỷ việc: runner `killTree` cả cây; POSIX thì job nghe SIGTERM giết con và xoá tạm, Windows (`taskkill /f`) thì lần `autorun` sau dọn `.tmp-<pid>` của tiến trình đã chết trong dự án của video lỗi (`sweepDead`).
+- Chạy thật 2026-12-08 (videowipe 0.11.1 GPU, đoạn 25 s 576x1024 30 fps): xem `docs/ROADMAP.md` mục `M367`.
+
+Test `scripts/tests/s47_autochan_videowipe.test.mjs` (lệnh giả nhận `-m`, `FAKE_VW_CPU` in dòng rơi về CPU).
