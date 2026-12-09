@@ -197,6 +197,19 @@
   // released outside the window sends no pointerup: a press elsewhere or 1.5 s later lets the list update again
   document.addEventListener('pointerdown', e => { release(); hold = !!e.target.closest?.('#ap-live button'); if (hold) holdT = setTimeout(release, 1500); });
   document.addEventListener('pointerup', release, true); document.addEventListener('pointercancel', release, true);
+  // Hàng đợi dùng thẻ video chung (S48 M378): chip lọc theo trạng thái, danh sách gọn; nút thao tác nằm dưới thẻ.
+  const QSTATE = { running: 'run', queued: 'wait', done: 'done', error: 'err', cancelled: 'draft', paused: 'draft' };
+  const qItem = (it, k) => ({ i: it.id, name: it.title, state: QSTATE[it.state] || 'draft', k, it, edited: it.finished || it.created || it.added || '',
+    label: it.state === 'running' ? `Đang làm ${Math.round((it.progress || 0) * 100)}%` : it.state === 'cancelled' ? 'Đã huỷ' : it.state === 'paused' ? 'Tạm dừng' : it.state === 'queued' ? 'Chờ' : '' });
+  const qMeta = it => { return `${KNAME[it.kind] || it.kind} · ${SRC[it.source] || ''}${it.state === 'error' ? ' — ' + (it.error || '') : it.state === 'done' && it.result?.seconds ? ` · ${skipOf(it) ? '' : 'xong trong '}${it.result.seconds}s` : (it.state === 'queued' && it.attempt) || ['cancelled', 'paused'].includes(it.state) ? ' · ' + (it.step || (it.state === 'paused' ? 'Tạm dừng' : 'Đã huỷ')) : ''}`; };
+  const qCard = q => { const it = q.it, k = q.k; return Studio.vcard.card(q, { menu: false, meta: qMeta(it),
+    extra: `${skipOf(it) ? `<span class="st ap-warn" title="${esc(skipOf(it))}"><i class="ti ti-alert-triangle"></i> ${esc(skipOf(it))}. <button class="wf-lnk" data-fixsetup>Kiểm tra máy</button></span>` : ''}${QBTN(it, k)}` }); };
+  const QBTN = (it, k) => `${it.state === 'queued' ? `<button class="icon" title="Lên" data-act="up" data-id="${it.id}" ${k === 0 ? 'disabled' : ''}><i class="ti ti-arrow-up"></i></button><button class="icon" title="Xuống" data-act="down" data-id="${it.id}"><i class="ti ti-arrow-down"></i></button>` : ''}
+          ${it.state === 'done' && it.project ? `<button class="icon" title="Mở dự án trong Studio để chỉnh" data-act="open" data-id="${it.id}"><i class="ti ti-edit"></i></button>` : ''}
+          ${it.state === 'done' && it.outputs?.length ? `<button class="icon" title="Mở video" data-play="${esc(it.outputs.find(o => /\.mp4$/i.test(o)) || '')}"><i class="ti ti-player-play"></i></button>` : ''}
+          ${['done', 'error'].includes(it.state) ? `<button class="icon" title="Hiện trong Finder" data-act="reveal" data-id="${it.id}"><i class="ti ti-folder"></i></button>` : ''}
+          ${['error', 'cancelled'].includes(it.state) ? `<button class="icon" title="Thử lại (chạy tiếp từ bước dừng)" data-act="retry" data-id="${it.id}"><i class="ti ti-reload"></i></button>` : ''}
+          ${['queued', 'running'].includes(it.state) ? `<button class="icon" title="Huỷ" data-act="cancel" data-id="${it.id}"><i class="ti ti-x"></i></button>` : `<button class="icon" title="Xoá khỏi danh sách" data-act="remove" data-id="${it.id}"><i class="ti ti-trash"></i></button>`}`;
   function renderLive() {
     const box = $('#ap-live'); if (!box) return;
     if (hold) { held = true; return; }
@@ -212,18 +225,10 @@
       <div class="acts"><button class="danger" data-act="cancel" data-id="${run.id}"><i class="ti ti-player-stop"></i> Huỷ</button></div></div>` : ''}
     <div class="ap-card"><h4><i class="ti ti-list-details"></i>Hàng đợi<span class="r">${items.filter(i => i.state === 'queued').length} chờ · ${items.filter(i => i.state === 'done').length} xong</span></h4>
       ${runnerNote ? `<div class="help ap-mb">${esc(runnerNote)}</div>` : ''}
-      ${!items.length ? '<div class="help ap-m0">Chưa có việc nào. Thả video ở trên hoặc vào thư mục tự động.</div>' : items.map((it, k) => `<div class="ap-it"><i class="ti ${ICON[it.state] || ''}"></i>
-        <div class="ap-min"><span class="nm" title="${esc(it.input)}">${esc(it.title)}</span>
-          <span class="st ${it.state === 'error' ? 'err' : ['cancelled', 'paused'].includes(it.state) ? 'stop' : ''}" title="${esc(it.error || it.step || '')}">${esc(KNAME[it.kind] || it.kind)} · ${esc(SRC[it.source] || '')}${it.state === 'error' ? ' — ' + esc(it.error || '') : it.state === 'running' ? ` · ${Math.round((it.progress || 0) * 100)}%` : it.state === 'done' && it.result?.seconds ? ` · ${skipOf(it) ? '' : 'xong trong '}${it.result.seconds}s` : (it.state === 'queued' && it.attempt) || ['cancelled', 'paused'].includes(it.state) ? ' · ' + esc(it.step || (it.state === 'paused' ? 'Tạm dừng' : 'Đã huỷ')) : ''}</span>${skipOf(it) ? `<span class="st ap-warn" title="${esc(skipOf(it))}"><i class="ti ti-alert-triangle"></i> ${esc(skipOf(it))}. <button class="wf-lnk" data-fixsetup>Kiểm tra máy</button></span>` : ''}</div>
-        <div class="b">
-          ${it.state === 'queued' ? `<button class="icon" title="Lên" data-act="up" data-id="${it.id}" ${k === 0 ? 'disabled' : ''}><i class="ti ti-arrow-up"></i></button><button class="icon" title="Xuống" data-act="down" data-id="${it.id}"><i class="ti ti-arrow-down"></i></button>` : ''}
-          ${it.state === 'done' && it.project ? `<button class="icon" title="Mở dự án trong Studio để chỉnh" data-act="open" data-id="${it.id}"><i class="ti ti-edit"></i></button>` : ''}
-          ${it.state === 'done' && it.outputs?.length ? `<button class="icon" title="Mở video" data-play="${esc(it.outputs.find(o => /\.mp4$/i.test(o)) || '')}"><i class="ti ti-player-play"></i></button>` : ''}
-          ${['done', 'error'].includes(it.state) ? `<button class="icon" title="Hiện trong Finder" data-act="reveal" data-id="${it.id}"><i class="ti ti-folder"></i></button>` : ''}
-          ${['error', 'cancelled'].includes(it.state) ? `<button class="icon" title="Thử lại (chạy tiếp từ bước dừng)" data-act="retry" data-id="${it.id}"><i class="ti ti-reload"></i></button>` : ''}
-          ${['queued', 'running'].includes(it.state) ? `<button class="icon" title="Huỷ" data-act="cancel" data-id="${it.id}"><i class="ti ti-x"></i></button>` : `<button class="icon" title="Xoá khỏi danh sách" data-act="remove" data-id="${it.id}"><i class="ti ti-trash"></i></button>`}
-        </div></div>`).join('')}
+      ${!items.length ? '<div class="help ap-m0">Chưa có việc nào. Thả video ở trên hoặc vào thư mục tự động.</div>' : '<div class="ap-q"></div>'}
       ${items.some(i => ['done', 'cancelled', 'error'].includes(i.state)) ? `<div class="acts">${items.some(i => ['done', 'cancelled'].includes(i.state)) ? '<button id="ap-clear"><i class="ti ti-clear-all"></i> Xoá việc đã xong</button>' : ''}${items.some(i => i.state === 'error') ? `<button class="danger" id="ap-clear-err"><i class="ti ti-trash-x"></i> Xoá mục lỗi (${items.filter(i => i.state === 'error').length})</button>` : ''}</div>` : ''}</div>`;
+    const qh = box.querySelector('.ap-q');
+    if (qh) Studio.vcard.mount(qh, { key: 'autopilot', view: 'list', compact: true, search: false, items: () => items.map(qItem), card: qCard, goneLabel: n => `${n} mục` });
     applyVars(box);
     box.querySelectorAll('[data-act]').forEach(b => (b.onclick = () => itemAct(b.dataset.id, b.dataset.act)));
     box.querySelectorAll('[data-fixsetup]').forEach(b => (b.onclick = () => Studio.openSetup?.()));

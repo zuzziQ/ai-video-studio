@@ -51,6 +51,7 @@
   /* S48 M373 (L6): hai cột. Trái: thêm kênh (dính khi cuộn); phải: lưới kênh / video chờ duyệt. Hẹp hơn 900 px thì một cột. */
   .ac-lst { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
   .ac-lst > .ac-add { position: sticky; top: var(--space-3); margin: 0; }
+  .ac-vc .pc { cursor: default; } .ac-vc .pcx { display: block; width: 100%; } .ac-vc .ac-flat { border: 0; padding: 0 6px 6px; margin: 0; background: none; }
   .ac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--space-3); align-items: start; min-width: 0; }
   .ac-grid > .ac-card { margin: 0; } .ac-grid > .ac-empty { grid-column: 1 / -1; }
   .ac-first { grid-column: 1 / -1; text-align: left; padding: var(--space-4); border: 1px dashed rgb(var(--color-accent) / .5); border-radius: var(--radius-control); background: rgb(var(--color-accent) / .08); }
@@ -100,10 +101,7 @@
     const vs = S.detail[c.id]?.videos || [], can = vs.filter(v => v.state === 'new' || v.state === 'downloaded'), pick = picks(c.id);
     for (const id of pick) if (!can.some(v => v.id === id)) pick.delete(id);
     const busy = vs.filter(v => v.state === 'queued' || v.state === 'running'), bad = vs.filter(v => v.state === 'error').slice(0, 5);
-    return `<section class="ac-card" data-id="${esc(c.id)}">
-      <div class="ac-hd ac-flush"><span class="ac-grow"><span class="ac-title">${esc(c.title || c.url.replace(/^https:\/\/(www\.)?/, ''))}</span>
-        <span class="ac-mt">${esc(ago(c.scanned))} · ${esc(brName(c.brand))} · ${c.template ? 'đã đặt mẫu' : 'chưa đặt mẫu'}</span></span>
-        <span class="ac-new">${c.counts.fresh} video mới</span></div>
+    return `<div class="ac-card ac-flat" data-id="${esc(c.id)}">
       ${c.err ? `<p class="ac-err"><i class="ti ti-alert-triangle"></i> ${esc(c.err)}</p>` : ''}
       <div class="ac-row"><label class="ac-ck"><input type="checkbox" role="switch" data-auto ${c.auto ? 'checked' : ''}> Tự tải khi có video mới</label><span class="ac-grow"></span>
         <button data-a="scan"><i class="ti ti-refresh"></i> Kiểm ngay</button><button data-a="tpl" class="${c.template ? '' : 'primary'}"><i class="ti ti-crop"></i> Đặt mẫu</button>
@@ -114,7 +112,19 @@
         <span class="ac-mt">${esc(v.date || '')}${v.state === 'downloaded' ? ' · đã tải' : ''}</span></span></label>`).join('')}</div>
         <div class="ac-row"><button class="primary" data-a="process" ${pick.size ? '' : 'disabled'}><i class="ti ti-download"></i> Tải và xử lý</button></div>` : ''}
       ${bad.map(v => `<p class="ac-err">${esc(v.title)}: ${esc(v.error || 'Lỗi')}</p>`).join('')}
-    </section>`;
+    </div>`;
+  }
+  // Thẻ kênh dùng thẻ video chung (S48 M378): logo làm ảnh, nhãn trạng thái, lọc theo trạng thái; phần việc (Kiểm ngay, Đặt mẫu, chọn video) nằm dưới thẻ.
+  const chanItem = c => ({ i: c.id, name: c.title || c.url.replace(/^https:\/\/(www\.)?/, ''), c, brand: c.brand || '', edited: c.scanned || '', aspect: 's',
+    state: c.err ? 'err' : c.counts.busy ? 'run' : c.counts.fresh ? 'fresh' : 'idle',
+    label: c.err ? 'Lỗi kiểm kênh' : c.counts.busy ? `Đang xử lý ${c.counts.busy}` : c.counts.fresh ? `${c.counts.fresh} video mới` : 'Ổn' });
+  const chanCard = it => { const c = it.c, lg = logoUrl(c.brand);
+    return Studio.vcard.card(it, { menu: false, thumb: lg ? `<img src="${esc(lg)}" alt="">` : '<i class="ti ti-brand-youtube"></i>',
+      meta: `${ago(c.scanned)} · ${brName(c.brand)} · ${c.template ? 'đã đặt mẫu' : 'chưa đặt mẫu'}`, extra: profile(c) }); };
+  function mountChans() {
+    const h = root?.querySelector('.ac-vc'); if (!h || !S.list) return;
+    Studio.vcard.mount(h, { key: 'autochan', view: 'list', compact: true, items: () => S.list.channels.map(chanItem), card: chanCard,
+      brands: S.brands.map(b => [b.id, brName(b.id)]), goneLabel: n => `${n} kênh` });
   }
   function listView() {
     const L = S.list; if (!L) return '<div class="ac-mt ac-empty">Đang tải…</div>';
@@ -126,7 +136,7 @@
         <label class="ac-ck full"><input type="checkbox" id="ac-rights" ${f.rights ? 'checked' : ''}> Tôi có quyền lấy video của kênh này</label></form>
       <div class="ac-rcol">${L.error ? `<p class="ac-err">${esc(L.error)}</p>` : ''}${jobText(scan)}
       ${scan?.state === 'error' && Date.now() - Date.parse(scan.finished || 0) < 30 * 60e3 ? `<p class="ac-err">Kiểm kênh lỗi: ${esc(scan.error || '')}</p>` : ''}
-      <div class="ac-grid">${L.channels.map(profile).join('') || `<div class="ac-first"><b>Thêm kênh đầu tiên</b>Dán link một kênh vào ô bên trái, rồi bấm Thêm kênh. Ví dụ:<ul><li>youtube.com/@ten-kenh</li><li>tiktok.com/@ten-kenh</li></ul></div>`}</div></div></div>`;
+      ${L.channels.length ? '<div class="ac-vc"></div>' : `<div class="ac-grid"><div class="ac-first"><b>Thêm kênh đầu tiên</b>Dán link một kênh vào ô bên trái, rồi bấm Thêm kênh. Ví dụ:<ul><li>youtube.com/@ten-kenh</li><li>tiktok.com/@ten-kenh</li></ul></div></div>`}</div></div>`;
   }
 
   // ---------- Đặt mẫu ----------
@@ -253,6 +263,7 @@
       ${v === 'list' ? `<button data-a="review"><i class="ti ti-eye-check"></i> Chờ duyệt${n ? ` <span class="ac-new">${n}</span>` : ''}</button>` : ''}</div>
       ${v === 'tpl' ? tplView() : v === 'review' ? reviewView() : listView()}`;
     S.sig = signature();
+    if (v === 'list') mountChans();
     if (focus === 'ac-url') { const el = root.querySelector('#ac-url'); el?.focus(); el?.setSelectionRange(at, at); }
     // vị trí là số liệu của từng video: đặt bằng JS, không viết style vào chuỗi HTML
     root.querySelectorAll('[data-box]').forEach(el => { const [x, y, w, h] = el.dataset.box.split(',').map(Number); place(el, { x, y, w, h }); });
