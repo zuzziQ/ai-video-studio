@@ -169,6 +169,9 @@ body[data-focus] #lib, body[data-focus] #right { display: none; }
 .empty .ti { font-size: 32px; color: rgb(var(--color-line-hover)); margin-bottom: var(--space-1); }
 .empty b { color: rgb(var(--color-fg-muted)); font-size: var(--text-sm); }
 .empty span { line-height: 1.5; font-size: var(--text-xs); }
+/* S48 M377: panel thư viện trống thu thành một khối ngang ~64 px (biểu tượng | tiêu đề + một dòng), không giữ chỗ 170 px */
+#libbody .empty { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); row-gap: 2px; align-items: center; text-align: left; padding: var(--space-3); margin: var(--space-2) 0; border: 1px dashed rgb(var(--color-line-strong)); border-radius: var(--radius-control); }
+#libbody .empty .ti { grid-row: 1 / 3; font-size: 24px; margin: 0; }
 .loading { padding: var(--space-6); text-align: center; color: rgb(var(--color-fg-subtle)); }
 .seg { display: flex; background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); padding: var(--space-050); margin-bottom: var(--space-3); }
 .seg button { flex: 1; justify-content: center; background: transparent; border: 0; height: var(--h-sm); padding: 0 var(--space-2); color: rgb(var(--color-fg-subtle)); font-weight: 600; border-radius: calc(var(--radius-control) - 2px); }

@@ -164,7 +164,7 @@
       <label class="kho-to">Vào thư mục <select id="kho-to">${TARGETS.map(([v, t]) => `<option value="${v}" ${v === to ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
       ${files.length ? `<ul class="kho-up">${files.map(f => `<li>${st[f.st]}<span class="nm">${esc(f.name)}</span>${f.msg ? `<small class="bad">${esc(f.msg)}</small>` : f.rel ? `<small>${esc(f.rel.split('/')[0])}</small>` : ''}</li>`).join('')}</ul>` : ''}
       <div class="kho-row"><input id="kho-q" type="search" placeholder="Tìm theo tên file" value="${esc(q)}" aria-label="Tìm trong Kho"></div>
-      <div class="kho-tabs">${[['all', 'Tất cả', items.length], ...GROUPS.map(g => [g[0] || 'other', g[1], count(g[0])])].map(([id, n, c]) => `<button class="chip ${tab === id ? 'on' : ''}" data-kt="${id}">${n} <small>${c}</small></button>`).join('')}</div>
+      <div class="kho-tabs">${[['all', 'Tất cả', items.length], ...GROUPS.map(g => [g[0] || 'other', g[1], count(g[0])])].filter(([id, , c]) => id === 'all' || c || tab === id).map(([id, n, c]) => `<button class="chip ${tab === id ? 'on' : ''}" data-kt="${id}">${n} <small>${c}</small></button>`).join('')}</div>
       <div id="kho-list">${list()}</div>`;
   }
   function list() {

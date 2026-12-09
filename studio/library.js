@@ -422,7 +422,7 @@ function panelMedia() {
     const n = g => (g ? all.filter(it => it.group === g).length : all.length);
     $('#libbody').innerHTML = seg + `<div class="khohead" title="${esc(k.root || '')}"><i class="ti ti-building-warehouse"></i><span>Kho <b>${esc(k.title || 'Chung')}</b></span><small>${all.length} file</small></div>
       ${k.warning ? `<div class="help">${esc(k.warning)}</div>` : ''}
-      <div class="chips">${KHO_GROUPS.map(([g, l]) => `<button class="chip ${khoGroup === g ? 'on' : ''}" data-kg="${g}">${l} <span>${n(g)}</span></button>`).join('')}</div>
+      <div class="chips">${KHO_GROUPS.filter(([g]) => !g || n(g) || khoGroup === g).map(([g, l]) => `<button class="chip ${khoGroup === g ? 'on' : ''}" data-kg="${g}">${l} <span>${n(g)}</span></button>`).join('')}</div>
       ${list.length ? `<div class="mgrid">${list.map(it => khoCell(it, all.indexOf(it))).join('')}</div><div class="help">Bấm hoặc kéo vào timeline để dùng. ${tip('File được liên kết vào media/ của dự án, không chép thêm nên không tốn dung lượng.')}</div>`
         : all.length ? empty('ti-filter-off', 'Không có file phù hợp', 'Chọn nhóm khác hoặc xoá ô tìm.')
           : empty('ti-building-warehouse', 'Kho chưa có file', 'Thêm ảnh, b-roll, nhạc vào Kho ở bước 1 Chuẩn bị (hoặc chép thẳng vào thư mục Kho) rồi bấm làm mới.')}`;
