@@ -19,7 +19,7 @@
   const css = document.createElement('style');
   css.textContent = `
   #ac-root { position: fixed; inset: 0; z-index: 41; overflow-y: auto; overflow-x: hidden; background: rgb(var(--color-surface)); overscroll-behavior: contain; }
-  #ac-root .ac-in { max-width: 960px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-6); }
+  #ac-root .ac-in { max-width: 1200px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-6); }
   .ac-hd, .ac-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
   .ac-hd { margin-bottom: var(--space-3); } .ac-hd.ac-flush { margin: 0; } .ac-hd h2 { margin: 0; font-size: var(--text-md); flex: 1; min-width: 140px; }
   .ac-card { background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); padding: var(--space-3); margin-bottom: var(--space-3); min-width: 0; }
@@ -48,6 +48,14 @@
   .ac-rv figure { margin: 0; min-width: 0; text-align: center; } .ac-rv video { max-width: 100%; max-height: 420px; background: rgb(var(--color-black)); border-radius: var(--radius-control); }
   .ac-shot { position: relative; display: inline-block; max-width: 100%; } .ac-shot img { display: block; max-width: 100%; max-height: 420px; border-radius: var(--radius-control); }
   .ac-empty { text-align: center; padding: var(--space-6) 0; }
+  /* S48 M373 (L6): hai cột. Trái: thêm kênh (dính khi cuộn); phải: lưới kênh / video chờ duyệt. Hẹp hơn 900 px thì một cột. */
+  .ac-lst { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .ac-lst > .ac-add { position: sticky; top: var(--space-3); margin: 0; }
+  .ac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--space-3); align-items: start; min-width: 0; }
+  .ac-grid > .ac-card { margin: 0; } .ac-grid > .ac-empty { grid-column: 1 / -1; }
+  .ac-first { grid-column: 1 / -1; text-align: left; padding: var(--space-4); border: 1px dashed rgb(var(--color-accent) / .5); border-radius: var(--radius-control); background: rgb(var(--color-accent) / .08); }
+  .ac-first b { display: block; font-size: var(--text-sm); margin-bottom: var(--space-1); } .ac-rcol { min-width: 0; } .ac-first ul { margin: var(--space-2) 0 0; padding-left: var(--space-4); }
+  @media (max-width: 900px) { .ac-lst { grid-template-columns: minmax(0, 1fr); } .ac-lst > .ac-add { position: static; margin-bottom: var(--space-2); } .ac-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) { .ac-ed, .ac-rv { grid-template-columns: minmax(0,1fr); } .ac-frame { justify-self: center; } .ac-add { grid-template-columns: minmax(0,1fr); } }`;
   document.head.appendChild(css);
 
@@ -111,14 +119,14 @@
   function listView() {
     const L = S.list; if (!L) return '<div class="ac-mt ac-empty">Đang tải…</div>';
     const f = S.form, scan = L.jobs?.scan;
-    return `<form class="ac-card ac-add" id="ac-add">
+    return `<div class="ac-lst"><form class="ac-card ac-add" id="ac-add">
         <input id="ac-url" placeholder="Link kênh: youtube.com/@ten, tiktok.com/@ten…" aria-label="Link kênh" autocomplete="off" value="${esc(f.url)}">
         <button class="primary" type="submit"><i class="ti ti-plus"></i> Thêm kênh</button>
         <select id="ac-brand" class="full" aria-label="Thương hiệu (lấy logo)"><option value="">Không thương hiệu (không có logo)</option>${S.brands.map(b => `<option value="${esc(b.id)}" ${b.id === f.brand ? 'selected' : ''}>Logo của ${esc(brName(b.id))}</option>`).join('')}</select>
         <label class="ac-ck full"><input type="checkbox" id="ac-rights" ${f.rights ? 'checked' : ''}> Tôi có quyền lấy video của kênh này</label></form>
-      ${L.error ? `<p class="ac-err">${esc(L.error)}</p>` : ''}${jobText(scan)}
+      <div class="ac-rcol">${L.error ? `<p class="ac-err">${esc(L.error)}</p>` : ''}${jobText(scan)}
       ${scan?.state === 'error' && Date.now() - Date.parse(scan.finished || 0) < 30 * 60e3 ? `<p class="ac-err">Kiểm kênh lỗi: ${esc(scan.error || '')}</p>` : ''}
-      ${L.channels.map(profile).join('') || '<div class="ac-mt ac-empty">Chưa có kênh nào. Dán link kênh ở trên.</div>'}`;
+      <div class="ac-grid">${L.channels.map(profile).join('') || `<div class="ac-first"><b>Thêm kênh đầu tiên</b>Dán link một kênh vào ô bên trái, rồi bấm Thêm kênh. Ví dụ:<ul><li>youtube.com/@ten-kenh</li><li>tiktok.com/@ten-kenh</li></ul></div>`}</div></div></div>`;
   }
 
   // ---------- Đặt mẫu ----------
@@ -222,7 +230,7 @@
 
   // ---------- Chờ duyệt ----------
   function reviewView() {
-    return S.review.map(v => {
+    const cards = S.review.map(v => {
       const c = v.channel;
       return `<section class="ac-card" data-id="${esc(c.id)}" data-vid="${esc(v.id)}"><span class="ac-title">${esc(v.title)}</span><div class="ac-mt">${esc(c.title)}</div>
         <div class="ac-rv"><figure><video controls playsinline preload="metadata" src="${fileUrl(c.id, 'output', v.id)}"></video><figcaption class="ac-mt">Video đã xuất</figcaption></figure>
@@ -231,7 +239,8 @@
         ${(v.notes || []).map(n => `<p class="ac-err">${esc(n)}</p>`).join('')}
         <div class="ac-row"><button class="primary" data-a="approve"><i class="ti ti-check"></i> Duyệt</button><button data-a="reject"><i class="ti ti-x"></i> Bỏ</button><span class="ac-grow"></span>
           <button class="ghost" data-a="open" data-p="${esc(v.project || '')}"><i class="ti ti-external-link"></i> Mở trong Studio</button></div></section>`;
-    }).join('') || '<div class="ac-mt ac-empty">Không có video nào chờ duyệt.</div>';
+    }).join('');
+    return `<div class="ac-grid">${cards || '<div class="ac-mt ac-empty">Không có video nào chờ duyệt.</div>'}</div>`;
   }
 
   // ---------- khung màn ----------
