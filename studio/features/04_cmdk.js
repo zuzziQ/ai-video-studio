@@ -92,12 +92,12 @@
   #cmdk .ck-in { display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid var(--line); flex: none; }
   #cmdk .ck-in .ti { color: var(--tx3); font-size: 18px; }
   #cmdk .ck-in input { flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; font-size: 15px; color: var(--tx); outline: none; box-shadow: none; padding: 0; }
-  #cmdk kbd, #wf-more kbd { font-family: inherit; font-size: 11px; font-weight: 600; color: var(--tx3); border: 1px solid var(--line2); border-radius: var(--rs); padding: 0 4px; line-height: 20px; }
+  #cmdk kbd, #wf-more kbd { font-family: inherit; font-size: 12px; font-weight: 600; color: var(--tx3); border: 1px solid var(--line2); border-radius: var(--rs); padding: 0 4px; line-height: 20px; }
   #cmdk ul { list-style: none; margin: 0; padding: 4px; overflow: auto; }
   #cmdk li { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 8px; border-radius: var(--rs); cursor: pointer; font-size: 13px; color: var(--tx); }
   #cmdk li .ti { font-size: 18px; color: var(--tx2); width: 20px; text-align: center; flex: none; }
   #cmdk li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #cmdk li small { font-size: 11px; color: var(--tx3); flex: none; }
+  #cmdk li small { font-size: 12px; color: var(--tx3); flex: none; }
   #cmdk li[aria-selected="true"] { background: var(--acc-soft); }
   #cmdk li[aria-selected="true"] .ti { color: var(--acc); }
   #cmdk .ck-empty { padding: 16px 12px; font-size: 13px; color: var(--tx3); }
@@ -106,7 +106,7 @@
   #cmdk li.ck-pro[aria-selected="true"] { background: transparent; }
   #cmdk .ck-pro p { margin: 0; font-size: 13px; color: var(--tx); }
   #cmdk .ck-pro div { display: flex; flex-wrap: wrap; gap: 8px; }
-  #cmdk .ck-foot { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 11px; color: var(--tx3); flex: none; }
+  #cmdk .ck-foot { display: flex; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--tx3); flex: none; }
   `;
   document.head.appendChild(css);
 

@@ -23,8 +23,8 @@
   .kho-box b { color: var(--tx); } .kho-box .kho-acts { margin-bottom: 0; }
   .kho-drop { display: flex; gap: 8px; align-items: center; padding: 12px; margin: 8px 0 4px; border: 1px dashed var(--line3); border-radius: var(--r); background: var(--bg1); color: var(--tx2); font-size: 12px; cursor: pointer; }
   .kho-drop:hover, .kho-drop.over { border-color: var(--acc); color: var(--tx); } .kho-drop > .ti { font-size: 20px; color: var(--tx3); } .kho-drop b { display: block; color: var(--tx); }
-  .kho-to { display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--tx3); } .kho-to select { flex: 1; min-width: 0; font-size: 12px; }
-  .kho-up { list-style: none; margin: 4px 0; padding: 0; font-size: 11px; } .kho-up li { display: flex; gap: 4px; align-items: center; color: var(--tx2); padding: 2px 0; }
+  .kho-to { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--tx3); } .kho-to select { flex: 1; min-width: 0; font-size: 12px; }
+  .kho-up { list-style: none; margin: 4px 0; padding: 0; font-size: 12px; } .kho-up li { display: flex; gap: 4px; align-items: center; color: var(--tx2); padding: 2px 0; }
   .kho-up .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-up .ok { color: var(--ok); } .kho-up .bad { color: var(--bad); }
   .kho-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; } .kho-tabs .chip { padding: 2px 8px; }
   .kho-g h4 { margin: 12px 0 4px; font-size: 12px; color: var(--tx2); font-weight: 600; display: flex; gap: 4px; align-items: center; } .kho-g h4 small { color: var(--tx3); font-weight: 400; }
@@ -33,15 +33,15 @@
   .kho-t .pv { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; background: var(--bg3); color: var(--tx3); font-size: 22px; }
   .kho-t .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .kho-t .pv { position: relative; } .kho-t .pv img + .vplay { position: absolute; left: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; display: flex; align-items: center; justify-content: center; background: rgb(var(--color-scrim) / .72); color: rgb(var(--color-fg-on-media)); pointer-events: none; }
-  .kho-t .nm { padding: 2px 4px 0; font-size: 11px; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-t small { display: block; padding: 0 4px 4px; font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .kho-more { font-size: 11px; color: var(--tx3); margin: 4px 0; }
-  .kho-link { font-size: 11px; padding: 2px 8px; flex: none; }
+  .kho-t .nm { padding: 2px 4px 0; font-size: 12px; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-t small { display: block; padding: 0 4px 4px; font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kho-more { font-size: 12px; color: var(--tx3); margin: 4px 0; }
+  .kho-link { font-size: 12px; padding: 2px 8px; flex: none; }
   .kho-mhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 12px; }
   .kho-mlist { max-height: 34vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg1); }
   .kho-mrow { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 12px; cursor: pointer; }
   .kho-mrow:last-child { border-bottom: 0; } .kho-mrow.off { opacity: .6; cursor: default; }
   .kho-mrow .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); }
-  .kho-mrow small { grid-column: 2; color: var(--tx3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-mrow small.bad { color: var(--bad); }`;
+  .kho-mrow small { grid-column: 2; color: var(--tx3); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-mrow small.bad { color: var(--bad); }`;
   document.head.appendChild(css);
 
   const fmt = n => (n >= 1 << 30 ? (n / (1 << 30)).toFixed(1) + ' GB' : n >= 1 << 20 ? (n / (1 << 20)).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');

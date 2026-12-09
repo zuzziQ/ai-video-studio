@@ -58,7 +58,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px;
 input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(var(--color-accent-text)), var(--shadow-card); }
 
 /* ---------- top bar ---------- */
-#top { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-4); background: rgb(var(--color-surface)); border-bottom: 1px solid rgb(var(--color-line)); z-index: 5; }
+#top { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-4); background: rgb(var(--color-zone-nav)); border-bottom: 1px solid rgb(var(--color-line)); z-index: 5; }
 .logo { display: flex; align-items: center; gap: var(--space-2); }
 .logo b { font-size: var(--text-sm); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 @media (max-width: 1400px) { .logo b { display: none; } }
@@ -109,17 +109,17 @@ body.np-busy #right, body.np-busy #tlwrap, body.np-busy #center > :not(#np-wait)
 }
 
 /* ---------- main grid ---------- */
-main { --libw: clamp(312px, 22vw, 420px); position: absolute; top: 50px; left: 0; right: 0; bottom: var(--tlh); display: grid; grid-template-columns: 68px var(--libw) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
+main { --libw: clamp(312px, 22vw, 420px); position: absolute; top: 50px; left: 0; right: 0; bottom: var(--tlh); display: grid; grid-template-columns: 56px var(--libw) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
 /* S23 M165: hai cột theo chế độ (data-lib / data-right của Studio.layout; ngăn trượt và phím [ ] ở features/78_cols.js).
    Chuyên nghiệp gấp thư viện (data-lib=none); cả hai chế độ gấp cột phải (data-right=none, phím ], S24 M170 / C35).
    Cơ bản: #lib thành ngăn trượt tuyệt đối trong main (không chiếm cột lưới), mở khi body[data-libopen]. Phải đứng trước luật ⤢.
    PR 192: dòng .help ~70 ký tự cần ~390 px chữ → ngăn trượt rộng 420 px; Chuyên nghiệp --libw 312 px (≤ 1418 px) tới 420 px (≥ 1910 px),
    cửa sổ hẹp hơn thì gấp bằng [ để lấy chỗ cho khung. */
-body[data-lib="none"] main, body[data-lib="flyout"] main { grid-template-columns: 68px minmax(0, 1fr) 340px; }
-body[data-right="none"] main { grid-template-columns: 68px var(--libw) minmax(0, 1fr); }
-body[data-lib="none"][data-right="none"] main, body[data-lib="flyout"][data-right="none"] main { grid-template-columns: 68px minmax(0, 1fr); }
+body[data-lib="none"] main, body[data-lib="flyout"] main { grid-template-columns: 56px minmax(0, 1fr) 340px; }
+body[data-right="none"] main { grid-template-columns: 56px var(--libw) minmax(0, 1fr); }
+body[data-lib="none"][data-right="none"] main, body[data-lib="flyout"][data-right="none"] main { grid-template-columns: 56px minmax(0, 1fr); }
 body[data-lib="none"] #lib, body[data-right="none"] #right { display: none; }
-body[data-lib="flyout"] #lib { position: absolute; z-index: 40; left: 68px; top: 0; bottom: 0; width: min(420px, calc(100vw - 68px - var(--space-6)));
+body[data-lib="flyout"] #lib { position: absolute; z-index: 40; left: 56px; top: 0; bottom: 0; width: min(420px, calc(100vw - 56px - var(--space-6)));
   box-shadow: var(--shadow-overlay); visibility: hidden; opacity: 0; transform: translateX(calc(-1 * var(--space-3)));
   transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast); }
 body[data-lib="flyout"][data-libopen] #lib { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
@@ -127,12 +127,12 @@ body[data-lib="flyout"][data-libopen].libdrag #lib { opacity: .2; pointer-events
 body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) { background: transparent; } /* ngăn đóng: chỉ còn vạch của panel gần nhất */
 @media (prefers-reduced-motion: reduce) { body[data-lib="flyout"] #lib { transition: none; } }
 /* S23 M161: bố cục theo Studio.layout (features/76_layout.js gắn data-tl / data-lib / data-right / data-focus … lên body). Nút ⤢ = data-focus */
-body[data-focus] main { grid-template-columns: 68px minmax(0, 1fr); }
+body[data-focus] main { grid-template-columns: 56px minmax(0, 1fr); }
 body[data-focus] #lib, body[data-focus] #right { display: none; }
 
 /* rail: label on the 11px scale; a long label ("Chuyển cảnh", "Thương hiệu") wraps to two lines inside the 60px button */
-#rail { background: rgb(var(--color-surface)); border-right: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0; gap: var(--space-050); overflow-y: auto; overflow-x: hidden; }
-#rail button { width: 60px; height: 54px; flex-direction: column; gap: var(--space-050); justify-content: center; padding: 0 var(--space-050); background: transparent; border: 0; color: rgb(var(--color-fg-subtle)); border-radius: var(--radius-control);
+#rail { background: rgb(var(--color-zone-nav)); border-right: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0; gap: var(--space-050); overflow-y: auto; overflow-x: hidden; }
+#rail button { width: 50px; height: auto; min-height: 54px; flex-direction: column; gap: var(--space-050); justify-content: center; padding: var(--space-1) var(--space-050); background: transparent; border: 0; color: rgb(var(--color-fg-subtle)); border-radius: var(--radius-control);
   font-size: var(--text-2xs); line-height: 1.1; letter-spacing: -.02em; font-weight: 500; position: relative; white-space: normal; text-align: center; }
 #rail button > span { display: block; max-width: 100%; overflow-wrap: anywhere; }
 #rail button .ti { font-size: 20px; }
@@ -220,7 +220,7 @@ body[data-focus] #lib, body[data-focus] #right { display: none; }
 .mcell .th > img.kvth { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); } .mcell .th > img.kvth.ok { opacity: 1; }
 .mcell:hover .th { border-color: rgb(var(--color-accent-text)); }
 .mcell .du { position: absolute; right: var(--space-1); bottom: var(--space-1); background: rgb(var(--color-black) / .65); color: rgb(var(--color-fg-on-media)); border-radius: var(--radius-xs); padding: 0 var(--space-1); font-size: var(--text-2xs); font-weight: 600; }
-.mcell .du .ti { font-size: 11px; vertical-align: -1px; }
+.mcell .du .ti { font-size: 12px; vertical-align: -1px; }
 .mcell .hov { position: absolute; inset: 0; background: rgb(var(--color-scrim) / .78); display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); padding: 6px; opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
 .mcell:hover .hov, .mcell:focus-within .hov { opacity: 1; }
 .mcell .hov button { padding: var(--space-1) 6px; font-size: var(--text-2xs); justify-content: center; background: rgb(var(--color-accent)); border-color: rgb(var(--color-accent-text)); color: rgb(var(--color-accent-fg)); font-weight: 600; }
@@ -895,7 +895,7 @@ body.lydrag, body.lydrag * { cursor: grabbing !important; user-select: none; }
 
 /* S20 M141: element khoá (khung chọn không tay nắm + dấu khoá; khối timeline có dấu khoá) và bảng phím tắt */
 #overlay .selbox.locked { cursor: default; border-style: dashed; background: none; }
-#overlay .selbox .lockmark { position: absolute; right: -10px; top: -10px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgb(var(--color-white)); background: rgb(var(--color-accent-text)); border-radius: 50%; box-shadow: var(--shadow-card); pointer-events: none; }
+#overlay .selbox .lockmark { position: absolute; right: -10px; top: -10px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: rgb(var(--color-white)); background: rgb(var(--color-accent-text)); border-radius: 50%; box-shadow: var(--shadow-card); pointer-events: none; }
 .blk.lockd { cursor: default; background-image: repeating-linear-gradient(135deg, rgb(var(--color-black) / .18) 0 4px, transparent 4px 8px); }
 .blk .ti.lk { opacity: 1; }
 #modal .box:has(.keyhelp) { width: 720px; }

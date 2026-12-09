@@ -46,7 +46,7 @@
   .rf-vid input { margin-top: var(--space-4); width: auto; }
   .rf-th { position: relative; width: 96px; aspect-ratio: 16 / 9; border-radius: var(--radius-control); background: rgb(var(--color-surface-hover)); overflow: hidden; display: block; }
   .rf-th.v { aspect-ratio: 9 / 12; } .rf-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .rf-th span { position: absolute; right: 2px; bottom: 2px; font-size: 10px; padding: 0 3px; border-radius: 3px; background: rgb(var(--color-black) / .75); color: rgb(var(--color-white)); }
+  .rf-th span { position: absolute; right: 2px; bottom: 2px; font-size: 12px; padding: 0 3px; border-radius: 3px; background: rgb(var(--color-black) / .75); color: rgb(var(--color-white)); }
   .rf-vid .tt { font-size: var(--text-xs); line-height: 1.35; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: inherit; text-decoration: none; }
   .rf-vid .tt:hover { text-decoration: underline; }
   .rf-vid .mt { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin-top: var(--space-1); align-items: center; }

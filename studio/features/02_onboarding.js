@@ -51,7 +51,7 @@
   .onb-f input:not([type=color]), .onb-f textarea { width: 100%; padding: 8px 12px; font-size: 13px; background: var(--bg1); border: 1px solid var(--line2); border-radius: var(--r); }
   .onb-f textarea { min-height: 64px; resize: vertical; }
   .onb-f input:focus, .onb-f textarea:focus { outline: none; border-color: var(--acc-line); }
-  .onb-hint { margin: 4px 0 0; font-size: 11px; color: var(--tx3); line-height: 1.4; } .onb-lead { margin: 0 0 8px; }
+  .onb-hint { margin: 4px 0 0; font-size: 12px; color: var(--tx3); line-height: 1.4; } .onb-lead { margin: 0 0 8px; }
   .onb-tip { display: inline-flex; vertical-align: -2px; margin-left: 4px; color: var(--tx3); cursor: help; border-radius: 50%; } .onb-tip:hover, .onb-tip:focus-visible { color: var(--tx); outline: none; }
   .onb-tip .ti { font-size: 14px; }
   .onb-err { margin: 12px 0 0; font-size: 12px; color: var(--bad); display: flex; gap: 4px; align-items: center; } .onb-err:empty { display: none; }
@@ -72,7 +72,7 @@
   .onb-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .onb-pick button, .onb-seg button, .onb-chips button { flex-direction: column; justify-content: center; gap: 4px; padding: 12px 8px; font-size: 12px; border-radius: var(--r); background: var(--bg1); color: var(--tx2); text-align: center; }
   .onb-pick button .ti { font-size: 22px; } .onb-pick button.on, .onb-seg button.on, .onb-chips button.on { border-color: var(--acc); color: var(--tx); background: var(--acc-soft); }
-  .onb-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .onb-seg small { font-size: 11px; color: var(--tx3); }
+  .onb-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .onb-seg small { font-size: 12px; color: var(--tx3); }
   .onb-chips { display: flex; flex-wrap: wrap; gap: 8px; } .onb-chips button { flex-direction: row; padding: 8px 12px; }
   .onb-note { margin: 16px 0 0; padding: 12px; border-radius: var(--r); background: var(--bg1); border: 1px solid var(--line); font-size: 12px; color: var(--tx2); display: flex; gap: 8px; line-height: 1.5; }
   .onb-note .ti { color: var(--tx3); }
@@ -117,7 +117,7 @@
   #onb-home .apdrop .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .apdrop.busy { pointer-events: none; opacity: .7; }
   #onb-home .aprow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--tx2); }
   #onb-home .aprow select { flex: 1; min-width: 140px; height: 32px; font-size: 12px; } #onb-home .aprow button { font-size: 12px; height: 32px; }
-  #onb-home .apq { font-size: 11px; color: var(--tx3); }
+  #onb-home .apq { font-size: 12px; color: var(--tx3); }
   /* S19 M136: dự án gần đây thành lưới thẻ có ảnh bìa (như màn dự án của CapCut / Premiere), tìm theo tên, lọc theo thương hiệu */
   /* S48 M368: lưới dự án gần đây dùng thẻ video chung (features/01_vcard.js, kiểu dáng ở đó) */
   #onb-home .rhd { display: flex; align-items: center; margin: 24px 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }

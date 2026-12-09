@@ -37,7 +37,7 @@
   .ac-frame { position: relative; width: min(360px, 100%, 36vh); width: min(360px, calc(100vw - 4 * var(--space-4)), calc(62vh * var(--ar))); aspect-ratio: var(--ar); background: rgb(var(--color-black)); border-radius: var(--radius-control); overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; container-type: inline-size; }
   .ac-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .ac-box { position: absolute; box-sizing: border-box; border: 2px dashed rgb(var(--color-warning)); background: rgb(var(--color-warning) / .22); pointer-events: none; }
-  .ac-box b { position: absolute; left: 0; top: 0; font-size: 10px; padding: 0 3px; background: rgb(var(--color-black) / .75); color: rgb(var(--color-white)); }
+  .ac-box b { position: absolute; left: 0; top: 0; font-size: 12px; padding: 0 3px; background: rgb(var(--color-black) / .75); color: rgb(var(--color-white)); }
   .ac-logo { position: absolute; aspect-ratio: 1; display: grid; place-items: center; border: 1px dashed rgb(var(--color-white)); background: rgb(var(--color-black) / .45); color: rgb(var(--color-white)); font-size: 4cqw; pointer-events: none; }
   .ac-logo img { width: 100%; height: 100%; object-fit: contain; }
   #ac-boxes { flex-direction: column; align-items: stretch; } #ac-boxes .ac-row { margin: 0; } #ac-boxes input[type="number"] { width: 72px; flex: none; }
