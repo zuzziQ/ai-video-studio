@@ -2,6 +2,7 @@
 //   GET  /api/kho?brand=&kind=            → { ws, items, warning, dirs, uploadKinds }   (kind: video|image|audio|font)
 //   GET  /api/kho/file?brand=&rel=        → ảnh trong Kho (ô xem trước của lưới; chỉ ảnh, chỉ trong Kho)
 //   GET  /api/kho/thumb?brand=&rel=       → ảnh nhỏ (jpg) của video trong Kho, một khung ffmpeg có cache (S48 M369; chỉ video, chỉ trong Kho)
+//   GET  /api/kho/meta?brand=&rel=        → { w, h, dur, aspect } của video trong Kho (ffprobe có cache; S48 M376)
 //   POST /api/kho/set {brand, dir}        → { ws }  thư mục có sẵn (phải tồn tại); 400 / 404 / 409
 //   POST /api/kho/create {brand}          → { ws }  Kho mặc định <Videos>/AI Video Studio/<tên>, ghi luôn vào brand kit
 //   POST /api/kho/upload?brand=&name=&to= → { path, rel, name, kind, dir }  thân request là file thô; tên trùng → "x (2).mp4"
@@ -15,6 +16,7 @@ import { execFile } from 'node:child_process';
 import { pipeline } from 'node:stream/promises';
 import * as W from '../../scripts/workspace.mjs';
 import { videoThumb } from '../../scripts/kho_thumb.mjs';
+import { videoMeta, usageMap } from '../../scripts/kho_meta.mjs';
 import { openPath } from '../../scripts/platform.mjs';
 
 const fail = (msg, status) => Object.assign(new Error(msg), { status });
@@ -88,7 +90,9 @@ export default ctx => async (req, res, p, u) => {
       const ws = W.workspaceFor(brandOf(u.searchParams.get('brand')));
       const kind = u.searchParams.get('kind') || null;
       if (kind && !Object.hasOwn(W.KINDS, kind)) throw fail('Loại file lạ', 400);
-      return J({ ws: pub(ws), items: W.listWorkspace(ws, { kind, max: 2000 }), warning: ws.warning, dirs: W.KHO_DIRS, uploadKinds: W.UPLOAD_KINDS });
+      const items = W.listWorkspace(ws, { kind, max: 2000 }), used = usageMap(ws); // used: số dự án đã dùng video này (S48 M376)
+      for (const it of items) if (it.kind === 'video') it.used = used.get(it.rel.toLowerCase()) || 0;
+      return J({ ws: pub(ws), items, warning: ws.warning, dirs: W.KHO_DIRS, uploadKinds: W.UPLOAD_KINDS });
     }
     if (req.method === 'GET' && p === '/api/kho/file') {
       const ws = W.workspaceFor(brandOf(u.searchParams.get('brand'))), rel = String(u.searchParams.get('rel') || '');
@@ -103,13 +107,22 @@ export default ctx => async (req, res, p, u) => {
     if (req.method === 'GET' && p === '/api/kho/thumb') {
       const ws = W.workspaceFor(brandOf(u.searchParams.get('brand'))), rel = String(u.searchParams.get('rel') || '');
       const f = path.resolve(ws.root, rel);
-      if (!rel || rel.split(/[\/]/).some(s => s.startsWith('.')) || W.kindOf(f) !== 'video' || !W.inWorkspace(ws, f) || !fs.existsSync(f)) throw fail('Không thấy video', 404);
+      if (!rel || rel.split(/[\\/]/).some(s => s.startsWith('.')) || W.kindOf(f) !== 'video' || !W.inWorkspace(ws, f) || !fs.existsSync(f)) throw fail('Không thấy video', 404);
       const jpg = await videoThumb(f);
       if (!jpg) throw fail('Không có ảnh nhỏ', 404);
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Cache-Control', 'private, max-age=86400');
       ctx.sendFile(req, res, jpg);
       return true;
+    }
+    if (req.method === 'GET' && p === '/api/kho/meta') {
+      const ws = W.workspaceFor(brandOf(u.searchParams.get('brand'))), rel = String(u.searchParams.get('rel') || '');
+      const f = path.resolve(ws.root, rel);
+      if (!rel || rel.split(/[\\/]/).some(s => s.startsWith('.')) || W.kindOf(f) !== 'video' || !W.inWorkspace(ws, f) || !fs.existsSync(f)) throw fail('Không thấy video', 404);
+      const m = await videoMeta(f);
+      if (!m) throw fail('Không đọc được thông tin video', 404);
+      res.setHeader('Cache-Control', 'private, max-age=3600');
+      return J(m);
     }
     if (req.method !== 'POST') return false;
 

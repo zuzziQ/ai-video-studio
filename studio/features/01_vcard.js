@@ -65,7 +65,7 @@
     const wait = !o.thumb && it.thumbPending;
     const img = o.thumb || (it.gone ? '<i class="ti ti-folder-off"></i>' : wait ? '' : '<i class="ti ti-movie"></i>');
     const meta = o.meta != null ? o.meta : it.gone ? 'Thư mục không còn trên máy' : [it.kho, it.when].filter(Boolean).join(' · ');
-    const lbl = it.current ? 'Đang sửa' : si.id === 'edit' && it.open ? 'Đang mở' : si.label;
+    const lbl = it.label || (it.current ? 'Đang sửa' : si.id === 'edit' && it.open ? 'Đang mở' : si.label);
     const q = C.fold(`${it.name || ''} ${it.set || ''} ${it.kho || ''}`);
     return `<div class="pcw" data-q="${esc(q)}" data-b="${esc(it.brand || '')}" data-st="${si.id}"><button class="pc${cur ? ' cur' : ''}${it.gone ? ' gone' : ''}" data-r="${esc(it.i)}" title="${esc(it.set ? `${it.set} · ${it.name}` : it.name)}">
       <span class="th${it.aspect === 'v' || it.aspect === 's' ? ' ' + it.aspect : ''}${wait ? ' wait' : ''}">${img}
