@@ -38,6 +38,15 @@ test('cleanTemplate: kẹp số, mặc định soft / góc phải trên / sub 50
   assert.equal(A.cleanTemplate({ logo: { on: false } }).logo, null);
 });
 
+test('vùng theo giây: cleanTemplate giữ t0/t1 hợp lệ, applyTemplate đưa tới clip.bake.wipe.boxes', () => {
+  const box = { x: 10, y: 5, w: 80, h: 8 };
+  const boxes = [{ ...box, t0: 0, t1: 2 }, { ...box, t1: 3 }, { ...box, t0: 4, t1: 4 }, { ...box, t0: 1 }, { ...box, t1: 'x' }];
+  const want = [{ ...box, t0: 0, t1: 2 }, { ...box, t0: 0, t1: 3 }, box, box, box];
+  assert.deepEqual(A.cleanTemplate({ wipe: { boxes } }).wipe.boxes, want);
+  const { tl } = A.applyTemplate(starter(), CAPS, { wipe: { boxes } }, { count: 300 });
+  assert.deepEqual(tl.clips[0].bake.wipe.boxes, want);
+});
+
 const starter = () => ({
   width: 1080, height: 1920, fps: 30, duration: 12.5, pack: 'basic', _starter: { pack: 'basic' }, aroll: { frames: 'work/frames/%05d.jpg' },
   caption_style: 'none', caption_prev: 'slate', captions: 'work/captions.json', brand: { name: 'B', logo: 'media/brand_b.png' },
@@ -261,3 +270,20 @@ test('route 98_autochan: thêm thiếu xác nhận quyền → 400, danh sách, 
   assert.equal(up.o.channel.auto, false); assert.equal(up.o.channel.template, null);
   assert.equal((await call('POST', '/api/autochan/update', { id: 'zz' })).c, 400);
 });
+
+test('khung đặt mẫu (M366): kênh chưa có video đã tải thì tải tạm video mới nhất, không ghi vào hồ sơ; có file rồi thì không tải; job --frame', async () => {
+  const ch = A.addProfile('https://www.youtube.com/@khungmau', { rights: true }).channel, seen = [];
+  const extract = (file, out) => { seen.push(fs.readFileSync(file, 'utf8')); fs.writeFileSync(out, 'jpg'); };
+  const out = await J.sampleFrame(ch.id, { deps: { extract } });
+  assert.equal(out, J.sampleFile(ch.id)); assert.equal(fs.readFileSync(out, 'utf8'), 'jpg');
+  assert.match(seen[0], /^fake mp4 /);
+  assert.deepEqual(A.findProfile(A.loadAuto(), ch.id).videos, []);
+  assert.deepEqual(fs.readdirSync(path.dirname(out)), [`${ch.id}.jpg`], 'dọn thư mục tạm');
+  const local = path.join(HOME, 'co_san.mp4'); fs.writeFileSync(local, 'file đã tải');
+  A.mutateAuto(s => { A.findProfile(s, ch.id).videos = [{ id: 'x', state: 'downloaded', file: local }]; });
+  await J.sampleFrame(ch.id, { deps: { extract, ytdlp: () => { throw new Error('không được tải'); } } });
+  assert.equal(seen[1], 'file đã tải');
+  assert.match(readSrc('scripts/queue.mjs'), /o\.frame\) A\.push\('--frame'\)/);
+  await assert.rejects(J.sampleFrame('ffffffff'), /Không thấy hồ sơ/);
+});
+

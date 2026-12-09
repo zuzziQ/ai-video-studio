@@ -1,6 +1,7 @@
 // S47 M365 · job nền của Kênh tự động (hàng đợi scripts/queue.mjs, loại `autoscan` và `autorun`; lõi scripts/autochan.mjs).
 //   node scripts/autochan_job.mjs scan <id hồ sơ|all> [--auto]          kiểm video mới (--auto: chỉ hồ sơ đã tới lượt); hồ sơ bật Tự tải
 //                                                                         thì xếp luôn việc `autorun` cho từng video mới
+//   node scripts/autochan_job.mjs scan <id hồ sơ> --frame                lấy một khung của video mới nhất để đặt mẫu (M366)
 //   node scripts/autochan_job.mjs run <id hồ sơ> --video <id> [--job <mã việc>]
 //        tải video (≤ 1080p) vào <Kho>/Nguon/Kenh tu dong/<kênh>/ → chưa có mẫu: dừng ở "đã tải" và báo
 //        → tạo dự án (new_project.mjs: whisper, khung hình) → áp mẫu (xoá vùng, logo, sub) → nướng vùng xoá → xuất → "chờ duyệt".
@@ -9,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { findYtDlp, YTDLP_MISSING, YTDLP_UPDATE } from './style_segment.mjs';
 import { workspaceFor, ensureWorkspace, sub, safeName, freeName } from './workspace.mjs';
 import { notify } from './notify.mjs';
@@ -40,6 +42,50 @@ export function enqueueRun(id, vid, { source = 'ui', title } = {}) {
   catch (e) { A.patchVideo(id, vid, { state: prev, at: new Date().toISOString() }); throw e; }
   A.patchVideo(id, vid, { job: it.id });
   return it;
+}
+
+// ---------- khung để đặt mẫu (M366) ----------
+export const sampleFile = id => path.join(R.AVS_HOME(), 'autochan', `${id}.jpg`);
+
+/** Một khung giữa video, cắt đúng khổ new_project.mjs sẽ dựng (vùng xoá theo % khung này). */
+async function extractFrame(file, out) {
+  const { videoOrient } = await import('./new_project.mjs');
+  const [w, h] = videoOrient(file) === 'horizontal' ? [1280, 720] : [720, 1280];
+  let dur = 0;
+  try { dur = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString() || 0; } catch {}
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(+(dur / 2).toFixed(2)), '-i', file, '-frames:v', '1', '-vf', `scale=${w}:${h}:force_original_aspect_ratio=increase,crop=${w}:${h}`, '-q:v', '3', out]);
+}
+
+/** Lấy khung từ video đã tải của hồ sơ; chưa có thì tải tạm video mới nhất của kênh rồi bỏ (không ghi vào hồ sơ, không tính là đã xử lý). */
+export async function sampleFrame(id, { deps = {} } = {}) {
+  const ch = A.findProfile(A.loadAuto(), id);
+  if (!ch) throw new Error('Không thấy hồ sơ kênh');
+  const out = sampleFile(id), tmp = path.join(path.dirname(out), `.tmp-${id}-${process.pid}`);
+  rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  try {
+    let file = (ch.videos || []).find(v => v.file && fs.existsSync(v.file))?.file;
+    if (!file) {
+      const y = (deps.ytdlp || ytdlp)(); if (!y) throw new Error(YTDLP_MISSING);
+      say(0.05, 'Đọc video mới nhất của kênh');
+      let url = null, err = null;
+      for (const tab of ch.tabs?.length ? ch.tabs : [ch.url]) {
+        try { url = R.parseListing(JSON.parse(await R.runYtDlp(y, R.listArgs(tab, 1), { timeout: 90e3 })), { platform: ch.platform, tab }).videos[0]?.url; }
+        catch (e) { err = e.message; }
+        if (url) break;
+      }
+      if (!url) throw new Error(err || 'Kênh chưa có video nào');
+      say(0.2, 'Tải một video để lấy khung');
+      await R.runYtDlp(y, R.dlArgs(url, tmp), { timeout: 30 * 60e3, onLine: l => { const p = R.dlPct(l); if (p != null) say(0.2 + 0.7 * p, `Tải video: ${Math.round(p * 100)}%`); } });
+      file = R.pickDownloaded(tmp);
+      if (!file) throw new Error('yt-dlp không ra file video');
+    }
+    say(0.95, 'Lấy khung');
+    const part = path.join(tmp, 'frame.jpg');
+    await (deps.extract || extractFrame)(file, part);
+    fs.renameSync(part, out);
+    console.log('RESULT ' + JSON.stringify({ frame: out }));
+    return out;
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
 // ---------- kiểm video mới ----------
@@ -194,7 +240,8 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(path.resolve(process.argv[1]))).href) {
   const [cmd, target] = process.argv.slice(2), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-  const go = cmd === 'scan' ? scan(target || 'all', { auto: process.argv.includes('--auto') })
+  const go = cmd === 'scan' && process.argv.includes('--frame') ? sampleFrame(target)
+    : cmd === 'scan' ? scan(target || 'all', { auto: process.argv.includes('--auto') })
     : cmd === 'run' ? runVideo(target, String(arg('--video') || ''), { job: arg('--job') })
     : Promise.reject(new Error('Lệnh lạ: dùng scan | run'));
   go.then(() => process.exit(0), e => { console.log('LỖI: ' + String(e.message || e).replace(/^YTDLP_MISSING: /, '')); process.exit(1); });

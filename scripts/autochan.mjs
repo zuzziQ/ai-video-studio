@@ -39,7 +39,9 @@ export function cleanTemplate(t) {
     if (!b || typeof b !== 'object') return null;
     const x = r2(num(b.x, 0, 99, NaN)), y = r2(num(b.y, 0, 99, NaN));
     if (!Number.isFinite(x) || !Number.isFinite(y) || !(+b.w > 0) || !(+b.h > 0)) return null;
-    return { x, y, w: r2(num(b.w, 1, 100 - x, 1)), h: r2(num(b.h, 1, 100 - y, 1)) };
+    // t0 / t1 (giây nguồn, references/wipe.md): thiếu hoặc sai (t1 không sau t0) thì vùng có hiệu lực cả video
+    const t0 = r2(num(b.t0, 0, 86400, 0)), t1 = r2(num(b.t1, 0, 86400, NaN));
+    return { x, y, w: r2(num(b.w, 1, 100 - x, 1)), h: r2(num(b.h, 1, 100 - y, 1)), ...(t1 > t0 ? { t0, t1 } : {}) };
   }).filter(Boolean);
   const lg = t.logo && typeof t.logo === 'object' ? t.logo : null, sb = t.sub && typeof t.sub === 'object' ? t.sub : {};
   return {
