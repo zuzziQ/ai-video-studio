@@ -41,12 +41,16 @@ function openPanel(p) {
 }
 const PANEL_TITLE = Object.fromEntries(RAIL.map(r => [r[0], r[2]]));
 const EXTRA_PANELS = {}; // id -> render fn, added by features via Studio.addPanel
+// S48 M380: kiểu xem của thư viện Media (lưới 2 cột ↔ danh sách một cột, tên đủ 2 dòng); nhớ ở localStorage
+const libView = () => { try { return localStorage.getItem('avs.lib.view') === 'list' ? 'list' : 'grid'; } catch { return 'grid'; } };
+const libViewBtn = () => { const l = libView() === 'list'; return `<button class="mini icon" data-lview title="${l ? 'Xem dạng lưới' : 'Xem dạng danh sách'}" aria-label="${l ? 'Xem dạng lưới' : 'Xem dạng danh sách'}"><i class="ti ${l ? 'ti-layout-grid' : 'ti-list'}"></i></button>`; };
 const SEARCH_PH = { media: 'Tìm media / b-roll (Enter)…', audio: 'Tìm nhạc, SFX…', fx: 'Tìm hiệu ứng…', gfx: 'Tìm khối graphic…', comp: 'Tìm chữ…', sticker: 'Tìm nhãn dán theo nhóm…', tpl: 'Tìm mẫu…', text: 'Tìm mẫu chữ, kiểu phụ đề…', trans: 'Tìm chuyển cảnh…', filter: 'Tìm bộ lọc màu…' };
 function renderPanel() {
   $('#libtitle').textContent = PANEL_TITLE[panel];
   $('#libsearch').style.display = SEARCH_PH[panel] ? '' : 'none';
   $('#search').placeholder = SEARCH_PH[panel] || '';
   $('#libact').innerHTML = '';
+  $('#lib').classList.toggle('lv-list', panel === 'media' && libView() === 'list'); // S48 M380: lưới ↔ danh sách của Media
   const fn = EXTRA_PANELS[panel] || { tpl: panelTemplates, media: panelMedia, audio: panelAudio, text: panelText, sticker: panelSticker, fx: panelFx, gfx: panelGfx, trans: panelTrans, filter: panelFilter, comp: renderComps }[panel];
   fn && fn();
 }
@@ -414,7 +418,7 @@ function panelMedia() {
   if (mediaTab !== 'kho' && mediaTab !== 'here') mediaTab = 'here'; // tab B-roll động cũ (S41 M264 bỏ)
   const seg = `<div class="seg">${[['kho', 'Từ Kho thương hiệu'], ['here', 'Dự án này']].map(([k, l]) => `<button data-mtab="${k}" class="${mediaTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
   if (mediaTab === 'kho') {
-    $('#libact').innerHTML = '<button class="mini icon" data-kreload title="Đọc lại Kho"><i class="ti ti-refresh"></i></button>';
+    $('#libact').innerHTML = libViewBtn() + '<button class="mini icon" data-kreload title="Đọc lại Kho"><i class="ti ti-refresh"></i></button>';
     if (!KHOM) { $('#libbody').innerHTML = seg + '<div class="loading"><i class="ti ti-loader-2 spin"></i> Đang đọc Kho…</div>'; KHOM = { loading: true }; KHO_LOAD(); return; }
     if (KHOM.loading) { $('#libbody').innerHTML = seg + '<div class="loading"><i class="ti ti-loader-2 spin"></i> Đang đọc Kho…</div>'; return; }
     if (KHOM.error) { $('#libbody').innerHTML = seg + empty('ti-alert-triangle', 'Không đọc được Kho', esc(KHOM.error)); return; }
@@ -429,6 +433,7 @@ function panelMedia() {
     window.Studio?.lazyThumbs?.($('#libbody')); // S30 M214: khung đầu của video Kho
     return;
   }
+  $('#libact').innerHTML = libViewBtn();
   const q = query.toLowerCase(), list = MEDIA.filter(m => !q || m.name.toLowerCase().includes(q));
   const groups = SRC_PREFIX.map(([p, l, ic]) => [l, ic, list.filter(m => srcOf(m.name)[0] === p)]).filter(g => g[2].length);
   const BR = (window.Studio?.mergeTakes?.broll?.() || []).map((x, i) => [x, i]).filter(([x]) => !q || x.name.toLowerCase().includes(q));
@@ -797,7 +802,7 @@ function setFilter(i, preset, all) {
 }
 
 // ---------- panel events ----------
-$('#libact').addEventListener('click', e => { if (e.target.closest('[data-kreload]')) { KHOM = null; return renderPanel(); } const b = e.target.closest('[data-tplact]'); if (!b) return; if (b.dataset.tplact === 'gallery') { TP.cat = tplCat; TP.q = query; TP.back = false; $('#tplpop')?.remove(); return openTplGallery(); } saveAsTemplate(); });
+$('#libact').addEventListener('click', e => { if (e.target.closest('[data-lview]')) { try { localStorage.setItem('avs.lib.view', libView() === 'list' ? 'grid' : 'list'); } catch { /* không lưu được: chỉ đổi lần này */ } return renderPanel(); } if (e.target.closest('[data-kreload]')) { KHOM = null; return renderPanel(); } const b = e.target.closest('[data-tplact]'); if (!b) return; if (b.dataset.tplact === 'gallery') { TP.cat = tplCat; TP.q = query; TP.back = false; $('#tplpop')?.remove(); return openTplGallery(); } saveAsTemplate(); });
 $('#libbody').addEventListener('click', async e => {
   const t = e.target, q = s => t.closest(s);
   let b;
