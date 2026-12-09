@@ -19,7 +19,8 @@
   const isNarrow = w => Number.isFinite(+w) && +w > 0 && +w < NARROW;
 
   // C29: mức mặc định theo chế độ; cửa sổ hẹp mặc định gọn (C31).
-  const defaultTl = (mode, narrow) => (narrow ? 'compact' : normMode(mode) === 'basic' ? 'strip' : 'full');
+  // S48 M372 (L5): dự án chưa có clip nào (empty) và người dùng chưa chọn mức → Gọn (120 px) thay vì Đầy đủ (300 px = 33 % màn).
+  const defaultTl = (mode, narrow, empty) => (narrow ? 'compact' : normMode(mode) === 'basic' ? 'strip' : empty ? 'compact' : 'full');
   // Khoá localStorage (không tiền tố avs.) của mức timeline đã nhớ: theo chế độ, cửa sổ hẹp nhớ riêng một mức chung.
   const tlKey = (mode, narrow) => (narrow ? 'tl.narrow' : 'tl.' + normMode(mode));
 
@@ -30,7 +31,7 @@
     const mode = normMode(o.mode), narrow = isNarrow(o.width), focus = !!o.focus;
     const autoFold = autoFoldLib(mode, o.width);
     const foldLib = mode === 'pro' && (autoFold ? o.narrowLib !== 'open' : !!o.foldLib), foldRight = !!o.foldRight;
-    const tl = normTl(o.tl) || defaultTl(mode, narrow);
+    const tl = normTl(o.tl) || defaultTl(mode, narrow, !!o.empty);
     let lib = mode === 'basic' ? 'flyout' : foldLib ? 'none' : 'panel';
     let right = foldRight ? 'none' : 'panel';
     if (focus) { lib = 'none'; right = 'none'; }

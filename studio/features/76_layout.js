@@ -29,12 +29,14 @@
   // (Studio chỉ có hai khổ soạn), kèm dải báo trên khung. Chưa tải dự án thì theo body.landscape.
   const frame = () => (S.TL ? LC.frameOf(S.TL.width, S.TL.height) : LC.frameOf(...(body.classList.contains('landscape') ? [1920, 1080] : [1080, 1920])));
   const ratio = () => frame().ratio;
+  // S48 M372: chưa có clip, A-roll hay cảnh nào (chưa tải dự án thì không coi là rỗng, tránh nháy lúc mở)
+  const isEmpty = () => !!S.TL && !(S.TL.clips?.length || S.TL.aroll || S.TL.scenes?.length);
   function compute() {
     const width = innerWidth, m = mode(), narrow = LC.isNarrow(width);
-    const r = LC.compute({ ratio: ratio(), mode: m, width, tl: store.get(LC.tlKey(m, narrow), ''), focus,
+    const r = LC.compute({ ratio: ratio(), mode: m, width, empty: isEmpty(), tl: store.get(LC.tlKey(m, narrow), ''), focus,
       foldLib: store.get('col.lib', '') === 'off', foldRight: store.get('col.right', '') === 'off', narrowLib: store.get('col.libNarrow', '') || null });
     const f = frame();
-    return { ...r, ratio: f.ratio, aspect: f.aspect, source: f.source, legacy: f.legacy, width, tlH: LC.tlHeight(r.tl, +store.get('tl.h', LC.FULL.def), innerHeight) };
+    return { ...r, empty: isEmpty(), ratio: f.ratio, aspect: f.aspect, source: f.source, legacy: f.legacy, width, tlH: LC.tlHeight(r.tl, +store.get('tl.h', LC.FULL.def), innerHeight) };
   }
 
   const ATTR = { tl: 'data-tl', lib: 'data-lib', right: 'data-right', controls: 'data-controls' };
@@ -195,4 +197,6 @@
   mountMenu();
   apply();
   S.onReady(apply); // DW / DH thật của dự án có sau khi tải
+  // clip đầu tiên xuất hiện (hoặc xoá hết) → tính lại mức mặc định (mức người dùng đã chọn vẫn thắng)
+  setInterval(() => { if (isEmpty() !== !!cur?.empty) apply(); }, 800);
 })();
