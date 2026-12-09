@@ -16,6 +16,8 @@
 
   const normMode = v => (v === 'basic' ? 'basic' : 'pro');
   const normTl = v => (TLS.includes(v) ? v : null);
+  const PHONE = 720;        // S48 M385: cửa sổ hẹp hơn → bố cục điện thoại: rail + khung một cột, thư viện và cột phải là ngăn trượt, timeline gọn
+  const isPhone = w => Number.isFinite(+w) && +w > 0 && +w < PHONE;
   const isNarrow = w => Number.isFinite(+w) && +w > 0 && +w < NARROW;
 
   // C29: mức mặc định theo chế độ; cửa sổ hẹp mặc định gọn (C31).
@@ -28,15 +30,16 @@
   //      foldLib (M165: Chuyên nghiệp gấp thư viện bằng phím [; Cơ bản thư viện là ngăn trượt nên bỏ qua),
   //      foldRight (phím ]: gấp cột phải, CẢ HAI chế độ từ M170), narrowLib ('open' | null, M168: lần mở tay thư viện khi cửa sổ hẹp) }
   function compute(o = {}) {
-    const mode = normMode(o.mode), narrow = isNarrow(o.width), focus = !!o.focus;
+    const mode = normMode(o.mode), narrow = isNarrow(o.width), focus = !!o.focus, phone = isPhone(o.width);
     const autoFold = autoFoldLib(mode, o.width);
     const foldLib = mode === 'pro' && (autoFold ? o.narrowLib !== 'open' : !!o.foldLib), foldRight = !!o.foldRight;
     const tl = normTl(o.tl) || defaultTl(mode, narrow, !!o.empty);
-    let lib = mode === 'basic' ? 'flyout' : foldLib ? 'none' : 'panel';
-    let right = foldRight ? 'none' : 'panel';
+    let lib = mode === 'basic' || phone ? 'flyout' : foldLib ? 'none' : 'panel';
+    // điện thoại: cột phải mặc định ẩn; ✦ / phím ] mở thành ngăn trượt phủ lên (studio.css data-phone)
+    let right = phone ? (o.phoneRight === 'open' ? 'panel' : 'none') : foldRight ? 'none' : 'panel';
     if (focus) { lib = 'none'; right = 'none'; }
     const controls = 'row'; // M165: chủ repo chốt 2026-11-18 nút phát luôn một dòng dưới khung (cột dọc khó hiểu với người dựng)
-    return { mode, narrow, focus, foldLib, foldRight, autoFold, tl, lib, right, controls };
+    return { mode, narrow, phone, focus, foldLib, foldRight, autoFold, tl, lib, right, controls };
   }
 
   // M170: phím / và nút ✦ mở tab Claude — cột phải đang ẩn thì các lệnh Studio.layout.set cần chạy trước ([[k, v], …]).
@@ -91,7 +94,7 @@
     return { aspect, ratio, legacy, source, to };
   }
 
-  const T = { NARROW, TLS, MODES, TL_H, FULL, TL_LABEL, normMode, normTl, isNarrow,
+  const T = { NARROW, TLS, MODES, TL_H, FULL, TL_LABEL, normMode, normTl, isNarrow, isPhone, PHONE,
     defaultTl, tlKey, compute, revealRight, askKey, toggleFold, foldKey, flyoutClick, tlHeight, clampFull, maxFull, snap, cycle,
     CREATE_ASPECTS, createAspect, frameOf, autoFoldLib, foldStore };
   if (typeof module === 'object' && module.exports) module.exports = T;

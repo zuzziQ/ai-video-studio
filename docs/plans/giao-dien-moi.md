@@ -170,6 +170,7 @@ Cửa sổ thử không xuống dưới 852 px nên 360 px đo trong một `ifra
 | 360 (356 trong khung) | Trang chủ | `#onb-home` 346 px, không phần tử nào ra ngoài |
 | 360 | Kênh tự động | một cột 356 px, không phần tử nào ra ngoài |
 | 360 | Editor (Kho, Tự lái trong `#lib`) | lưới `56 \| 312 \| 0 \| 340`: khung video 0 px, cột phải bị cắt. `#lib` và `#libbody` không tràn trong chính nó. **Editor chưa có bố cục điện thoại** (có từ trước S48, ngoài phạm vi); Studio là app máy tính |
+| 360 (sau `M385`) | Editor | `data-phone`: lưới `56 \| 300`, khung video 260 × 462 px, thư viện ngăn trượt 276 px, cột phải ngăn phủ 300 px mở bằng ✦ / `]`, trang không tràn |
 | 1440×900 | Trang chủ, Kênh tự động | 1436 px, không tràn; thẻ video 113 px |
 | 1440×900 | Editor (Kho, Tự lái) | lưới `56 \| 316 \| 724 \| 340`, rail 56 px, thanh trên 1436/1436, `#lib` không tràn |
 
