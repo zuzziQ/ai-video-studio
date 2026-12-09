@@ -76,6 +76,7 @@
   --color-surface-raised: var(--neutral-850); /* modal, popover, raised cards */
   --color-surface-muted: var(--neutral-800); /* buttons, chips, group headers */
   --color-surface-hover: var(--neutral-750); /* hover of anything on surface-muted */
+  --color-zone-nav: var(--neutral-850);      /* S48 L1: Điều hướng (thanh trên + rail), mức 1 trong 3 mức nền: nav > panel (surface) > canvas */
   --color-line: var(--neutral-800);          /* separators */
   --color-line-strong: var(--neutral-700);   /* borders of buttons, panels */
   --color-line-hover: var(--neutral-600);    /* border on hover */
@@ -138,7 +139,7 @@
   /* --- Type: two families, six sizes (dense UI) --- */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --text-2xs: 11px;
+  --text-2xs: 12px;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 15px;
@@ -233,6 +234,7 @@
   --color-surface-raised: 255 255 255;
   --color-surface-muted: var(--neutral-100);
   --color-surface-hover: var(--neutral-200);
+  --color-zone-nav: var(--neutral-100);
   --color-line: var(--neutral-200);
   --color-line-strong: var(--neutral-300);
   --color-line-hover: var(--neutral-400);

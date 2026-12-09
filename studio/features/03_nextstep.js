@@ -63,9 +63,9 @@
     color: var(--tx2); font-size: 12px; line-height: 1.4; min-width: 0; }
   .ns-tasks li > .ti { flex: none; font-size: 16px; }
   .ns-tasks li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .ns-tasks small { display: block; color: var(--tx3); font-size: 11px; }
+  .ns-tasks small { display: block; color: var(--tx3); font-size: 12px; }
   .ns-tasks em { font-style: normal; color: var(--warn); font-variant-numeric: tabular-nums; }
-  .ns-tasks li button { flex: none; height: 24px; padding: 0 8px; font-size: 11px; }
+  .ns-tasks li button { flex: none; height: 24px; padding: 0 8px; font-size: 12px; }
   /* is-*, không .ok/.warn: studio.css có #insp .ok (banner trạng thái) đẩy phần tử xuống (dev-memory ai-video-studio-026) */
   .ns-tasks li.is-done { color: var(--tx); } .ns-tasks li.is-done > .ti { color: var(--ok); }
   .ns-tasks li.is-next { border-color: var(--acc-line); background: var(--acc-soft); color: var(--tx); }

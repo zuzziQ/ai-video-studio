@@ -84,5 +84,5 @@ test('76_layout.js / CSS: bỏ ghim Claude cạnh / dưới khung, data-ask và 
   for (const k of ['data-ask', 'layout.pin', 'data-lay-pin', 'PIN_LABEL']) assert.ok(!j.includes(k), `76_layout.js còn ${k}`);
   assert.match(j, /revealRight, refresh: apply/);
   for (const k of ['data-ask', '#askbar', '/* S23 M163', 'data-right="claude"', ':not(.wf-basic)[data-right']) assert.ok(!css.includes(k), `studio.css còn ${k}`);
-  assert.match(css, /body\[data-lib="flyout"\]\[data-right="none"\] main \{ grid-template-columns: 68px minmax\(0, 1fr\); \}/);
+  assert.match(css, /body\[data-lib="flyout"\]\[data-right="none"\] main \{ grid-template-columns: 56px minmax\(0, 1fr\); \}/);
 });

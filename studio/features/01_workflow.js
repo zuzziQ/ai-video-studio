@@ -76,7 +76,7 @@
   css.textContent = `
   #wf-steps { display: flex; align-items: center; gap: 4px; flex: none; }
   #wf-steps button { height: 32px; padding: 0 12px 0 8px; gap: 8px; background: transparent; border-color: transparent; color: var(--tx2); font-size: 12px; font-weight: 600; }
-  #wf-steps button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--bg3); border: 1px solid var(--line2); color: var(--tx2); }
+  #wf-steps button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--bg3); border: 1px solid var(--line2); color: var(--tx2); }
   #wf-steps button:hover { background: var(--bg3); color: var(--tx); }
   /* bước đang chọn theo DESIGN.md quy tắc 2: số là nền đặc --color-accent + chữ --color-accent-fg (trước là navy-300 + chữ tối,
      trùng màu với vòng điểm nên vòng biến mất); nhãn và viền dùng --color-accent-text */
@@ -108,7 +108,7 @@
   .wf-seg button { height: 24px; padding: 0 8px; font-size: 12px; background: transparent; border-color: transparent; color: var(--tx2); }
   .wf-seg button.on { background: var(--bg4); color: var(--tx); }
   #rail button[hidden], #wf-park { display: none; }
-  #rail button { height: 48px; } /* 7 công cụ + "Thêm…" vừa khung ở màn cao 800 */
+  #rail button { height: auto; min-height: 48px; } /* 7 công cụ + "Thêm…" vừa khung ở màn cao 800 */
   #rail button[data-wf="more"] .ti { color: var(--tx3); }
   #wf-pop { position: fixed; z-index: 60; min-width: 200px; padding: 4px; background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: 4px; }
   #wf-pop button { justify-content: flex-start; height: 32px; padding: 0 8px; font-size: 13px; background: transparent; border-color: transparent; gap: 8px; }
@@ -118,7 +118,7 @@
   .wf-card p { margin: 0; color: var(--tx2); font-size: 12px; line-height: 1.5; }
   .wf-card button { align-self: flex-start; }
   .wf-card.pick { cursor: pointer; } .wf-card.pick:hover { border-color: var(--line3); } .wf-card.pick.on { border-color: var(--acc-line); background: var(--acc-soft); }
-  .wf-hint { color: var(--tx3); font-size: 11px; line-height: 1.5; margin: 0 0 8px; }
+  .wf-hint { color: var(--tx3); font-size: 12px; line-height: 1.5; margin: 0 0 8px; }
   .wf-src .wf-name { overflow-wrap: anywhere; min-width: 0; } .wf-src .wf-name .ti { flex: none; }
   .wf-src dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 12px; }
   .wf-src dt { color: var(--tx3); } .wf-src dd { margin: 0; color: var(--tx2); overflow-wrap: anywhere; min-width: 0; }
@@ -134,7 +134,7 @@
   .wf-burn { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--rs); background: var(--bg2); }
   .wf-burn-opts { display: flex; flex-wrap: wrap; gap: 6px; } .wf-card .wf-burn-opts button { align-self: auto; min-width: 0; white-space: normal; text-align: left; height: auto; min-height: 28px; }
   .wf-burn-opts button.on { background: var(--acc-soft); border-color: var(--acc-line); color: var(--tx); }
-  .wf-hint code, .wf-src code { font-size: 11px; color: var(--tx2); overflow-wrap: anywhere; }
+  .wf-hint code, .wf-src code { font-size: 12px; color: var(--tx2); overflow-wrap: anywhere; }
   #wf-tabs { display: flex; gap: 4px; padding: 0 12px 8px; flex: none; overflow-x: auto; }
   #wf-tabs[hidden] { display: none; }
   #wf-tabs button { height: 28px; padding: 0 12px; font-size: 12px; background: transparent; border-color: var(--line); color: var(--tx2); white-space: nowrap; }
