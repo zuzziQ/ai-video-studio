@@ -161,3 +161,16 @@ Chuẩn kiểm mỗi lát: không tràn ngang, không cuộn kép, khung video k
 
 Chưa đo: editor có dự án thật ở 1024 / 1920 (đo ở `S23`, `S24`); Kênh tự động có kênh thật; 360 px thật (cần thiết bị hoặc thẻ `viewport`).
 Phần chưa làm của kế hoạch: ba mức nền và cỡ chữ ≥ 12, rail 56 (`L1`); thời lượng, khổ, nhãn Chưa dùng, Kho dùng thẻ chung (`L4`); panel Kho rỗng thu nhỏ, ô tìm thư viện (`L5`); thẻ video cho kênh, Tự lái, Xuất (`L6`). Chủ repo chốt 2026-12-09: giữ Hỏi Claude ở cột phải (`C35`).
+### 8.1 Đo bổ sung 360 / 1440 px (2026-12-09, bản `main` sau #808, Studio thật)
+
+Cửa sổ thử không xuống dưới 852 px nên 360 px đo trong một `iframe` rộng 360 (cửa sổ con 356 px, media query chạy theo `iframe`).
+
+| Bề rộng | Màn | Kết quả |
+|---|---|---|
+| 360 (356 trong khung) | Trang chủ | `#onb-home` 346 px, không phần tử nào ra ngoài |
+| 360 | Kênh tự động | một cột 356 px, không phần tử nào ra ngoài |
+| 360 | Editor (Kho, Tự lái trong `#lib`) | lưới `56 \| 312 \| 0 \| 340`: khung video 0 px, cột phải bị cắt. `#lib` và `#libbody` không tràn trong chính nó. **Editor chưa có bố cục điện thoại** (có từ trước S48, ngoài phạm vi); Studio là app máy tính |
+| 1440×900 | Trang chủ, Kênh tự động | 1436 px, không tràn; thẻ video 113 px |
+| 1440×900 | Editor (Kho, Tự lái) | lưới `56 \| 316 \| 724 \| 340`, rail 56 px, thanh trên 1436/1436, `#lib` không tràn |
+
+Còn lại sau khi đóng S48 (backlog): ô tìm cho Nhãn dán / Chữ / Bộ lọc, lưới ↔ danh sách trong thư viện, điểm QC trên thẻ kênh, thẻ chung cho màn Chờ duyệt, lọc Chưa dùng ở Kho, rê chuột lướt khung, bố cục điện thoại cho editor.
