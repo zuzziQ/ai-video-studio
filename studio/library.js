@@ -41,7 +41,7 @@ function openPanel(p) {
 }
 const PANEL_TITLE = Object.fromEntries(RAIL.map(r => [r[0], r[2]]));
 const EXTRA_PANELS = {}; // id -> render fn, added by features via Studio.addPanel
-const SEARCH_PH = { media: 'Tìm media / b-roll (Enter)…', audio: 'Tìm nhạc, SFX…', fx: 'Tìm hiệu ứng…', gfx: 'Tìm khối graphic…', comp: 'Tìm chữ…', sticker: '', tpl: 'Tìm mẫu…', text: '', trans: 'Tìm chuyển cảnh…', filter: '' };
+const SEARCH_PH = { media: 'Tìm media / b-roll (Enter)…', audio: 'Tìm nhạc, SFX…', fx: 'Tìm hiệu ứng…', gfx: 'Tìm khối graphic…', comp: 'Tìm chữ…', sticker: 'Tìm nhãn dán theo nhóm…', tpl: 'Tìm mẫu…', text: 'Tìm mẫu chữ, kiểu phụ đề…', trans: 'Tìm chuyển cảnh…', filter: 'Tìm bộ lọc màu…' };
 function renderPanel() {
   $('#libtitle').textContent = PANEL_TITLE[panel];
   $('#libsearch').style.display = SEARCH_PH[panel] ? '' : 'none';
@@ -665,12 +665,15 @@ function panelText() {
   const nameOf = c => (FC ? FC.capName(c) : ((win && win.CAPTION_LABELS || {})[c] || c));
   const btn = c => { const o = owner(c), nm = nameOf(c); return `<button class="${(TL.caption_style ?? '') === c ? 'on' : ''}" data-cs="${esc(c)}" title="${esc(nm)}${o ? ' · gói ' + esc(o.name) : ''}"><span class="cn">${esc(nm)}</span>${o ? `<small class="cp">${esc(o.name)}</small>` : ''}</button>`; };
   const grp = (name, ids) => ids.length ? `<div class="sect">${esc(name)} <span class="muted">${ids.length}</span></div><div class="cslist">${ids.map(btn).join('')}</div>` : '';
-  const groups = FC ? FC.CAP_GROUPS.map(g => grp(g.name, g.id === 'use' ? (useCs ? [useCs] : []) : capStyles.filter(c => c !== useCs && FC.capGroup(c) === g.id))).join('') : grp('Kiểu phụ đề', capStyles);
+  // S48 M379: ô tìm lọc mẫu chữ (tên + chữ mẫu) và kiểu phụ đề (tên tiếng Việt); data-tp giữ chỉ số gốc trong TEXT_PRESETS
+  const tq = normQ(query).trim(), hitCap = c => !tq || normQ(nameOf(c)).includes(tq) || normQ(c).includes(tq);
+  const groups = FC ? FC.CAP_GROUPS.map(g => grp(g.name, g.id === 'use' ? (useCs && hitCap(useCs) ? [useCs] : []) : capStyles.filter(c => c !== useCs && FC.capGroup(c) === g.id && hitCap(c)))).join('') : grp('Kiểu phụ đề', capStyles.filter(hitCap));
   $('#libbody').innerHTML = `<button class="wide primary" id="addtext" draggable="true" title="Bấm để thêm tại playhead, hoặc kéo vào khung / timeline"><i class="ti ti-plus"></i> Thêm chữ</button>
-    <div class="sect">Mẫu chữ</div><div class="txgrid">${TEXT_PRESETS.map((p, i) => `<button class="tx" data-tp="${i}" draggable="true"><span data-dcss="${esc(p.css)}">${esc(p.text)}</span><small>${esc(p.name)}</small></button>`).join('')}</div>
+    <div class="sect">Mẫu chữ</div><div class="txgrid">${TEXT_PRESETS.map((p, i) => [p, i]).filter(([p]) => !tq || normQ(p.name + ' ' + p.text).includes(tq)).map(([p, i]) => `<button class="tx" data-tp="${i}" draggable="true"><span data-dcss="${esc(p.css)}">${esc(p.text)}</span><small>${esc(p.name)}</small></button>`).join('')}</div>
     <div class="sect">Kiểu phụ đề <span class="muted">· cả video</span></div>
-    <div class="cslist">${[['', 'Karaoke cơ bản'], ['none', 'Tắt phụ đề']].map(([v, l]) => `<button class="${(TL.caption_style ?? '') === v ? 'on' : ''}" data-cs="${esc(v)}"><span class="cn">${l}</span></button>`).join('')}</div>
+    <div class="cslist">${[['', 'Karaoke cơ bản'], ['none', 'Tắt phụ đề']].filter(([, l]) => !tq || normQ(l).includes(tq)).map(([v, l]) => `<button class="${(TL.caption_style ?? '') === v ? 'on' : ''}" data-cs="${esc(v)}"><span class="cn">${l}</span></button>`).join('')}</div>
     ${groups}`;
+  if (tq && !$('#libbody').querySelector('.tx, [data-cs]')) $('#libbody').insertAdjacentHTML('beforeend', empty('ti-search-off', 'Không thấy mẫu chữ', 'Thử từ khoá khác hoặc xoá ô tìm.'));
 }
 function addText(preset, o = {}) {
   pushUndo();
@@ -690,13 +693,16 @@ function panelSticker() {
   // S35 M241: 10 danh mục (Studio.fxcat.STK_CATS): chip lọc + tiêu đề nhóm khi chọn Tất cả; mỗi emoji vẫn là một nút data-st
   const FC = window.Studio?.fxcat;
   const cell = ch => { const u = fluentUrl(ch); return `<button data-st="${ch}" title="${ch}" draggable="true">${u ? `<img loading="lazy" src="${u}" alt="${ch}" draggable="false">` : `<span>${ch}</span>`}</button>`; };
-  const cats = FC ? FC.STK_CATS.map(c => ({ ...c, list: STICKERS.filter(ch => FC.stkCat(ch) === c.id) })).filter(c => c.list.length) : [{ id: '', name: 'Emoji', list: STICKERS }];
+  // S48 M379: ô tìm khớp tên nhóm (cả nhóm hiện ra) hoặc đúng ký tự emoji dán vào
+  const sq = normQ(query).trim(), stHit = (c, ch) => !sq || normQ(c.name).includes(sq) || ch.includes(query.trim());
+  const cats = FC ? FC.STK_CATS.map(c => ({ ...c, list: STICKERS.filter(ch => FC.stkCat(ch) === c.id && stHit(c, ch)) })).filter(c => c.list.length) : [{ id: '', name: 'Emoji', list: STICKERS.filter(ch => stHit({ name: 'Emoji' }, ch)) }];
   if (stCat && !cats.some(c => c.id === stCat)) stCat = '';
   const chip = (id, label, k) => `<button class="chip ${stCat === id ? 'on' : ''}" data-scat="${id}" title="${esc(label)}">${esc(label)} <span>${k}</span></button>`;
   const shown = cats.filter(c => !stCat || c.id === stCat);
+  const stTotal = cats.reduce((n, c) => n + c.list.length, 0);
   $('#libbody').innerHTML = `<div class="help">Emoji 3D bật lên tại playhead. ${tip('Kéo vào khung để đặt đúng chỗ, hoặc vào timeline để chọn lúc hiện.')}</div>
-    ${cats.length > 1 ? `<div class="chips gchips">${chip('', 'Tất cả', STICKERS.length)}${cats.map(c => chip(c.id, c.name, c.list.length)).join('')}</div>` : ''}
-    ${shown.map(c => `${!stCat && cats.length > 1 ? `<div class="sect">${esc(c.name)} <span class="muted">${c.list.length}</span></div>` : ''}<div class="stgrid">${c.list.map(cell).join('')}</div>`).join('')}`;
+    ${cats.length > 1 ? `<div class="chips gchips">${chip('', 'Tất cả', stTotal)}${cats.map(c => chip(c.id, c.name, c.list.length)).join('')}</div>` : ''}
+    ${shown.map(c => `${!stCat && cats.length > 1 ? `<div class="sect">${esc(c.name)} <span class="muted">${c.list.length}</span></div>` : ''}<div class="stgrid">${c.list.map(cell).join('')}</div>`).join('') || (sq ? empty('ti-search-off', 'Không thấy nhãn dán', 'Thử tên nhóm khác (mặt cười, động vật, đồ ăn…).') : '')}`;
 }
 function addSticker(ch, o = {}) {
   pushUndo();
@@ -779,9 +785,10 @@ function setTransition(i, type, dur = transDur) {
 function panelFilter() {
   const k = sel?.kind === 'clip' ? clipLayout()[sel.idx] : clipAtT(T);
   const img = k ? clipFrameUrl(k.c, srcAt(k, Math.max(k.t0, Math.min(T, k.t1 - .05)))) : '';
-  const cur = k?.c.filter?.preset || '';
+  const cur = k?.c.filter?.preset || '', fq = normQ(query).trim(); // S48 M379: ô tìm lọc theo tên bộ lọc
   $('#libbody').innerHTML = `<p class="lsub"><i class="ti ti-color-filter"></i>Một clip trên track chính</p><div class="help">${k ? `Áp dụng cho <b>clip ${k.i + 1}</b>${sel?.kind === 'clip' ? '' : ' (tại playhead)'}. ${tip('Tinh chỉnh và áp cho mọi clip ở tab Màu của cột Thuộc tính.')}` : 'Chưa có clip.'}</div>
-    <div class="flgrid">${FILTERS.map(([v, l]) => `<button class="fl ${cur === v ? 'on' : ''}" data-flt="${v}"><span data-dbg="${esc(img)}" data-dfx="${esc(v ? LUT_CSS[v] : 'none')}"></span><small>${l}</small></button>`).join('')}</div>`;
+    <div class="flgrid">${FILTERS.filter(([, l]) => !fq || normQ(l).includes(fq)).map(([v, l]) => `<button class="fl ${cur === v ? 'on' : ''}" data-flt="${v}"><span data-dbg="${esc(img)}" data-dfx="${esc(v ? LUT_CSS[v] : 'none')}"></span><small>${l}</small></button>`).join('')}</div>`;
+  if (fq && !$('#libbody').querySelector('.fl')) $('#libbody').insertAdjacentHTML('beforeend', empty('ti-search-off', 'Không thấy bộ lọc', 'Thử từ khoá khác hoặc xoá ô tìm.'));
 }
 function setFilter(i, preset, all) {
   pushUndo();
