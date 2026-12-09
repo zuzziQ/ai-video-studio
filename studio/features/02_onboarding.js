@@ -118,24 +118,8 @@
   #onb-home .aprow select { flex: 1; min-width: 140px; height: 32px; font-size: 12px; } #onb-home .aprow button { font-size: 12px; height: 32px; }
   #onb-home .apq { font-size: 11px; color: var(--tx3); }
   /* S19 M136: dự án gần đây thành lưới thẻ có ảnh bìa (như màn dự án của CapCut / Premiere), tìm theo tên, lọc theo thương hiệu */
-  #onb-home .rhd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 24px 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }
-  #onb-home .rhd input { width: 220px; max-width: 100%; height: 32px; font-size: 12px; } #onb-home .rhd select { height: 32px; font-size: 12px; max-width: 180px; }
-  #onb-home .rec { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-  #onb-home .pcw { position: relative; min-width: 0; } #onb-home .pcw[hidden], #onb-home .empty[hidden] { display: none; }
-  #onb-home .pc { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; padding: 0 0 8px; border-radius: var(--r); }
-  #onb-home .pc .th { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; background: var(--bg3); border: 1px solid var(--line); }
-  #onb-home .pc:hover .th, #onb-home .pc:focus-visible .th { border-color: var(--acc-line); } #onb-home .pc.cur .th { border-color: var(--acc); }
-  #onb-home .pc .th img { width: 100%; height: 100%; object-fit: cover; display: block; } #onb-home .pc .th.v img { object-fit: contain; }
-  #onb-home .pc .th > .ti { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--tx3); }
-  #onb-home .pc .th.wait { animation: onb-pulse 1.4s ease-in-out infinite; } @keyframes onb-pulse { 50% { opacity: .55; } }
-  #onb-home .pc .bd { position: absolute; display: flex; gap: 4px; align-items: center; padding: 2px 6px; border-radius: var(--rs); font-size: 11px; line-height: 16px; background: rgb(var(--color-scrim) / .72); color: rgb(var(--color-fg-on-media)); }
-  #onb-home .pc .bd.tl { top: 6px; left: 6px; } #onb-home .pc .bd.tr { top: 6px; right: 6px; } #onb-home .pc .bd.br { bottom: 6px; right: 6px; font-variant-numeric: tabular-nums; }
-  #onb-home .pc .bd.on { background: var(--acc); color: var(--bg0); } #onb-home .pc .bd .ok { color: var(--ok); }
-  #onb-home .pc .nm { margin-top: 4px; padding-right: 28px; font-size: 13px; font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #onb-home .pc small { display: block; padding-right: 28px; font-size: 11px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #onb-home .pc small.set { color: var(--tx2); } #onb-home .pc small .ti { font-size: 12px; vertical-align: -2px; } #onb-home .pc.gone small.mt { color: rgb(var(--color-warning)); }
-  #onb-home .pm { position: absolute; right: 0; bottom: 8px; width: 24px; height: 24px; padding: 0; justify-content: center; border-radius: var(--rs); color: var(--tx3); background: none; border: 0; }
-  #onb-home .pm:hover, #onb-home .pm:focus-visible, #onb-home .pm.on { color: var(--tx); background: var(--bg3); }
+  /* S48 M368: lưới dự án gần đây dùng thẻ video chung (features/01_vcard.js, kiểu dáng ở đó) */
+  #onb-home .rhd { display: flex; align-items: center; margin: 24px 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }
   #onb-home .empty { font-size: 12px; color: var(--tx3); padding: 12px; border: 1px dashed var(--line2); border-radius: var(--r); }
   #onb-home .prep { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 8px 12px; border-radius: var(--r); background: var(--acc-soft); border: 1px solid var(--acc-line); font-size: 13px; color: var(--tx); }
   #onb-home .prep .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .prep div { flex: 1; min-width: 0; } #onb-home .prep small { display: block; color: var(--tx2); font-size: 12px; margin-top: 2px; }
@@ -144,8 +128,8 @@
   .onb-menu { position: fixed; z-index: 9100; min-width: 180px; padding: 4px; background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow-overlay); }
   .onb-menu button { all: unset; box-sizing: border-box; display: flex; gap: 8px; align-items: center; width: 100%; padding: 6px 8px; border-radius: var(--rs); font-size: 12px; color: var(--tx); cursor: pointer; }
   .onb-menu button:hover, .onb-menu button:focus-visible { background: var(--bg3); } .onb-menu .ti { font-size: 14px; color: var(--tx3); }
-  @media (max-width: 720px) { #onb-home .hero { grid-template-columns: minmax(0, 1fr); } #onb-home .rhd input { width: 100%; } #onb-home .rhd select { max-width: none; flex: 1; } #onb-home .brsel { flex-wrap: wrap; } }
-  @media (max-width: 420px) { #onb-home .rec { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #onb-home .in { padding: 16px 16px 24px; } }
+  @media (max-width: 720px) { #onb-home .hero { grid-template-columns: minmax(0, 1fr); } #onb-home .brsel { flex-wrap: wrap; } }
+  @media (max-width: 420px) { #onb-home .in { padding: 16px 16px 24px; } }
   /* S41 M265: hộp nhỏ (Dự án mới, Thương hiệu mới) có nút X; coachmark không chặn */
   .onb-card { position: relative; } .onb-card.sm { width: min(480px, 100%); }
   .onb-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; justify-content: center; }
@@ -603,22 +587,14 @@
   const thumbUrl = r => avsUrl(`/api/onboarding/thumb?i=${r.i}&v=${r.thumb.v}`);
   const thumbHtml = r => r.thumb ? `<img loading="lazy" alt="" src="${esc(thumbUrl(r))}">` : r.gone ? '<i class="ti ti-folder-off"></i>' : r.thumbPending ? '' : '<i class="ti ti-movie"></i>';
   // S41 M265: thẻ trong khung .pcw có nút ⋯ (Mở, Mở thư mục, Gỡ khỏi danh sách); nút lồng trong nút không hợp lệ nên ⋯ nằm cạnh thẻ
-  const projCard = r => {
-    const meta = r.gone ? 'Thư mục không còn trên máy' : [r.kho, fmtAgo(r.edited || r.t)].filter(Boolean).join(' · ');
-    return `<div class="pcw" data-q="${esc(fold(`${r.name} ${r.set || ''} ${r.kho || ''}`))}" data-b="${esc(r.brand || '')}"><button class="pc${r.current ? ' cur' : ''}${r.gone ? ' gone' : ''}" data-r="${r.i}" title="${esc(r.set ? `${r.set} · ${r.name}` : r.name)}">
-      <span class="th${r.aspect === 'v' ? ' v' : ''}${!r.thumb && r.thumbPending ? ' wait' : ''}">${thumbHtml(r)}
-        ${r.current ? '<span class="bd tl on">Đang sửa</span>' : r.open ? '<span class="bd tl" title="Dự án này có trên thanh tab">Đang mở</span>' : ''}
-        ${r.exported ? '<span class="bd tr"><i class="ti ti-circle-check ok"></i>Đã xuất</span>' : ''}${r.dur ? `<span class="bd br">${fmtDur(r.dur)}</span>` : ''}</span>
-      <span class="nm">${esc(r.name)}</span>
-      ${r.set ? `<small class="set"><i class="ti ti-stack-2"></i> ${esc(r.set)}${r.more ? ` · +${r.more} clip` : ''}</small>` : ''}<small class="mt">${esc(meta)}</small></button>
-      <button class="pm" data-m="${r.i}" title="Thao tác với ${esc(r.name)}" aria-label="Thao tác với ${esc(r.name)}" aria-haspopup="menu"><i class="ti ti-dots"></i></button></div>`;
-  };
-  function filterRec() {
-    if (!HOME) return;
-    const q = fold(HOME.querySelector('#onb-q')?.value).trim(), b = HOME.querySelector('#onb-kb')?.value ?? '*';
-    let n = 0;
-    for (const c of HOME.querySelectorAll('.rec .pcw')) { const ok = (!q || c.dataset.q.includes(q)) && (b === '*' || c.dataset.b === b); c.hidden = !ok; n += ok; }
-    const e = HOME.querySelector('#onb-none'); if (e) e.hidden = n > 0;
+  const projCard = r => Studio.vcard.card({ ...r, when: fmtAgo(r.edited || r.t) }, { thumb: r.thumb ? thumbHtml(r) : '' });
+  let VC = null; // danh sách dự án gần đây (Studio.vcard.mount), dựng lại cùng trang chủ
+  // gỡ hết dự án "không còn trên máy" khỏi danh sách (thư mục trên máy không đụng tới); gỡ từ chỉ số lớn xuống nhỏ để chỉ số còn lại không lệch
+  async function cleanGone(items) {
+    if (!confirm(`Gỡ ${items.length} dự án không còn trên máy khỏi danh sách gần đây?
+Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
+    for (const r of [...items].sort((a, b) => b.i - a.i)) { const j = await api('/api/onboarding/forget', { i: r.i }).catch(x => ({ error: x.message })); if (j.error) return toast(j.error); }
+    toast(`Đã gỡ ${items.length} dự án khỏi danh sách.`); openHome();
   }
   // menu ⋯ của thẻ dự án: bấm ra ngoài hoặc Esc là đóng
   function closeMenu() { document.querySelector('.onb-menu')?.remove(); HOME?.querySelector('.pm.on')?.classList.remove('on'); document.removeEventListener('pointerdown', menuOut, true); }
@@ -782,22 +758,19 @@
         ${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}
         ${chip('autochan', 'ti-refresh-dot', 'Kênh tự động', 'Kênh bạn có quyền lấy video: video mới được xoá chữ cũ, gắn logo, đổi phụ đề rồi chờ bạn duyệt')}</div>
       <div class="apbox" id="onb-apbox" ${apOpen ? '' : 'hidden'}>${apCard(BR)}</div>
-      <div class="rhd"><h3>Dự án gần đây</h3>${rec.length > 1 ? `<input type="search" id="onb-q" placeholder="Tìm dự án theo tên" title="Gõ có dấu hay không dấu đều được" aria-label="Tìm dự án theo tên">` : ''}
-        ${kb.length > 1 ? `<select id="onb-kb" aria-label="Lọc theo thương hiệu"><option value="*">Mọi thương hiệu</option>${kb.map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('')}</select>` : ''}</div>
-      ${rec.length ? `<div class="rec">${rec.map(projCard).join('')}</div><div class="empty" id="onb-none" hidden>Không có dự án khớp. Thử tên khác hoặc chọn Mọi thương hiệu.</div>`
-        : '<div class="empty">Chưa có dự án nào. Thả một video vào Dự án mới ở trên để bắt đầu.</div>'}
+      <div class="rhd"><h3>Dự án gần đây</h3></div><div id="onb-rec"></div>
       <div class="links"><button class="ghost" data-h="wiz"><i class="ti ti-route"></i> Hướng dẫn chuẩn bị</button>
         <button class="ghost" data-h="sample" title="Mở một video mẫu có sẵn để xem Studio làm được gì"><i class="ti ti-player-play"></i> Xem thử dự án mẫu</button></div></div>`;
     if (apOpen) HOME.querySelector('[data-h="auto"]')?.classList.add('on');
     HOME.addEventListener('click', onHome);
-    HOME.addEventListener('input', e => e.target.id === 'onb-q' && filterRec());
     HOME.addEventListener('change', e => {
-      if (e.target.id === 'onb-kb') return filterRec();
       if (e.target.id === 'onb-br') { SEL = e.target.value; paintSel(); saveState({ brand: SEL }).catch(() => {}); }
     });
     // thả tệp ra ngoài ô thả: không để trình chỉnh sửa (đang mở bên dưới) chép tệp vào media/ của dự án
     for (const ev of ['dragover', 'drop']) HOME.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); });
     document.body.appendChild(HOME);
+    VC = Studio.vcard.mount(HOME.querySelector('#onb-rec'), { key: 'home', items: () => groupRecent(ST?.recent || []), card: projCard, brands: kb, onClean: cleanGone,
+      goneLabel: n => `${n} dự án không còn trên máy`, emptyHtml: '<div class="empty">Chưa có dự án nào. Thả một video vào Dự án mới ở trên để bắt đầu.</div>' });
     paintSel(); wireNew(); wireAp(); Studio.newflow?.paintHome(); Studio.refs?.paintHome(); // S43 M285: số video mới của kênh tham khảo
     document.addEventListener('keydown', homeKey, true);
     pollThumbs(); pollAp();
