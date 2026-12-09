@@ -1,0 +1,235 @@
+// S47 M365 · Kênh tự động: hồ sơ kênh (chủ repo có quyền lấy video), phát hiện video mới, mẫu (vùng xoá, góc logo, vị trí sub),
+// trạng thái từng video (mới → chờ → đang làm → chờ duyệt → duyệt / bỏ, hoặc lỗi). Tách khỏi Kênh tham khảo (scripts/refs.mjs, M344):
+// video tham khảo chỉ để học; video ở đây là của kênh người dùng có quyền, được tải, đổi logo, đổi sub rồi xuất.
+// Kho: $AVS_HOME/autochan.json (khoá autochan.json.lock). File hỏng thì báo lỗi, không ghi đè (giữ bản .bad-<giờ>).
+// Job nền (scripts/autochan_job.mjs, hàng đợi scripts/queue.mjs): `autoscan` (kiểm video mới), `autorun` (tải → dự án → mẫu → xuất).
+// Route studio/routes/98_autochan.mjs. Kế hoạch docs/plans/luong-kenh-tu-dong.md.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { retryBusy, withFileLock } from './file_lock.mjs';
+import { rmSync } from './fs_rm.mjs';
+import { AVS_HOME, normChannelUrl } from './refs.mjs';
+
+export const AUTO_FILE = () => path.join(AVS_HOME(), 'autochan.json');
+export const CHECK_HOURS = 6;            // kiểm mọi hồ sơ mỗi bấy nhiêu giờ khi Studio mở (và một lần lúc mở Studio)
+export const MAX_PROFILES = 30;
+export const MAX_VIDEOS = 200;           // video đã thấy là mới, giữ trong hồ sơ (cũ nhất bỏ trước, trừ video đang làm / chờ duyệt)
+export const MAX_KNOWN = 3000;           // id video đã biết (kể cả video có từ trước khi thêm hồ sơ)
+export const AUTO_PER_SCAN = 10;         // Tự tải: tối đa bấy nhiêu video một hồ sơ mỗi lượt kiểm, còn lại để "mới"
+export const STATES = ['new', 'queued', 'running', 'downloaded', 'review', 'approved', 'rejected', 'error'];
+export const BUSY = ['queued', 'running'];
+export const PROCESSABLE = ['new', 'downloaded'];   // mỗi video chỉ xử lý một lần: lỗi / đã duyệt / đã bỏ thì không chạy lại
+export const LOGO_CORNERS = ['tl', 'tr', 'bl', 'br'];
+export const WIPE_MODES = ['soft', 'delogo', 'blur'];
+export const LANGS = ['vi', 'auto', 'en', 'zh', 'ja', 'ko', 'th', 'id', 'es', 'fr', 'de'];
+export const CAPTION_STYLE = 'glow';     // chữ trắng, tấm tối mờ phía sau: đọc được trên mọi nền (kiểu `review` tô từ bằng màu thương hiệu, nền tối thì không đọc được)
+
+const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
+export const validId = id => typeof id === 'string' && /^[0-9a-f]{8}$/.test(id);
+export const validVideoId = v => typeof v === 'string' && /^[\w.-]{1,80}$/.test(v);
+
+// ---------- mẫu ----------
+const num = (v, lo, hi, d) => { const n = +v; return Number.isFinite(n) && v !== null && v !== '' ? Math.min(hi, Math.max(lo, n)) : d; };
+const r2 = n => Math.round(n * 100) / 100;
+/** Mẫu người dùng gửi → mẫu đã kẹp. null / {} → null (chưa đặt mẫu). Vùng xoá theo % khung dự án (khung đã đổi sang 9:16 / 16:9). */
+export function cleanTemplate(t) {
+  if (!t || typeof t !== 'object' || !['wipe', 'logo', 'sub'].some(k => t[k] != null)) return null;
+  const boxes = (Array.isArray(t.wipe?.boxes) ? t.wipe.boxes : []).slice(0, 8).map(b => {
+    if (!b || typeof b !== 'object') return null;
+    const x = r2(num(b.x, 0, 99, NaN)), y = r2(num(b.y, 0, 99, NaN));
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !(+b.w > 0) || !(+b.h > 0)) return null;
+    return { x, y, w: r2(num(b.w, 1, 100 - x, 1)), h: r2(num(b.h, 1, 100 - y, 1)) };
+  }).filter(Boolean);
+  const lg = t.logo && typeof t.logo === 'object' ? t.logo : null, sb = t.sub && typeof t.sub === 'object' ? t.sub : {};
+  return {
+    wipe: { mode: WIPE_MODES.includes(t.wipe?.mode) ? t.wipe.mode : 'soft', boxes },
+    logo: lg && lg.on !== false ? { corner: LOGO_CORNERS.includes(lg.corner) ? lg.corner : 'tr', size: r2(num(lg.size, 5, 40, 16)), margin: r2(num(lg.margin, 0, 20, 4)) } : null,
+    sub: { x: r2(num(sb.x, 5, 95, 50)), y: r2(num(sb.y, 5, 95, 78)), ...(sb.size != null ? { size: Math.round(num(sb.size, 28, 90, 54)) } : {}) },
+    lang: LANGS.includes(t.lang) ? t.lang : 'vi',
+  };
+}
+
+/** Khung thiết kế của engine (engine/engine.js: dọc 720x1280, ngang 1280x720, TL.design ghi đè). */
+export const designOf = tl => (Array.isArray(tl.design) && tl.design.length === 2 ? tl.design : (tl.height || 720) > (tl.width || 1280) ? [720, 1280] : [1280, 720]);
+/** Logo dùng được cho cảnh photo: file trong dự án (media/…); si:, emoji, http thì không. */
+export const logoFile = l => (typeof l === 'string' && /^media\/[^\0]+\.(png|jpe?g|webp|svg|gif)$/i.test(l) && !l.includes('..') ? l : null);
+
+/**
+ * Áp mẫu lên dự án khởi đầu của scripts/new_project.mjs. Thuần: trả { tl, caps, notes } mới, không đổi đầu vào.
+ *  - track chính một clip (cả video) gắn clip.bake.wipe (job nướng; render.mjs ensureWiped cũng tự nướng khi thiếu);
+ *  - bỏ khung lưới, thẻ kết, nhạc nền, _starter (Studio không tự dựng lại theo gói khi mở);
+ *  - logo thương hiệu: cảnh photo mode card suốt video ở góc đã chọn;
+ *  - phụ đề: caption_style CAPTION_STYLE (khác 'none' kể cả khi video có chữ in sẵn), x / y cho mọi dòng.
+ */
+export function applyTemplate(tl0, caps0, tpl0, { count, video = null } = {}) {
+  const tpl = cleanTemplate(tpl0);
+  if (!tpl) throw new Error('Hồ sơ chưa đặt mẫu');
+  const tl = structuredClone(tl0), caps = structuredClone(Array.isArray(caps0) ? caps0 : []), notes = [];
+  const fps = tl.fps || 30, n = Math.floor(+count || 0);
+  if (!(n > 0)) throw new Error('Dự án không có khung hình');
+  const seq = tl.aroll?.frames;
+  if (typeof seq !== 'string' || !seq) throw new Error('Dự án không có video chính');
+  const dur = +(n / fps).toFixed(3);
+  const clip = { src: { seq, fps, count: n }, ...(tl.audio?.voice ? { audio: tl.audio.voice } : {}), in: 0, out: dur };
+  if (tpl.wipe.boxes.length) clip.bake = { wipe: { mode: tpl.wipe.mode, boxes: tpl.wipe.boxes.map(b => ({ ...b })) } };
+  tl.clips = [clip];
+  tl.duration = +dur.toFixed(2);
+  const [DW, DH] = designOf(tl);
+  tl.scenes = (tl.scenes || []).filter(s => s && !['frame_grid', 'title_card'].includes(s.type));
+  const logo = logoFile(tl.brand?.logo);
+  if (tpl.logo && logo) {
+    const w = Math.round(DW * tpl.logo.size / 100), m = Math.round(DW * tpl.logo.margin / 100), c = tpl.logo.corner;
+    tl.scenes.push({ type: 'photo', mode: 'card', t0: 0, t1: tl.duration, media: logo, fit: 'contain', kb: 0, fade: 0, keep: true, shadow: false, border_w: 0,
+      card: { x: c[1] === 'l' ? m : DW - m - w, y: c[0] === 't' ? m : DH - m - w, w, h: w, r: 0 }, _auto: 'logo' });
+  } else if (tpl.logo) notes.push(tl.brand?.logo ? 'Logo thương hiệu không phải file ảnh, không gắn được' : 'Thương hiệu chưa có logo, chưa gắn logo');
+  if (tl.speech?.none || !caps.length) notes.push('Video không có lời, không có phụ đề');
+  tl.caption_style = CAPTION_STYLE; delete tl.caption_prev;
+  const x = Math.round(DW * tpl.sub.x / 100), y = Math.round(DH * tpl.sub.y / 100);
+  for (const c of caps) { c.x = x; c.y = y; if (tpl.sub.size) c.size = tpl.sub.size; }
+  if (tl.audio) tl.audio = { ...tl.audio, music: [] };
+  delete tl._starter;
+  tl._autochan = { ...(video || {}), template: tpl };
+  return { tl, caps, notes };
+}
+
+// ---------- phát hiện video mới ----------
+/**
+ * Gộp kết quả quét vào hồ sơ. Lần quét đầu chỉ ghi nhận id đã có (không kéo cả kênh). Lần sau: video chưa biết, không cũ hơn ngày thêm
+ * hồ sơ → thêm vào ch.videos ở trạng thái 'new'. Trả danh sách video mới. Thuần, không I/O.
+ * Mốc ghi nhận `ch.based` chỉ đặt ở lần kiểm thành công đủ mọi tab (`complete`): lần đầu lỗi (cả kênh hay một tab Video / Shorts) thì
+ * chưa có mốc, lần kiểm sau vẫn là lần ghi nhận, không coi video cũ của tab hỏng là mới (`scanned` chỉ để hẹn lần kiểm).
+ */
+export function mergeFound(ch, info, videos, now = new Date().toISOString(), { complete = true } = {}) {
+  const known = new Set(ch.known || []), first = !ch.based, fresh = [];
+  if (first && !complete) {
+    Object.assign(ch, { title: info.title || ch.title || ch.url, scanned: now, err: 'Lần kiểm đầu chưa đọc đủ kênh (một tab lỗi), sẽ ghi nhận lại ở lần kiểm sau' });
+    return fresh;
+  }
+  const addedDay = String(ch.added || '').slice(0, 10);
+  for (const v of videos) {
+    if (!v || !validVideoId(v.id) || known.has(v.id)) continue;
+    known.add(v.id);
+    if (first || (v.date && addedDay && v.date < addedDay)) continue;
+    fresh.push({ id: v.id, title: v.title || v.id, url: v.url, date: v.date || '', thumb: v.thumb || '', dur: v.dur ?? null, short: v.short || undefined, found: now, state: 'new' });
+  }
+  const all = [...fresh, ...(ch.videos || [])];
+  if (all.length > MAX_VIDEOS) {
+    const keep = all.slice(0, MAX_VIDEOS), stuck = all.slice(MAX_VIDEOS).filter(v => BUSY.includes(v.state) || v.state === 'review');
+    ch.videos = [...keep, ...stuck];
+  } else ch.videos = all;
+  Object.assign(ch, { known: [...known].slice(-MAX_KNOWN), title: info.title || ch.title || ch.url, handle: info.handle || ch.handle || '', avatar: info.avatar || ch.avatar || '', scanned: now, based: ch.based || now, err: null });
+  return fresh;
+}
+export const counts = ch => {
+  const vs = ch.videos || [], by = s => vs.filter(v => v.state === s).length;
+  return { fresh: by('new'), busy: vs.filter(v => BUSY.includes(v.state)).length, review: by('review'), downloaded: by('downloaded'), error: by('error') };
+};
+/** Hồ sơ đã tới lượt kiểm (mọi hồ sơ, CHECK_HOURS một lần). */
+export const dueProfiles = (s, now = Date.now()) => s.channels.filter(c => !c.scanned || now - Date.parse(c.scanned) >= CHECK_HOURS * 3600e3);
+
+/**
+ * Video đang chờ / đang làm mà việc của nó không còn trong hàng đợi (bị huỷ, Studio tắt giữa chừng rồi bị xoá) → lỗi, không tự chạy lại.
+ * jobState(id) → trạng thái việc trong hàng đợi hoặc null. Video vừa xếp chưa kịp ghi mã việc: chờ 2 phút. Trả số video đã đổi.
+ */
+export function reconcile(s, jobState, now = Date.now()) {
+  let n = 0;
+  for (const ch of s.channels) for (const v of ch.videos || []) {
+    if (!BUSY.includes(v.state)) continue;
+    const st = v.job ? jobState(v.job) : null;
+    if (st && ['queued', 'running', 'paused'].includes(st)) continue;
+    if (!v.job && now - Date.parse(v.at || 0) < 120e3) continue;
+    Object.assign(v, { state: 'error', error: st === 'cancelled' ? 'Đã huỷ' : st === 'error' ? (v.error || 'Việc lỗi') : 'Việc không còn trong hàng đợi (bị huỷ hoặc xoá)', at: new Date(now).toISOString() });
+    n++;
+  }
+  return n;
+}
+
+// ---------- kho autochan.json ----------
+const emptyStore = () => ({ version: 1, channels: [] });
+function readStore({ forWrite = false } = {}) {
+  const f = AUTO_FILE();
+  let txt;
+  try { txt = retryBusy(() => fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return emptyStore(); throw e; }
+  let j; try { j = JSON.parse(txt); } catch { j = null; }
+  if (!j || !Array.isArray(j.channels)) {
+    if (forWrite) { try { fs.copyFileSync(f, `${f}.bad-${Date.now()}`); } catch {} }
+    throw bad('File kênh tự động (autochan.json) bị hỏng. Đã giữ nguyên file; sửa tay hoặc đổi tên file rồi mở lại.', 500);
+  }
+  return j;
+}
+function writeStore(s) {
+  const f = AUTO_FILE(); fs.mkdirSync(path.dirname(f), { recursive: true });
+  const t = `${f}.${process.pid}.${crypto.randomBytes(3).toString('hex')}.tmp`;
+  fs.writeFileSync(t, JSON.stringify(s, null, 1));
+  try { retryBusy(() => fs.renameSync(t, f)); } catch (e) { try { rmSync(t, { force: true }); } catch {} throw e; }
+}
+export const loadAuto = () => readStore();
+export function mutateAuto(fn) {
+  return withFileLock(AUTO_FILE() + '.lock', () => { const s = readStore({ forWrite: true }); const r = fn(s); writeStore(s); return r; });
+}
+export const findProfile = (s, id) => s.channels.find(c => c.id === id) || null;
+export const findVideo = (ch, vid) => (ch?.videos || []).find(v => v.id === vid) || null;
+const needProfile = (s, id) => { const ch = findProfile(s, id); if (!ch) throw bad('Không thấy hồ sơ kênh', 404); return ch; };
+
+export function addProfile(rawUrl, { brand = '', rights = false, auto = false } = {}) {
+  if (rights !== true) throw bad('Xác nhận "Tôi có quyền lấy video của kênh này" trước khi thêm kênh');
+  const n = normChannelUrl(rawUrl);
+  return mutateAuto(s => {
+    const dup = s.channels.find(c => c.key === n.key);
+    if (dup) return { channel: dup, existed: true };
+    if (s.channels.length >= MAX_PROFILES) throw bad(`Đã có tối đa ${MAX_PROFILES} hồ sơ. Xoá bớt hồ sơ cũ trước.`);
+    const now = new Date().toISOString();
+    const ch = { id: crypto.randomBytes(4).toString('hex'), key: n.key, url: n.url, tabs: n.tabs, platform: n.platform, title: '', handle: '', avatar: '', brand: String(brand || '').slice(0, 80),
+      rights: { at: now }, auto: !!auto, template: null, added: now, scanned: null, based: null, err: null, known: [], videos: [] };
+    s.channels.unshift(ch);
+    return { channel: ch, existed: false };
+  });
+}
+export function removeProfile(id) {
+  return mutateAuto(s => {
+    const ch = findProfile(s, id); if (!ch) return false;
+    if ((ch.videos || []).some(v => BUSY.includes(v.state))) throw bad('Hồ sơ đang có video chờ xử lý hoặc đang làm, đợi xong hoặc huỷ việc trước', 409);
+    s.channels = s.channels.filter(c => c.id !== id); return true;
+  });
+}
+/** patch: { auto?, brand?, template? (null = bỏ mẫu) } */
+export function updateProfile(id, patch) {
+  return mutateAuto(s => {
+    const ch = needProfile(s, id);
+    if ('auto' in patch) ch.auto = !!patch.auto;
+    if ('brand' in patch && typeof patch.brand === 'string') ch.brand = patch.brand.slice(0, 80);
+    if ('template' in patch) ch.template = patch.template == null ? null : cleanTemplate(patch.template);
+    return ch;
+  });
+}
+/** Giữ chỗ để xếp việc: chỉ video 'new' / 'downloaded'. Trả trạng thái cũ (để trả lại nếu không xếp được). */
+export function claimVideo(id, vid) {
+  return mutateAuto(s => {
+    const v = findVideo(needProfile(s, id), vid);
+    if (!v) throw bad('Không thấy video trong hồ sơ', 404);
+    if (!PROCESSABLE.includes(v.state)) throw bad(`Video "${String(v.title).slice(0, 40)}" đã xử lý hoặc đang làm (mỗi video chỉ xử lý một lần)`, 409);
+    const prev = v.state;
+    Object.assign(v, { state: 'queued', job: null, error: null, at: new Date().toISOString() });
+    return prev;
+  });
+}
+export function patchVideo(id, vid, patch) {
+  return mutateAuto(s => { const v = findVideo(findProfile(s, id), vid); if (v) Object.assign(v, patch); return v ? { ...v } : null; });
+}
+/** Duyệt / Bỏ: chỉ video đang chờ duyệt (hoặc đổi ý giữa duyệt và bỏ). */
+export function reviewVideo(id, vid, action) {
+  if (!['approve', 'reject'].includes(action)) throw bad('Lệnh lạ: approve | reject');
+  return mutateAuto(s => {
+    const v = findVideo(needProfile(s, id), vid);
+    if (!v) throw bad('Không thấy video trong hồ sơ', 404);
+    if (!['review', 'approved', 'rejected'].includes(v.state)) throw bad('Video chưa xuất xong, chưa duyệt được', 409);
+    Object.assign(v, { state: action === 'approve' ? 'approved' : 'rejected', reviewed: new Date().toISOString() });
+    return { ...v };
+  });
+}
+/** Hồ sơ gửi cho giao diện: bỏ known / tabs / key, kèm số đếm. */
+export function summary(ch, { videos = false } = {}) {
+  const { known, tabs, key, videos: vs, ...rest } = ch;
+  return { ...rest, counts: counts(ch), ...(videos ? { videos: vs || [] } : {}) };
+}
