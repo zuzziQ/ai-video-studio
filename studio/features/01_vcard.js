@@ -2,7 +2,7 @@
 // Học Frame.io / Canva / Resolve / Final Cut (docs/plans/giao-dien-moi.md mục 2): trạng thái là nhãn màu trên ảnh, một nút chính, thao tác phụ ⋯.
 // Studio.vcard: { card(item, o) → html, mount(host, o) → {refresh(), destroy()} }. Lõi thuần: 01_vcard.core.js (VCardCore).
 // mount(host, {items: () => item[], card: item => html, brands: [[id, tên]], key: 'tên khoá lưu lựa chọn', emptyHtml, noneHtml,
-//   goneLabel: n => chữ, onClean: items => void}). Thẻ giữ tên lớp pcw / pc / th / nm / mt / bd / pm để trang chủ nối sự kiện như cũ.
+//   view: 'grid'|'list' mặc định, compact: true cho panel hẹp, goneLabel: n => chữ, onClean: items => void}). Thẻ giữ tên lớp pcw / pc / th / nm / mt / bd / pm để trang chủ nối sự kiện như cũ.
 (() => {
   const S = window.Studio, C = window.VCardCore, esc = S.esc;
   const st = document.createElement('style');
@@ -40,6 +40,9 @@
   .vc .vgrid:not(.list) .pc .nm, .vc .vgrid:not(.list) .pc small { width: 0; min-width: 100%; } /* bề rộng thẻ do ảnh quyết định, tên dài chỉ cắt bằng … */
   .vc .pm { position: absolute; right: 0; bottom: 2px; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--rs); color: var(--tx3); background: none; border: 0; cursor: pointer; }
   .vc .pm:hover, .vc .pm:focus-visible, .vc .pm.on { color: var(--tx); background: var(--bg3); }
+  .vc .pcx { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .vc .pcx:empty { display: none; }
+  .vc .vgrid.list .pcw { display: grid; grid-template-columns: minmax(0, 1fr); } .vc .vgrid.list .pcx { padding: 0 6px 6px; margin: 0; }
+  .vc.cmp .vbar input[type=search] { width: 100%; } .vc.cmp .vbar select { flex: 1; max-width: none; }
   .vc .vgrid.list { display: grid; gap: 4px; }
   .vc .vgrid.list .pc { flex-direction: row; align-items: center; gap: 12px; padding: 6px 36px 6px 6px; border: 1px solid transparent; }
   .vc .vgrid.list .pc:hover, .vc .vgrid.list .pc:focus-visible { background: var(--bg2); border-color: var(--line); }
@@ -59,7 +62,7 @@
   `;
   document.head.appendChild(st);
 
-  // Thẻ một mục. o: {thumb: html ảnh (rỗng = biểu tượng theo trạng thái), meta: chuỗi dòng phụ, badge: html nhãn góc trên-phải thêm, menu: false để bỏ ⋯}
+  // Thẻ một mục. o: {extra: html thêm dưới thẻ (nút thao tác của nơi dùng, S48 M378), thumb: html ảnh (rỗng = biểu tượng theo trạng thái), meta: chuỗi dòng phụ, badge: html nhãn góc trên-phải thêm, menu: false để bỏ ⋯}
   function card(it, o = {}) {
     const si = C.statusInfo(it), cur = si.id === 'edit' && it.current;
     const wait = !o.thumb && it.thumbPending;
@@ -72,18 +75,18 @@
         <span class="bd tl st st-${si.tone}" title="${esc(si.label)}">${esc(lbl)}</span>${C.fmtDur(it.dur) ? `<span class="bd br">${C.fmtDur(it.dur)}</span>` : ''}</span>
       <span class="nm">${esc(it.name)}</span>
       ${it.set ? `<small class="set"><i class="ti ti-stack-2"></i> ${esc(it.set)}${it.more ? ` · +${it.more} clip` : ''}</small>` : ''}<small class="mt">${esc(meta)}</small></button>
-      ${o.menu === false ? '' : `<button class="pm" data-m="${esc(it.i)}" title="Thao tác với ${esc(it.name)}" aria-label="Thao tác với ${esc(it.name)}" aria-haspopup="menu"><i class="ti ti-dots"></i></button>`}</div>`;
+      ${o.extra ? `<div class="pcx">${o.extra}</div>` : ''}${o.menu === false ? '' : `<button class="pm" data-m="${esc(it.i)}" title="Thao tác với ${esc(it.name)}" aria-label="Thao tác với ${esc(it.name)}" aria-haspopup="menu"><i class="ti ti-dots"></i></button>`}</div>`;
   }
 
   function mount(host, o) {
     const key = 'avs.vcard.' + (o.key || 'x');
-    let P = C.prefs(localStorage.getItem(key)), q = '', brand = '*';
+    let P = C.prefs(localStorage.getItem(key), o.view ? { view: o.view } : {}), q = '', brand = '*';
     const save = () => { try { localStorage.setItem(key, JSON.stringify(P)); } catch { /* lưu lựa chọn là phụ */ } };
-    host.classList.add('vc');
+    host.classList.add('vc'); if (o.compact) host.classList.add('cmp');
     const all = () => o.items() || [];
     const brands = o.brands || [];
     host.innerHTML = `<div class="vbar">
-        <input type="search" class="vq" placeholder="Tìm theo tên" title="Gõ có dấu hay không dấu đều được" aria-label="Tìm theo tên">
+        ${o.search === false ? '' : '<input type="search" class="vq" placeholder="Tìm theo tên" title="Gõ có dấu hay không dấu đều được" aria-label="Tìm theo tên">'}
         <div class="vchips" role="group" aria-label="Lọc theo trạng thái"></div>
         ${brands.length > 1 ? `<select class="vb" aria-label="Lọc theo thương hiệu"><option value="*">Mọi thương hiệu</option>${brands.map(([id, t]) => `<option value="${esc(id)}">${esc(t)}</option>`).join('')}</select>` : ''}
         <select class="vs" aria-label="Sắp xếp">${C.SORTS.map(([id, t]) => `<option value="${id}">${t}</option>`).join('')}</select>
@@ -110,7 +113,7 @@
       $gone.innerHTML = gone.length ? `<details class="vgone"${gone.length <= 2 ? ' open' : ''}><summary><i class="ti ti-folder-off"></i><span class="go">${esc(o.goneLabel ? o.goneLabel(gone.length) : `${gone.length} mục không còn trên máy`)}</span>${o.onClean ? '<button type="button" class="ghost" data-clean>Gỡ hết khỏi danh sách</button>' : ''}</summary>
         <div class="vgrid${P.view === 'list' ? ' list' : ''}">${gone.map(o.card).join('')}</div></details>` : '';
     }
-    host.addEventListener('input', e => { if (e.target === $q) { q = $q.value; paint(); } });
+    host.addEventListener('input', e => { if ($q && e.target === $q) { q = $q.value; paint(); } });
     host.addEventListener('change', e => {
       if (e.target.classList.contains('vb')) { brand = e.target.value; paint(); }
       if (e.target.classList.contains('vs')) { P.sort = e.target.value; save(); paint(); }

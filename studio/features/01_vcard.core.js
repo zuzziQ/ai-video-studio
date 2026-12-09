@@ -10,8 +10,11 @@
     edit: { label: 'Đang sửa', tone: 'acc' }, review: { label: 'Chờ duyệt', tone: 'warn' }, run: { label: 'Đang xử lý', tone: 'acc' },
     err: { label: 'Lỗi', tone: 'bad' }, done: { label: 'Đã xuất', tone: 'ok' }, draft: { label: 'Chưa xuất', tone: 'mute' }, gone: { label: 'Mất thư mục', tone: 'warn' },
     unused: { label: 'Chưa dùng', tone: 'mute' }, used: { label: 'Đã dùng', tone: 'ok' }, // video trong Kho (S48 M376)
+    given: { label: 'Đã giao', tone: 'ok' }, ungiven: { label: 'Chưa giao', tone: 'mute' }, // bản xuất: giao Thành phẩm chưa (S48 M378)
+    fresh: { label: 'Có video mới', tone: 'acc' }, idle: { label: 'Ổn', tone: 'ok' }, // kênh tự động (S48 M378)
+    wait: { label: 'Đang chờ', tone: 'mute' }, rev: { label: 'Chờ duyệt', tone: 'warn' }, // việc hàng đợi Tự lái / video kênh
   };
-  const ORDER = ['edit', 'review', 'run', 'err', 'draft', 'done', 'gone', 'unused', 'used'];
+  const ORDER = ['edit', 'review', 'run', 'err', 'draft', 'done', 'gone', 'unused', 'used', 'given', 'ungiven', 'wait', 'fresh', 'idle'];
   const SORTS = [['recent', 'Mới sửa'], ['oldest', 'Cũ nhất'], ['name', 'Tên A–Z'], ['dur', 'Dài nhất']];
   const VIEWS = ['grid', 'list'];
 

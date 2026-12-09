@@ -25,6 +25,7 @@
     .xp-files li.is-gone span { text-decoration: line-through; }
     .xp-acts { display: flex; flex-wrap: wrap; gap: var(--space-1); }
     .xp-acts button { height: 28px; padding: 0 var(--space-2); font-size: var(--text-2xs); gap: var(--space-1); }
+    .xp-fa { font-size: 12px; align-self: center; color: rgb(var(--color-fg-subtle)); margin-left: 4px; }
     .xp-ib { height: 24px; width: 24px; padding: 0; flex: none; justify-content: center; background: transparent; border-color: transparent; color: rgb(var(--color-fg-subtle)); }
     .xp-ib:hover { color: rgb(var(--color-fg)); background: rgb(var(--color-surface-hover)); }
     .xp-ib[disabled] { opacity: .4; cursor: default; }
@@ -77,9 +78,12 @@
       <button class="xp-ib" data-xp="copy" data-id="${esc(x.id)}" data-i="${i}" title="Chép đường dẫn" aria-label="Chép đường dẫn" ${d}><i class="ti ti-copy"></i></button>`; };
   const latestHtml = x => `<div class="xp-it ${x.missing ? 'is-gone' : ''}"><div class="xp-name"><i class="ti ti-movie"></i><span title="${esc(x.files[0].file)}">${esc(base(x.files[0]))}</span></div>
       <div class="xp-meta">${esc(meta(x))}<br>${esc(when(x.at))}${x.legacy ? ' · bản cũ (trước khi có lịch sử xuất)' : ''}</div>${tags(x)}${fileRows(x)}<div class="xp-acts">${actions(x)}</div></div>`;
-  const rowHtml = x => `<div class="xp-it ${x.missing ? 'is-gone' : ''}"><div class="xp-name"><i class="ti ti-movie"></i><span title="${esc(x.files[0].file)}">${esc(base(x.files[0]))}</span>
-      ${x.files.length > 1 ? '' : iconBtns(x, 0)}${x.deliveredNow ? `<button class="xp-ib" data-xp="kho" data-id="${esc(x.id)}" title="Mở Thành phẩm" aria-label="Mở Thành phẩm"><i class="ti ti-package"></i></button>` : ''}</div>
-      <div class="xp-meta">${esc(meta(x))} · ${esc(when(x.at))}</div>${x.missing || x.deliverError ? tags(x) : ''}${fileRows(x)}</div>`;
+  // bản trước dùng thẻ video chung (S48 M378): ảnh theo khổ, nhãn Đã giao / Chưa giao, lọc, nút xem / thư mục / chép ở dưới thẻ
+  const asp = f => (f.aspect === '9:16' ? 'v' : f.aspect === '1:1' ? 's' : 'h');
+  const vitem = x => ({ i: x.id, name: base(x.files[0]), dur: x.files[0].dur, aspect: asp(x.files[0]), edited: x.at, x,
+    state: x.missing ? 'gone' : x.deliveredNow ? 'given' : 'ungiven', thumbPending: false });
+  const vcardHtml = it => { const x = it.x; return Studio.vcard.card(it, { menu: false, meta: [meta(x), when(x.at)].filter(Boolean).join(' · '),
+    extra: (x.files.length > 1 ? x.files.map((f, i) => `<b class="xp-fa">${esc(f.aspect || '')}</b>${iconBtns(x, i)}`).join('') : iconBtns(x, 0)) + (x.deliveredNow ? `<button class="xp-ib" data-xp="kho" data-id="${esc(x.id)}" title="Mở Thành phẩm" aria-label="Mở Thành phẩm"><i class="ti ti-package"></i></button>` : '') }); };
 
   function render() {
     const host = $('#libbody'); if (!host) return;
@@ -88,7 +92,9 @@
       <button class="primary" data-xp="export"><i class="ti ti-upload"></i>Xuất video</button></div>
       <div data-exp>${DATA == null ? '<p class="xp-empty"><i class="ti ti-loader-2 spin"></i> Đang đọc lịch sử xuất…</p>'
         : !items.length ? '<p class="xp-empty">Chưa có bản xuất nào. Bản xuất xong sẽ nằm ở đây, kèm thư mục và trạng thái giao Thành phẩm.</p>'
-        : `<div class="xp-h">Bản gần nhất</div>${latestHtml(items[0])}${items.length > 1 ? `<div class="xp-h">Các bản trước (${items.length - 1})</div>${items.slice(1).map(rowHtml).join('')}` : ''}`}</div>`;
+        : `<div class="xp-h">Bản gần nhất</div>${latestHtml(items[0])}${items.length > 1 ? `<div class="xp-h">Các bản trước (${items.length - 1})</div><div class="xp-vc"></div>` : ''}`}</div>`;
+    const vc = host.querySelector('.xp-vc');
+    if (vc) Studio.vcard.mount(vc, { key: 'exports', view: 'list', compact: true, items: () => (DATA?.items || []).slice(1).map(vitem), card: vcardHtml, goneLabel: n => `${n} bản đã bị xoá ngoài Studio` });
     if (DATA == null) load().then(() => { if ($('#libbody [data-exp]')) render(); });
   }
   const refresh = async () => { await load(); if ($('#libbody [data-exp]')) render(); return DATA; };
