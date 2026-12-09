@@ -45,3 +45,30 @@ export function videoThumb(abs, { dir = THUMB_DIR, ffmpeg = run } = {}) {
   pending.set(k, job);
   return job;
 }
+
+// S48 M384: dải khung để rê chuột lướt trên thẻ video: STRIP_N khung rộng 160 px xếp một hàng (một jpg), đều theo thời lượng.
+// Khoá = thumbKey, cùng thư mục cache; lỗi ghi <khoá>.strip.none để không thử lại. Dùng chung hàng đợi ffmpeg với videoThumb.
+export const STRIP_N = 8;
+export const stripFilter = dur => `fps=${(STRIP_N / Math.max(0.5, +dur || 0.5)).toFixed(5)},scale=160:-2,tile=${STRIP_N}x1`;
+const stripPending = new Map();
+export function videoStrip(abs, dur, { dir = THUMB_DIR, ffmpeg = run } = {}) {
+  if (!VIDEO.test(abs) || !(+dur > 0)) return Promise.resolve(null);
+  let st; try { st = fs.statSync(abs); } catch { return Promise.resolve(null); }
+  if (!st.isFile()) return Promise.resolve(null);
+  const k = thumbKey(abs, st), jpg = path.join(dir, k + '.strip.jpg'), none = path.join(dir, k + '.strip.none');
+  if (fs.existsSync(jpg)) return Promise.resolve(jpg);
+  if (fs.existsSync(none)) return Promise.resolve(null);
+  if (stripPending.has(k)) return stripPending.get(k);
+  const job = chain.then(async () => {
+    fs.mkdirSync(dir, { recursive: true });
+    const tmp = path.join(dir, `.${k}.${process.pid}.strip.jpg`);
+    const ok = await ffmpeg(['-v', 'error', '-y', '-i', abs, '-an', '-vf', stripFilter(dur), '-frames:v', '1', '-q:v', '6', tmp], 60000);
+    if (ok && fs.existsSync(tmp) && fs.statSync(tmp).size > 0) { fs.renameSync(tmp, jpg); return jpg; }
+    try { fs.unlinkSync(tmp); } catch { /* không có file tạm */ }
+    try { fs.writeFileSync(none, ''); } catch { /* cache không ghi được: lần sau thử lại */ }
+    return null;
+  }).finally(() => stripPending.delete(k));
+  chain = job.catch(() => null);
+  stripPending.set(k, job);
+  return job;
+}

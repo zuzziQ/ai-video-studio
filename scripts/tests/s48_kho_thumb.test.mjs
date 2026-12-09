@@ -13,7 +13,7 @@ test('route /api/kho/thumb: chỉ video, chỉ trong Kho, bỏ đường dẫn �
   assert.match(block, /startsWith\('\.'\)/);
   assert.match(block, /videoThumb\(f\)/);
   assert.match(block, /throw fail\('Không có ảnh nhỏ', 404\)/);
-  assert.match(route, /import \{ videoThumb \} from '\.\.\/\.\.\/scripts\/kho_thumb\.mjs'/);
+  assert.match(route, /import \{ videoThumb(?:, videoStrip)? \} from '\.\.\/\.\.\/scripts\/kho_thumb\.mjs'/);
 });
 
 test('lưới Kho: ô video có ảnh nhỏ và rơi về biểu tượng khi ảnh lỗi', () => {
