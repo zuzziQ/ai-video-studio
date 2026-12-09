@@ -9,8 +9,9 @@
   const STATUS = {
     edit: { label: 'Đang sửa', tone: 'acc' }, review: { label: 'Chờ duyệt', tone: 'warn' }, run: { label: 'Đang xử lý', tone: 'acc' },
     err: { label: 'Lỗi', tone: 'bad' }, done: { label: 'Đã xuất', tone: 'ok' }, draft: { label: 'Chưa xuất', tone: 'mute' }, gone: { label: 'Mất thư mục', tone: 'warn' },
+    unused: { label: 'Chưa dùng', tone: 'mute' }, used: { label: 'Đã dùng', tone: 'ok' }, // video trong Kho (S48 M376)
   };
-  const ORDER = ['edit', 'review', 'run', 'err', 'draft', 'done', 'gone'];
+  const ORDER = ['edit', 'review', 'run', 'err', 'draft', 'done', 'gone', 'unused', 'used'];
   const SORTS = [['recent', 'Mới sửa'], ['oldest', 'Cũ nhất'], ['name', 'Tên A–Z'], ['dur', 'Dài nhất']];
   const VIEWS = ['grid', 'list'];
 

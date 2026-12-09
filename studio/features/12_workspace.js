@@ -34,6 +34,7 @@
   .kho-t .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .kho-t .pv { position: relative; } .kho-t .pv img + .vplay { position: absolute; left: 4px; bottom: 4px; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; display: flex; align-items: center; justify-content: center; background: rgb(var(--color-scrim) / .72); color: rgb(var(--color-fg-on-media)); pointer-events: none; }
   .kho-t .nm { padding: 2px 4px 0; font-size: 12px; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kho-t small { display: block; padding: 0 4px 4px; font-size: 10px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kho-vc { --vh: 96px; } .kho-vc .vgrid { gap: 10px 8px; } .kho-vc .pc { max-width: 168px; } .kho-vc .pc .nm { font-size: 12px; } .kho-vc .pc small.mt { font-size: 12px; }
   .kho-more { font-size: 12px; color: var(--tx3); margin: 4px 0; }
   .kho-link { font-size: 12px; padding: 2px 8px; flex: none; }
   .kho-mhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 12px; }
@@ -64,7 +65,7 @@
     const want = brand, r = await api('/api/kho?' + qs({ brand })).catch(e => ({ error: e.message }));
     if (want !== brand) return; // đã chọn thương hiệu khác trong lúc chờ: bỏ kết quả cũ
     DATA = r.error ? { error: r.error } : r;
-    if (active()) render();
+    if (active()) { render(); loadMeta(); }
     if (DATA.ws?.exists && active()) loadMig(); // quét chỗ cũ chỉ khi panel Kho đang mở
   }
 
@@ -172,10 +173,32 @@
     const hit = items.filter(it => !s || it.rel.toLowerCase().includes(s));
     const html = GROUPS.filter(g => tab === 'all' || tab === (g[0] || 'other')).map(([id, name, icon]) => {
       const g = hit.filter(it => groupOf(it) === id); if (!g.length) return '';
-      return `<div class="kho-g"><h4><i class="ti ${icon}"></i>${name} <small>${g.length}</small></h4><div class="kho-grid">${g.slice(0, MAX_TILES).map(tile).join('')}</div>
+      const vid = g.every(it => it.kind === 'video'); // video: thẻ chung Studio.vcard (S48 M376); loại khác giữ ô vuông
+      return `<div class="kho-g"><h4><i class="ti ${icon}"></i>${name} <small>${g.length}</small></h4>${vid ? `<div class="vc kho-vc"><div class="vgrid">${g.slice(0, MAX_TILES).map(vtile).join('')}</div></div>` : `<div class="kho-grid">${g.slice(0, MAX_TILES).map(tile).join('')}</div>`}
         ${g.length > MAX_TILES ? `<div class="kho-more">và ${g.length - MAX_TILES} file nữa: tìm theo tên để thấy</div>` : ''}</div>`;
     }).join('');
     return html || '<div class="help">Không có file khớp.</div>';
+  }
+  // Thông tin phụ của video (thời lượng, khổ) lấy lười qua /api/kho/meta, mỗi lần hai yêu cầu; có rồi thì vá đúng thẻ, không vẽ lại cả lưới.
+  const META = new Map(), metaKey = it => `${brand}|${it.rel}`;
+  const vitem = it => { const m = META.get(metaKey(it)) || {}; return { i: it.rel, name: it.name, state: it.used ? 'used' : 'unused', label: it.used ? `Đã dùng ${it.used} dự án` : 'Chưa dùng', dur: m.dur, aspect: m.aspect, kho: '' }; };
+  const vtile = it => S.vcard.card(vitem(it), { menu: false, meta: fmt(it.size) + (it.dir && !GROUPS.some(g => g[0] === it.dir) ? ' · ' + it.dir : ''),
+    thumb: `<img loading="lazy" alt="" src="${esc(avsUrl('/api/kho/thumb?' + qs({ brand, rel: it.rel })))}" onerror="this.remove()">` });
+  let metaGen = 0;
+  function loadMeta() {
+    const gen = ++metaGen, b = brand, host = document.querySelector('#kho-list');
+    const todo = (DATA?.items || []).filter(it => it.kind === 'video' && !META.has(metaKey(it))).slice(0, MAX_TILES);
+    const next = async () => {
+      while (todo.length && gen === metaGen && b === brand) {
+        const it = todo.shift(), k = metaKey(it);
+        const m = await api('/api/kho/meta?' + qs({ brand: b, rel: it.rel })).catch(() => null);
+        META.set(k, m && m.dur ? m : {});
+        if (gen !== metaGen || b !== brand) return;
+        const old = [...(host?.querySelectorAll('.kho-vc .pcw') || [])].find(n => n.querySelector('.pc')?.dataset.r === it.rel);
+        if (old && m?.dur) { const t = document.createElement('div'); t.innerHTML = vtile(it); old.replaceWith(t.firstElementChild); }
+      }
+    };
+    next(); next();
   }
   const tile = it => `<div class="kho-t" title="${esc(it.rel)}"><div class="pv">${it.kind === 'image'
     ? `<img loading="lazy" alt="" src="${esc(avsUrl('/api/kho/file?' + qs({ brand, rel: it.rel })))}">`
@@ -212,8 +235,8 @@
     drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
     inp.addEventListener('change', () => { if (inp.files.length) upload([...inp.files]); inp.value = ''; });
     B.querySelector('#kho-to').onchange = e => (to = e.target.value);
-    B.querySelector('#kho-q').oninput = e => { q = e.target.value; B.querySelector('#kho-list').innerHTML = list(); };
-    B.querySelectorAll('[data-kt]').forEach(b => (b.onclick = () => { tab = b.dataset.kt; render(); }));
+    B.querySelector('#kho-q').oninput = e => { q = e.target.value; B.querySelector('#kho-list').innerHTML = list(); loadMeta(); };
+    B.querySelectorAll('[data-kt]').forEach(b => (b.onclick = () => { tab = b.dataset.kt; render(); loadMeta(); }));
     bindMig();
   }
   async function run(fn, ok) {
