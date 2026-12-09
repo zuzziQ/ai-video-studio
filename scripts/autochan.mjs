@@ -239,6 +239,21 @@ export function reviewVideo(id, vid, action) {
   });
 }
 /** Hồ sơ gửi cho giao diện: bỏ known / tabs / key, kèm số đếm. */
+// S48 M382: điểm QC của một video đã xuất (autopilot ghi <dự án>/.studio/qc.json): { score 0-100, issues: số lỗi chưa tự sửa } hoặc null.
+// Chỉ đọc đúng tên file đó trong thư mục dự án đã ghi ở hồ sơ.
+export function qcOf(v, { read = f => JSON.parse(fs.readFileSync(f, 'utf8')) } = {}) {
+  if (!v || typeof v.project !== 'string' || !v.project) return null;
+  try {
+    const q = read(path.join(v.project, '.studio', 'qc.json')), s = Number(q?.score);
+    if (!Number.isFinite(s)) return null;
+    return { score: Math.max(0, Math.min(100, Math.round(s))), issues: (Array.isArray(q.issues) ? q.issues : []).filter(i => !i?.fixed).length };
+  } catch { return null; }
+}
+/** Tóm tắt QC của một kênh: video đã xuất xong (chờ duyệt / đã duyệt) có điểm → { n, min, avg } hoặc null. */
+export function qcSummary(videos, o) {
+  const sc = (videos || []).filter(v => v && (v.state === 'review' || v.state === 'approved')).map(v => qcOf(v, o)).filter(Boolean).map(q => q.score);
+  return sc.length ? { n: sc.length, min: Math.min(...sc), avg: Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) } : null;
+}
 export function summary(ch, { videos = false } = {}) {
   const { known, tabs, key, videos: vs, ...rest } = ch;
   return { ...rest, counts: counts(ch), ...(videos ? { videos: vs || [] } : {}) };

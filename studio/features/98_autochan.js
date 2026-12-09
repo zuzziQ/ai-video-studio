@@ -120,7 +120,7 @@
     label: c.err ? 'Lỗi kiểm kênh' : c.counts.busy ? `Đang xử lý ${c.counts.busy}` : c.counts.fresh ? `${c.counts.fresh} video mới` : 'Ổn' });
   const chanCard = it => { const c = it.c, lg = logoUrl(c.brand);
     return Studio.vcard.card(it, { menu: false, thumb: lg ? `<img src="${esc(lg)}" alt="">` : '<i class="ti ti-brand-youtube"></i>',
-      meta: `${ago(c.scanned)} · ${brName(c.brand)} · ${c.template ? 'đã đặt mẫu' : 'chưa đặt mẫu'}`, extra: profile(c) }); };
+      meta: `${ago(c.scanned)} · ${brName(c.brand)} · ${c.template ? 'đã đặt mẫu' : 'chưa đặt mẫu'}${c.qc ? ` · QC ${c.qc.n > 1 ? 'thấp nhất ' : ''}${c.qc.min}/100` : ''}`, extra: profile(c) }); };
   function mountChans() {
     const h = root?.querySelector('.ac-vc'); if (!h || !S.list) return;
     Studio.vcard.mount(h, { key: 'autochan', view: 'list', compact: true, items: () => S.list.channels.map(chanItem), card: chanCard,
@@ -246,6 +246,7 @@
         <div class="ac-rv"><figure><video controls playsinline preload="metadata" src="${fileUrl(c.id, 'output', v.id)}"></video><figcaption class="ac-mt">Video đã xuất</figcaption></figure>
           ${v.check?.frame ? `<figure><span class="ac-shot"><img src="${fileUrl(c.id, 'frame', v.id)}" alt="Khung gốc">${(v.check.boxes || []).map((b, i) => `<span class="ac-box" data-box="${[b.x, b.y, b.w, b.h].map(Number).join()}"><b>${i + 1}${b.t1 == null ? '' : ' · ' + when(b)}</b></span>`).join('')}</span>
             <figcaption class="ac-mt">Khung gốc và vùng xoá: kiểm vùng còn che đúng chữ cũ</figcaption></figure>` : ''}</div>
+        ${v.qc ? `<p class="${v.qc.score < 80 || v.qc.issues ? 'ac-err' : 'ac-mt'}" title="Điểm kiểm lỗi tự động của video đã xuất">QC ${v.qc.score}/100${v.qc.issues ? ` · còn ${v.qc.issues} lỗi chưa tự sửa` : ''}</p>` : ''}
         ${(v.notes || []).map(n => `<p class="ac-err">${esc(n)}</p>`).join('')}
         <div class="ac-row"><button class="primary" data-a="approve"><i class="ti ti-check"></i> Duyệt</button><button data-a="reject"><i class="ti ti-x"></i> Bỏ</button><span class="ac-grow"></span>
           <button class="ghost" data-a="open" data-p="${esc(v.project || '')}"><i class="ti ti-external-link"></i> Mở trong Studio</button></div></section>`;
