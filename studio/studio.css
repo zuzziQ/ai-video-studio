@@ -1005,3 +1005,16 @@ body[data-tl="strip"] #tlstrip { display: block; }
 .pp-panel .row { display: flex; gap: var(--space-2); }
 .pp-panel .row > * { flex: 1; min-width: 0; }
 .pp-panel select, .pp-panel input:not([type=checkbox]), .pp-panel textarea { width: 100%; min-width: 0; }
+
+/* S48 M385: bố cục điện thoại (cửa sổ < 720 px, data-phone do features/76_layout.js gắn). Rail 56 px + khung một cột; thư viện là ngăn trượt
+   (data-lib=flyout như Cơ bản); cột phải mặc định ẩn, ✦ / phím ] mở thành ngăn trượt phủ lên bên phải; thanh trên cuộn ngang trong chính nó
+   (không làm trang tràn); nhãn track của timeline hẹp lại. Khung video giữ toàn bề rộng còn lại. */
+body[data-phone] main { grid-template-columns: 56px minmax(0, 1fr); }
+body[data-phone] #right { position: absolute; z-index: 41; right: 0; top: 0; bottom: 0; width: min(340px, calc(100vw - 56px)); box-shadow: var(--shadow-overlay); }
+body[data-phone] #top { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+body[data-phone] #top::-webkit-scrollbar { display: none; }
+body[data-phone] #top > * { flex: none; }
+body[data-phone] #tllabels { width: 88px; overflow: hidden; }
+body[data-phone] #controls { overflow-x: auto; scrollbar-width: none; padding: 0 var(--space-2); }
+body[data-phone] #controls::-webkit-scrollbar { display: none; }
+body[data-phone] #controls .cl, body[data-phone] #controls .cr { flex: none; }

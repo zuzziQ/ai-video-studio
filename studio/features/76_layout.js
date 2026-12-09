@@ -21,7 +21,7 @@
     set(k, v) { try { if (v == null) localStorage.removeItem('avs.' + k); else localStorage.setItem('avs.' + k, String(v)); } catch {} },
   };
   const body = document.body;
-  let focus = false, dragging = false, cur = null;
+  let focus = false, dragging = false, cur = null, phoneRight = false; // phoneRight: cột phải đang mở trên điện thoại (S48 M385), không nhớ qua lần tải
   const subs = new Set();
 
   const mode = () => (body.classList.contains('wf-basic') ? 'basic' : 'pro');
@@ -34,17 +34,19 @@
   function compute() {
     const width = innerWidth, m = mode(), narrow = LC.isNarrow(width);
     const r = LC.compute({ ratio: ratio(), mode: m, width, empty: isEmpty(), tl: store.get(LC.tlKey(m, narrow), ''), focus,
-      foldLib: store.get('col.lib', '') === 'off', foldRight: store.get('col.right', '') === 'off', narrowLib: store.get('col.libNarrow', '') || null });
+      foldLib: store.get('col.lib', '') === 'off', foldRight: store.get('col.right', '') === 'off', narrowLib: store.get('col.libNarrow', '') || null, phoneRight: phoneRight ? 'open' : null });
     const f = frame();
     return { ...r, empty: isEmpty(), ratio: f.ratio, aspect: f.aspect, source: f.source, legacy: f.legacy, width, tlH: LC.tlHeight(r.tl, +store.get('tl.h', LC.FULL.def), innerHeight) };
   }
 
   const ATTR = { tl: 'data-tl', lib: 'data-lib', right: 'data-right', controls: 'data-controls' };
   function apply() {
+    if (!LC.isPhone(innerWidth)) phoneRight = false; // qua ngưỡng điện thoại → ngăn phải đóng
     if (!LC.isNarrow(innerWidth)) store.set('col.libNarrow', null); // M168: qua ngưỡng 1280 px → lần sau hẹp lại thì tự gấp lại
     const prev = cur, st = compute(); cur = st;
     for (const [k, a] of Object.entries(ATTR)) if (!(dragging && k === 'tl')) body.setAttribute(a, st[k]);
     body.toggleAttribute('data-narrow', st.narrow);
+    body.toggleAttribute('data-phone', st.phone);
     body.toggleAttribute('data-focus', st.focus);
     if (!dragging) document.documentElement.style.setProperty('--tlh', st.tlH + 'px');
     paintExpand(); paintMenu(); paintBand();
@@ -59,7 +61,7 @@
     if (k === 'tl') { const t = LC.normTl(v); if (!t) return; const c = cur || compute(); store.set(LC.tlKey(c.mode, c.narrow), t); }
     else if (k === 'focus') focus = !!v;
     else if (k === 'foldLib') { const f = LC.foldStore(LC.autoFoldLib(mode(), innerWidth), !!v); store.set(f.key, f.val); } // M165 / M168 (cửa sổ hẹp nhớ riêng)
-    else if (k === 'foldRight') store.set('col.right', v ? 'off' : null); // M165, nhớ theo máy; M170: cả Cơ bản
+    else if (k === 'foldRight') { if (LC.isPhone(innerWidth)) phoneRight = !v; else store.set('col.right', v ? 'off' : null); } // M165, nhớ theo máy; M170: cả Cơ bản; S48 M385: điện thoại mở / đóng ngăn, không ghi
     else if (k === 'fullH') store.set('tl.h', LC.clampFull(v, innerHeight));
     else return;
     apply();
@@ -81,7 +83,9 @@
   }
   const cycleTl = back => set('tl', LC.cycle((cur || compute()).tl, back));
   // M170: cột phải đang gấp / ⤢ → hiện lại (trả true nếu có đổi)
-  function revealRight() { const steps = LC.revealRight(cur || compute()); for (const [k, v] of steps) set(k, v); return steps.length > 0; }
+  function revealRight() {
+    if (LC.isPhone(innerWidth)) { const was = (cur || compute()).right === 'none'; if (focus) set('focus', false); phoneRight = true; apply(); return was; } // S48 M385
+    const steps = LC.revealRight(cur || compute()); for (const [k, v] of steps) set(k, v); return steps.length > 0; }
 
   // ---------- nút ⤢ ----------
   function paintExpand() {
