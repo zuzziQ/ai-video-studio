@@ -82,7 +82,8 @@
   .onb-saved .ti { color: rgb(var(--color-success)); margin-top: 2px; } .onb-saved li.warn .ti { color: rgb(var(--color-warning)); }
   #onb-home { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg0); }
   /* S41 M265: trang chủ kiểu CapCut: hàng đầu Dự án mới (thả video) + Mở thư mục, dải cách bắt đầu khác, ngay dưới là Dự án gần đây */
-  #onb-home .in { max-width: 1120px; margin: 0 auto; padding: 24px 24px 32px; }
+  #onb-home .in { max-width: 1680px; margin: 0 auto; padding: 24px 24px 32px; } /* S48 M371: danh sách video dùng hết bề ngang tới 1680 px, hết lề trống 400 px mỗi bên ở 1920 */
+  #onb-home .hero, #onb-home .strip { max-width: 1120px; }
   #onb-home .hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } #onb-home .hd .grow { flex: 1; min-width: 160px; }
   #onb-home h1 { margin: 0; font-size: 20px; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
   #onb-home .brsel { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--tx2); }
