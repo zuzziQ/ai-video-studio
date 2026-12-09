@@ -139,7 +139,7 @@ Một cấu trúc riêng, không ghép CapCut / Premiere: **khung video ở gi�
 | Xem lại kết quả | thanh Nhận / Bỏ `#rvbar` ngay dưới khung | như Cơ bản | không nằm trong tab Claude (gắn với bản đang xem trước) |
 | Chú thích | chấm số 24 px / khung vùng trên khung, ô hỏi nổi 268 px cạnh chấm | như Cơ bản | phím C; lớp chỉ nhận chuột khi bật chế độ |
 | Nút phát | một dòng dưới khung | một dòng dưới khung | không xếp dọc (chốt 2026-11-18) |
-| Timeline (`--tlh`) | dải tua 40 px | đầy đủ 300 px (180 px tới cửa sổ − 320 px) | gọn 120 px; cửa sổ hẹp mặc định gọn |
+| Timeline (`--tlh`) | dải tua 40 px | đầy đủ 300 px (180 px tới cửa sổ − 320 px); dự án chưa có clip và chưa chọn mức thì gọn (`M372`) | gọn 120 px; cửa sổ hẹp mặc định gọn |
 | Điểm | vòng điểm trên thanh bước | như Cơ bản | rê chuột thấy lý do |
 
 Luật:
@@ -153,3 +153,5 @@ Luật:
    cảnh báo) và không nhận chuột; khung chọn xoay theo element. Ô hỏi nổi (`.pinpop`) đặt bên phải chấm, hết chỗ thì bên trái.
 4. **Kiểm tra:** sửa bố cục thì chạy `node --test scripts/tests/s23_layout_matrix.test.mjs scripts/tests/s24_layout_matrix.test.mjs` và đo lại trên Studio thật ít nhất 1024×768
    Chuyên nghiệp (ô chật nhất) và 1920×1080 Cơ bản video dọc: không tràn ngang, không cuộn kép, khung không bị che, `#play` bấm được.
+5. **Dự án đang mở** (`S48 M370`): nút "Dự án ▾" trên thanh trên (menu chuyển, đóng, "n dự án không còn trên máy"); dải tab 32 px chỉ hiện khi dự án nằm trong một bộ clip. Không thêm dải tab mới dưới thanh trên.
+6. **Danh sách video** (trang chủ, Kho): dùng thẻ chung `Studio.vcard` (`references/studio.md`), không viết thẻ riêng. Khung trang chủ rộng tới 1680 px, hàng nút giữ 1120 px; Kênh tự động hai cột (`M373`), một cột dưới 900 px.

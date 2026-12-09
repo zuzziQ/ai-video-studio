@@ -149,3 +149,15 @@ Chuẩn kiểm mỗi lát: không tràn ngang, không cuộn kép, khung video k
 3. Dự án "không còn trên máy": gom thu gọn + nút Dọn (đề xuất) hay giữ nguyên chỗ trong lưới?
 4. Lưới mặc định hay danh sách mặc định cho Kho? (đề xuất: lưới cho Trang chủ và Kho, danh sách cho Thành phẩm)
 5. Có cần bản mockup HTML tĩnh để duyệt trước khi sửa mã không? (đề xuất: có, 1 file, ~ 200 dòng, không vào `studio/`)
+
+## 8. Nghiệm thu L7 (đo 2026-12-09, Studio thật, chưa có kênh, 11 dự án trong danh sách)
+
+| Bề rộng | Trang chủ | Kênh tự động | Tab dự án | Tràn ngang |
+|---|---|---|---|---|
+| 1024×768 | danh sách 976 px; nút 32 px một hàng | hai cột 360 \| 620 px | nút "Dự án ▾" có, dải tab ẩn | không |
+| 1440×900 | danh sách 1392 px, hero 1120 px | hai cột 360 \| 796 px | như trên | không |
+| 1920×1080 | danh sách 1632 px (trước 1072 px), hero 1120 px | hai cột 360 \| 796 px | như trên | không |
+| điện thoại 375 | cửa sổ báo 852 px (Studio chưa có thẻ viewport), danh sách 820 px | một cột 820 px | menu nằm trong khung nhìn | không |
+
+Chưa đo: editor có dự án thật ở 1024 / 1920 (đo ở `S23`, `S24`); Kênh tự động có kênh thật; 360 px thật (cần thiết bị hoặc thẻ `viewport`).
+Phần chưa làm của kế hoạch: ba mức nền và cỡ chữ ≥ 12, rail 56 (`L1`); thời lượng, khổ, nhãn Chưa dùng, Kho dùng thẻ chung (`L4`); panel Kho rỗng thu nhỏ, ô tìm thư viện (`L5`); thẻ video cho kênh, Tự lái, Xuất (`L6`). Chủ repo chốt 2026-12-09: giữ Hỏi Claude ở cột phải (`C35`).
