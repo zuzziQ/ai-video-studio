@@ -13,7 +13,7 @@ test('khung rộng 1200 px, hai cột và một cột khi hẹp hơn 900 px', ()
 
 test('danh sách kênh và Chờ duyệt dùng lưới; màn trống có hướng dẫn kèm ví dụ link', () => {
   assert.match(s, /<div class="ac-vc"><\/div>/); // M378: kênh dùng thẻ video chung
-  assert.match(s, /<div class="ac-grid">\$\{cards \|\|/);
+  assert.match(s, /<div class="ac-grid"><div class="ac-mt ac-empty">Không có video nào chờ duyệt/); // M383: Chờ duyệt có danh sách thẻ chung + khung chi tiết
   assert.match(s, /Thêm kênh đầu tiên/);
   assert.doesNotMatch(s, /Chưa có kênh nào\. Dán link kênh ở trên/);
 });

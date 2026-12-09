@@ -64,7 +64,7 @@
 
   // Thẻ một mục. o: {extra: html thêm dưới thẻ (nút thao tác của nơi dùng, S48 M378), thumb: html ảnh (rỗng = biểu tượng theo trạng thái), meta: chuỗi dòng phụ, badge: html nhãn góc trên-phải thêm, menu: false để bỏ ⋯}
   function card(it, o = {}) {
-    const si = C.statusInfo(it), cur = si.id === 'edit' && it.current;
+    const si = C.statusInfo(it), cur = (si.id === 'edit' && it.current) || !!it.sel; // sel: mục đang chọn ở danh sách có khung chi tiết (S48 M383)
     const wait = !o.thumb && it.thumbPending;
     const img = o.thumb || (it.gone ? '<i class="ti ti-folder-off"></i>' : wait ? '' : '<i class="ti ti-movie"></i>');
     const meta = o.meta != null ? o.meta : it.gone ? 'Thư mục không còn trên máy' : [it.kho, it.when].filter(Boolean).join(' · ');
