@@ -2029,7 +2029,7 @@ async function openNewProject(opt = {}) {
   tplLine();
   $('#nbrand').onchange = () => { tplLine(); const v = packFor($('#nbrand').value), r = document.querySelector(`[name=npack][value="${CSS.escape(v)}"]`); if (r) r.checked = true; kho = null; khoLine(); vp.setBrand($('#nbrand').value); dirPh(); sum(); };
   $('#nopts').onchange = sum; sum(); khoLine();
-  // S27 M201: hai cách rõ ràng: tự làm (hộp này) hoặc Tự lái (panel Tự lái, không có ở mức đang dùng thì trang chủ có thẻ Tự lái)
+  // S27 M201: hai cách rõ ràng: tự làm (hộp này) hoặc Tự lái (panel Tự lái, không có ở mức đang dùng thì về trang chủ: hộp Dự án mới → AI làm hết)
   $('#nap').onclick = () => { closeModal(); const ap = document.querySelector('#rail [data-p="autopilot"]'); if (ap) ap.click(); else Studio.openHome?.(); };
   $('#ngo').onclick = async () => {
     if (!vp.value) return toast('Chọn video trước');

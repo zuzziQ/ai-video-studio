@@ -119,11 +119,10 @@ test('GET /api/onboarding/thumb?i=: trả ảnh theo số thứ tự; không có
 
 // ---------- M132: Tự lái rời thanh trên ----------
 const src = f => readSrc(path.join(ROOT, f));
-test('M132: nút Tự lái trên thanh trên thành chỉ báo việc nền (ẩn khi trống, không còn chữ), bắt đầu ở thẻ trang chủ', () => {
+test('M132: nút Tự lái trên thanh trên thành chỉ báo việc nền (ẩn khi trống, không còn chữ)', () => {
   const ap = src('studio/features/15_autopilot.js'), onb = src('studio/features/02_onboarding.js');
   const btn = ap.match(/addTopButton\('(<button[^']*)'/)[1];
   assert.match(btn, /id="ap-topbtn" hidden/); assert.doesNotMatch(btn, /> Tự lái</);
   assert.match(ap, /b\.hidden = !cls/);
-  assert.match(onb, /id="onb-apfile"[^>]*multiple/); assert.match(onb, /\/api\/autopilot\/upload\?name=/); assert.match(onb, /id="onb-apbrand"/);
-  assert.match(onb, /chip\('auto', 'ti-rocket', 'Tự lái'[\s\S]{0,3000}id="onb-apbox"[^>]*>\$\{apCard\(BR\)\}/, 'S41 M265: Tự lái là mục trong menu thanh bên, bấm mở thẻ thả video');
+  assert.doesNotMatch(onb, /onb-apbox|onb-apdrop|onb-apfile/, 'M388: không còn thẻ thả video riêng của Tự lái');
 });
