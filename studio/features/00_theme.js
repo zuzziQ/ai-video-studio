@@ -1,7 +1,7 @@
 // AI Video Studio — nền sáng / tối (S25 M177, C38).
 // Nền được đặt trước khi vẽ bởi studio/theme/theme-boot.js (AVSTheme). File này chỉ gắn chỗ chọn:
 // - công tắc trên thanh đầu, ngay trước ⋯: bấm là đổi sang nền kia (thành lựa chọn cố định);
-// - mục "Giao diện" trong menu ⋯: Hệ thống · Sáng · Tối (mặc định Hệ thống);
+// - mục "Giao diện" trong menu ⋯: Hệ thống · Sáng · Tối (mặc định Sáng, khớp New LC);
 // - lệnh trong ⌘K (04_cmdk.js gọi Studio.theme).
 // Studio.theme = { get pref, get mode, set(v), toggle() }. Phần tự vẽ bằng canvas nghe 'avs:theme' để vẽ lại.
 // Khung xem trước, màu track và engine không đổi theo nền (token --stage-*, --track-* giữ nguyên).

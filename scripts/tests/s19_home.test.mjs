@@ -125,5 +125,5 @@ test('M132: nút Tự lái trên thanh trên thành chỉ báo việc nền (ẩ
   assert.match(btn, /id="ap-topbtn" hidden/); assert.doesNotMatch(btn, /> Tự lái</);
   assert.match(ap, /b\.hidden = !cls/);
   assert.match(onb, /id="onb-apfile"[^>]*multiple/); assert.match(onb, /\/api\/autopilot\/upload\?name=/); assert.match(onb, /id="onb-apbrand"/);
-  assert.match(onb, /chip\('auto', 'ti-rocket', 'Tự lái'[\s\S]{0,1200}id="onb-apbox"[^>]*>\$\{apCard\(BR\)\}/, 'S41 M265: Tự lái là thẻ nhỏ trong dải, bấm mở thẻ thả video');
+  assert.match(onb, /chip\('auto', 'ti-rocket', 'Tự lái'[\s\S]{0,3000}id="onb-apbox"[^>]*>\$\{apCard\(BR\)\}/, 'S41 M265: Tự lái là mục trong menu thanh bên, bấm mở thẻ thả video');
 });

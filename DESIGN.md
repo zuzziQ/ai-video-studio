@@ -21,7 +21,7 @@
 | Hover nút chính | navy-700 (tối hơn) | navy-500 (sáng hơn) | Trên nền tối, hover phải sáng lên mới thấy |
 | Trạng thái | Bậc 600–700 | Bậc sáng 300–400 (`success-400`, `warning-400`, `danger-400`) | Chữ sáng trên nền tối |
 | Độ dày | Chữ 14–16px, nút 40–44px | Chữ **11/12/13/15/18/22**, nút **28/32/40** | Editor nhiều điều khiển trên một màn |
-| Bo góc | control 12 / card 16 / shell 24 | **xs 4 / control 8 / card 12 / modal 16 / pill** | Dày hơn thì bo nhỏ hơn |
+| Bo góc | control 12 / card 16 / shell 24 | **Như New LC**: control 12 / card 16 / shell 24, thêm xs 4 (khối timeline), modal 16, pill | Sẽ gộp vào New LC (mục 7) |
 | Bóng | neutral-900 mờ | Đen (`--color-black`), đậm hơn | Bóng neutral trên nền tối không thấy |
 | Thêm | — | `--track-1..8` (màu track timeline), `--stage-*` (khung preview **xám trung tính**, không ngả xanh), `--color-audio` (sóng âm teal), `--color-playhead` | Riêng của editor |
 | Neutral | 50…950 | Thêm `--neutral-850`, `--neutral-750` | Hai bậc nền trung gian của giao diện tối |
@@ -50,7 +50,7 @@ Màu là kênh RGB: viết `rgb(var(--color-accent))` hoặc `rgb(var(--color-ac
 | `--track-1..8` | video, cảnh, phụ đề, thêm, đường graphic, graphic, b-roll, âm thanh | Khối trên timeline (chữ trắng trên mỗi màu ≥ 4,5:1); cảnh đổi từ tím sang navy-700 |
 | `--text-2xs…xl` | 11, 12, 13, 15, 18, 22 | Cỡ chữ |
 | `--space-050…8` | 2, 4, 8, 12, 16, 20, 24, 32 | Khoảng cách lưới 4 |
-| `--radius-xs/control/card/modal/pill` | 4, 8, 12, 16, 999 | Bo góc |
+| `--radius-xs/control/card/modal/shell/pill` | 4, 12, 16, 16, 24, 999 | Bo góc |
 | `--h-sm/md/lg` | 28, 32, 40 | Chiều cao điều khiển |
 | `--duration-*`, `--ease-*` | y hệt hub, tắt khi `prefers-reduced-motion` | Chuyển động |
 
@@ -81,7 +81,7 @@ Chữ trắng trên nút chính navy-600 11,1:1, trên hover navy-500 8,4:1. `--
 
 Cách làm giống dashboard lychee (`server/ui.css`): **một bộ tên vai trò, chỉ giá trị đổi theo nền**. Studio giữ 3 tầng của mình (bảng màu → vai trò `--color-*` → bí danh cũ), thêm một khối `:root[data-theme="light"]` trong `tokens.css` chỉ ghi đè vai trò `--color-*` và bóng `--shadow-*` (test `studio_tokens_defined` chặn ghi đè thứ khác). CSS thành phần và feature không bao giờ hỏi đang ở nền nào.
 
-- **Đổi nền:** `studio/theme/theme-boot.js` nạp đồng bộ trong `<head>` trước mọi CSS, luôn đặt `<html data-theme="light|dark">` trước lần vẽ đầu (không chớp). Lựa chọn lưu `localStorage['avs.theme']` = `system` (mặc định, `M326`) | `light` | `dark`; `system` theo `prefers-color-scheme` và đổi ngay khi hệ điều hành đổi; tab khác đổi thì theo.
+- **Đổi nền:** `studio/theme/theme-boot.js` nạp đồng bộ trong `<head>` trước mọi CSS, luôn đặt `<html data-theme="light|dark">` trước lần vẽ đầu (không chớp). Lựa chọn lưu `localStorage['avs.theme']` = `light` (mặc định, khớp New LC; thay `M326`) | `dark` | `system`; `system` theo `prefers-color-scheme` và đổi ngay khi hệ điều hành đổi; tab khác đổi thì theo.
 - **Chỗ chọn:** công tắc ☀/☾ trên thanh đầu ngay trước ⋯ (bấm = sang nền kia, thành lựa chọn cố định); dòng "Giao diện" Hệ thống · Sáng · Tối trong menu ⋯; ba lệnh trong ⌘K. API `Studio.theme` / `AVSTheme` (`pref`, `mode`, `set`, `toggle`), sự kiện `avs:theme` cho phần tự vẽ canvas.
 - **Không đổi theo nền:** khung xem trước `--stage-*`, khối track `--track-*` (chữ trắng), chữ trên ảnh/video `--color-fg-on-media`, engine, ảnh thumbnail. Ô xem trước **kiểu chữ của video** (mẫu chữ ở thư viện, `.txgrid .tx`) cũng nằm trên nền `--stage-*`: chữ mẫu là màu của video (trắng, vàng có bóng), đặt trên bề mặt sáng sẽ mất.
 - **Trang khoá** (`server.mjs`, không nạp CSS): tự mang 4 giá trị mỗi nền (`LOCKED_LIGHT` chép khối sáng; test so với `tokens.css`), theo `avs.theme` đã lưu hoặc `prefers-color-scheme`.
@@ -155,3 +155,12 @@ Luật:
    Chuyên nghiệp (ô chật nhất) và 1920×1080 Cơ bản video dọc: không tràn ngang, không cuộn kép, khung không bị che, `#play` bấm được.
 5. **Dự án đang mở** (`S48 M370`): nút "Dự án ▾" trên thanh trên (menu chuyển, đóng, "n dự án không còn trên máy"); dải tab 32 px chỉ hiện khi dự án nằm trong một bộ clip. Không thêm dải tab mới dưới thanh trên.
 6. **Danh sách video** (trang chủ, Kho): dùng thẻ chung `Studio.vcard` (`references/studio.md`), không viết thẻ riêng. Khung trang chủ rộng tới 1680 px, hàng nút giữ 1120 px; Kênh tự động hai cột (`M373`), một cột dưới 900 px.
+
+## 7. Gộp vào New LC
+
+Studio sẽ thành một công cụ trong app New LC; giao diện làm trước. Chuẩn là `D:/ai/New-LC-Management/DESIGN.md` và `apps/admin/app/tokens.css`.
+
+- **Đã khớp:** nền sáng mặc định, canvas / surface / line / chữ / màu nhấn, bo góc, font, trang chủ theo khung app-shell.
+- **Control:** `--color-control-border(-hover)`, `--color-btn-*`, `--color-tone-*-bg/fg/line` và bóng lấy giá trị New LC trên nền sáng; nền tối giữ như cũ. Nút phụ là `button` không lớp, `.sec`, `.mini`, `.ui-btn`.
+- **Giữ khác:** cỡ chữ và chiều cao control dày hơn (editor), khung preview và màu track không đổi, nền tối vẫn chọn được.
+- **Chưa làm:** chế độ nhúng (ẩn thanh bên trang chủ vì New LC có thanh bên riêng); đăng nhập và phân quyền; `studio/server.mjs` chỉ cho cùng origin đóng khung (`frame-ancestors 'self'`); Studio chạy trên máy người dùng (ffmpeg, Chrome) còn New LC chạy trên máy chủ, cần chốt cách nối trước khi tích hợp chức năng.

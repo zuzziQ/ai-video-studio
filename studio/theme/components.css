@@ -29,20 +29,20 @@
   flex-shrink: 0; white-space: nowrap;
   height: var(--h-md); padding: 0 var(--space-3);
   border: 1px solid rgb(var(--color-line-strong)); border-radius: var(--radius-control);
-  background: rgb(var(--color-surface-muted)); color: rgb(var(--color-fg));
+  background: rgb(var(--color-btn-bg)); color: rgb(var(--color-fg)); box-shadow: var(--shadow-xs);
   font: 600 var(--text-xs)/1 var(--font-sans); cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
 }
-.ui-btn:hover { background: rgb(var(--color-surface-hover)); border-color: rgb(var(--color-line-hover)); }
+.ui-btn:hover { background: rgb(var(--color-btn-hover-bg)); border-color: rgb(var(--color-btn-hover-line)); color: rgb(var(--color-btn-hover-fg)); }
 .ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: .45; cursor: default; }
 .ui-btn--primary { background: rgb(var(--color-accent)); border-color: rgb(var(--color-accent)); color: rgb(var(--color-accent-fg)); box-shadow: var(--shadow-accent); }
-.ui-btn--primary:hover { background: rgb(var(--color-accent-hover)); border-color: rgb(var(--color-accent-hover)); }
+.ui-btn--primary:hover { background: rgb(var(--color-accent-hover)); border-color: rgb(var(--color-accent-hover)); color: rgb(var(--color-accent-fg)); }
 .ui-btn--secondary { /* = .ui-btn, named so markup reads the intent */ }
-.ui-btn--ghost { background: transparent; border-color: transparent; color: rgb(var(--color-fg-muted)); }
+.ui-btn--ghost { background: transparent; border-color: transparent; color: rgb(var(--color-fg-muted)); box-shadow: none; }
 .ui-btn--ghost:hover { background: rgb(var(--color-surface-muted)); border-color: transparent; color: rgb(var(--color-fg)); }
-.ui-btn--danger { background: transparent; border-color: rgb(var(--color-danger) / .45); color: rgb(var(--color-danger-text)); }
-.ui-btn--danger:hover { background: rgb(var(--color-danger) / .12); border-color: rgb(var(--color-danger)); }
+.ui-btn--danger { background: transparent; border-color: rgb(var(--color-danger) / .45); color: rgb(var(--color-danger-text)); box-shadow: none; }
+.ui-btn--danger:hover { background: rgb(var(--color-danger) / .12); border-color: rgb(var(--color-danger)); color: rgb(var(--color-danger-text)); }
 .ui-btn--sm { height: var(--h-sm); padding: 0 var(--space-2); font-size: var(--text-2xs); gap: var(--space-1); }
 .ui-btn--md { height: var(--h-md); }
 .ui-btn--lg { height: var(--h-lg); padding: 0 var(--space-4); font-size: var(--text-sm); }
@@ -140,9 +140,9 @@ textarea.ui-input { height: auto; min-height: 64px; padding: var(--space-2); res
 button.ui-chip { cursor: pointer; }
 .ui-chip:hover { color: rgb(var(--color-fg)); border-color: rgb(var(--color-line-hover)); }
 .ui-chip[aria-pressed="true"], .ui-chip.is-active { background: rgb(var(--color-accent-soft) / .24); border-color: rgb(var(--color-accent-text) / .5); color: rgb(var(--color-accent-text-strong)); }
-.ui-chip--ok { color: rgb(var(--color-success-text)); border-color: rgb(var(--color-success) / .4); background: rgb(var(--color-success) / .1); }
-.ui-chip--warn { color: rgb(var(--color-warning-text)); border-color: rgb(var(--color-warning) / .4); background: rgb(var(--color-warning) / .1); }
-.ui-chip--bad { color: rgb(var(--color-danger-text)); border-color: rgb(var(--color-danger) / .4); background: rgb(var(--color-danger) / .1); }
+.ui-chip--ok { color: rgb(var(--color-tone-ok-fg)); border-color: transparent; background: rgb(var(--color-tone-ok-bg)); }
+.ui-chip--warn { color: rgb(var(--color-tone-warn-fg)); border-color: rgb(var(--color-tone-warn-line)); background: rgb(var(--color-tone-warn-bg)); }
+.ui-chip--bad { color: rgb(var(--color-tone-danger-fg)); border-color: rgb(var(--color-tone-danger-line)); background: rgb(var(--color-tone-danger-bg)); }
 
 /* --- Modal --- */
 .ui-modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: rgb(var(--color-scrim) / .66); }
