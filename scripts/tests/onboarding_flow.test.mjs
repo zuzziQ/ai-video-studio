@@ -35,11 +35,12 @@ test('hộp hướng dẫn: không tự mở, có X, mở lại thì Đóng và 
   assert.match(js, /data-h="wiz"[^\n]*/); assert.match(js, /if \(a === 'wiz'\) return openWizard\(0, \{ replay: true \}\)/);
 });
 
-test('trang chủ: bộ chọn thương hiệu + Thương hiệu mới ở đầu, hàng Dự án mới + Mở thư mục, dải thẻ nhỏ, ngay dưới là Dự án gần đây', () => {
+test('trang chủ: thanh bên (thương hiệu, menu cách bắt đầu), phần chính: Mở thư mục, Dự án mới, Dự án gần đây (khung New LC)', () => {
   const home = fn('async function openHome()', '// S41 M265: ô Dự án mới');
   const at = s => { const i = home.indexOf(s); assert.ok(i > -1, s); return i; };
   assert.ok(at('id="onb-br"') < at('id="onb-new"'));
-  assert.ok(at('id="onb-new"') < at('data-h="opendir"') && at('data-h="opendir"') < at('class="strip"') && at('class="strip"') < at('<h3>Dự án gần đây</h3>'));
+  assert.ok(at('id="onb-br"') < at('class="strip"') && at('class="strip"') < at('data-h="opendir"'), 'thanh bên đứng trước phần chính');
+  assert.ok(at('data-h="opendir"') < at('id="onb-new"') && at('id="onb-new"') < at('<h3>Dự án gần đây</h3>'));
   for (const c of ['auto', 'tpl', 'draft', 'long', 'batch']) assert.match(home, new RegExp(`chip\\('${c}'`), c);
   assert.match(home, /id="onb-new"[\s\S]{0,700}multiple hidden/, 'ô Dự án mới nhận nhiều video');
   assert.doesNotMatch(home, /class="bc"|brandCard/, 'thẻ thương hiệu lớn thành bộ chọn');

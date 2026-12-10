@@ -80,57 +80,79 @@
   .onb-saved li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); background: var(--bg1); border: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
   .onb-saved li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .onb-saved small { display: block; color: var(--tx3); font-size: 12px; margin-top: 2px; }
   .onb-saved .ti { color: rgb(var(--color-success)); margin-top: 2px; } .onb-saved li.warn .ti { color: rgb(var(--color-warning)); }
-  #onb-home { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg0); }
-  /* S41 M265: trang chủ kiểu CapCut: hàng đầu Dự án mới (thả video) + Mở thư mục, dải cách bắt đầu khác, ngay dưới là Dự án gần đây */
-  #onb-home .in { max-width: 1680px; margin: 0 auto; padding: 24px 24px 32px; } /* S48 M371: danh sách video dùng hết bề ngang tới 1680 px, hết lề trống 400 px mỗi bên ở 1920 */
-  #onb-home .hero, #onb-home .strip { max-width: 1120px; }
-  #onb-home .hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } #onb-home .hd .grow { flex: 1; min-width: 160px; }
-  #onb-home h1 { margin: 0; font-size: 20px; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
-  #onb-home .brsel { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--tx2); }
-  #onb-home .brsel select { height: 32px; font-size: 12px; max-width: 220px; } #onb-home .brsel button { height: 32px; font-size: 12px; }
-  #onb-home .brsel .lg { width: 24px; height: 24px; flex: none; border-radius: var(--rs); background: var(--bg3); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: rgb(var(--color-fg-on-media)); }
-  #onb-home .brsel [hidden] { display: none; } #onb-home .brsel label { white-space: nowrap; }
+  /* Trang chủ theo khung New LC (D:/ai/New-LC-Management/DESIGN.md mục 3): nền canvas, một app-shell bo 24 px gồm thanh bên
+     (bộ chuyển thương hiệu, menu cách bắt đầu) và phần chính (đầu trang, hero-banner navy, khối bo 16 px). Màu lấy từ token nên theo cả nền sáng lẫn tối. */
+  #onb-home { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg0); padding: 16px; box-sizing: border-box; }
+  #onb-home .in { max-width: 1680px; box-sizing: border-box; display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100%; margin: 0 auto; background: var(--bg1); border: 1px solid var(--line); border-radius: var(--radius-shell); box-shadow: var(--shadow-raised); }
+  #onb-home .hside { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 16px 12px; border-right: 1px solid var(--line); }
+  #onb-home .hmain { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 24px 24px; }
+  #onb-home .brsel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); font-size: 12px; color: var(--tx2); }
+  #onb-home .brsel label { order: -1; grid-column: 1 / -1; font-weight: 700; color: var(--tx3); }
+  #onb-home .brsel select { grid-column: 2; min-width: 0; width: 100%; height: 32px; font-size: 13px; border-radius: var(--radius-control); }
+  #onb-home .brsel .lg { grid-column: 1; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--bg3); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: rgb(var(--color-fg-on-media)); }
+  #onb-home .brsel .lg[hidden] ~ select { grid-column: 1 / 3; }
   #onb-home .brsel .lg img { width: 100%; height: 100%; object-fit: contain; background: var(--bg1); }
-  #onb-home .hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-top: 20px; }
-  #onb-home .hnew { box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 16px; min-height: 112px; padding: 20px 24px; border-radius: var(--r); color: var(--tx); border: 1px dashed var(--acc-line); background: var(--acc-soft); }
-  #onb-home .hnew:hover, #onb-home .hnew.over, #onb-home .hnew:focus-visible { border-color: var(--acc); border-style: solid; outline: none; }
-  #onb-home .hopen { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 16px; min-height: 112px; padding: 20px 24px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); color: var(--tx); }
-  #onb-home .hopen:hover, #onb-home .hopen:focus-visible { border-color: var(--acc-line); background: var(--bg3); } #onb-home .hopen.busy { pointer-events: none; opacity: .7; }
-  #onb-home .hnew .ic, #onb-home .hopen .ic { width: 52px; height: 52px; flex: none; border-radius: var(--r); display: flex; align-items: center; justify-content: center; }
-  #onb-home .hnew .ic { background: var(--acc); color: var(--bg0); } #onb-home .hopen .ic { background: var(--bg3); color: var(--tx2); }
-  #onb-home .hnew .ic .ti, #onb-home .hopen .ic .ti { font-size: 26px; }
-  #onb-home .hnew b, #onb-home .hopen b { display: block; font-size: 16px; margin-bottom: 4px; } #onb-home .hnew span, #onb-home .hopen span { display: block; font-size: 12px; color: var(--tx2); line-height: 1.5; }
-  #onb-home .strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  #onb-home .chip { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); font-size: 12px; color: var(--tx2); }
-  #onb-home .chip:hover, #onb-home .chip:focus-visible, #onb-home .chip.on { border-color: var(--acc-line); color: var(--tx); } #onb-home .chip .ti { font-size: 16px; color: var(--acc); }
-  #onb-home .apbox { margin-top: 12px; } #onb-home .apbox[hidden] { display: none; }
-  #onb-home .card { box-sizing: border-box; display: flex; gap: 16px; align-items: flex-start; padding: 16px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); }
-  #onb-home .card .ic { width: 40px; height: 40px; flex: none; border-radius: var(--r); background: var(--acc-soft); color: var(--acc); display: flex; align-items: center; justify-content: center; }
+  #onb-home .brsel [data-h="bedit"] { grid-column: 3; height: 32px; }
+  #onb-home .brsel [data-h="bnew"] { grid-column: 1 / -1; height: 32px; justify-content: center; font-size: 12px; border-radius: var(--radius-control); }
+  #onb-home .brsel [hidden] { display: none; }
+  #onb-home .strip, #onb-home .links { display: flex; flex-direction: column; gap: 2px; }
+  #onb-home .links { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+  #onb-home .grp { margin: 12px 12px 4px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tx3); }
+  #onb-home .chip, #onb-home .navon, #onb-home .links button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-control); font-size: 13px; font-weight: 500; color: var(--tx2); }
+  #onb-home .chip, #onb-home .links button { cursor: pointer; }
+  #onb-home .chip:hover, #onb-home .links button:hover { background: var(--bg3); color: var(--tx); }
+  #onb-home .chip:focus-visible, #onb-home .links button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: -2px; }
+  #onb-home .chip.on { background: var(--acc-soft); color: rgb(var(--color-accent-text-strong)); font-weight: 700; }
+  #onb-home .navon { background: var(--acc2); color: rgb(var(--color-accent-fg)); font-weight: 700; box-shadow: var(--shadow-accent); }
+  #onb-home .chip .ti, #onb-home .navon .ti, #onb-home .links .ti { flex: none; font-size: 18px; }
+  #onb-home .hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); } #onb-home .hd .grow { flex: 1; min-width: 200px; }
+  #onb-home h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
+  #onb-home .hd button { height: 36px; font-size: 13px; border-radius: var(--radius-control); } #onb-home .hopen.busy { pointer-events: none; opacity: .7; }
+  #onb-home .hnew { box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; min-height: 160px; padding: 24px 28px; border-radius: var(--radius-card); border: 2px dashed transparent; color: rgb(var(--color-accent-fg)); background-color: rgb(var(--navy-700)); background-image: radial-gradient(circle at 80% 15%, rgb(var(--navy-400) / .55) 0%, transparent 55%); box-shadow: var(--shadow-accent); }
+  #onb-home .hnew:hover, #onb-home .hnew.over, #onb-home .hnew:focus-visible { border-color: rgb(var(--color-accent-fg) / .7); outline: none; }
+  #onb-home .hnew .ic { width: 56px; height: 56px; flex: none; border-radius: var(--radius-card); display: flex; align-items: center; justify-content: center; background: rgb(var(--color-white) / .16); border: 1px solid rgb(var(--color-white) / .35); }
+  #onb-home .hnew .ic .ti { font-size: 28px; }
+  #onb-home .hnew .htx { flex: 1; min-width: 220px; } #onb-home .hnew b { display: block; font-size: 22px; margin-bottom: 4px; } #onb-home .hnew p { margin: 0; font-size: 13px; line-height: 1.5; max-width: 60ch; }
+  #onb-home .hnew .hacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  #onb-home .hnew .go, #onb-home .hnew .alt { box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 16px; border-radius: var(--radius-control); font-size: 13px; font-weight: 700; cursor: pointer; }
+  #onb-home .hnew .go { background: rgb(var(--color-white)); color: rgb(var(--navy-700)); }
+  #onb-home .hnew .alt { background: rgb(var(--color-white) / .12); border: 1px solid rgb(var(--color-white) / .4); color: rgb(var(--color-white)); }
+  #onb-home .hnew .alt:hover { background: rgb(var(--color-white) / .22); }
+  #onb-home .apbox[hidden] { display: none; }
+  #onb-home .card { box-sizing: border-box; display: flex; gap: 16px; align-items: flex-start; padding: 16px; border-radius: var(--radius-card); background: var(--bg1); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+  #onb-home .card .ic { width: 40px; height: 40px; flex: none; border-radius: var(--radius-control); background: var(--acc-soft); color: var(--acc); display: flex; align-items: center; justify-content: center; }
   #onb-home .card .ic .ti { font-size: 22px; } #onb-home .card b { display: block; font-size: 14px; margin-bottom: 4px; color: var(--tx); }
   #onb-home .card span { font-size: 12px; color: var(--tx2); line-height: 1.5; display: block; }
-  #onb-home h3 { margin: 0; font-size: 13px; color: var(--tx2); font-weight: 600; }
-  /* S19 M132: Tự lái (thả nhiều video + chọn thương hiệu), S41 mở từ dải thẻ */
+  #onb-home h3 { margin: 0; font-size: 15px; color: var(--tx); font-weight: 700; }
+  /* S19 M132: Tự lái (thả nhiều video + chọn thương hiệu), S41 mở từ menu */
   #onb-home .card.ap { cursor: default; flex-direction: column; align-items: stretch; gap: 12px; }
   #onb-home .card.ap .top { display: flex; gap: 16px; align-items: flex-start; } #onb-home .card.ap .top > div { flex: 1; min-width: 0; }
-  #onb-home .apdrop { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px dashed var(--line3); border-radius: var(--r); background: var(--bg1); color: var(--tx2); font-size: 12px; cursor: pointer; }
+  #onb-home .apdrop { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--line3); border-radius: var(--radius-control); background: var(--bg0); color: var(--tx2); font-size: 12px; cursor: pointer; }
   #onb-home .apdrop:hover, #onb-home .apdrop.over, #onb-home .apdrop:focus-visible { border-color: var(--acc); color: var(--tx); }
   #onb-home .apdrop .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .apdrop.busy { pointer-events: none; opacity: .7; }
   #onb-home .aprow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--tx2); }
   #onb-home .aprow select { flex: 1; min-width: 140px; height: 32px; font-size: 12px; } #onb-home .aprow button { font-size: 12px; height: 32px; }
   #onb-home .apq { font-size: 12px; color: var(--tx3); }
   /* S19 M136: dự án gần đây thành lưới thẻ có ảnh bìa (như màn dự án của CapCut / Premiere), tìm theo tên, lọc theo thương hiệu */
-  /* S48 M368: lưới dự án gần đây dùng thẻ video chung (features/01_vcard.js, kiểu dáng ở đó) */
-  #onb-home .rhd { display: flex; align-items: center; margin: 24px 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }
-  #onb-home .empty { font-size: 12px; color: var(--tx3); padding: 12px; border: 1px dashed var(--line2); border-radius: var(--r); }
-  #onb-home .prep { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 8px 12px; border-radius: var(--r); background: var(--acc-soft); border: 1px solid var(--acc-line); font-size: 13px; color: var(--tx); }
-  #onb-home .prep .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .prep div { flex: 1; min-width: 0; } #onb-home .prep small { display: block; color: var(--tx2); font-size: 12px; margin-top: 2px; }
+  /* S48 M368: lưới dự án gần đây dùng thẻ video chung (features/01_vcard.js, kiểu dáng ở đó); ở đây chỉ đổi khung và chip đang chọn cho khớp New LC */
+  #onb-home .hblk { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  #onb-home .rhd { display: flex; align-items: center; margin: 0 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }
+  #onb-home .vc { --vh: 184px; }
+  #onb-home .vc .vbar input[type=search] { background: var(--bg1); border: 1px solid rgb(var(--color-control-border)); border-radius: var(--radius-control); color: var(--tx); padding: 0 12px; }
+  #onb-home .vc .vbar select { background-color: var(--bg1); border-radius: var(--radius-control); }
+  #onb-home .vc .vchips button.on { background: var(--acc2); border-color: transparent; color: rgb(var(--color-accent-fg)); }
+  #onb-home .vc .vchips button.on small { color: inherit; }
+  #onb-home .empty { font-size: 12px; color: var(--tx3); padding: 12px; border: 1px dashed var(--line2); border-radius: var(--radius-control); }
+  #onb-home .prep { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--radius-card); background: var(--acc-soft); border: 1px solid var(--acc-line); font-size: 13px; color: var(--tx); }
+  #onb-home .prep .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .prep div { flex: 1; min-width: 200px; } #onb-home .prep small { display: block; color: var(--tx2); font-size: 12px; margin-top: 2px; }
   #onb-home .prep button { flex: none; font-size: 12px; }
-  #onb-home .links { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; } #onb-home .links button { font-size: 12px; }
   .onb-menu { position: fixed; z-index: 9100; min-width: 180px; padding: 4px; background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow-overlay); }
   .onb-menu button { all: unset; box-sizing: border-box; display: flex; gap: 8px; align-items: center; width: 100%; padding: 6px 8px; border-radius: var(--rs); font-size: 12px; color: var(--tx); cursor: pointer; }
   .onb-menu button:hover, .onb-menu button:focus-visible { background: var(--bg3); } .onb-menu .ti { font-size: 14px; color: var(--tx3); }
-  @media (max-width: 720px) { #onb-home .hero { grid-template-columns: minmax(0, 1fr); } #onb-home .brsel { flex-wrap: wrap; } }
-  @media (max-width: 420px) { #onb-home .in { padding: 16px 16px 24px; } }
+  /* hẹp: thanh bên thành dải trên, menu xuống dòng */
+  @media (max-width: 900px) { #onb-home .in { grid-template-columns: minmax(0, 1fr); align-content: start; } #onb-home .hside { border-right: 0; border-bottom: 1px solid var(--line); gap: 12px; }
+    #onb-home .strip, #onb-home .links { flex-direction: row; flex-wrap: wrap; } #onb-home .links { margin-top: 0; padding-top: 8px; } #onb-home .grp { display: none; } #onb-home .navon { display: none; } }
+  @media (max-width: 420px) { #onb-home { padding: 0; } #onb-home .in { border-radius: 0; border: 0; } #onb-home .hmain { padding: 16px 12px; } #onb-home .hnew { padding: 20px 16px; } }
   /* S41 M265: hộp nhỏ (Dự án mới, Thương hiệu mới) có nút X; coachmark không chặn */
   .onb-card { position: relative; } .onb-card.sm { width: min(480px, 100%); }
   .onb-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; justify-content: center; }
@@ -741,27 +763,29 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
     const p = purpose(ST?.purpose), rec = groupRecent(ST?.recent || []);
     const chip = (act, ic, title, tipText) => `<button class="chip" data-h="${act}" title="${esc(tipText)}"><i class="ti ${ic}"></i>${title}</button>`;
     const kb = [...new Map(rec.filter(r => !r.gone).map(r => [r.brand || '', r.kho || 'Chung'])).entries()];
-    HOME.innerHTML = `<div class="in"><div class="hd"><div class="grow"><h1>Bạn muốn làm video gì hôm nay?</h1><p class="sub">Thả video vào Dự án mới, hoặc mở lại một dự án bên dưới.</p></div>
+    HOME.innerHTML = `<div class="in"><div class="hside">
       <div class="brsel"><span class="lg" id="onb-brlg" hidden></span><label for="onb-br">Thương hiệu</label><select id="onb-br"><option value="">Không thương hiệu · Kho Chung</option>${BR.map(b => `<option value="${esc(b.id)}" ${b.id === SEL ? 'selected' : ''}>${esc(brName(b))}</option>`).join('')}</select>
         <button class="ghost icon" data-h="bedit" title="Sửa thương hiệu đang chọn" aria-label="Sửa thương hiệu đang chọn" hidden><i class="ti ti-pencil"></i></button>
         <button data-h="bnew"><i class="ti ti-plus"></i> Thương hiệu mới</button></div>
-      ${ST?.project ? '<button class="ghost" data-h="close" title="Về trình chỉnh sửa (Esc)"><i class="ti ti-x"></i> Đóng</button>' : ''}</div>
+      <div class="strip" role="navigation" aria-label="Cách bắt đầu"><span class="navon" aria-current="page"><i class="ti ti-home"></i>Trang chủ</span>
+        <p class="grp">Tạo video</p>${chip('auto', 'ti-rocket', 'Tự lái', 'Thả video, AI dựng và xuất hết, chạy nền')}${chip('tpl', 'ti-layout-grid', 'Dựng theo mẫu', p ? `Chọn mẫu trước, gợi ý cho ${p[2]}` : 'Chọn mẫu trước rồi thay video, chữ')}
+        ${chip('draft', 'ti-layout-board-split', 'Dựng trước khi quay', 'Có kịch bản, chưa quay: Claude dựng sẵn 3 phương án kèm danh sách cảnh cần quay')}
+        ${chip('long', 'ti-scissors', 'Tách từ video dài', 'Livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Hàng loạt', 'Từ file Excel hoặc CSV, nhiều video cùng mẫu')}
+        <p class="grp">Kênh</p>${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}
+        ${chip('autochan', 'ti-refresh-dot', 'Kênh tự động', 'Kênh bạn có quyền lấy video: video mới được xoá chữ cũ, gắn logo, đổi phụ đề rồi chờ bạn duyệt')}</div>
+      <div class="links"><button data-h="wiz"><i class="ti ti-route"></i> Hướng dẫn chuẩn bị</button>
+        <button data-h="sample" title="Mở một video mẫu có sẵn để xem Studio làm được gì"><i class="ti ti-player-play"></i> Xem thử dự án mẫu</button></div></div>
+    <div class="hmain"><div class="hd"><div class="grow"><h1>Bạn muốn làm video gì hôm nay?</h1><p class="sub">Thả video vào Dự án mới, hoặc mở lại một dự án bên dưới.</p></div>
+        <button class="hopen" data-h="opendir" title="Mở một thư mục dự án có sẵn trên máy (có timeline.json)"><i class="ti ti-folder-open"></i> Mở thư mục…</button>
+        ${ST?.project ? '<button class="ghost" data-h="close" title="Về trình chỉnh sửa (Esc)"><i class="ti ti-x"></i> Đóng</button>' : ''}</div>
       ${nb === 0 ? `<div class="prep"><i class="ti ti-briefcase"></i><div><b>Chưa có thương hiệu</b><small>Tạo một thương hiệu (tên, logo, màu) để video mới có sẵn logo và lời kết. Không bắt buộc.</small></div>
         <button class="primary" data-h="bnew"><i class="ti ti-plus"></i> Thương hiệu mới</button><button class="ghost" data-h="prep">Hướng dẫn từng bước</button></div>` : ''}
       <div class="hero"><div class="hnew" id="onb-new" role="button" tabindex="0" aria-label="Dự án mới: thả hoặc chọn video"><span class="ic"><i class="ti ti-plus"></i></span>
-          <div><b>Dự án mới</b><span>Thả một hay nhiều video vào đây, hoặc bấm để chọn từ máy. Chọn khổ rồi vào thẳng màn dựng.</span>
-          <span><button type="button" class="wf-lnk" data-h="kho">hoặc chọn video có sẵn trong Kho</button></span></div>
-          <input type="file" accept="video/*,.mov,.mkv,.m4v" multiple hidden></div>
-        <button class="hopen" data-h="opendir"><span class="ic"><i class="ti ti-folder-open"></i></span><div><b>Mở thư mục…</b><span>Mở một thư mục dự án có sẵn trên máy (có timeline.json).</span></div></button></div>
-      <div class="strip">${chip('auto', 'ti-rocket', 'Tự lái', 'Thả video, AI dựng và xuất hết, chạy nền')}${chip('tpl', 'ti-layout-grid', 'Dựng theo mẫu', p ? `Chọn mẫu trước, gợi ý cho ${p[2]}` : 'Chọn mẫu trước rồi thay video, chữ')}
-        ${chip('draft', 'ti-layout-board-split', 'Dựng trước khi quay', 'Có kịch bản, chưa quay: Claude dựng sẵn 3 phương án kèm danh sách cảnh cần quay')}
-        ${chip('long', 'ti-scissors', 'Tách từ video dài', 'Livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Hàng loạt', 'Từ file Excel hoặc CSV, nhiều video cùng mẫu')}
-        ${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}
-        ${chip('autochan', 'ti-refresh-dot', 'Kênh tự động', 'Kênh bạn có quyền lấy video: video mới được xoá chữ cũ, gắn logo, đổi phụ đề rồi chờ bạn duyệt')}</div>
+          <div class="htx"><b>Dự án mới</b><p>Thả một hay nhiều video vào đây, hoặc bấm để chọn từ máy. Chọn khổ rồi vào thẳng màn dựng.</p>
+          <div class="hacts"><span class="go"><i class="ti ti-upload"></i>Chọn video từ máy</span><button type="button" class="alt" data-h="kho"><i class="ti ti-folders"></i>Video có sẵn trong Kho</button></div></div>
+          <input type="file" accept="video/*,.mov,.mkv,.m4v" multiple hidden></div></div>
       <div class="apbox" id="onb-apbox" ${apOpen ? '' : 'hidden'}>${apCard(BR)}</div>
-      <div class="rhd"><h3>Dự án gần đây</h3></div><div id="onb-rec"></div>
-      <div class="links"><button class="ghost" data-h="wiz"><i class="ti ti-route"></i> Hướng dẫn chuẩn bị</button>
-        <button class="ghost" data-h="sample" title="Mở một video mẫu có sẵn để xem Studio làm được gì"><i class="ti ti-player-play"></i> Xem thử dự án mẫu</button></div></div>`;
+      <div class="hblk"><div class="rhd"><h3>Dự án gần đây</h3></div><div id="onb-rec"></div></div></div></div>`;
     if (apOpen) HOME.querySelector('[data-h="auto"]')?.classList.add('on');
     HOME.addEventListener('click', onHome);
     HOME.addEventListener('change', e => {

@@ -22,16 +22,19 @@ small { font-size: var(--text-2xs); } /* the browser's `smaller` would give 10px
 .ui-text-warn { color: rgb(var(--color-warning)); }
 
 /* ---------- buttons & inputs ---------- */
-button { border: 1px solid rgb(var(--color-line-strong)); background: rgb(var(--color-surface-muted)); border-radius: var(--radius-control); padding: 6px var(--space-3); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2);
+button { border: 1px solid rgb(var(--color-line-strong)); background: rgb(var(--color-btn-bg)); border-radius: var(--radius-control); padding: 6px var(--space-3); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2);
   transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard),
     box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard); white-space: nowrap; }
-button:hover { background: rgb(var(--color-surface-hover)); border-color: rgb(var(--color-line-hover)); }
+button:hover { background: rgb(var(--color-btn-hover-bg)); border-color: rgb(var(--color-btn-hover-line)); }
+/* nút phụ như New LC .btn: bóng nhẹ, rê chuột chữ chuyển màu nhấn. :where() để không đè màu chữ của nút đã có CSS riêng. */
+button:where(:not([class])), button.sec, button.mini { box-shadow: var(--shadow-xs); }
+button:where(:not([class])):hover, button:where(.sec, .mini):where(:not(.primary, .danger, .on)):hover { color: rgb(var(--color-btn-hover-fg)); }
 button:active { transform: translateY(.5px); }
 button:disabled { opacity: .4; cursor: default; }
 button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: 2px; }
 button.primary { background: rgb(var(--color-accent)); border-color: rgb(var(--color-accent)); color: rgb(var(--color-accent-fg)); font-weight: 600; box-shadow: var(--shadow-accent); }
 button.primary:hover { background: rgb(var(--color-accent-hover)); border-color: rgb(var(--color-accent-hover)); }
-button.sec { background: rgb(var(--color-surface-muted)); font-weight: 600; }
+button.sec { background: rgb(var(--color-btn-bg)); font-weight: 600; }
 button.ghost { background: transparent; border-color: transparent; color: rgb(var(--color-fg-muted)); }
 button.ghost:hover { background: rgb(var(--color-surface-muted)); color: rgb(var(--color-fg)); }
 button.danger { color: rgb(var(--color-danger-text)); }
@@ -41,10 +44,10 @@ button.icon:hover { background: rgb(var(--color-surface-muted)); color: rgb(var(
 button.icon.tog.on, button.on.icon { color: rgb(var(--color-accent-text)); background: rgb(var(--color-accent-soft) / .24); }
 button.mini { padding: var(--space-1) var(--space-2); font-size: var(--text-xs); }
 button.wide { width: 100%; justify-content: center; margin: var(--space-1) 0 var(--space-3); min-height: var(--h-lg); padding: var(--space-2); }
-select, input[type=text], input[type=number], input:not([type]), textarea, input[type=color] {
-  border: 1px solid rgb(var(--color-line-strong)); background: rgb(var(--color-surface)); border-radius: var(--radius-control); padding: 6px var(--space-2); width: 100%; outline: none;
+select, input[type=text], input[type=search], input[type=url], input[type=number], input:not([type]), textarea, input[type=color] {
+  border: 1px solid rgb(var(--color-control-border)); background: rgb(var(--color-surface)); border-radius: var(--radius-control); padding: 6px var(--space-2); width: 100%; outline: none;
   transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-select:hover, input:hover, textarea:hover { border-color: rgb(var(--color-line-hover)); }
+select:hover, input:hover, textarea:hover { border-color: rgb(var(--color-control-border-hover)); }
 select:focus, input:focus, textarea:focus { border-color: rgb(var(--color-focus)); box-shadow: 0 0 0 3px rgb(var(--color-focus) / .25); }
 select { appearance: none; padding-right: var(--space-6); background-image: linear-gradient(45deg, transparent 50%, rgb(var(--color-fg-subtle)) 50%), linear-gradient(135deg, rgb(var(--color-fg-subtle)) 50%, transparent 50%);
   background-position: calc(100% - 13px) 50%, calc(100% - 9px) 50%; background-size: 4px 4px; background-repeat: no-repeat; }

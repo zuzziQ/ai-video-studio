@@ -79,7 +79,7 @@ test('index.html and ui.html run theme-boot.js before the first stylesheet (no f
   }
 });
 
-test('theme-boot.js: system by default, remembers light / dark, toggle switches the resolved mode', async () => {
+test('theme-boot.js: light by default (New LC), remembers dark / system, toggle switches the resolved mode', async () => {
   const { runInNewContext } = await import('node:vm');
   const src = read('studio/theme/theme-boot.js');
   const boot = (stored, systemDark) => {
@@ -96,19 +96,19 @@ test('theme-boot.js: system by default, remembers light / dark, toggle switches 
     return { T: ctx.AVSTheme, attrs, ls, events };
   };
   let b = boot(null, true);
-  assert.equal(b.T.pref, 'system'); assert.equal(b.attrs['data-theme'], 'dark');
-  b = boot(null, false);
-  assert.equal(b.attrs['data-theme'], 'light');
+  assert.equal(b.T.pref, 'light'); assert.equal(b.attrs['data-theme'], 'light');
+  b = boot('system', true);
+  assert.equal(b.attrs['data-theme'], 'dark');
   b = boot('dark', false);
   assert.equal(b.attrs['data-theme'], 'dark');
   b = boot('nonsense', true);
-  assert.equal(b.T.pref, 'system');
-  b = boot(null, true);
+  assert.equal(b.T.pref, 'light');
+  b = boot('dark', true);
   b.T.toggle();
   assert.equal(b.T.pref, 'light'); assert.equal(b.attrs['data-theme'], 'light'); assert.equal(b.ls.get('avs.theme'), 'light');
   assert.ok(b.events.includes('avs:theme'));
   b.T.set('system');
-  assert.equal(b.ls.has('avs.theme'), false); assert.equal(b.attrs['data-theme'], 'dark');
+  assert.equal(b.ls.get('avs.theme'), 'system'); assert.equal(b.attrs['data-theme'], 'dark');
 });
 
 test('the lock page of server.mjs copies its light colours from the light block of tokens.css', () => {
