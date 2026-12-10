@@ -36,11 +36,11 @@ export function autoDir(ch, { mkdir = false } = {}) {
 }
 
 /** Giữ chỗ video rồi xếp việc `autorun`. Không xếp được thì trả video về trạng thái cũ. */
-export function enqueueRun(id, vid, { source = 'ui', title } = {}) {
-  const prev = A.claimVideo(id, vid);
+export function enqueueRun(id, vid, { source = 'ui', title, only = false } = {}) {
+  const prev = A.claimVideo(id, vid, { only });
   let it;
   try { it = addItem({ kind: 'autorun', input: id, opts: { video: vid }, source, title: title || vid }); }
-  catch (e) { A.patchVideo(id, vid, { state: prev, at: new Date().toISOString() }); throw e; }
+  catch (e) { A.unclaimVideo(id, vid, prev); throw e; }
   A.patchVideo(id, vid, { job: it.id });
   return it;
 }
@@ -93,7 +93,7 @@ export async function sampleFrame(id, { deps = {} } = {}) {
 export async function scan(target, { auto = false } = {}) {
   const y = ytdlp(); if (!y) throw new Error('YTDLP_MISSING: ' + YTDLP_MISSING);
   const s = A.loadAuto();
-  const list = target === 'all' ? (auto ? A.dueProfiles(s) : s.channels) : [A.findProfile(s, target)].filter(Boolean);
+  const list = target === 'all' ? (auto ? A.dueProfiles(s) : s.channels.filter(A.watched)) : [A.findProfile(s, target)].filter(Boolean);
   if (!list.length) { if (target !== 'all') throw new Error('Không thấy hồ sơ kênh'); console.log('RESULT ' + JSON.stringify({ scanned: 0, fresh: {}, queued: 0 })); return; }
   const fresh = {}, errs = [];
   let queued = 0;
@@ -130,7 +130,7 @@ export async function scan(target, { auto = false } = {}) {
       catch (e) { errs.push(`${v.title.slice(0, 40)}: ${e.message}`); }
     }
     queued += n;
-    await notify(`Kênh ${label({ ...ch, ...info })} có ${got.length} video mới`, n ? `Đang tải và xử lý ${n} video` : got.slice(0, 3).map(v => v.title).join(' · '));
+    if (cur?.watch !== false) await notify(`Kênh ${label({ ...ch, ...info })} có ${got.length} video mới`, n ? `Đang tải và xử lý ${n} video` : got.slice(0, 3).map(v => v.title).join(' · '));
   }
   if (errs.length && errs.length === list.length && !Object.keys(fresh).length) throw new Error(errs[0]);
   console.log('RESULT ' + JSON.stringify({ scanned: list.length, fresh, queued, errors: errs }));
@@ -169,14 +169,14 @@ async function vwDeps() {
 const rdJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const frameCount = d => { try { return fs.readdirSync(path.join(d, 'work/frames')).filter(n => n.endsWith('.jpg')).length; } catch { return 0; } };
 
-async function download(y, ch, v) {
+async function download(y, ch, v, share = 0.18) {
   const dir = autoDir(ch, { mkdir: true });
   sweepTemp(dir);
   const tmp = path.join(dir, `.dl-${process.pid}-${Date.now().toString(36)}`);
   rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   try {
     let last = 0;
-    await R.runYtDlp(y, R.dlArgs(v.url, tmp), { timeout: 30 * 60e3, onLine: l => { const p = R.dlPct(l); if (p != null && Date.now() - last > 800) { last = Date.now(); say(p * 0.18, `Tải video: ${Math.round(p * 100)}%`); } } });
+    await R.runYtDlp(y, R.dlArgs(v.url, tmp), { timeout: 30 * 60e3, onLine: l => { const p = R.dlPct(l); if (p != null && Date.now() - last > 800) { last = Date.now(); say(p * share, `Tải video: ${Math.round(p * 100)}%`); } } });
     const f = R.pickDownloaded(tmp);
     if (!f) throw new Error('yt-dlp không ra file video');
     const dst = path.join(dir, freeName(dir, R.refFileName(v, path.extname(f).toLowerCase() || '.mp4')));
@@ -196,7 +196,7 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
     if (!c || !x) throw new Error('Không thấy video trong hồ sơ kênh');
     // cùng việc chạy lại khi video đang 'running': Studio / runner tắt giữa chừng và hàng đợi xếp lại việc. Không làm lại (mỗi video một lần)
     if (x.state === 'running' && job && x.job === job) {
-      Object.assign(x, { state: 'error', error: 'Studio tắt hoặc việc bị dừng giữa chừng khi đang xử lý; không tự chạy lại (mỗi video chỉ xử lý một lần). Mở dự án để làm tay nếu cần.', at: now() });
+      Object.assign(x, { state: x.only ? 'new' : 'error', only: undefined, error: 'Studio tắt hoặc việc bị dừng giữa chừng khi đang xử lý; không tự chạy lại (mỗi video chỉ xử lý một lần). Mở dự án để làm tay nếu cần.', at: now() });
       return { interrupted: true };
     }
     if (x.state !== 'queued' || (job && x.job && x.job !== job)) throw new Error('Video đã xử lý hoặc đang làm ở việc khác (mỗi video chỉ xử lý một lần)');
@@ -206,20 +206,20 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
   if (interrupted) throw new Error('Video bị dừng giữa chừng lần trước (Studio tắt), không chạy lại');
   const set = patch => A.patchVideo(id, vid, { ...patch, at: now() });
   try {
-    const tpl = A.cleanTemplate(ch.template), split = tpl ? A.splitWipe(tpl.wipe.boxes) : null;
+    const tpl = v.only ? null : A.cleanTemplate(ch.template), split = tpl ? A.splitWipe(tpl.wipe.boxes) : null;
     const useVw = tpl?.wipe.engine === 'videowipe' && split.mask.length > 0;
-    const D = { ytdlp, ...(deps.newProject ? {} : await realDeps()), ...(useVw && !deps.videowipe ? await vwDeps() : {}), ...deps };
+    const D = { ytdlp, ...(deps.newProject || v.only ? {} : await realDeps()), ...(useVw && !deps.videowipe ? await vwDeps() : {}), ...deps };
     const vwCmd = useVw ? D.vwCmd() : null; // trước khi tải: thiếu videowipe thì báo ngay, không tải / dựng phí
     let file = v.file && fs.existsSync(v.file) ? v.file : null;
     if (!file) {
       const y = D.ytdlp(); if (!y) throw new Error(YTDLP_MISSING);
       say(0, 'Tải video');
-      try { file = await download(y, ch, v); } catch (e) { throw new Error(`Không tải được video: ${e.message}. Thử cập nhật yt-dlp ("${YTDLP_UPDATE}").`); }
+      try { file = await download(y, ch, v, v.only ? 0.99 : 0.18); } catch (e) { throw new Error(`Không tải được video: ${e.message}. Thử cập nhật yt-dlp ("${YTDLP_UPDATE}").`); }
       set({ file });
     }
     if (!tpl) {
-      set({ state: 'downloaded', file });
-      await notify(`Đã tải video mới của ${label(ch)}`, `${v.title.slice(0, 80)} · chưa đặt mẫu, mở Kênh tự động để đặt mẫu rồi xử lý`);
+      set({ state: 'downloaded', file, only: undefined });
+      await notify(v.only ? `Đã tải video của ${label(ch)} về Kho` : `Đã tải video mới của ${label(ch)}`, v.only ? v.title.slice(0, 80) : `${v.title.slice(0, 80)} · chưa đặt mẫu, mở Kênh tự động để đặt mẫu rồi xử lý`);
       console.log('RESULT ' + JSON.stringify({ state: 'downloaded', file, outputs: [file] }));
       return 'downloaded';
     }
@@ -265,7 +265,7 @@ export async function runVideo(id, vid, { job = null, deps = {} } = {}) {
     return 'review';
   } catch (e) {
     const msg = String(e.message || e).replace(/\s+/g, ' ').slice(0, 300);
-    try { set({ state: 'error', error: msg }); } catch {}
+    try { set({ state: v.only ? 'new' : 'error', only: undefined, error: msg }); } catch {} // tải về Kho lỗi: chưa xử lý gì, chọn lại được
     throw new Error(msg);
   }
 }

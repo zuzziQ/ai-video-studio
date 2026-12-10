@@ -1,7 +1,7 @@
-// S47 M366 · màn Kênh tự động (route studio/routes/98_autochan.mjs, lõi scripts/autochan.mjs). Ba màn, không đi qua timeline:
-//   Hồ sơ kênh (thêm, Tự tải, Kiểm ngay, tick video "Tải và xử lý", Xoá, lỗi) · Đặt mẫu (vùng xoá, góc logo, vị trí sub trên một khung)
-//   · Chờ duyệt (xem file xuất, khung gốc kèm vùng xoá, Duyệt / Bỏ / Mở trong Studio).
-// Màn nổi trên trang chủ, chỉ mở khi bấm thẻ "Kênh tự động" (data-h="autochan" của 02_onboarding). Studio.autochan: open('review'?), close().
+// S47 M366 · màn Kênh tự động (route studio/routes/98_autochan.mjs, lõi scripts/autochan.mjs). Bốn màn, không đi qua timeline:
+//   Kênh (thêm, công tắc Báo video mới / Tự tải, thư mục tự động) · Video của một kênh (số liệu, lọc / sắp, tick "Tải về Kho" hoặc
+//   "Tải và xử lý", Kiểm ngay, Xoá) · Mẫu xử lý (vùng xoá, góc logo, vị trí sub trên một khung) · Chờ duyệt.
+// S49 M389: một loại kênh (gộp Kênh tham khảo). Màn nổi trên trang chủ, mở từ thanh bên. Studio.autochan: open('review'?), close(), paintHome().
 'use strict';
 (() => {
   const St = window.Studio; if (!St) return;
@@ -12,8 +12,9 @@
   const MAX_BOXES = 8;
   const PAD_Y = 1.5, HEAD_SEC = 2; // vùng vừa vẽ nới thêm % chiều cao mỗi phía (sub cũ nhích lên xuống); số giây mặc định của "Chỉ N giây đầu"
   const when = b => (b.t1 == null ? '' : +b.t0 > 0 ? `giây ${+b.t0}–${+b.t1}` : `${+b.t1} giây đầu`);
-  // view: list | tpl | review. sig: dữ liệu đã vẽ (không đổi thì không vẽ lại: giữ chỗ cuộn, video đang phát, chữ đang gõ)
-  const S = { sel: '', view: 'list', list: null, detail: {}, review: [], brands: [], pick: {}, form: { url: '', rights: false, brand: '' }, tpl: null, sig: '', timer: 0, busy: false };
+  // view: list | videos | tpl | review. sig: dữ liệu đã vẽ (không đổi thì không vẽ lại: giữ chỗ cuộn, video đang phát, chữ đang gõ)
+  const S = { sel: '', view: 'list', back: 'list', list: null, cid: '', ch: null, src: null, review: [], brands: [], pick: {}, sort: 'new', only: '', fresh: new Set(), form: { url: '', rights: false, brand: '' }, tpl: null, sig: '', timer: 0, busy: false };
+  try { S.sort = localStorage.getItem('avs.autochanSort') || 'new'; } catch {}
   let root = null;
 
   const css = document.createElement('style');
@@ -30,9 +31,22 @@
   .ac-err { font-size: var(--text-xs); color: rgb(var(--color-danger)); overflow-wrap: anywhere; margin: var(--space-2) 0 0; }
   .ac-row { margin-top: var(--space-2); } .ac-grow { flex: 1; min-width: 0; }
   .ac-new { font-size: var(--text-2xs); font-weight: 700; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: rgb(var(--color-accent)); color: rgb(var(--color-white)); white-space: nowrap; }
-  .ac-vids { max-height: 260px; overflow-y: auto; margin-top: var(--space-2); }
-  .ac-vid { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) 0; border-top: 1px solid rgb(var(--color-line)); font-size: var(--text-xs); }
-  #ac-root .ac-vid input { width: auto; flex: none; margin: 2px 0 0; } .ac-vid span { min-width: 0; overflow-wrap: anywhere; }
+  .ac-lcol { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-3); align-content: start; min-width: 0; } .ac-lcol > * { margin: 0; }
+  .ac-fold { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-2); } .ac-fold span { flex: 1; min-width: 0; font-size: var(--text-2xs); overflow-wrap: anywhere; }
+  .ac-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--space-2); margin-bottom: var(--space-3); }
+  .ac-stats div { background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); padding: var(--space-2); min-width: 0; }
+  .ac-stats b { display: block; font-size: var(--text-md); font-variant-numeric: tabular-nums; } .ac-stats small { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
+  #ac-root .ac-tools { margin: 0 0 var(--space-2); } #ac-root .ac-tools .seg { margin: 0; } #ac-root .ac-tools select { width: auto; }
+  .ac-v { display: grid; grid-template-columns: 18px 96px minmax(0,1fr); gap: var(--space-2); padding: var(--space-2) 0; border-top: 1px solid rgb(var(--color-line)); align-items: start; }
+  #ac-root .ac-v input { width: auto; margin: var(--space-4) 0 0; }
+  .ac-th { position: relative; width: 96px; aspect-ratio: 16 / 9; border-radius: var(--radius-control); background: rgb(var(--color-surface-hover)); overflow: hidden; display: block; }
+  .ac-th.tall { aspect-ratio: 9 / 12; } .ac-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ac-th span { position: absolute; right: 2px; bottom: 2px; font-size: 12px; padding: 0 3px; border-radius: 3px; background: rgb(var(--color-black) / .75); color: rgb(var(--color-white)); }
+  .ac-vm { min-width: 0; overflow-wrap: anywhere; } .ac-vm a { font-size: var(--text-xs); font-weight: 600; color: inherit; text-decoration: none; } .ac-vm a:hover { text-decoration: underline; }
+  .ac-vm .ac-mt, .ac-vm .ac-err { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; margin-top: var(--space-1); }
+  .ac-hot { font-weight: 700; color: rgb(var(--color-warning)); } .ac-ok { color: rgb(var(--color-success)); }
+  .ac-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; background: rgb(var(--color-surface)); border-top: 1px solid rgb(var(--color-line)); padding: var(--space-2) 0; }
+  #ac-picked { flex: 1 1 120px; } .ac-foot .ac-hint { flex-basis: 100%; order: -1; }
   .ac-ed { display: grid; grid-template-columns: auto minmax(0,1fr); gap: var(--space-4); align-items: start; }
   .ac-frame { position: relative; width: min(360px, 100%, 36vh); width: min(360px, calc(100vw - 4 * var(--space-4)), calc(62vh * var(--ar))); aspect-ratio: var(--ar); background: rgb(var(--color-black)); border-radius: var(--radius-control); overflow: hidden; touch-action: none; user-select: none; cursor: crosshair; container-type: inline-size; }
   .ac-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
@@ -50,7 +64,7 @@
   .ac-empty { text-align: center; padding: var(--space-6) 0; }
   /* S48 M373 (L6): hai cột. Trái: thêm kênh (dính khi cuộn); phải: lưới kênh / video chờ duyệt. Hẹp hơn 900 px thì một cột. */
   .ac-lst { display: grid; grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); gap: var(--space-3); align-items: start; }
-  .ac-lst > .ac-add { position: sticky; top: var(--space-3); margin: 0; }
+  .ac-lst > .ac-lcol { position: sticky; top: var(--space-3); }
   .ac-vc .pc { cursor: default; } .ac-vc .pcx { display: block; width: 100%; } .ac-vc .ac-flat { border: 0; padding: 0 6px 6px; margin: 0; background: none; }
   .ac-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--space-3); align-items: start; min-width: 0; }
   .ac-rvw { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: var(--space-4); align-items: start; min-width: 0; }
@@ -60,7 +74,7 @@
   .ac-grid > .ac-card { margin: 0; } .ac-grid > .ac-empty { grid-column: 1 / -1; }
   .ac-first { grid-column: 1 / -1; text-align: left; padding: var(--space-4); border: 1px dashed rgb(var(--color-accent) / .5); border-radius: var(--radius-control); background: rgb(var(--color-accent) / .08); }
   .ac-first b { display: block; font-size: var(--text-sm); margin-bottom: var(--space-1); } .ac-rcol { min-width: 0; } .ac-first ul { margin: var(--space-2) 0 0; padding-left: var(--space-4); }
-  @media (max-width: 900px) { .ac-lst { grid-template-columns: minmax(0, 1fr); } .ac-lst > .ac-add { position: static; margin-bottom: var(--space-2); } .ac-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 900px) { .ac-lst { grid-template-columns: minmax(0, 1fr); } .ac-lst > .ac-lcol { position: static; } .ac-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) { .ac-ed, .ac-rv { grid-template-columns: minmax(0,1fr); } .ac-frame { justify-self: center; } .ac-add { grid-template-columns: minmax(0,1fr); } }`;
   document.head.appendChild(css);
 
@@ -73,18 +87,29 @@
   const logoUrl = id => (brand(id)?.logoUrl ? avsUrl(brand(id).logoUrl) : '');
   const jobText = j => (running(j) ? `<div class="ac-mt"><i class="ti ti-loader-2 ti-spin"></i> ${esc(j.step || 'Đang chờ lượt')} · ${Math.round((j.progress || 0) * 100)}%</div>` : '');
   const picks = id => (S.pick[id] ||= new Set());
+  const nameOf = c => c.title || c.url.replace(/^https:\/\/(www\.)?/, '');
+  const big = v => { if (!Number.isFinite(v)) return '–'; if (v >= 1e9) return (v / 1e9).toFixed(1).replace('.0', '') + ' tỷ'; if (v >= 1e6) return (v / 1e6).toFixed(1).replace('.0', '') + ' tr'; if (v >= 1e3) return (v / 1e3).toFixed(1).replace('.0', '') + 'K'; return String(Math.round(v)); };
+  const clock = s => { if (!Number.isFinite(s)) return ''; s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 
   // ---------- dữ liệu ----------
   async function load() {
-    const [l, r] = await Promise.all([api('/api/autochan'), api('/api/autochan/review')]);
+    const [l, r, st] = await Promise.all([api('/api/autochan'), api('/api/autochan/review'), api('/api/autopilot/state')]);
     S.list = l.error ? { error: l.error, channels: [] } : l;
     S.review = r.videos || [];
-    const need = S.list.channels.filter(c => c.counts.fresh + c.counts.busy + c.counts.downloaded + c.counts.error);
-    const got = await Promise.all(need.map(c => api('/api/autochan/channel?id=' + c.id)));
-    S.detail = Object.fromEntries(need.map((c, i) => [c.id, got[i].channel]).filter(x => x[1]));
+    if (!st.error) S.src = { on: !!st.settings?.watch?.on, err: st.runner?.watchError || '', folders: [...(st.kho || []), ...(st.settings?.watch?.folders || [])].map(f => f.in).filter(Boolean) };
+    if (S.view === 'videos') await loadChannel();
+  }
+  async function loadChannel() {
+    const id = S.cid, r = await api('/api/autochan/channel?id=' + id);
+    if (S.cid !== id) return;
+    if (r.error) { toast(r.error); S.view = 'list'; return; }
+    S.ch = r;
+    const fresh = r.channel.list.filter(v => v.isNew);
+    if (fresh.length) { fresh.forEach(v => S.fresh.add(id + ':' + v.id)); api('/api/autochan/seen', { id }); } // đã xem: bỏ dấu số, vẫn tô "mới" trong lần này
   }
   const signature = () => JSON.stringify(S.view === 'review' ? [S.view, S.review.map(v => [v.channel.id, v.id]), S.list?.totals?.review]
-    : [S.view, S.list, S.detail, (S.list?.channels || []).map(c => ago(c.scanned))]);
+    : S.view === 'videos' ? [S.view, S.ch, ago(S.ch?.channel.scanned)]
+    : [S.view, S.list, S.src, (S.list?.channels || []).map(c => ago(c.scanned))]);
   async function refresh(force) {
     if (!root) return;
     clearTimeout(S.timer);
@@ -94,32 +119,26 @@
       await load();
       if (!root) return;
       if (force || signature() !== S.sig) render();
-      if (S.list.totals?.busy || running(S.list.jobs?.scan)) wait = 2000;
+      const busy = S.view === 'videos' ? S.ch?.channel.counts.busy || running(S.ch?.jobs?.scan) : S.list.totals?.busy || running(S.list.jobs?.scan);
+      if (busy) wait = 2000;
     }
     clearTimeout(S.timer);
     if (root) S.timer = setTimeout(refresh, wait);
   }
 
-  // ---------- Hồ sơ kênh ----------
+  // ---------- Kênh ----------
+  const sw = (key, on, label) => `<label class="ac-ck"><input type="checkbox" role="switch" data-sw="${key}" ${on ? 'checked' : ''}> ${label}</label>`;
   function profile(c) {
-    const vs = S.detail[c.id]?.videos || [], can = vs.filter(v => v.state === 'new' || v.state === 'downloaded'), pick = picks(c.id);
-    for (const id of pick) if (!can.some(v => v.id === id)) pick.delete(id);
-    const busy = vs.filter(v => v.state === 'queued' || v.state === 'running'), bad = vs.filter(v => v.state === 'error').slice(0, 5);
     return `<div class="ac-card ac-flat" data-id="${esc(c.id)}">
       ${c.err ? `<p class="ac-err"><i class="ti ti-alert-triangle"></i> ${esc(c.err)}</p>` : ''}
-      <div class="ac-row"><label class="ac-ck"><input type="checkbox" role="switch" data-auto ${c.auto ? 'checked' : ''}> Tự tải khi có video mới</label><span class="ac-grow"></span>
-        <button data-a="scan"><i class="ti ti-refresh"></i> Kiểm ngay</button><button data-a="tpl" class="${c.template ? '' : 'primary'}"><i class="ti ti-crop"></i> Đặt mẫu</button>
-        <button class="ghost" data-a="remove"><i class="ti ti-trash"></i> Xoá</button></div>
+      <div class="ac-row">${sw('watch', c.watch, 'Báo video mới')}${sw('auto', c.auto, 'Tự tải')}</div>
       ${c.auto && !c.template ? '<div class="ac-mt">Chưa đặt mẫu: video mới chỉ được tải về và báo.</div>' : ''}
-      ${busy.map(v => `<div class="ac-vid"><span><b>${esc(v.title)}</b>${jobText(v.job) || '<div class="ac-mt">Đang chờ</div>'}</span></div>`).join('')}
-      ${can.length ? `<div class="ac-vids">${can.map(v => `<label class="ac-vid"><input type="checkbox" data-v="${esc(v.id)}" ${pick.has(v.id) ? 'checked' : ''}><span>${esc(v.title)}
-        <span class="ac-mt">${esc(v.date || '')}${v.state === 'downloaded' ? ' · đã tải' : ''}</span></span></label>`).join('')}</div>
-        <div class="ac-row"><button class="primary" data-a="process" ${pick.size ? '' : 'disabled'}><i class="ti ti-download"></i> Tải và xử lý</button></div>` : ''}
-      ${bad.map(v => `<p class="ac-err">${esc(v.title)}: ${esc(v.error || 'Lỗi')}</p>`).join('')}
+      <div class="ac-row"><button class="primary" data-a="videos"><i class="ti ti-player-play"></i> Video${c.stats.videos ? ` (${c.stats.videos})` : ''}</button>
+        <button data-a="tpl"><i class="ti ti-crop"></i> Mẫu xử lý</button></div>
     </div>`;
   }
-  // Thẻ kênh dùng thẻ video chung (S48 M378): logo làm ảnh, nhãn trạng thái, lọc theo trạng thái; phần việc (Kiểm ngay, Đặt mẫu, chọn video) nằm dưới thẻ.
-  const chanItem = c => ({ i: c.id, name: c.title || c.url.replace(/^https:\/\/(www\.)?/, ''), c, brand: c.brand || '', edited: c.scanned || '', aspect: 's',
+  // Thẻ kênh dùng thẻ video chung (S48 M378): logo làm ảnh, nhãn trạng thái, lọc theo trạng thái; công tắc và nút nằm dưới thẻ.
+  const chanItem = c => ({ i: c.id, name: nameOf(c), c, brand: c.brand || '', edited: c.scanned || '', aspect: 's',
     state: c.err ? 'err' : c.counts.busy ? 'run' : c.counts.fresh ? 'fresh' : 'idle',
     label: c.err ? 'Lỗi kiểm kênh' : c.counts.busy ? `Đang xử lý ${c.counts.busy}` : c.counts.fresh ? `${c.counts.fresh} video mới` : 'Ổn' });
   const chanCard = it => { const c = it.c, lg = logoUrl(c.brand);
@@ -130,17 +149,70 @@
     Studio.vcard.mount(h, { key: 'autochan', view: 'list', compact: true, items: () => S.list.channels.map(chanItem), card: chanCard,
       brands: S.brands.map(b => [b.id, brName(b.id)]), goneLabel: n => `${n} kênh` });
   }
+  // Thư mục tự động của Tự lái: một nguồn video nữa (video thả vào được tự dựng); sửa thư mục ở panel Tự lái.
+  function sourceCard() {
+    const x = S.src; if (!x) return '';
+    return `<section class="ac-card"><span class="ac-title"><i class="ti ti-folder-bolt"></i> Thư mục tự động</span>
+      <div class="ac-mt">Video thả vào các thư mục này được tự dựng, hiện ở hàng đợi.</div>
+      <div class="ac-row">${sw('folders', x.on, 'Đang canh thư mục')}</div>
+      ${x.err ? `<p class="ac-err">${esc(x.err)}</p>` : ''}
+      ${x.folders.map(f => `<div class="ac-fold"><span>${esc(f)}</span><button class="ghost icon" data-a="folder" data-p="${esc(f)}" title="Mở thư mục" aria-label="Mở thư mục ${esc(f)}"><i class="ti ti-folder-open"></i></button></div>`).join('') || '<div class="ac-mt">Chưa có thư mục nào: tạo Kho ở bước Chuẩn bị hoặc thêm thư mục riêng.</div>'}
+      <div class="ac-row"><button data-a="autopilot"><i class="ti ti-settings"></i> Sửa thư mục, phong cách</button></div></section>`;
+  }
   function listView() {
     const L = S.list; if (!L) return '<div class="ac-mt ac-empty">Đang tải…</div>';
     const f = S.form, scan = L.jobs?.scan;
-    return `<div class="ac-lst"><form class="ac-card ac-add" id="ac-add">
+    return `<div class="ac-lst"><div class="ac-lcol"><form class="ac-card ac-add" id="ac-add">
         <input id="ac-url" placeholder="Link kênh: youtube.com/@ten, tiktok.com/@ten…" aria-label="Link kênh" autocomplete="off" value="${esc(f.url)}">
         <button class="primary" type="submit"><i class="ti ti-plus"></i> Thêm kênh</button>
         <select id="ac-brand" class="full" aria-label="Thương hiệu (lấy logo)"><option value="">Không thương hiệu (không có logo)</option>${S.brands.map(b => `<option value="${esc(b.id)}" ${b.id === f.brand ? 'selected' : ''}>Logo của ${esc(brName(b.id))}</option>`).join('')}</select>
-        <label class="ac-ck full"><input type="checkbox" id="ac-rights" ${f.rights ? 'checked' : ''}> Tôi có quyền lấy video của kênh này</label></form>
-      <div class="ac-rcol">${L.error ? `<p class="ac-err">${esc(L.error)}</p>` : ''}${jobText(scan)}
+        <label class="ac-ck full"><input type="checkbox" id="ac-rights" ${f.rights ? 'checked' : ''}> Tôi có quyền lấy video của kênh này</label></form>${sourceCard()}</div>
+      <div class="ac-rcol">${L.error ? `<p class="ac-err">${esc(L.error)}</p>` : ''}${L.migrateError ? `<p class="ac-err">${esc(L.migrateError)}</p>` : ''}${jobText(scan)}
       ${scan?.state === 'error' && Date.now() - Date.parse(scan.finished || 0) < 30 * 60e3 ? `<p class="ac-err">Kiểm kênh lỗi: ${esc(scan.error || '')}</p>` : ''}
-      ${L.channels.length ? '<div class="ac-vc"></div>' : `<div class="ac-grid"><div class="ac-first"><b>Thêm kênh đầu tiên</b>Dán link một kênh vào ô bên trái, rồi bấm Thêm kênh. Ví dụ:<ul><li>youtube.com/@ten-kenh</li><li>tiktok.com/@ten-kenh</li></ul></div></div>`}</div></div>`;
+      ${L.channels.length ? '<div class="ac-vc"></div>' : `<div class="ac-grid"><div class="ac-first"><b>Thêm kênh đầu tiên</b>Dán link một kênh vào ô thêm kênh, rồi bấm Thêm kênh. Ví dụ:<ul><li>youtube.com/@ten-kenh</li><li>tiktok.com/@ten-kenh</li></ul></div></div>`}</div></div>`;
+  }
+
+  // ---------- Video của một kênh ----------
+  const STATE = { queued: 'Đang chờ', running: 'Đang làm', downloaded: 'Đã tải', review: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Đã bỏ', error: 'Lỗi', done: 'Đã xử lý' };
+  const canPick = v => !v.state || v.state === 'new' || v.state === 'downloaded';
+  const isNew = v => v.isNew || S.fresh.has(S.cid + ':' + v.id);
+  function shown(list) {
+    let a = list.slice();
+    if (S.only === 'new') a = a.filter(isNew);
+    if (S.only === 'hot') a = a.filter(v => v.score >= 2);
+    if (S.only === 'nodl') a = a.filter(v => !v.dl);
+    if (S.sort === 'hot') a.sort((x, y) => (y.score ?? -1) - (x.score ?? -1));
+    else if (S.sort === 'views') a.sort((x, y) => (y.views ?? -1) - (x.views ?? -1));
+    return a;
+  }
+  function videoRow(v, pick) {
+    const st = v.state && v.state !== 'new' ? STATE[v.state] || v.state : '';
+    return `<label class="ac-v"><input type="checkbox" data-v="${esc(v.id)}" ${pick.has(v.id) ? 'checked' : ''} ${canPick(v) ? '' : 'disabled'}>
+      <span class="ac-th ${v.short ? 'tall' : ''}">${v.thumb ? `<img src="${esc(v.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}${v.dur ? `<span>${clock(v.dur)}</span>` : ''}</span>
+      <span class="ac-vm"><a href="${esc(v.url || '')}" target="_blank" rel="noopener noreferrer" title="Mở video gốc">${esc(v.title)}</a>
+        <span class="ac-mt">${isNew(v) ? '<span class="ac-new">mới</span>' : ''}${v.views != null ? `<span>${big(v.views)} lượt xem</span>` : ''}${v.score != null ? `<span class="${v.score >= 2 ? 'ac-hot' : ''}" title="Lượt xem so với trung vị của kênh">×${v.score}</span>` : ''}${v.date ? `<span>${esc(v.date)}</span>` : ''}${st ? `<span class="${v.state === 'approved' ? 'ac-ok' : ''}">${st}</span>` : ''}${v.dl && v.state !== 'downloaded' ? '<span class="ac-ok"><i class="ti ti-check"></i> đã tải</span>' : ''}</span>
+        ${jobText(v.job)}${v.error ? `<span class="ac-err">${esc(v.error)}</span>` : ''}</span></label>`;
+  }
+  const footText = pick => (pick.size ? `Đã chọn ${pick.size}` : 'Tick video để chọn');
+  function videosView() {
+    const r = S.ch; if (!r || r.channel.id !== S.cid) return '<div class="ac-mt ac-empty">Đang tải…</div>';
+    const c = r.channel, st = c.stats, vs = shown(c.list), pick = picks(c.id), scan = r.jobs?.scan;
+    for (const id of pick) if (!c.list.some(v => v.id === id && canPick(v))) pick.delete(id);
+    const stat = (v, l, t = '') => `<div title="${esc(t)}"><b>${v}</b><small>${l}</small></div>`;
+    return `<div data-id="${esc(c.id)}">
+      <div class="ac-card"><span class="ac-title">${esc(nameOf(c))}</span>
+        <div class="ac-mt"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.url.replace(/^https:\/\/(www\.)?/, ''))}</a> · ${esc(ago(c.scanned))}${c.subs ? ` · ${big(c.subs)} người theo dõi` : ''}</div>
+        <div class="ac-row"><button data-a="scan" ${running(scan) ? 'disabled' : ''}><i class="ti ti-refresh"></i> Kiểm ngay</button><button data-a="tpl"><i class="ti ti-crop"></i> Mẫu xử lý</button>
+          <button class="ghost" data-a="reveal" title="Mở thư mục video đã tải của kênh"><i class="ti ti-folder-open"></i> Thư mục</button><span class="ac-grow"></span><button class="ghost" data-a="remove"><i class="ti ti-trash"></i> Xoá kênh</button></div>
+        ${c.err ? `<p class="ac-err">${esc(c.err)}</p>` : ''}${jobText(scan)}${scan?.state === 'error' && !c.err ? `<p class="ac-err">${esc(scan.error || 'Kiểm kênh lỗi')}</p>` : ''}</div>
+      <div class="ac-stats">${stat(st.videos, 'video đã đọc')}${stat(big(st.medianViews), 'lượt xem trung vị', 'Một nửa số video có nhiều hơn mức này')}${stat(st.hot, 'video nổi bật', 'Lượt xem ≥ 2 lần trung vị của kênh')}
+        ${stat(st.perWeek ?? '–', 'video / tuần', 'Trong 90 ngày gần nhất (khi biết ngày đăng)')}${stat(clock(st.medianDur) || '–', 'thời lượng trung vị')}${stat(st.downloaded, 'đã tải về Kho')}</div>
+      <div class="ac-row ac-tools"><div class="seg">${[['new', 'Mới'], ['hot', 'Nổi bật'], ['views', 'Lượt xem']].map(([k, l]) => `<button data-a="sort" data-s="${k}" class="${S.sort === k ? 'on' : ''}" aria-pressed="${S.sort === k}">${l}</button>`).join('')}</div>
+        <select id="ac-only" aria-label="Lọc video"><option value="">Mọi video</option><option value="new" ${S.only === 'new' ? 'selected' : ''}>Chỉ video mới</option><option value="hot" ${S.only === 'hot' ? 'selected' : ''}>Chỉ nổi bật</option><option value="nodl" ${S.only === 'nodl' ? 'selected' : ''}>Chưa tải</option></select></div>
+      ${vs.map(v => videoRow(v, pick)).join('') || `<div class="ac-mt ac-empty">${c.list.length ? 'Không có video khớp bộ lọc.' : c.scanned ? 'Kênh chưa có video nào.' : 'Chưa đọc kênh. Bấm Kiểm ngay.'}</div>`}
+      <div class="ac-foot"><span class="ac-grow ac-mt" id="ac-picked">${footText(pick)}</span>${c.template ? '' : '<span class="ac-mt ac-hint">Đặt Mẫu xử lý để dùng "Tải và xử lý".</span>'}
+        <button data-a="download" ${pick.size ? '' : 'disabled'}><i class="ti ti-download"></i> Tải về Kho</button>
+        <button class="primary" data-a="process" ${pick.size && c.template ? '' : 'disabled'}><i class="ti ti-player-play"></i> Tải và xử lý</button></div></div>`;
   }
 
   // ---------- Đặt mẫu ----------
@@ -154,7 +226,7 @@
     const done = (c.videos || []).find(v => v.check?.frame);
     S.tpl = { id, title: c.title || c.url, brand: c.brand, old: t, boxes: (t?.wipe?.boxes || []).map(b => ({ ...b })), engine: t?.wipe?.engine || 'ffmpeg', corner: t?.logo?.corner || 'tr', y: t?.sub?.y ?? 78,
       src: r.sample ? fileUrl(id, 'sample') : done ? fileUrl(id, 'frame', done.id) : '', ar: 9 / 16, job: r.jobs?.frame || null };
-    S.view = 'tpl'; render(); root.scrollTop = 0; refresh();
+    S.back = S.view === 'videos' ? 'videos' : 'list'; S.view = 'tpl'; render(); root.scrollTop = 0; refresh();
   }
   async function pollFrame() {
     const t = S.tpl; if (!t || !running(t.job)) return false;
@@ -184,7 +256,7 @@
         <h3>Góc đặt logo</h3><div class="ac-seg">${CORNERS.map(([k, l]) => `<button data-a="corner" data-c="${k}" class="${t.corner === k ? 'on' : ''}" aria-pressed="${t.corner === k}">${l}</button>`).join('')}</div>
         ${brand(t.brand)?.logoUrl ? '' : '<div class="ac-mt">Kênh này chưa có logo thương hiệu nên video sẽ không được gắn logo.</div>'}
         <h3>Vị trí phụ đề</h3><div class="ac-mt">Kéo dòng chữ mẫu lên xuống (hoặc phím mũi tên).</div>
-        <div class="ac-row"><button class="primary" data-a="save"><i class="ti ti-check"></i> Lưu mẫu</button><button class="ghost" data-a="list">Huỷ</button></div></div></div>`;
+        <div class="ac-row"><button class="primary" data-a="save"><i class="ti ti-check"></i> Lưu mẫu</button><button class="ghost" data-a="back">Huỷ</button></div></div></div>`;
   }
   const place = (el, b) => Object.assign(el.style, { left: b.x + '%', top: b.y + '%', width: b.w + '%', height: b.h + '%' });
   const boxEl = (b, i) => { const d = document.createElement('div'); d.className = 'ac-box'; if (i != null) d.innerHTML = `<b>${i + 1}${b.t1 == null ? '' : ' · ' + when(b)}</b>`; place(d, b); return d; };
@@ -239,7 +311,7 @@
     const template = { wipe: { mode: t.old?.wipe?.mode, engine: t.engine, boxes: t.boxes }, logo: { ...(t.old?.logo || {}), corner: t.corner }, sub: { ...(t.old?.sub || {}), y: t.y }, lang: t.old?.lang };
     const r = await api('/api/autochan/update', { id: t.id, template });
     if (r.error) return toast(r.error);
-    toast('Đã lưu mẫu'); go('list');
+    toast('Đã lưu mẫu'); go(S.back);
   }
 
   // ---------- Chờ duyệt ----------
@@ -284,14 +356,15 @@
     if (!root) return;
     const v = S.view, focus = document.activeElement?.id, at = document.activeElement?.selectionStart;
     const n = S.list?.totals?.review || S.review.length;
-    root.firstElementChild.innerHTML = `<div class="ac-hd"><button class="ghost icon" data-a="${v === 'list' ? 'close' : 'list'}" aria-label="Quay lại" title="Quay lại"><i class="ti ti-arrow-left"></i></button>
-      <h2>${v === 'tpl' ? 'Đặt mẫu' : v === 'review' ? 'Chờ duyệt' : 'Kênh tự động'}</h2>
+    root.firstElementChild.innerHTML = `<div class="ac-hd"><button class="ghost icon" data-a="${v === 'list' ? 'close' : 'back'}" aria-label="Quay lại" title="Quay lại"><i class="ti ti-arrow-left"></i></button>
+      <h2>${v === 'tpl' ? 'Mẫu xử lý' : v === 'review' ? 'Chờ duyệt' : v === 'videos' ? 'Video của kênh' : 'Kênh tự động'}</h2>
       ${v === 'list' ? `<button data-a="review"><i class="ti ti-eye-check"></i> Chờ duyệt${n ? ` <span class="ac-new">${n}</span>` : ''}</button>` : ''}</div>
-      ${v === 'tpl' ? tplView() : v === 'review' ? reviewView() : listView()}`;
+      ${v === 'tpl' ? tplView() : v === 'review' ? reviewView() : v === 'videos' ? videosView() : listView()}`;
     S.sig = signature();
     if (v === 'list') mountChans();
     if (v === 'review') mountReview();
     if (focus === 'ac-url') { const el = root.querySelector('#ac-url'); el?.focus(); el?.setSelectionRange(at, at); }
+    if (focus === 'ac-only') root.querySelector('#ac-only')?.focus();
     // vị trí là số liệu của từng video: đặt bằng JS, không viết style vào chuỗi HTML
     placeBoxes();
     if (v !== 'tpl') return;
@@ -302,11 +375,16 @@
     if (img) img.onload = () => { const ar = img.naturalWidth / img.naturalHeight; if (ar && S.tpl === t) { t.ar = ar; img.parentNode.style.setProperty('--ar', ar); paintTpl(); } };
   }
   function go(view) { S.view = view; S.tpl = null; S.sig = ''; render(); if (root) root.scrollTop = 0; refresh(true); }
+  const goBack = () => go(S.view === 'tpl' ? S.back : 'list');
 
   async function act(a, el) {
     const card = el.closest('[data-id]'), id = card?.dataset.id;
     if (a === 'close') return close();
     if (a === 'list' || a === 'review') return go(a);
+    if (a === 'back') return goBack();
+    if (a === 'videos') { S.cid = id; S.ch = null; S.only = ''; S.fresh.clear(); return go('videos'); }
+    if (a === 'sort') { S.sort = el.dataset.s; try { localStorage.setItem('avs.autochanSort', S.sort); } catch {} return render(); }
+    if (a === 'autopilot') { close(); return St.openAutopilot?.(); }
     if (a === 'corner') { S.tpl.corner = el.dataset.c; root.querySelectorAll('[data-c]').forEach(b => { b.classList.toggle('on', b === el); b.setAttribute('aria-pressed', b === el); }); return paintTpl(); }
     if (a === 'rmbox') { S.tpl.boxes.splice(+el.dataset.i, 1); return paintTpl(); }
     if (a === 'tpl') return openTpl(id);
@@ -318,12 +396,15 @@
       if (a === 'frame') { const t = S.tpl, r = await run('/api/autochan/frame', { id: t.id }); if (r && S.tpl === t) { t.job = r.item; render(); refresh(); } return; }
       if (a === 'scan') await run('/api/autochan/scan', { id }, 'Đang kiểm kênh');
       if (a === 'remove') {
-        if (!confirm('Xoá hồ sơ kênh này? Video đã tải, dự án và video đã xuất vẫn giữ nguyên.')) return;
-        await run('/api/autochan/remove', { id }, 'Đã xoá hồ sơ');
+        if (!confirm('Xoá kênh này? Video đã tải, dự án và video đã xuất vẫn giữ nguyên.')) return;
+        if (await run('/api/autochan/remove', { id }, 'Đã xoá kênh')) return go('list');
+        return;
       }
-      if (a === 'process') {
-        const r = await run('/api/autochan/process', { id, videos: [...picks(id)] });
-        if (r) { picks(id).clear(); toast(r.errors?.[0]?.error || `Đã xếp ${r.items.length} video, chạy nền`); }
+      if (a === 'reveal') return await run('/api/autochan/reveal', { id });
+      if (a === 'folder') return await run('/api/autopilot/reveal', { path: el.dataset.p, create: true });
+      if (a === 'process' || a === 'download') {
+        const only = a === 'download', r = await run('/api/autochan/process', { id, videos: [...picks(id)], only });
+        if (r) { picks(id).clear(); toast(r.errors?.[0]?.error || `Đã xếp ${only ? 'tải' : 'xử lý'} ${r.items.length} video, chạy nền`); }
       }
       if (a === 'approve' || a === 'reject') await run('/api/autochan/review', { id, video: card.dataset.vid, action: a }, a === 'approve' ? 'Đã duyệt' : 'Đã bỏ');
       if (a === 'open') {
@@ -343,7 +424,7 @@
     if (!f.rights) return toast('Tick "Tôi có quyền lấy video của kênh này" trước khi thêm');
     const r = await api('/api/autochan/add', { url, rights: true, brand: f.brand });
     if (r.error) return toast(r.error);
-    toast(r.existed ? 'Kênh này đã có hồ sơ' : 'Đã thêm kênh. Video mới đăng từ giờ sẽ được báo.');
+    toast(r.existed ? 'Kênh này đã thêm rồi' : 'Đã thêm kênh, đang đọc danh sách video');
     Object.assign(f, { url: '', rights: false });
     const el = root?.querySelector('#ac-url'); if (el) el.value = '';
     await refresh(true);
@@ -355,14 +436,22 @@
     else if (t.id === 'ac-engine') S.tpl.engine = t.value;
     else if (t.id === 'ac-brand') S.form.brand = t.value;
     else if (t.id === 'ac-rights') S.form.rights = t.checked;
-    else if (t.dataset.v) { const p = picks(id); t.checked ? p.add(t.dataset.v) : p.delete(t.dataset.v); t.closest('[data-id]').querySelector('[data-a="process"]').disabled = !p.size; }
-    else if (t.hasAttribute('data-auto')) api('/api/autochan/update', { id, auto: t.checked }).then(r => { if (r.error) toast(r.error); refresh(true); });
+    else if (t.id === 'ac-only') { S.only = t.value; render(); }
+    else if (t.dataset.v) { // chỉ sửa chân trang, không vẽ lại cả danh sách (giữ chỗ cuộn)
+      const p = picks(id); t.checked ? p.add(t.dataset.v) : p.delete(t.dataset.v);
+      root.querySelector('#ac-picked').textContent = footText(p);
+      root.querySelector('[data-a="download"]').disabled = !p.size;
+      root.querySelector('[data-a="process"]').disabled = !p.size || !S.ch?.channel.template;
+    } else if (t.dataset.sw) {
+      const k = t.dataset.sw, req = k === 'folders' ? api('/api/autopilot/settings', { watch: { on: t.checked } }) : api('/api/autochan/update', { id, [k]: t.checked });
+      req.then(r => { if (r.error) toast(r.error); refresh(true); });
+    }
   }
   // phím không lọt xuống trình dựng bên dưới (Space, Delete…); Esc quay lại
   function onKey(e) {
     if (!root || document.getElementById('modal')?.hidden === false) return;
     e.stopPropagation();
-    if (e.key === 'Escape') { e.preventDefault(); return S.view === 'list' ? close() : go('list'); }
+    if (e.key === 'Escape') { e.preventDefault(); return S.view === 'list' ? close() : goBack(); }
     if (S.view === 'tpl' && e.target.classList?.contains('ac-sub') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); setY(S.tpl.y + (e.key === 'ArrowUp' ? -1 : 1)); }
   }
 
@@ -394,6 +483,14 @@
     window.removeEventListener('keydown', onKey, true);
     root?.remove(); root = null;
     St.homeQueueRefresh?.(); // S49 M388: khối chờ duyệt của trang chủ
+    paintHome();
   }
-  St.autochan = { open, close };
+  // dấu số video mới trên mục "Kênh tự động" ở thanh bên trang chủ (M389)
+  async function paintHome() {
+    const r = await api('/api/autochan'), n = r.totals?.fresh || 0;
+    const el = document.querySelector('#onb-home [data-h="autochan"] .ac-new');
+    if (el) { el.hidden = !n; el.textContent = `${n} mới`; }
+  }
+  St.autochan = { open, close, paintHome };
+  setTimeout(paintHome, 1500); // trang chủ tự mở trước khi file này nạp xong
 })();
