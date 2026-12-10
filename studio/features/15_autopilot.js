@@ -64,7 +64,7 @@
     if (sig !== S.sig) { S.sig = sig; renderLive(); }
   }
   // S19 M132: thanh trên chỉ còn chỉ báo việc nền (như hàng đợi của Adobe Media Encoder): hiện khi có việc chạy / chờ, hoặc việc
-  // vừa xong / vừa lỗi trong 15 phút mà chưa mở panel Tự lái xem; bấm mở panel. Điểm bắt đầu Tự lái ở thẻ của trang chủ.
+  // vừa xong / vừa lỗi trong 15 phút mà chưa mở panel Tự lái xem; bấm mở panel. Điểm bắt đầu Tự lái là hộp Dự án mới của trang chủ (S49 M388).
   const FRESH_MS = 15 * 60e3, SEEN = 'avs.apSeen';
   const seenAt = () => { try { return +localStorage.getItem(SEEN) || 0; } catch { return 0; } };
   function topBadge() {
@@ -322,7 +322,7 @@
   const openMe = () => document.querySelector('#rail [data-p="autopilot"]')?.click();
   Studio.addPanel('autopilot', 'ti-rocket', 'Tự lái', () => { render(); refresh(true); });
   // the top bar exists even when no project is open (onReady never fires then)
-  // S19 M132: chỉ báo việc nền (ẩn khi hàng đợi trống); trang chủ gọi Studio.autopilotRefresh sau khi thả video ở thẻ Tự lái
+  // S19 M132: chỉ báo việc nền (ẩn khi hàng đợi trống); trang chủ gọi Studio.autopilotRefresh sau khi thêm video ở hộp Dự án mới
   Studio.addTopButton('<button class="ghost" id="ap-topbtn" hidden title="Tự lái: việc nền"><i class="ti ti-rocket"></i><span class="pct"></span></button>', openMe);
   Studio.autopilotRefresh = () => refresh(false);
   // S34 M238 (C47): AI dựng (26_tasks.js) mở Tự lái với thư mục dự án đang mở + thương hiệu điền sẵn; chỉ chạy khi bấm Thêm

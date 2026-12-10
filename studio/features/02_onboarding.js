@@ -4,10 +4,11 @@
 //   S12/M97: Kho của thương hiệu vừa lưu, không cần dự án đang mở)
 //   + /api/products/save (53_products); (c) Mục đích → /api/onboarding (02_onboarding.mjs).
 //   Bước (a) có "Gợi ý bằng AI" (trợ lý brand), bước (b) có "Điền bằng AI" (trợ lý product): 05_assist.js, M91. Chỉ ghi khi bấm Nhận.
-// - Trang chủ (#onb-home): các cách bắt đầu, mỗi thẻ mở đúng luồng có sẵn (Video mới, Tự lái, Mẫu, Cắt clip từ video dài, Hàng loạt, Kênh tham khảo)
+// - Trang chủ (#onb-home): các cách bắt đầu, mỗi thẻ mở đúng luồng có sẵn (Video mới, Mẫu, Cắt clip từ video dài, Hàng loạt, Kênh tự động)
 //   + dự án gần đây. Tự hiện khi chưa mở dự án; nút nhà trên thanh trên mở lại. Studio.openOnboarding() / Studio.openHome().
-//   S19 M132: Tự lái bắt đầu ở thẻ của trang chủ (thả nhiều video → /api/autopilot/upload, chọn thương hiệu); thanh trên chỉ còn
-//   chỉ báo việc nền (15_autopilot.js). S19 M136: dự án gần đây là lưới thẻ có ảnh bìa (/api/onboarding/thumb?i=, tạo nền ở
+//   S49 M388: một ô thả video duy nhất; hộp Dự án mới chọn "Tôi tự dựng" (N video → 1 dự án) hoặc "AI làm hết" (N video → N
+//   thành phẩm, /api/autopilot/enqueue). Hàng đợi + video kênh chờ duyệt là một khối chỉ hiện khi có việc; thanh trên có chỉ báo
+//   việc nền (15_autopilot.js). S19 M136: dự án gần đây là lưới thẻ có ảnh bìa (/api/onboarding/thumb?i=, tạo nền ở
 //   scripts/home_cards.mjs), thời lượng, Kho, sửa lần cuối, đã xuất, dấu đang mở trên thanh tab; tìm theo tên, lọc theo thương hiệu.
 // - S26 M188: đã có thương hiệu thì hướng dẫn không tự mở nữa; trang chủ có mục Thương hiệu: mỗi thương hiệu một thẻ (Video mới chọn
 //   sẵn thương hiệu đó, Dự án lọc dự án gần đây, Mẫu mở thư viện mẫu của thương hiệu (S27 M189), Sửa), thẻ "Thương hiệu mới" mở hướng dẫn trống. Tạo / sửa từ thẻ chỉ có 2 bước (Thương hiệu, Kho).
@@ -15,7 +16,7 @@
 //   hướng dẫn ở bước Thương hiệu (một lần mỗi phiên trình duyệt); "Xem thử dự án mẫu" chép sample/clip-mau rồi mở (/api/onboarding/sample).
 // - S41 M265 (docs/plans/S41-gon-ro-de-dung.md): trang chủ kiểu CapCut: bộ chọn thương hiệu + "Thương hiệu mới" (hộp nhỏ, chỉ ghi khi
 //   bấm Tạo) ở đầu; hàng đầu "Dự án mới" (thả / chọn một hay nhiều video → hộp khổ + thương hiệu → màn dựng; nhiều video đi bảng Ghép
-//   cảnh quay Studio.mergeTakes của M266 nếu có) + "Mở thư mục…"; dải thẻ nhỏ cho cách khác (Tự lái, Dựng theo mẫu = chọn mẫu trước,
+//   cảnh quay Studio.mergeTakes của M266 nếu có) + "Mở thư mục…"; dải thẻ nhỏ cho cách khác (Dựng theo mẫu = chọn mẫu trước,
 //   Dựng trước khi quay, Tách từ video dài, Hàng loạt); ngay dưới là Dự án gần đây (⋯ Mở thư mục / Gỡ khỏi danh sách). Hộp hướng dẫn
 //   không tự mở nữa, có X; mở lại không ghi skipped, "Tiếp" chỉ lưu khi có thay đổi ("Lưu và tiếp"). Lần đầu vào màn dựng: 4 coachmark
 //   không chặn (02_tour.core.js), nhớ ở onboarding.json (tour), "Xem lại hướng dẫn" ở menu ⋯.
@@ -73,6 +74,8 @@
   .onb-pick button, .onb-seg button, .onb-chips button { flex-direction: column; justify-content: center; gap: 4px; padding: 12px 8px; font-size: 12px; border-radius: var(--r); background: var(--bg1); color: var(--tx2); text-align: center; }
   .onb-pick button .ti { font-size: 22px; } .onb-pick button.on, .onb-seg button.on, .onb-chips button.on { border-color: var(--acc); color: var(--tx); background: var(--acc-soft); }
   .onb-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .onb-seg small { font-size: 12px; color: var(--tx3); }
+  .onb-seg.onb-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); } .onb-mode small { white-space: normal; }
+  .onb-qlink { margin-top: 4px; }
   .onb-chips { display: flex; flex-wrap: wrap; gap: 8px; } .onb-chips button { flex-direction: row; padding: 8px 12px; }
   .onb-note { margin: 16px 0 0; padding: 12px; border-radius: var(--r); background: var(--bg1); border: 1px solid var(--line); font-size: 12px; color: var(--tx2); display: flex; gap: 8px; line-height: 1.5; }
   .onb-note .ti { color: var(--tx3); }
@@ -80,57 +83,79 @@
   .onb-saved li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r); background: var(--bg1); border: 1px solid var(--line); font-size: 13px; line-height: 1.45; }
   .onb-saved li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .onb-saved small { display: block; color: var(--tx3); font-size: 12px; margin-top: 2px; }
   .onb-saved .ti { color: rgb(var(--color-success)); margin-top: 2px; } .onb-saved li.warn .ti { color: rgb(var(--color-warning)); }
-  #onb-home { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg0); }
-  /* S41 M265: trang chủ kiểu CapCut: hàng đầu Dự án mới (thả video) + Mở thư mục, dải cách bắt đầu khác, ngay dưới là Dự án gần đây */
-  #onb-home .in { max-width: 1680px; margin: 0 auto; padding: 24px 24px 32px; } /* S48 M371: danh sách video dùng hết bề ngang tới 1680 px, hết lề trống 400 px mỗi bên ở 1920 */
-  #onb-home .hero, #onb-home .strip { max-width: 1120px; }
-  #onb-home .hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } #onb-home .hd .grow { flex: 1; min-width: 160px; }
-  #onb-home h1 { margin: 0; font-size: 20px; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
-  #onb-home .brsel { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--tx2); }
-  #onb-home .brsel select { height: 32px; font-size: 12px; max-width: 220px; } #onb-home .brsel button { height: 32px; font-size: 12px; }
-  #onb-home .brsel .lg { width: 24px; height: 24px; flex: none; border-radius: var(--rs); background: var(--bg3); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: rgb(var(--color-fg-on-media)); }
-  #onb-home .brsel [hidden] { display: none; } #onb-home .brsel label { white-space: nowrap; }
+  /* Trang chủ theo khung New LC (D:/ai/New-LC-Management/DESIGN.md mục 3): nền canvas, một app-shell bo 24 px gồm thanh bên
+     (bộ chuyển thương hiệu, menu cách bắt đầu) và phần chính (đầu trang, hero-banner navy, khối bo 16 px). Màu lấy từ token nên theo cả nền sáng lẫn tối. */
+  /* thanh trên của editor nằm khuất dưới trang chủ: không cho nó kéo rộng trang trên điện thoại */
+  body:has(#onb-home) #top { min-width: 0; overflow: hidden; }
+  #onb-home { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg0); padding: 16px; box-sizing: border-box; }
+  #onb-home .in { max-width: 1680px; box-sizing: border-box; display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100%; margin: 0 auto; background: var(--bg1); border: 1px solid var(--line); border-radius: var(--radius-shell); box-shadow: var(--shadow-raised); }
+  #onb-home .hside { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 16px 12px; border-right: 1px solid var(--line); }
+  #onb-home .hmain { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px 24px 24px; }
+  #onb-home .brsel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-card); font-size: 12px; color: var(--tx2); }
+  #onb-home .brsel label { order: -1; grid-column: 1 / -1; font-weight: 700; color: var(--tx3); }
+  #onb-home .brsel select { grid-column: 2; min-width: 0; width: 100%; height: 32px; font-size: 13px; border-radius: var(--radius-control); }
+  #onb-home .brsel .lg { grid-column: 1; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--bg3); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: rgb(var(--color-fg-on-media)); }
+  #onb-home .brsel .lg[hidden] ~ select { grid-column: 1 / 3; }
   #onb-home .brsel .lg img { width: 100%; height: 100%; object-fit: contain; background: var(--bg1); }
-  #onb-home .hero { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-top: 20px; }
-  #onb-home .hnew { box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 16px; min-height: 112px; padding: 20px 24px; border-radius: var(--r); color: var(--tx); border: 1px dashed var(--acc-line); background: var(--acc-soft); }
-  #onb-home .hnew:hover, #onb-home .hnew.over, #onb-home .hnew:focus-visible { border-color: var(--acc); border-style: solid; outline: none; }
-  #onb-home .hopen { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 16px; min-height: 112px; padding: 20px 24px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); color: var(--tx); }
-  #onb-home .hopen:hover, #onb-home .hopen:focus-visible { border-color: var(--acc-line); background: var(--bg3); } #onb-home .hopen.busy { pointer-events: none; opacity: .7; }
-  #onb-home .hnew .ic, #onb-home .hopen .ic { width: 52px; height: 52px; flex: none; border-radius: var(--r); display: flex; align-items: center; justify-content: center; }
-  #onb-home .hnew .ic { background: var(--acc); color: var(--bg0); } #onb-home .hopen .ic { background: var(--bg3); color: var(--tx2); }
-  #onb-home .hnew .ic .ti, #onb-home .hopen .ic .ti { font-size: 26px; }
-  #onb-home .hnew b, #onb-home .hopen b { display: block; font-size: 16px; margin-bottom: 4px; } #onb-home .hnew span, #onb-home .hopen span { display: block; font-size: 12px; color: var(--tx2); line-height: 1.5; }
-  #onb-home .strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  #onb-home .chip { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); font-size: 12px; color: var(--tx2); }
-  #onb-home .chip:hover, #onb-home .chip:focus-visible, #onb-home .chip.on { border-color: var(--acc-line); color: var(--tx); } #onb-home .chip .ti { font-size: 16px; color: var(--acc); }
-  #onb-home .apbox { margin-top: 12px; } #onb-home .apbox[hidden] { display: none; }
-  #onb-home .card { box-sizing: border-box; display: flex; gap: 16px; align-items: flex-start; padding: 16px; border-radius: var(--r); background: var(--bg2); border: 1px solid var(--line); }
-  #onb-home .card .ic { width: 40px; height: 40px; flex: none; border-radius: var(--r); background: var(--acc-soft); color: var(--acc); display: flex; align-items: center; justify-content: center; }
-  #onb-home .card .ic .ti { font-size: 22px; } #onb-home .card b { display: block; font-size: 14px; margin-bottom: 4px; color: var(--tx); }
-  #onb-home .card span { font-size: 12px; color: var(--tx2); line-height: 1.5; display: block; }
-  #onb-home h3 { margin: 0; font-size: 13px; color: var(--tx2); font-weight: 600; }
-  /* S19 M132: Tự lái (thả nhiều video + chọn thương hiệu), S41 mở từ dải thẻ */
-  #onb-home .card.ap { cursor: default; flex-direction: column; align-items: stretch; gap: 12px; }
-  #onb-home .card.ap .top { display: flex; gap: 16px; align-items: flex-start; } #onb-home .card.ap .top > div { flex: 1; min-width: 0; }
-  #onb-home .apdrop { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px dashed var(--line3); border-radius: var(--r); background: var(--bg1); color: var(--tx2); font-size: 12px; cursor: pointer; }
-  #onb-home .apdrop:hover, #onb-home .apdrop.over, #onb-home .apdrop:focus-visible { border-color: var(--acc); color: var(--tx); }
-  #onb-home .apdrop .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .apdrop.busy { pointer-events: none; opacity: .7; }
-  #onb-home .aprow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--tx2); }
-  #onb-home .aprow select { flex: 1; min-width: 140px; height: 32px; font-size: 12px; } #onb-home .aprow button { font-size: 12px; height: 32px; }
-  #onb-home .apq { font-size: 12px; color: var(--tx3); }
+  #onb-home .brsel [data-h="bedit"] { grid-column: 3; height: 32px; }
+  #onb-home .brsel [data-h="bnew"] { grid-column: 1 / -1; height: 32px; justify-content: center; font-size: 12px; border-radius: var(--radius-control); }
+  #onb-home .brsel [hidden] { display: none; }
+  #onb-home .strip, #onb-home .links { display: flex; flex-direction: column; gap: 2px; }
+  #onb-home .links { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+  #onb-home .grp { margin: 12px 12px 4px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tx3); }
+  #onb-home .chip, #onb-home .navon, #onb-home .links button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-control); font-size: 13px; font-weight: 500; color: var(--tx2); }
+  #onb-home .chip, #onb-home .links button { cursor: pointer; }
+  #onb-home .chip:hover, #onb-home .links button:hover { background: var(--bg3); color: var(--tx); }
+  #onb-home .chip:focus-visible, #onb-home .links button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: -2px; }
+  #onb-home .chip.on { background: var(--acc-soft); color: rgb(var(--color-accent-text-strong)); font-weight: 700; }
+  #onb-home .navon { background: var(--acc2); color: rgb(var(--color-accent-fg)); font-weight: 700; box-shadow: var(--shadow-accent); }
+  #onb-home .chip .ti, #onb-home .navon .ti, #onb-home .links .ti { flex: none; font-size: 18px; }
+  #onb-home .hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); } #onb-home .hd .grow { flex: 1; min-width: 200px; }
+  #onb-home h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
+  #onb-home .hd button { height: 36px; font-size: 13px; border-radius: var(--radius-control); } #onb-home .hopen.busy { pointer-events: none; opacity: .7; }
+  #onb-home .hnew { box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; min-height: 160px; padding: 24px 28px; border-radius: var(--radius-card); border: 2px dashed transparent; color: rgb(var(--color-accent-fg)); background-color: rgb(var(--navy-700)); background-image: radial-gradient(circle at 80% 15%, rgb(var(--navy-400) / .55) 0%, transparent 55%); box-shadow: var(--shadow-accent); }
+  #onb-home .hnew:hover, #onb-home .hnew.over, #onb-home .hnew:focus-visible { border-color: rgb(var(--color-accent-fg) / .7); outline: none; }
+  #onb-home .hnew .ic { width: 56px; height: 56px; flex: none; border-radius: var(--radius-card); display: flex; align-items: center; justify-content: center; background: rgb(var(--color-white) / .16); border: 1px solid rgb(var(--color-white) / .35); }
+  #onb-home .hnew .ic .ti { font-size: 28px; }
+  #onb-home .hnew .htx { flex: 1; min-width: 220px; } #onb-home .hnew b { display: block; font-size: 22px; margin-bottom: 4px; } #onb-home .hnew p { margin: 0; font-size: 13px; line-height: 1.5; max-width: 60ch; }
+  #onb-home .hnew .hacts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  #onb-home .hnew .go, #onb-home .hnew .alt { box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 16px; border-radius: var(--radius-control); font-size: 13px; font-weight: 700; cursor: pointer; }
+  #onb-home .hnew .go { background: rgb(var(--color-white)); color: rgb(var(--navy-700)); }
+  #onb-home .hnew .alt { background: rgb(var(--color-white) / .12); border: 1px solid rgb(var(--color-white) / .4); color: rgb(var(--color-white)); }
+  #onb-home .hnew .alt:hover { background: rgb(var(--color-white) / .22); }
+  #onb-home .strip .ac-new[hidden] { display: none; } #onb-home .strip .ac-new { margin-left: auto; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: rgb(var(--color-accent)); color: rgb(var(--color-white)); font-size: var(--text-2xs); font-weight: 700; white-space: nowrap; }
+  #onb-home h3 { margin: 0; font-size: 15px; color: var(--tx); font-weight: 700; }
+  /* S49 M388: khối việc nền (hàng đợi Tự lái + video kênh chờ duyệt), chỉ hiện khi có việc */
+  #onb-home .hq[hidden], #onb-home .hq [hidden] { display: none; }
+  #onb-home .hq-hd { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } #onb-home .hq-hd .hq-t { flex: 1; min-width: 200px; }
+  #onb-home .hq-sum { margin: 2px 0 0; font-size: 12px; color: var(--tx2); }
+  #onb-home .hq-hd button { height: 32px; font-size: 12px; border-radius: var(--radius-control); }
+  #onb-home .hq-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; }
+  #onb-home .hq-list li { display: flex; align-items: center; gap: 8px; padding: 8px 0 0; color: var(--tx2); }
+  #onb-home .hq-list .ti { flex: none; font-size: 16px; color: var(--tx3); }
+  #onb-home .hq-list .hq-run .ti { color: var(--acc); } #onb-home .hq-list .hq-done .ti { color: var(--ok); } #onb-home .hq-list .hq-err .ti { color: var(--bad); }
+  #onb-home .hq-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tx); font-weight: 600; }
+  #onb-home .hq-st { flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* S19 M136: dự án gần đây thành lưới thẻ có ảnh bìa (như màn dự án của CapCut / Premiere), tìm theo tên, lọc theo thương hiệu */
-  /* S48 M368: lưới dự án gần đây dùng thẻ video chung (features/01_vcard.js, kiểu dáng ở đó) */
-  #onb-home .rhd { display: flex; align-items: center; margin: 24px 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }
-  #onb-home .empty { font-size: 12px; color: var(--tx3); padding: 12px; border: 1px dashed var(--line2); border-radius: var(--r); }
-  #onb-home .prep { display: flex; gap: 12px; align-items: center; margin-top: 12px; padding: 8px 12px; border-radius: var(--r); background: var(--acc-soft); border: 1px solid var(--acc-line); font-size: 13px; color: var(--tx); }
-  #onb-home .prep .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .prep div { flex: 1; min-width: 0; } #onb-home .prep small { display: block; color: var(--tx2); font-size: 12px; margin-top: 2px; }
+  /* S48 M368: lưới dự án gần đây dùng thẻ video chung (features/01_vcard.js, kiểu dáng ở đó); ở đây chỉ đổi khung và chip đang chọn cho khớp New LC */
+  #onb-home .hblk { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+  #onb-home .rhd { display: flex; align-items: center; margin: 0 0 12px; } #onb-home .rhd h3 { flex: 1; min-width: 120px; }
+  #onb-home .vc { --vh: 184px; }
+  #onb-home .vc .vbar input[type=search] { background: var(--bg1); border: 1px solid rgb(var(--color-control-border)); border-radius: var(--radius-control); color: var(--tx); padding: 0 12px; }
+  #onb-home .vc .vbar select { background-color: var(--bg1); border-radius: var(--radius-control); }
+  #onb-home .vc .vchips button.on { background: var(--acc2); border-color: transparent; color: rgb(var(--color-accent-fg)); }
+  #onb-home .vc .vchips button.on small { color: inherit; }
+  #onb-home .empty { font-size: 12px; color: var(--tx3); padding: 12px; border: 1px dashed var(--line2); border-radius: var(--radius-control); }
+  #onb-home .prep { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--radius-card); background: var(--acc-soft); border: 1px solid var(--acc-line); font-size: 13px; color: var(--tx); }
+  #onb-home .prep .ti { font-size: 20px; color: var(--acc); flex: none; } #onb-home .prep div { flex: 1; min-width: 200px; } #onb-home .prep small { display: block; color: var(--tx2); font-size: 12px; margin-top: 2px; }
   #onb-home .prep button { flex: none; font-size: 12px; }
-  #onb-home .links { display: flex; gap: 8px; margin-top: 24px; flex-wrap: wrap; } #onb-home .links button { font-size: 12px; }
   .onb-menu { position: fixed; z-index: 9100; min-width: 180px; padding: 4px; background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow-overlay); }
   .onb-menu button { all: unset; box-sizing: border-box; display: flex; gap: 8px; align-items: center; width: 100%; padding: 6px 8px; border-radius: var(--rs); font-size: 12px; color: var(--tx); cursor: pointer; }
   .onb-menu button:hover, .onb-menu button:focus-visible { background: var(--bg3); } .onb-menu .ti { font-size: 14px; color: var(--tx3); }
-  @media (max-width: 720px) { #onb-home .hero { grid-template-columns: minmax(0, 1fr); } #onb-home .brsel { flex-wrap: wrap; } }
-  @media (max-width: 420px) { #onb-home .in { padding: 16px 16px 24px; } }
+  /* hẹp: thanh bên thành dải trên, menu xuống dòng */
+  @media (max-width: 900px) { #onb-home .in { grid-template-columns: minmax(0, 1fr); align-content: start; } #onb-home .hside { border-right: 0; border-bottom: 1px solid var(--line); gap: 12px; }
+    #onb-home .strip, #onb-home .links { flex-direction: row; flex-wrap: wrap; } #onb-home .links { margin-top: 0; padding-top: 8px; } #onb-home .grp { display: none; } #onb-home .navon { display: none; } }
+  @media (max-width: 420px) { #onb-home { padding: 0; } #onb-home .in { border-radius: 0; border: 0; } #onb-home .hmain { padding: 16px 12px; } #onb-home .hnew { padding: 20px 16px; } }
   /* S41 M265: hộp nhỏ (Dự án mới, Thương hiệu mới) có nút X; coachmark không chặn */
   .onb-card { position: relative; } .onb-card.sm { width: min(480px, 100%); }
   .onb-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; justify-content: center; }
@@ -555,6 +580,7 @@
   // có dự án mở và tab này giữ dự án (không ở chế độ chỉ xem, S41 M265): mới lưu trước khi đổi dự án; chỉ xem thì bỏ thay đổi chưa lưu
   const canSave = () => !!(Studio.TL && !document.body.classList.contains('proj-busy'));
   const openPanel = id => { const b = document.querySelector(`#rail [data-p="${id}"]`); if (b) b.click(); return !!b; };
+  Studio.openAutopilot = () => { hideHome(); openPanel('autopilot'); }; // M389: "Sửa thư mục" ở màn Kênh tự động
   function openTemplates(pid) {
     if (!openPanel('tpl')) return;
     const cat = purpose(pid)?.[3];
@@ -655,62 +681,49 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
   };
   // </pure:apdefaults>
   Studio.apDefaults = { pickBrand: apPickBrand, khoText: apKhoText, skipText: apSkipText };
-  // S19 M132: thẻ Tự lái của trang chủ: thả nhiều video, chọn thương hiệu (cùng lựa chọn với panel Tự lái: /api/autopilot/settings)
-  let AP = null;
-  const apOpt = (v, l) => `<option value="${esc(v)}" ${v === AP?.brand ? 'selected' : ''}>${esc(l)}</option>`;
-  const apQueue = st => {
-    const it = st?.items || [], run = it.filter(x => x.state === 'running').length, wait = it.filter(x => x.state === 'queued').length;
-    return [run && `Đang chạy ${run} việc`, wait && `${wait} việc chờ`].filter(Boolean).join(' · ');
+  // <pure:homeq> S49 M388: khối việc nền của trang chủ. items: hàng đợi (/api/autopilot/state), review: video kênh chờ duyệt.
+  // Việc xong chỉ giữ 24 giờ; lượt kiểm kênh định kỳ (autoscan) xong rồi không tính, không thì khối hiện mãi. test s49_m388.
+  const HQ_DONE_MS = 24 * 3600e3;
+  const homeQueue = ({ items, review, now }) => {
+    const it = Array.isArray(items) ? items : [], rv = Array.isArray(review) ? review.length : 0;
+    const of = (...st) => it.filter(x => st.includes(x.state));
+    const latest = list => [...list].sort((a, b) => String(b.finished || '').localeCompare(String(a.finished || '')));
+    const run = of('running'), wait = of('queued', 'paused'), bad = latest(of('error'));
+    const done = latest(of('done').filter(x => x.kind !== 'autoscan' && now - Date.parse(x.finished) < HQ_DONE_MS));
+    const summary = [run.length && `Đang chạy ${run.length} việc`, wait.length && `${wait.length} việc chờ`, bad.length && `${bad.length} việc lỗi`,
+      done.length && `${done.length} việc xong trong 24 giờ`, rv && `${rv} video chờ duyệt`].filter(Boolean).join(' · ');
+    const row = x => ({ title: x.title || x.input || '', tone: { running: 'run', done: 'done', error: 'err' }[x.state] || 'wait',
+      text: x.state === 'running' ? `Đang làm ${Math.round((x.progress || 0) * 100)}%` : x.state === 'error' ? `Lỗi: ${x.error || ''}` : x.state === 'done' ? 'Xong' : x.state === 'paused' ? 'Tạm dừng' : 'Chờ' });
+    return { show: !!summary, busy: run.length + wait.length > 0, review: rv, summary, rows: [...run, ...wait, ...bad, ...done].slice(0, 4).map(row) };
   };
-  // dòng trạng thái hàng đợi dưới thẻ Tự lái: hỏi lại khi trang chủ còn mở và hàng đợi còn việc
-  let apPoll = 0;
-  function pollAp() {
-    clearTimeout(apPoll);
-    if (!HOME || !apQueue(AP?.st)) return;
-    apPoll = setTimeout(async () => {
-      const st = await api('/api/autopilot/state').catch(() => null);
-      if (!HOME || !st || st.error) return;
-      AP.st = st; const q = HOME.querySelector('#onb-apq'); if (q && !HOME.querySelector('#onb-apdrop.busy')) q.textContent = apQueue(st);
-      pollAp();
-    }, 3000);
+  // </pure:homeq>
+  let HQ = { items: [], review: [] }, hqPoll = 0;
+  const HQ_ICON = { run: 'ti-loader-2 spin', wait: 'ti-clock', done: 'ti-circle-check', err: 'ti-alert-triangle' };
+  const loadHq = async () => {
+    const [st, rv] = await Promise.all([api('/api/autopilot/state').catch(() => null), api('/api/autochan/review').catch(() => null)]);
+    // đọc lỗi thì giữ số liệu cũ
+    HQ = { items: st && !st.error ? st.items || [] : HQ.items, review: rv && !rv.error ? rv.videos || [] : HQ.review };
+  };
+  // chỉ vẽ lại khi đổi, để nút đang bấm hay đang focus không bị thay giữa chừng
+  function paintHq() {
+    const el = HOME?.querySelector('#onb-hq'); if (!el) return false;
+    const q = homeQueue({ ...HQ, now: Date.now() });
+    el.hidden = !q.show;
+    const html = !q.show ? '' : `<div class="hq-hd"><div class="hq-t"><h3>Hàng đợi và chờ duyệt</h3><p class="hq-sum">${esc(q.summary)}</p></div>
+        ${q.review ? `<button type="button" class="primary" data-h="review"><i class="ti ti-eye-check"></i> Duyệt ${q.review} video</button>` : ''}
+        <button type="button" data-h="aq" title="Mở panel Tự lái: hàng đợi, thư mục tự động"><i class="ti ti-list-details"></i> Mở hàng đợi</button></div>
+      ${q.rows.length ? `<ul class="hq-list">${q.rows.map(r => `<li class="hq-${r.tone}"><i class="ti ${HQ_ICON[r.tone]}" aria-hidden="true"></i><span class="hq-nm" title="${esc(r.title)}">${esc(r.title)}</span><span class="hq-st" title="${esc(r.text)}">${esc(r.text)}</span></li>`).join('')}</ul>` : ''}`;
+    if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; }
+    return q.busy;
   }
-  const apCard = brands => `<div class="card ap"><div class="top"><span class="ic"><i class="ti ti-rocket"></i></span><div><b>Tự lái: thả video → video hoàn chỉnh</b>
-      <span>Thả một hay nhiều video quay sẵn. AI tự cắt, thêm phụ đề, hiệu ứng, nhạc và xuất video, chạy nền trong khi bạn làm việc khác.</span></div></div>
-    <div class="apdrop" id="onb-apdrop" role="button" tabindex="0"><i class="ti ti-cloud-upload"></i><div><b>Thả video vào đây</b> hoặc bấm để chọn (được chọn nhiều video)</div></div>
-    <input type="file" id="onb-apfile" accept="video/*,.mkv" multiple hidden>
-    <div class="aprow"><label for="onb-apbrand">Thương hiệu</label><select id="onb-apbrand">${apOpt('', 'Theo hồ sơ Tự lái')}${apOpt('__none', 'Không thương hiệu · Kho Chung')}${brands.map(b => apOpt(b.id, b.title || b.name || b.id)).join('')}</select>
-      <button class="ghost" data-h="aq" title="Mở panel Tự lái: hàng đợi, thư mục tự động, hồ sơ"><i class="ti ti-list-details"></i> Hàng đợi</button></div>
-    <span class="apq" id="onb-apkho">${esc(apKhoText(AP?.brand, brands))}</span>
-    <span class="apq" id="onb-apq">${esc(apQueue(AP?.st))}</span></div>`;
-  async function apUpload(files) {
-    const dz = HOME?.querySelector('#onb-apdrop'), q = HOME?.querySelector('#onb-apq');
-    const vids = files.filter(f => /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name));
-    if (vids.length < files.length) toast(`Bỏ qua ${files.length - vids.length} tệp không phải video`);
-    if (!vids.length) return;
-    dz?.classList.add('busy');
-    let ok = 0;
-    for (const [k, f] of vids.entries()) {
-      if (q) q.textContent = `Đang chép ${k + 1}/${vids.length}: ${f.name} (${(f.size / 1048576).toFixed(0)} MB)…`;
-      const u = `/api/autopilot/upload?name=${encodeURIComponent(f.name)}&profile=${encodeURIComponent(AP?.st?.settings?.profile || '')}&brand=${encodeURIComponent(AP?.brand || '')}`;
-      const r = await fetch(u, { method: 'POST', body: f }).then(x => x.json()).catch(e => ({ error: e.message }));
-      if (r.error) toast(`Lỗi “${f.name}”: ${r.error}`); else ok++;
-    }
-    dz?.classList.remove('busy');
-    if (ok) toast(`Đã thêm ${ok} video vào hàng đợi Tự lái. Video chạy nền, bạn cứ làm việc khác.`);
-    const st = await api('/api/autopilot/state').catch(() => null); if (st && !st.error && AP) AP.st = st;
-    if (q) q.textContent = apQueue(AP?.st);
-    Studio.autopilotRefresh?.(); pollAp();
+  // trang chủ còn mở thì hỏi lại: dày khi có việc chạy / chờ, thưa khi rảnh (thư mục tự động, kênh tự thêm việc)
+  function pollHq() {
+    clearTimeout(hqPoll);
+    if (!HOME) return;
+    hqPoll = setTimeout(async () => { await loadHq(); pollHq(); }, paintHq() ? 3000 : 20000);
   }
-  function wireAp() {
-    const dz = HOME.querySelector('#onb-apdrop'), fi = HOME.querySelector('#onb-apfile'); if (!dz) return;
-    dz.addEventListener('click', () => fi.click());
-    dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
-    fi.addEventListener('change', () => { apUpload([...fi.files]); fi.value = ''; });
-    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
-    dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); apUpload([...e.dataTransfer.files]); });
-    HOME.querySelector('#onb-apbrand').addEventListener('change', e => { AP.brand = e.target.value; HOME.querySelector('#onb-apkho').textContent = apKhoText(AP.brand, AP.brands); api('/api/autopilot/settings', { brand: AP.brand }).catch(() => {}); });
-  }
+  const refreshHq = async () => { if (!HOME) return; await loadHq(); pollHq(); };
+  Studio.homeQueueRefresh = refreshHq;
 
   // S41 M265: thương hiệu đang làm (bộ chọn đầu trang chủ): Dự án mới, Dựng theo mẫu, Sửa dùng nó. Đổi thì nhớ vào onboarding.json (brand).
   let BR = [], SEL = '';
@@ -728,41 +741,37 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
 
   async function openHome() {
     await loadState();
-    const [brands, st] = await Promise.all([api('/api/brands').catch(() => null), api('/api/autopilot/state').catch(() => null)]);
+    const [brands] = await Promise.all([api('/api/brands').catch(() => null), loadHq()]);
     const nb = Array.isArray(brands) ? brands.length : -1;
     BR = Array.isArray(brands) ? brands : [];
     SEL = pickSel(BR, ST?.brand);
-    const saved = st?.settings?.brand || '';
-    AP = { st: st && !st.error ? st : null, brand: apPickBrand({ saved, onboard: ST?.brand, brands: BR }), brands: BR }; // S26 M183
-    if (AP.brand && AP.brand !== saved) api('/api/autopilot/settings', { brand: AP.brand }).catch(() => {}); // nhớ mặc định để hàng đợi và thư mục tự động cùng dùng
-    const apOpen = !!HOME?.querySelector('#onb-apbox:not([hidden])');
     hideHome();
     HOME = document.createElement('div'); HOME.id = 'onb-home';
     const p = purpose(ST?.purpose), rec = groupRecent(ST?.recent || []);
     const chip = (act, ic, title, tipText) => `<button class="chip" data-h="${act}" title="${esc(tipText)}"><i class="ti ${ic}"></i>${title}</button>`;
     const kb = [...new Map(rec.filter(r => !r.gone).map(r => [r.brand || '', r.kho || 'Chung'])).entries()];
-    HOME.innerHTML = `<div class="in"><div class="hd"><div class="grow"><h1>Bạn muốn làm video gì hôm nay?</h1><p class="sub">Thả video vào Dự án mới, hoặc mở lại một dự án bên dưới.</p></div>
+    HOME.innerHTML = `<div class="in"><div class="hside">
       <div class="brsel"><span class="lg" id="onb-brlg" hidden></span><label for="onb-br">Thương hiệu</label><select id="onb-br"><option value="">Không thương hiệu · Kho Chung</option>${BR.map(b => `<option value="${esc(b.id)}" ${b.id === SEL ? 'selected' : ''}>${esc(brName(b))}</option>`).join('')}</select>
         <button class="ghost icon" data-h="bedit" title="Sửa thương hiệu đang chọn" aria-label="Sửa thương hiệu đang chọn" hidden><i class="ti ti-pencil"></i></button>
         <button data-h="bnew"><i class="ti ti-plus"></i> Thương hiệu mới</button></div>
-      ${ST?.project ? '<button class="ghost" data-h="close" title="Về trình chỉnh sửa (Esc)"><i class="ti ti-x"></i> Đóng</button>' : ''}</div>
+      <div class="strip" role="navigation" aria-label="Cách bắt đầu"><span class="navon" aria-current="page"><i class="ti ti-home"></i>Trang chủ</span>
+        ${chip('autochan', 'ti-refresh-dot', 'Kênh tự động', 'Kênh đã lưu: video nổi bật, tải về Kho, video mới được xử lý theo mẫu rồi chờ bạn duyệt').replace('</button>', '<span class="ac-new" hidden></span></button>')}
+        <p class="grp">Tạo từ</p>${chip('tpl', 'ti-layout-grid', 'Mẫu', p ? `Chọn mẫu trước, gợi ý cho ${p[2]}` : 'Chọn mẫu trước rồi thay video, chữ')}
+        ${chip('draft', 'ti-layout-board-split', 'Kịch bản', 'Có kịch bản, chưa quay: Claude dựng sẵn 3 phương án kèm danh sách cảnh cần quay')}
+        ${chip('long', 'ti-scissors', 'Video dài', 'Tách từ livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Bảng Excel/CSV', 'Hàng loạt: nhiều video cùng mẫu từ một file bảng')}</div>
+      <div class="links"><button data-h="wiz"><i class="ti ti-route"></i> Hướng dẫn chuẩn bị</button>
+        <button data-h="sample" title="Mở một video mẫu có sẵn để xem Studio làm được gì"><i class="ti ti-player-play"></i> Xem thử dự án mẫu</button></div></div>
+    <div class="hmain"><div class="hd"><div class="grow"><h1>Bạn muốn làm video gì hôm nay?</h1><p class="sub">Thả video vào Dự án mới để tự dựng hoặc để AI làm hết, hoặc mở lại một dự án bên dưới.</p></div>
+        <button class="hopen" data-h="opendir" title="Mở một thư mục dự án có sẵn trên máy (có timeline.json)"><i class="ti ti-folder-open"></i> Mở thư mục…</button>
+        ${ST?.project ? '<button class="ghost" data-h="close" title="Về trình chỉnh sửa (Esc)"><i class="ti ti-x"></i> Đóng</button>' : ''}</div>
       ${nb === 0 ? `<div class="prep"><i class="ti ti-briefcase"></i><div><b>Chưa có thương hiệu</b><small>Tạo một thương hiệu (tên, logo, màu) để video mới có sẵn logo và lời kết. Không bắt buộc.</small></div>
         <button class="primary" data-h="bnew"><i class="ti ti-plus"></i> Thương hiệu mới</button><button class="ghost" data-h="prep">Hướng dẫn từng bước</button></div>` : ''}
       <div class="hero"><div class="hnew" id="onb-new" role="button" tabindex="0" aria-label="Dự án mới: thả hoặc chọn video"><span class="ic"><i class="ti ti-plus"></i></span>
-          <div><b>Dự án mới</b><span>Thả một hay nhiều video vào đây, hoặc bấm để chọn từ máy. Chọn khổ rồi vào thẳng màn dựng.</span>
-          <span><button type="button" class="wf-lnk" data-h="kho">hoặc chọn video có sẵn trong Kho</button></span></div>
-          <input type="file" accept="video/*,.mov,.mkv,.m4v" multiple hidden></div>
-        <button class="hopen" data-h="opendir"><span class="ic"><i class="ti ti-folder-open"></i></span><div><b>Mở thư mục…</b><span>Mở một thư mục dự án có sẵn trên máy (có timeline.json).</span></div></button></div>
-      <div class="strip">${chip('auto', 'ti-rocket', 'Tự lái', 'Thả video, AI dựng và xuất hết, chạy nền')}${chip('tpl', 'ti-layout-grid', 'Dựng theo mẫu', p ? `Chọn mẫu trước, gợi ý cho ${p[2]}` : 'Chọn mẫu trước rồi thay video, chữ')}
-        ${chip('draft', 'ti-layout-board-split', 'Dựng trước khi quay', 'Có kịch bản, chưa quay: Claude dựng sẵn 3 phương án kèm danh sách cảnh cần quay')}
-        ${chip('long', 'ti-scissors', 'Tách từ video dài', 'Livestream, podcast, buổi học: AI chọn đoạn hay')}${chip('batch', 'ti-stack-2', 'Hàng loạt', 'Từ file Excel hoặc CSV, nhiều video cùng mẫu')}
-        ${chip('refs', 'ti-radar', 'Kênh tham khảo', 'Kênh đã lưu: nghiên cứu video nổi bật, tải về Kho để tham khảo, báo khi có video mới').replace('</button>', '<span class="rf-new" hidden></span></button>')}
-        ${chip('autochan', 'ti-refresh-dot', 'Kênh tự động', 'Kênh bạn có quyền lấy video: video mới được xoá chữ cũ, gắn logo, đổi phụ đề rồi chờ bạn duyệt')}</div>
-      <div class="apbox" id="onb-apbox" ${apOpen ? '' : 'hidden'}>${apCard(BR)}</div>
-      <div class="rhd"><h3>Dự án gần đây</h3></div><div id="onb-rec"></div>
-      <div class="links"><button class="ghost" data-h="wiz"><i class="ti ti-route"></i> Hướng dẫn chuẩn bị</button>
-        <button class="ghost" data-h="sample" title="Mở một video mẫu có sẵn để xem Studio làm được gì"><i class="ti ti-player-play"></i> Xem thử dự án mẫu</button></div></div>`;
-    if (apOpen) HOME.querySelector('[data-h="auto"]')?.classList.add('on');
+          <div class="htx"><b>Dự án mới</b><p>Thả một hay nhiều video vào đây, hoặc bấm để chọn từ máy. Bạn tự dựng, hoặc để AI làm hết chạy nền.</p>
+          <div class="hacts"><span class="go"><i class="ti ti-upload"></i>Chọn video từ máy</span><button type="button" class="alt" data-h="kho"><i class="ti ti-folders"></i>Video có sẵn trong Kho</button></div></div>
+          <input type="file" accept="video/*,.mov,.mkv,.m4v" multiple hidden></div></div>
+      <div class="hblk hq" id="onb-hq" hidden></div>
+      <div class="hblk"><div class="rhd"><h3>Dự án gần đây</h3></div><div id="onb-rec"></div></div></div></div>`;
     HOME.addEventListener('click', onHome);
     HOME.addEventListener('change', e => {
       if (e.target.id === 'onb-br') { SEL = e.target.value; paintSel(); saveState({ brand: SEL }).catch(() => {}); }
@@ -772,9 +781,9 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
     document.body.appendChild(HOME);
     VC = Studio.vcard.mount(HOME.querySelector('#onb-rec'), { key: 'home', items: () => groupRecent(ST?.recent || []), card: projCard, brands: kb, onClean: cleanGone,
       goneLabel: n => `${n} dự án không còn trên máy`, emptyHtml: '<div class="empty">Chưa có dự án nào. Thả một video vào Dự án mới ở trên để bắt đầu.</div>' });
-    paintSel(); wireNew(); wireAp(); Studio.newflow?.paintHome(); Studio.refs?.paintHome(); // S43 M285: số video mới của kênh tham khảo
+    paintSel(); wireNew(); Studio.newflow?.paintHome(); Studio.autochan?.paintHome(); // S49 M389: số video mới của các kênh
     document.addEventListener('keydown', homeKey, true);
-    pollThumbs(); pollAp();
+    pollThumbs(); pollHq();
   }
   // S41 M265: ô Dự án mới: thả / chọn một hay nhiều video.
   // S41 M267/M270: nhiều video → một dự án chứa đủ N video (hộp Dự án mới chép cả N vào Kho, /api/new nhận files[]); lúc tạo không
@@ -831,12 +840,11 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
     if (a === 'opendir') return openDir(b);
     if (a === 'wiz') return openWizard(0, { replay: true });
     if (a === 'prep') return openWizard(0);
-    if (a === 'refs') { hideHome(); return Studio.refs?.open(); } // S43 M285: panel Kênh tham khảo (96_refs)
     if (a === 'autochan') return Studio.autochan?.open(); // S47 M366: màn nổi trên trang chủ (98_autochan)
+    if (a === 'review') return Studio.autochan?.open('review'); // S49 M388: từ khối việc nền
     if (a === 'draft') return Studio.scriptDraft?.open(); // S27 M191: hộp nổi trên trang chủ; Dùng cho video mới thì trang tải lại
     if (a === 'bnew') return openNewBrand();
     if (a === 'bedit') return SEL && openWizard(0, { brand: SEL });
-    if (a === 'auto') { const box = HOME.querySelector('#onb-apbox'); box.hidden = !box.hidden; b.classList.toggle('on', !box.hidden); if (!box.hidden) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (a === 'sample') {
       b.disabled = true;
       try {
@@ -854,7 +862,7 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
       return toast('Thư viện mẫu chưa sẵn sàng, thử lại sau giây lát');
     }
     hideHome();
-    openPanel({ auto: 'autopilot', aq: 'autopilot', long: 'longform', batch: 'batch' }[a]);
+    openPanel({ aq: 'autopilot', long: 'longform', batch: 'batch' }[a]);
   }
 
   // ---------- S41 M265: hộp nhỏ dùng chung (có X, Esc đóng; bấm nền không đóng để khỏi mất chữ đang gõ) ----------
@@ -873,6 +881,16 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
   const lsGet = (k, d = '') => { try { return localStorage.getItem('avs.' + k) || d; } catch { return d; } };
   const ORIENTS = [['auto', 'Theo video', 'Giữ khổ của video'], ['vertical', 'Dọc 9:16', 'TikTok, Reels'], ['horizontal', 'Ngang 16:9', 'YouTube']];
   let NP = null;
+  // <pure:npmode> S49 M388: hai cách làm sau khi thả video, ghi rõ ra gì theo số video. test s49_m388
+  const npMode = v => (v === 'ai' ? 'ai' : 'self');
+  const npText = (mode, n) => (npMode(mode) === 'ai'
+    ? { out: `${n} video → ${n} thành phẩm${n > 1 ? ' riêng' : ''}`, go: `Thêm ${n} video vào hàng đợi`, icon: 'ti-rocket',
+      intro: 'AI tự cắt, thêm phụ đề, hiệu ứng, nhạc và xuất video. Chạy nền trong hàng đợi, bạn làm việc khác được.',
+      more: 'mỗi video thành một thành phẩm riêng' }
+    : { out: `${n} video → 1 dự án`, go: 'Tạo và mở', icon: 'ti-arrow-right',
+      intro: `Mở màn dựng, làm lần lượt: Chuẩn bị (sản phẩm) → Nguồn (kịch bản${n > 1 ? ', ghép cảnh quay' : ''}) → Dựng (phụ đề, cắt, nhạc, graphic). Studio không tự dựng.`,
+      more: 'chép cả vào Kho, chưa chép lời; sắp thứ tự ở bước Nguồn' });
+  // </pure:npmode>
   function closeNewProj() { NP?.xhr?.abort(); document.getElementById('onb-np')?.remove(); NP = null; }
   function packFor(id) {
     const bk = BR.find(b => b.id === id), PK = (Studio.win?.PACKS || []).filter(p => p.recipe), last = lsGet('newPack');
@@ -882,18 +900,33 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
   async function openNewProj({ file = null, more = [] } = {}) {
     closeNewProj();
     if (!BR.length) BR = await api('/api/brands').then(b => (Array.isArray(b) ? b : [])).catch(() => []);
-    NP = { file, more, brand: SEL, orient: { '16:9': 'horizontal', '9:16': 'vertical' }[ST?.aspect] || 'auto', path: '', vp: null, xhr: null, busy: false };
+    NP = { file, more, brand: SEL, orient: { '16:9': 'horizontal', '9:16': 'vertical' }[ST?.aspect] || 'auto', path: '', vp: null, xhr: null, busy: false, mode: npMode(lsGet('newMode')) };
     const box = sheet('onb-np', closeNewProj);
-    const moreList = more.length ? `<div class="onb-nv onb-more"><i class="ti ti-stack-2"></i><span><b>+ ${more.length} video nữa</b> · chép cả vào Kho, chưa chép lời; sắp thứ tự ở bước Nguồn<small title="${esc(more.map(f => f.name).join('\n'))}">${esc(more.map(f => f.name).join(' · '))}</small></span></div>` : '';
-    box.innerHTML = `<div class="onb-head x"><h2 id="onb-np-t">Dự án mới${more.length ? ` · ${more.length + 1} video` : ''}</h2><p>Chọn khổ và thương hiệu. Sau đó làm lần lượt: Chuẩn bị (sản phẩm) → Nguồn (kịch bản${more.length ? ', ghép cảnh quay' : ''}) → Dựng (phụ đề, cắt, nhạc, graphic). Studio không tự dựng.</p></div>${xBtn}
+    const n = file ? more.length + 1 : 1;
+    const moreList = more.length ? `<div class="onb-nv onb-more"><i class="ti ti-stack-2"></i><span><b>+ ${more.length} video nữa</b> · <span id="onb-np-more"></span><small title="${esc(more.map(f => f.name).join('\n'))}">${esc(more.map(f => f.name).join(' · '))}</small></span></div>` : '';
+    box.innerHTML = `<div class="onb-head x"><h2 id="onb-np-t">Dự án mới${more.length ? ` · ${more.length + 1} video` : ''}</h2><p id="onb-np-intro"></p></div>${xBtn}
       <div class="onb-body"><div class="onb-f"><label>Video</label>${file ? `<div class="onb-nv"><i class="ti ti-movie"></i><b title="${esc(file.name)}">${esc(file.name)}</b><span id="onb-np-up">Đang chép 0%</span></div>${moreList}` : '<div id="onb-nvp"></div>'}</div>
-        <div class="onb-f"><label>Khổ hình${tip('Khổ soạn của dự án. Bản vuông 1:1 chọn thêm khi xuất.')}</label><div class="onb-seg">${ORIENTS.map(([v, l, s]) => `<button type="button" data-or="${v}" class="${v === NP.orient ? 'on' : ''}" aria-pressed="${v === NP.orient}">${l}<small>${s}</small></button>`).join('')}</div></div>
-        <div class="onb-f"><label for="onb-np-br">Thương hiệu · Kho${tip('Logo, màu và lời kết của thương hiệu vào video; video và thành phẩm lưu trong Kho của nó.')}</label><select id="onb-np-br"><option value="">Không thương hiệu · Kho Chung</option>${BR.map(b => `<option value="${esc(b.id)}" ${b.id === NP.brand ? 'selected' : ''}>${esc(brName(b))}</option>`).join('')}</select></div>
+        <div class="onb-f"><label>Cách làm</label><div class="onb-seg onb-mode">${[['self', 'Tôi tự dựng'], ['ai', 'AI làm hết']].map(([v, l]) => `<button type="button" data-md="${v}">${l}<small>${npText(v, n).out}</small></button>`).join('')}</div></div>
+        <div class="onb-f" id="onb-np-or"><label>Khổ hình${tip('Khổ soạn của dự án. Bản vuông 1:1 chọn thêm khi xuất.')}</label><div class="onb-seg">${ORIENTS.map(([v, l, s]) => `<button type="button" data-or="${v}" class="${v === NP.orient ? 'on' : ''}" aria-pressed="${v === NP.orient}">${l}<small>${s}</small></button>`).join('')}</div></div>
+        <div class="onb-f"><label for="onb-np-br">Thương hiệu · Kho${tip('Logo, màu và lời kết của thương hiệu vào video; video và thành phẩm lưu trong Kho của nó.')}</label><select id="onb-np-br"><option value="">Không thương hiệu · Kho Chung</option>${BR.map(b => `<option value="${esc(b.id)}" ${b.id === NP.brand ? 'selected' : ''}>${esc(brName(b))}</option>`).join('')}</select>
+          <p class="onb-hint" id="onb-np-ai"><span id="onb-np-kho"></span> Khổ hình theo phong cách dựng của thương hiệu. <button type="button" class="ghost mini onb-qlink" data-o="queue"><i class="ti ti-list-details"></i> Hàng đợi, thư mục tự động</button></p></div>
         <p class="onb-err" id="onb-err"></p></div>
-      <div class="onb-foot"><button type="button" class="ghost" data-o="x">Huỷ</button><span class="grow"></span><button type="button" class="primary" data-o="go" ${file ? 'disabled' : ''}><i class="ti ti-arrow-right"></i> Tạo và mở</button></div>`;
+      <div class="onb-foot"><button type="button" class="ghost" data-o="x">Huỷ</button><span class="grow"></span><button type="button" class="primary" data-o="go" ${file ? 'disabled' : ''}></button></div>`;
+    const paintMode = () => {
+      const t = npText(NP.mode, n), $b = s => box.querySelector(s);
+      box.querySelectorAll('[data-md]').forEach(x => { x.classList.toggle('on', x.dataset.md === NP.mode); x.setAttribute('aria-pressed', x.dataset.md === NP.mode); });
+      $b('#onb-np-intro').textContent = t.intro;
+      if ($b('#onb-np-more')) $b('#onb-np-more').textContent = t.more;
+      $b('#onb-np-or').hidden = NP.mode === 'ai'; $b('#onb-np-ai').hidden = NP.mode !== 'ai';
+      $b('[data-o=go]').innerHTML = `<i class="ti ${t.icon}"></i> ${t.go}`;
+      $b('#onb-np-kho').textContent = apKhoText(NP.brand || '__none', BR);
+    };
+    box.querySelectorAll('[data-md]').forEach(b => (b.onclick = () => { if (NP.busy) return; NP.mode = b.dataset.md; paintMode(); }));
+    box.querySelector('[data-o=queue]').onclick = () => { closeNewProj(); hideHome(); openPanel('autopilot'); };
+    paintMode();
     box.querySelectorAll('[data-o=x]').forEach(b => (b.onclick = closeNewProj));
     box.querySelectorAll('[data-or]').forEach(b => (b.onclick = () => { NP.orient = b.dataset.or; box.querySelectorAll('[data-or]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); }));
-    box.querySelector('#onb-np-br').onchange = e => { NP.brand = e.target.value; NP.vp?.setBrand(NP.brand); };
+    box.querySelector('#onb-np-br').onchange = e => { NP.brand = e.target.value; NP.vp?.setBrand(NP.brand); paintMode(); };
     box.querySelector('[data-o=go]').onclick = createProj;
     if (!file) { NP.vp = Studio.videoPicker?.(box.querySelector('#onb-nvp'), { brand: NP.brand }); return; }
     // thả từ trang chủ: chép ngay vào Nguon của Kho thương hiệu đang chọn (như "Chọn từ máy…" của bộ chọn video).
@@ -927,6 +960,8 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
     if (!video) return err(NP.file ? 'Đợi chép video xong' : 'Chọn video trước');
     const go = document.querySelector('#onb-np [data-o=go]'), brand = NP.brand, orient = NP.orient;
     NP.busy = true; go.disabled = true; err('');
+    try { localStorage.setItem('avs.newMode', NP.mode); } catch { /* không lưu được: lần sau về "Tôi tự dựng" */ }
+    if (NP.mode === 'ai') return queueProj(NP, NP.file ? NP.paths : [video], go);
     // lưu dự án đang mở trước khi server đóng nó; lưu hỏng thì dừng, không bỏ mất chỉnh sửa
     if (canSave() && Studio.dirty) { await Studio.saveNow().catch(() => {}); if (Studio.dirty) { NP.busy = false; go.disabled = false; return err('Chưa lưu được dự án đang mở, chưa tạo dự án mới'); } }
     const title = video.split(/[\\/]/).pop().replace(/\.\w+$/, '');
@@ -943,6 +978,21 @@ Chỉ gỡ tên khỏi danh sách, không xoá gì trên máy.`)) return;
       onDone: () => { try { sessionStorage.setItem(Studio.workflow?.OPEN_KEY || 'avs-open-step', 'prep'); } catch { /* không có sessionStorage */ } location.reload(); return { text: 'Đang mở dự án mới…' }; },
       onFail: j => { document.body.classList.remove('np-busy'); return { text: j.step || 'Chưa tạo được dự án mới', acts: [{ label: 'Tải lại trang', icon: 'ti-refresh', on: () => location.reload() }] }; } });
     toast(more ? `Đang chuẩn bị ${more + 1} video (chưa chép lời, chưa dựng), xong tự mở bước Chuẩn bị.` : 'Đang tạo dự án: nhận giọng làm lời thoại, xong tự mở bước Chuẩn bị.');
+  }
+
+  // S49 M388: "AI làm hết": mỗi video đã nằm trong Kho thành một việc Tự lái. Không đụng dự án đang mở.
+  async function queueProj(np, paths, go) {
+    const brand = np.brand || '__none';
+    let ok = 0; const bad = [];
+    for (const input of paths) {
+      const r = await api('/api/autopilot/enqueue', { input, brand, source: 'upload' }).catch(e => ({ error: e.message }));
+      if (r.error) bad.push(`${input.split(/[\\/]/).pop()}: ${r.error}`); else ok++;
+    }
+    if (!ok) { if (NP === np) { np.busy = false; go.disabled = false; err(bad[0]); } else toast(bad[0]); return; }
+    if (NP === np) closeNewProj();
+    api('/api/autopilot/settings', { brand }).catch(() => {}); // thư mục tự động và panel Tự lái dùng cùng thương hiệu
+    toast(`Đã thêm ${ok} video vào hàng đợi. Video chạy nền, bạn cứ làm việc khác.${bad.length ? ` Không thêm được ${bad.length}: ${bad.join('; ')}` : ''}`);
+    Studio.autopilotRefresh?.(); refreshHq();
   }
 
   // ---------- S41 M265: Thương hiệu mới: hộp nhỏ (tên, logo, 2 màu, font). Không ghi gì trước khi bấm Tạo ----------

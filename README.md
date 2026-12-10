@@ -102,7 +102,7 @@ Cài xong, **lần đầu mở Studio** sẽ đi qua ba màn theo thứ tự:
 2. **Kiểm tra máy**: liệt kê thư viện bắt buộc / nên có / tuỳ chọn, thiếu gì thì bấm **Cài giúp đủ một lần** hoặc nút **Cài** trên từng dòng, không phải gõ lệnh (xem [mục 2](#2-yêu-cầu)). Đủ mục bắt buộc thì mới dùng được hết tính năng.
 3. **Hướng dẫn 3 bước**: Thương hiệu (tên, logo, màu) → Tài nguyên (sản phẩm, ảnh, nhạc, tuỳ chọn) → Mục đích (lĩnh vực, khổ, nền tảng). Bỏ qua được, mở lại từ trang chủ.
 
-Studio không còn mở sẵn một dự án mẫu: mở Studio không kèm dự án là vào **trang chủ** (dự án gần đây, Video mới, Tự lái). Đã qua hướng dẫn mà chưa có thương hiệu nào thì trang chủ nhắc và tự mở bước **Chuẩn bị** (thương hiệu, Kho) một lần mỗi phiên. Muốn xem Studio làm được gì trên một video có sẵn: bấm **Xem thử dự án mẫu** cuối trang chủ (chép `sample/clip-mau` vào `~/.ai-video-studio/footage/clip-mau` rồi mở; lần đầu Studio hỏi dựng lại khung hình). Dự án mẫu và dự án trong thư mục tạm của máy không hiện ở "Dự án gần đây".
+Studio không còn mở sẵn một dự án mẫu: mở Studio không kèm dự án là vào **trang chủ** (Dự án mới, dự án gần đây). Đã qua hướng dẫn mà chưa có thương hiệu nào thì trang chủ nhắc và tự mở bước **Chuẩn bị** (thương hiệu, Kho) một lần mỗi phiên. Muốn xem Studio làm được gì trên một video có sẵn: bấm **Xem thử dự án mẫu** cuối trang chủ (chép `sample/clip-mau` vào `~/.ai-video-studio/footage/clip-mau` rồi mở; lần đầu Studio hỏi dựng lại khung hình). Dự án mẫu và dự án trong thư mục tạm của máy không hiện ở "Dự án gần đây".
 
 ### 3.1. Cài trên macOS
 
@@ -222,7 +222,7 @@ Mở Studio:
 - **macOS:** bấm app **AI Video Studio** trong Launchpad hoặc `~/Applications`, hoặc chạy `bash studio.sh` trong thư mục repo.
 - **Windows:** bấm đúp lối tắt **AI Video Studio** ngoài Desktop, hoặc `studio.cmd`. Giữ cửa sổ đen (server) mở trong lúc dùng.
 
-Trình duyệt mở **http://localhost:5186**. Lần đầu sẽ có màn **Kiểm tra máy** và **hướng dẫn 3 bước** ([mục 3](#3-cài-đặt)). Chưa mở dự án thì hiện **trang chủ** với 4 cách bắt đầu: Thả video → video hoàn chỉnh (Tự lái), Dựng theo mẫu, Cắt clip từ video dài, Hàng loạt. Chưa có thương hiệu thì trang chủ dẫn vào bước **Chuẩn bị** trước; nút **Xem thử dự án mẫu** mở clip mẫu đi kèm.
+Trình duyệt mở **http://localhost:5186**. Lần đầu sẽ có màn **Kiểm tra máy** và **hướng dẫn 3 bước** ([mục 3](#3-cài-đặt)). Chưa mở dự án thì hiện **trang chủ**: ô **Dự án mới** (thả video, chọn **Tôi tự dựng** hoặc **AI làm hết**), cùng Dựng theo mẫu, Cắt clip từ video dài, Hàng loạt. Chưa có thương hiệu thì trang chủ dẫn vào bước **Chuẩn bị** trước; nút **Xem thử dự án mẫu** mở clip mẫu đi kèm.
 
 Thanh trên có **5 bước** làm theo thứ tự. Bấm một bước thì thanh icon bên trái chỉ còn công cụ của bước đó. **Cột phải** (khi không chọn gì trên khung hình) cho biết bước đang mở còn thiếu gì, **điểm 0–100** của từng bước và nút **Sửa** dẫn thẳng tới chỗ cần làm.
 
