@@ -1,7 +1,7 @@
 // S47 M366 · màn Kênh tự động (route studio/routes/98_autochan.mjs, lõi scripts/autochan.mjs). Ba màn, không đi qua timeline:
 //   Hồ sơ kênh (thêm, Tự tải, Kiểm ngay, tick video "Tải và xử lý", Xoá, lỗi) · Đặt mẫu (vùng xoá, góc logo, vị trí sub trên một khung)
 //   · Chờ duyệt (xem file xuất, khung gốc kèm vùng xoá, Duyệt / Bỏ / Mở trong Studio).
-// Màn nổi trên trang chủ, chỉ mở khi bấm thẻ "Kênh tự động" (data-h="autochan" của 02_onboarding). Studio.autochan: open(), close().
+// Màn nổi trên trang chủ, chỉ mở khi bấm thẻ "Kênh tự động" (data-h="autochan" của 02_onboarding). Studio.autochan: open('review'?), close().
 'use strict';
 (() => {
   const St = window.Studio; if (!St) return;
@@ -366,7 +366,7 @@
     if (S.view === 'tpl' && e.target.classList?.contains('ac-sub') && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); setY(S.tpl.y + (e.key === 'ArrowUp' ? -1 : 1)); }
   }
 
-  async function open() {
+  async function open(view) {
     if (root) return;
     root = document.createElement('div'); root.id = 'ac-root';
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Kênh tự động');
@@ -384,7 +384,7 @@
     for (const ev of ['dragover', 'drop']) root.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); });
     document.body.appendChild(root);
     window.addEventListener('keydown', onKey, true);
-    Object.assign(S, { view: 'list', tpl: null, list: null, sig: '' });
+    Object.assign(S, { view: view === 'review' ? 'review' : 'list', tpl: null, list: null, sig: '' });
     render();
     const b = await api('/api/brands'); S.brands = Array.isArray(b) ? b : [];
     await refresh(true);
@@ -393,6 +393,7 @@
     clearTimeout(S.timer);
     window.removeEventListener('keydown', onKey, true);
     root?.remove(); root = null;
+    St.homeQueueRefresh?.(); // S49 M388: khối chờ duyệt của trang chủ
   }
   St.autochan = { open, close };
 })();

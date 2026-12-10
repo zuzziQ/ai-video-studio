@@ -41,7 +41,8 @@ test('trang chủ: thanh bên (thương hiệu, menu cách bắt đầu), phần
   assert.ok(at('id="onb-br"') < at('id="onb-new"'));
   assert.ok(at('id="onb-br"') < at('class="strip"') && at('class="strip"') < at('data-h="opendir"'), 'thanh bên đứng trước phần chính');
   assert.ok(at('data-h="opendir"') < at('id="onb-new"') && at('id="onb-new"') < at('<h3>Dự án gần đây</h3>'));
-  for (const c of ['auto', 'tpl', 'draft', 'long', 'batch']) assert.match(home, new RegExp(`chip\\('${c}'`), c);
+  assert.doesNotMatch(home, /chip\('auto'/, 'M388: không còn mục Tự lái ở thanh bên');
+  for (const c of ['tpl', 'draft', 'long', 'batch']) assert.match(home, new RegExp(`chip\\('${c}'`), c);
   assert.match(home, /id="onb-new"[\s\S]{0,700}multiple hidden/, 'ô Dự án mới nhận nhiều video');
   assert.doesNotMatch(home, /class="bc"|brandCard/, 'thẻ thương hiệu lớn thành bộ chọn');
 });
