@@ -478,9 +478,16 @@ button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hov
     const nAi = applyTrack(clips, asm.words, asm.duration);
     saveBroll(asm.fillers.map(x => ({ file: live(x.vid)?.file, in: x.in, out: x.out })).filter(x => x.file));
     close();
-    S.cutEdges?.review('Đã dựng theo kịch bản'); // S45 M352–M353: lưới an toàn (lõi kịch bản đã nới mép theo tiếng): lặp tiếng, đuôi dư; rồi kiểm cắt
     S.toast(`Đã dựng theo kịch bản: ${A.sp.frames.length} frame, ${clips.length} khúc hình${items.length ? `, ${items.length} khúc voice off` : ''} · ${s1(asm.duration)}s${nAi ? ' · graphic cũ giữ giờ cũ' : ''} (⌘Z để hoàn tác)`);
     S.saveNow?.(true, true); setTimeout(refresh, 800);
+    deliver('Đã dựng theo kịch bản');
+  }
+  // S45 M352–M353: lưới an toàn mép cắt (lặp tiếng, đuôi dư) rồi kiểm cắt. S50: lưu bản giao SAU khi máy chỉnh mép, để
+  // "Học từ chỉnh sửa" không tính phần đó là người dùng sửa
+  async function deliver(label) {
+    await S.cutEdges?.snap(label);
+    try { if (await S.saveNow(true, true)) await S.api('/api/ai/delivered', { source: 'script' }); } catch { /* không học được lần này, không chặn */ }
+    S.cutEdges?.check(label);
   }
   // S41 M275: phần source không dùng → nhóm "B-roll trám" ở Media › Dự án này (server lưu, đọc lại khi mở dự án)
   async function saveBroll(items) {

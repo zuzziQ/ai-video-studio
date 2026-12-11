@@ -27,7 +27,7 @@ export default ctx => {
     }
     if (p === '/api/ai/delivered' && req.method === 'POST') {
       const b = await ctx.body(req);
-      return ctx.json(res, { ok: saveDelivered(ctx.project.dir, ['ai', 'template'].includes(b.source) ? b.source : 'ai') }), true;
+      return ctx.json(res, { ok: saveDelivered(ctx.project.dir, ['ai', 'template', 'script'].includes(b.source) ? b.source : 'ai') }), true;
     }
     if (p === '/api/ai/edit' && req.method === 'POST') {
       const b = await ctx.body(req);
