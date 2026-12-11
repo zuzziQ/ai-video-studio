@@ -571,10 +571,12 @@ function preload(html) {
     return p.done;
   }));
 }
+let FRAME_GEN = 0; // lượt dựng mới nhất: lượt cũ còn chờ ảnh (xem thử vừa dừng, tua nhanh) không được ghi đè khung mới
 window.renderFrame = async (t) => {
-  const stage = document.getElementById('stage');
+  const stage = document.getElementById('stage'), gen = ++FRAME_GEN;
   const html = compose(t);
   await Promise.race([preload(html), new Promise(r => setTimeout(r, 1000))]);
+  if (gen !== FRAME_GEN) return 0;
   stage.innerHTML = html;
   placeSub2(stage);
   placeBurn(stage);
