@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { checkProject, countKinds, cutLine } from './cut_check.mjs';
 import { audibleFiles } from './cut_edges.mjs';
 import { gateOf, qcHash } from './export_gate.mjs';
-import { observe } from './profile.mjs';
+import { observe, plansOf } from './profile.mjs';
 import { takeDoubts } from './stage_gates.mjs';
 
 const SC = createRequire(import.meta.url)('../studio/features/93_scriptcut.core.js');
@@ -76,14 +76,15 @@ export function fullStage(qc, hash) {
 }
 
 // Số chỗ người dùng sửa so với bản AI giao: khối / SFX bị bỏ, khối chỉnh tay, dòng chữ phụ đề, kiểu phụ đề, gói.
-export function editStage(delivered, tl, caps) {
+export function editStage(delivered, tl, caps, plans) {
   if (!delivered?.timeline) return row('sua_tay', 'none', 'dự án chưa có bản AI giao');
-  const o = observe(delivered.timeline, tl, { capsBefore: delivered.captions, capsAfter: caps });
+  const o = observe(delivered.timeline, tl, { capsBefore: delivered.captions, capsAfter: caps, plans, since: delivered.at });
   const dropped = pairs => Object.values(pairs || {}).reduce((n, [a, b]) => n + Math.max(0, a - b), 0);
   const m = { blocksRemoved: dropped(o.types), sfxRemoved: dropped(o.sfxs), blocksEdited: o.touched || 0, wordsFixed: o.words?.length || 0,
-    styleChanged: ['caption_style', 'pack'].filter(k => k in o).length };
-  m.total = m.blocksRemoved + m.sfxRemoved + m.blocksEdited + m.wordsFixed + m.styleChanged;
-  return row('sua_tay', 'info', `${m.total} chỗ sửa (bỏ ${m.blocksRemoved} khối, ${m.sfxRemoved} SFX; chỉnh ${m.blocksEdited} khối; ${m.wordsFixed} chữ phụ đề)`, m);
+    styleChanged: ['caption_style', 'pack'].filter(k => k in o).length,
+    takesChanged: o.cuts?.take?.length || 0, cutsMoved: o.cuts?.trim?.n || 0, clipsMoved: o.cuts?.moved || 0 };
+  m.total = m.blocksRemoved + m.sfxRemoved + m.blocksEdited + m.wordsFixed + m.styleChanged + m.takesChanged + m.cutsMoved + m.clipsMoved;
+  return row('sua_tay', 'info', `${m.total} chỗ sửa (bỏ ${m.blocksRemoved} khối, ${m.sfxRemoved} SFX; chỉnh ${m.blocksEdited} khối; ${m.wordsFixed} chữ phụ đề; đổi ${m.takesChanged} take, dời ${m.cutsMoved} điểm cắt, xếp lại ${m.clipsMoved} clip)`, m);
 }
 
 export async function scorecard(dir, { cut = true } = {}) {
@@ -102,7 +103,7 @@ export async function scorecard(dir, { cut = true } = {}) {
     cutRow,
     quickStage(readJ(path.join(st, 'qc_quick.json')), hash),
     fullStage(readJ(path.join(st, 'qc.json')), hash),
-    editStage(readJ(path.join(st, 'ai_result.json')), tl, caps),
+    editStage(readJ(path.join(st, 'ai_result.json')), tl, caps, plansOf(dir)),
   ];
   const counts = {};
   for (const s of stages) counts[s.status] = (counts[s.status] || 0) + 1;
