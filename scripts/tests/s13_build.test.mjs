@@ -27,7 +27,7 @@ test('bước Dựng: AI dựng là một mục riêng, đứng đầu, không c
 });
 
 test('Tự động (tuỳ chỉnh b-roll + âm thanh) là tab của mục B-roll', () => {
-  assert.equal(groupOf('autofill')?.id, 'broll');
+  assert.equal(groupOf('autofill')?.id, 'media');
   assert.equal(PANELS.autofill[0], 'build');
 });
 

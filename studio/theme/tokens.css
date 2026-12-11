@@ -205,6 +205,9 @@
   --h-sm: 28px;
   --h-md: 32px;
   --h-lg: 40px;
+  --h-bar: 36px;                              /* New LC topbar control (h-9) */
+  --top-h: 56px;                              /* New LC topbar (h-14) */
+  --rail-w: 64px;                             /* menu rail trái */
   --swatch: 22px; /* S41 M263: ô màu vuông (colorCell) */
 
   /* --- Elevation (on dark, shadows are black, not neutral-900) --- */

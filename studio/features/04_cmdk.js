@@ -86,6 +86,11 @@
 
   const css = document.createElement('style');
   css.textContent = `
+  #ck-pill { display: none; flex: none; align-items: center; gap: var(--space-2); height: var(--h-bar); min-width: 200px; padding: 0 var(--space-3); background: rgb(var(--color-surface-muted)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); color: rgb(var(--color-fg-muted)); font-size: var(--text-xs); }
+  #ck-pill:hover { border-color: rgb(var(--color-accent-text)); background: rgb(var(--color-surface)); }
+  #ck-pill .ti { font-size: 16px; color: rgb(var(--color-accent-text)); }
+  #ck-pill kbd { margin-left: auto; padding: 0 var(--space-1); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-xs); background: rgb(var(--color-surface)); font: var(--text-2xs) var(--font-mono); color: rgb(var(--color-fg-subtle)); }
+  @media (min-width: 1600px) { #ck-pill { display: inline-flex; } }
   #cmdk { position: fixed; inset: 0; z-index: 90; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: rgb(var(--color-scrim) / .66); }
   #cmdk[hidden] { display: none; }
   #cmdk .ck-box { width: min(560px, 100%); max-height: 64vh; display: flex; flex-direction: column; background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow-overlay); overflow: hidden; }
@@ -186,5 +191,10 @@
     b.addEventListener('click', () => { W()?.closeMore?.(); openCk(); });
     set.before(b);
   }
+  // New LC topbar: ô "Tìm lệnh" ⌘K cạnh nhóm nút phải; chỉ hiện khi thanh còn chỗ (≥ 1600 px), hẹp hơn dùng ⌘K / menu ⋯
+  const pill = document.createElement('button'); pill.id = 'ck-pill'; pill.title = `Tìm lệnh và công cụ (${KEY})`;
+  pill.innerHTML = `<i class="ti ti-search"></i><span>Tìm lệnh</span><kbd>${KEY}</kbd>`;
+  pill.addEventListener('click', () => openCk());
+  $('#avs-ntbtn') ? $('#avs-ntbtn').before(pill) : $('#wf-lvbar')?.before(pill);
   S.openCommand = openCk;
 })();

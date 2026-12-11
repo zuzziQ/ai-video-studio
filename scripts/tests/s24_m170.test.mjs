@@ -67,9 +67,9 @@ test('75_ask.js: một dạng trong tab Claude, ✦ ở thanh nút phát, / mở
   assert.match(a, /btn\.id = 'askbtn'/);
   assert.match(a, /\$\('#expand'\)\?\.before\(btn\)/); // thanh nút phát, không #top (ai-video-studio-039, 045)
   assert.match(a, /S\.layout\?\.revealRight\?\.\(\);(\s+\/\/[^\n]*)*\s+S\.right\?\.show\?\.\('claude'\);\s+if \(focus\) \{ inp\.focus\(\)/); // M175: luôn qua show (tiêu RT.auto) // M173: askNow mở tab không đặt con trỏ
-  assert.match(a, /if \(rv && c && rv\.nextElementSibling !== c\) c\.before\(rv\)/);
+  assert.match(a, /if \(rv && c && rv\.previousElementSibling !== c\) c\.after\(rv\)/);
   for (const k of ['formOf', 'colParts', 'slotRv', 'slotIn', "'#controls') || $('#stagewrap')).after(bar)"]) assert.ok(!a.includes(k), `còn ${k}`);
-  assert.match(read('studio/features/74_review.js'), /\$\('#controls'\)\.before\(bar\)/);
+  assert.match(read('studio/features/74_review.js'), /\$\('#stagewrap'\)\.after\(bar\)/);
   assert.match(read('studio/studio.js'), /if \(tab === 'claude'\) \{ if \(RT\.ext\.claude\) RT\.ext\.claude\(el\);/);
 });
 
@@ -84,5 +84,5 @@ test('76_layout.js / CSS: bỏ ghim Claude cạnh / dưới khung, data-ask và 
   for (const k of ['data-ask', 'layout.pin', 'data-lay-pin', 'PIN_LABEL']) assert.ok(!j.includes(k), `76_layout.js còn ${k}`);
   assert.match(j, /revealRight, refresh: apply/);
   for (const k of ['data-ask', '#askbar', '/* S23 M163', 'data-right="claude"', ':not(.wf-basic)[data-right']) assert.ok(!css.includes(k), `studio.css còn ${k}`);
-  assert.match(css, /body\[data-lib="flyout"\]\[data-right="none"\] main \{ grid-template-columns: 56px minmax\(0, 1fr\); \}/);
+  assert.match(css, /body\[data-lib="flyout"\]\[data-right="none"\] main \{ grid-template-columns: var\(--rail-w\) minmax\(0, 1fr\); \}/);
 });

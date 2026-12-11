@@ -13,10 +13,10 @@
 
   const css = document.createElement('style');
   css.textContent = `
-  #ptabs { position: absolute; top: 50px; left: 0; right: 0; height: 32px; display: flex; align-items: stretch; gap: 2px; padding: 0 var(--space-3);
+  #ptabs { position: absolute; top: var(--top-h); left: 0; right: 0; height: 32px; display: flex; align-items: stretch; gap: 2px; padding: 0 var(--space-3);
     background: rgb(var(--color-canvas)); border-bottom: 1px solid rgb(var(--color-line)); z-index: 4; overflow-x: auto; scrollbar-width: none; }
   #ptabs[hidden] { display: none; }
-  body.has-ptabs main { top: 82px; }
+  body.has-ptabs main { top: calc(var(--top-h) + 32px); }
   .ptab { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 220px; min-width: 0; flex: 0 1 auto; padding: 0 var(--space-1) 0 var(--space-3);
     border: 0; border-radius: var(--radius-control) var(--radius-control) 0 0; background: transparent; color: rgb(var(--color-fg-muted)); font-size: var(--text-2xs); cursor: pointer; }
   .ptab:hover { background: rgb(var(--color-surface-hover)); color: rgb(var(--color-fg)); }

@@ -1,6 +1,6 @@
 // S23 M165: hai cột theo chế độ (docs/plans/S23-bo-cuc-theo-kho-video.md mục 2, 4). Vùng lấy từ Studio.layout (76_layout.js):
-//   Cơ bản (data-lib="flyout"): thư viện là ngăn trượt đè lên khung, mở khi bấm nút thanh trái (bấm lại đúng nút thì đóng), tự đóng
-//     khi bấm ra ngoài (khung, cột phải, timeline, thanh trên), Esc, thả một mục từ thư viện, hoặc vừa chèn xong (bấm một mục trong
+//   Cơ bản (data-lib="flyout"): thư viện mở khi bấm nút thanh trái (bấm lại đúng nút thì đóng) và đẩy khung sang (M398);
+//     riêng điện thoại là ngăn trượt đè lên khung, tự đóng khi bấm ra ngoài (khung, cột phải, timeline, thanh trên), Esc, thả một mục từ thư viện, hoặc vừa chèn xong (bấm một mục trong
 //     ngăn làm dự án đổi). Đang kéo một mục thì ngăn mờ đi để thấy chỗ thả.
 //   Chuyên nghiệp: phím [ gấp / mở thư viện, ] gấp / mở cột phải (Studio.layout 'foldLib' / 'foldRight', nhớ theo máy); bấm lại nút
 //     của panel đang mở trên thanh trái cũng gấp / mở thư viện. Cơ bản: [ mở / đóng ngăn trượt, ] gấp / mở cột phải như
@@ -24,6 +24,7 @@
     body.toggleAttribute('data-libopen', open);
     lib.setAttribute('aria-hidden', String(flyout() && !open));
     if (!open && lib.contains(document.activeElement)) document.activeElement.blur(); // không để focus trong ngăn đã ẩn
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))); // M398: cột đẩy khung, đo lại khung xem
   }
   const close = () => setOpen(false);
 
@@ -45,15 +46,17 @@
   if (S.workflow?.focus) { const f = S.workflow.focus; S.workflow.focus = (...a) => { unfoldLib(); return f(...a); }; }
 
   // ---------- tự đóng ----------
+  // M398: chỉ ngăn đè lên khung (điện thoại) mới tự đóng; ngăn đẩy khung giữ mở đến khi bấm lại nút thanh trái / Esc / [
+  const covers = () => body.hasAttribute('data-phone');
   const OUT = '#center, #right, #tlwrap, #top';
-  document.addEventListener('pointerdown', e => { if (open && e.target.closest?.(OUT) && !lib.contains(e.target)) close(); }, true);
+  document.addEventListener('pointerdown', e => { if (open && covers() && e.target.closest?.(OUT) && !lib.contains(e.target)) close(); }, true);
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || !open) return;
     if (!$('#modal')?.hidden || $('#wf-pop') || $('#wf-more:not([hidden])')) return; // Esc đóng hộp / menu trước
     e.preventDefault(); e.stopImmediatePropagation(); close();
   }, true);
   // thả một mục kéo từ thư viện (library.js gỡ body.libdrag ở dragend)
-  $('#libbody')?.addEventListener('dragend', () => { if (open) close(); });
+  $('#libbody')?.addEventListener('dragend', () => { if (open && covers()) close(); });
   // chèn xong: bấm một mục (không phải ô nhập) trong ngăn rồi dự án đổi (studio.js markDirty → #status "Chưa lưu") trong ~1 giây
   let pick = 0;
   lib.addEventListener('click', e => {
@@ -63,7 +66,7 @@
   });
   const status = $('#status');
   if (status) new MutationObserver(() => {
-    if (open && pick && performance.now() - pick < 1000 && /Chưa lưu/.test(status.textContent)) { pick = 0; close(); }
+    if (open && covers() && pick && performance.now() - pick < 1000 && /Chưa lưu/.test(status.textContent)) { pick = 0; close(); }
   }).observe(status, { childList: true, characterData: true, subtree: true });
 
   // ---------- phím [ / ] ----------
