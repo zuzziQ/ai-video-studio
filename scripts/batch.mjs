@@ -273,7 +273,7 @@ export function explodeRecipeTl(tl, tpl) {
   if (!tl || tpl?.use_recipe === false || !Array.isArray(tl.scenes)) return 0;
   const [W, H] = tl.design || ((tl.height || 1920) > (tl.width || 1080) ? [720, 1280] : [1280, 720]);
   try {
-    const r = GroupCore.explodeAll(tl.scenes, EXPLODE, { W, H, brand: tl.brand || {} }, s => s._recipe && !s._tpl);
+    const r = GroupCore.explodeAll(tl.scenes, EXPLODE, { W, H, title: tl.title || '', brand: tl.brand || {} }, s => s._recipe && !s._tpl);
     if (r.n) tl.scenes = r.scenes;
     return r.n;
   } catch { return 0; }

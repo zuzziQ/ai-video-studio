@@ -263,7 +263,7 @@ function tplSceneMap(s, dur, base) {
 function explodeRecipe(TL, tpl) {
   if (tpl.use_recipe === false || !window.EXPLODE || !window.GroupCore) return 0;
   try {
-    const r = GroupCore.explodeAll(TL.scenes || [], window.EXPLODE, { W: DW, H: DH, brand: { ...(win?.BR ? win.BR() : {}), ...(TL.brand || {}) } }, s => s._recipe && !s._tpl);
+    const r = GroupCore.explodeAll(TL.scenes || [], window.EXPLODE, { W: DW, H: DH, title: TL.title || '', brand: { ...(win?.BR ? win.BR() : {}), ...(TL.brand || {}) } }, s => s._recipe && !s._tpl);
     if (r.n) TL.scenes = r.scenes;
     return r.n;
   } catch (e) { console.warn('explodeRecipe', e); return 0; }

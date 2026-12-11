@@ -133,6 +133,17 @@
     const ob = await S.api('/api/onboarding').catch(() => null), g = PURPOSE_GOAL[ob?.purpose], el = $('#aig');
     if (g && el && el.dataset.touched !== '1') el.value = g;
   }
+  // M399: lối không có hộp chọn: mục tiêu theo hướng dẫn đầu; route lấy phong cách thương hiệu cho phần còn để trống
+  const purposeGoal = async () => PURPOSE_GOAL[(await S.api('/api/onboarding').catch(() => null))?.purpose] || '';
+  // M399: kết quả của dự án khác không được áp vào dự án đang mở
+  const otherProject = j => !!j?.dir && !!S.META?.dir && j.dir !== S.META.dir;
+  const OTHER = 'AI đã dựng xong cho dự án khác: không áp vào dự án đang mở';
+  // M399: "Hoàn tác" của thẻ kết quả chỉ chạy khi bước trên cùng đúng là bản AI (mark = S.undoMark() ngay sau applyPlan)
+  let aiMark = null;
+  function undoAi(mark, msg) {
+    if (!mark || S.undoMark() !== mark) { S.toast('Bạn đã sửa thêm sau bản AI: dùng ⌘Z / Ctrl+Z để lùi từng bước'); return false; }
+    undo(); S.toast(msg); if (panel === 'wf-aihelp') renderAi(); return true;
+  }
   // S26 M182 (#5): kiểm Claude ngay khi mở hộp (cùng nguồn với Kiểm tra máy), báo trước khi người dùng điền hết rồi mới bị từ chối
   async function checkClaude() {
     const r = await S.api('/api/setup/check').catch(() => null), c = r?.items?.find(i => i.id === 'claude'), box = $('#ai-habits');
@@ -163,7 +174,7 @@
     readAfter('aim');
     const af = S.autofill?.afterMode() || '';
     if (!await S.saveNow()) return;
-    const r = await S.api('/api/ai/edit', body);
+    const r = await S.api('/api/ai/edit', { ...body, after: af });
     if (!r.ok) return S.jobs.refuse(r);
     S.closeModal();
     // S26 M185: chạy nền trong khay việc (features/05_jobs.js): khoá sửa timeline + tạm dừng tự lưu tới khi xong; xong thì thẻ có Xem kết quả / Hoàn tác, không tự bật hộp
@@ -175,13 +186,15 @@
         const login = /đăng nhập|Claude Code/.test(step + rest);
         return { text: 'AI dựng chưa được: ' + step, acts: login ? [{ label: 'Mở Kiểm tra máy', icon: 'ti-stethoscope', on: () => S.openSetup?.() }] : [] };
       },
-      onDone: () => aiDone(af) });
+      onDone: j => aiDone(af, j) });
   }
   // AI dựng xong: nạp kế hoạch, áp lên timeline (một bước hoàn tác), thẻ khay có Xem kết quả / Hoàn tác. S26 M186: cũng chạy khi trang tải lại giữa chừng
-  async function aiDone(af) {
+  async function aiDone(af, j, only) {
+    if (otherProject(j)) return { text: OTHER };
     const plan = await S.api('/api/ai/plan');
     if (plan.error) return { error: true, text: plan.error };
-    lastPlan = plan; applyPlan(plan);
+    lastPlan = plan; applyPlan(plan, only ? { only } : {});
+    const mark = aiMark = S.undoMark();
     S.cutEdges?.review('AI dựng xong'); // S45 M353: mép cắt theo tiếng + kiểm cắt ghép (một dòng ở bước Dựng)
     // M108: Thêm b-roll / Thêm âm thanh = Tự động chạy nối ngay, cùng bước hoàn tác với bản dựng AI
     const out = af ? await S.autofill.run(af, { noUndo: true }) : undefined;
@@ -190,17 +203,20 @@
     if (panel === 'wf-aihelp') renderAi();
     const n = (plan.scenes || plan.graphics || []).length;
     return { text: 'Đã dựng xong' + (n ? ` · ${n} graphic` : '') + '. Sửa được trên timeline; Hoàn tác trả về bản trước.', toast: 'AI dựng xong: bấm “Xem kết quả” ở chuông việc nền',
-      acts: [{ label: 'Xem kết quả', icon: 'ti-eye', primary: true, on: () => showResult(plan, af ? (out || { error: true }) : null) },
-        { label: 'Hoàn tác', icon: 'ti-arrow-back-up', on: () => { undo(); S.toast('Đã hoàn tác bản dựng AI'); if (panel === 'wf-aihelp') renderAi(); return 'close'; } }] };
+      acts: [{ label: 'Xem kết quả', icon: 'ti-eye', primary: true, on: () => showResult(plan, af ? (out || { error: true }) : null, mark) },
+        { label: 'Hoàn tác', icon: 'ti-arrow-back-up', on: () => (undoAi(mark, 'Đã hoàn tác bản dựng AI') ? 'close' : undefined) }] };
   }
-  S.jobs.resumable('ai', () => ({ onDone: () => aiDone('') }));
+  // M399: tải lại trang giữa chừng: làm đúng lựa chọn của lượt chạy (job.ui do route 20_ai.mjs ghi)
+  S.jobs.resumable('ai', () => ({ onDone: j => (j?.ui?.review && !otherProject(j)
+    ? { text: 'AI dựng xong nhưng chưa áp vì trang đã tải lại: hỏi lại ở Hỏi Claude để xem rồi nhận' }
+    : aiDone(j?.ui?.after || '', j, j?.ui?.only)) }));
   // S22 M153: AI dựng từ thanh Hỏi Claude (75_ask.js): không có hộp chọn, dùng mặc định (giữ gói, mật độ vừa) + yêu cầu của người dùng.
   // Áp kế hoạch KHÔNG đẩy bước hoàn tác: thanh Hỏi Claude trả timeline về như cũ rồi đưa bản mới qua Studio.review (Nhận = một ⌘Z).
   // → Promise<{ plan } | { error }>
   async function build(o = {}) {
     if (!CAP.length) return { error: 'Cần phụ đề trước: bước Nguồn → Lời thoại' };
-    const body = { goal: GOALS.includes(o.goal) ? o.goal : 'Khác', tone: TONES.includes(o.tone) ? o.tone : TONES[0], pack: o.pack || 'keep',
-      density: DENS.some(d => d[0] === o.density) ? o.density : 'vua', extra: String(o.extra || '').slice(0, 300), skip: [] };
+    const body = { goal: GOALS.includes(o.goal) ? o.goal : '', goal_hint: await purposeGoal(), tone: TONES.includes(o.tone) ? o.tone : '', pack: o.pack || 'keep', review: true,
+      density: DENS.some(d => d[0] === o.density) ? o.density : '', extra: String(o.extra || '').slice(0, 300), skip: [] };
     if (!await S.saveNow()) return { error: 'Chưa lưu được dự án' };
     const r = await S.api('/api/ai/edit', body);
     if (!r.ok) { S.jobs.refuse(r); return { error: r.error || 'Đang có tác vụ khác chạy' }; }
@@ -208,6 +224,7 @@
     return new Promise(ok => S.jobs.track({ kind: 'ai', title: 'AI dựng (Hỏi Claude)', lock: true,
       onFail: j => { ok({ error: j.step || 'AI dựng chưa được' }); return { text: j.step || 'AI dựng chưa được' }; },
       onDone: async j => {
+        if (otherProject(j)) { ok({ error: OTHER }); return { text: OTHER }; }
         const plan = await S.api('/api/ai/plan');
         if (plan.error) { ok({ error: plan.error }); return { error: true, text: plan.error }; }
         prevPlan = lastPlan; planDropped = false; lastPlan = plan; applyPlan(plan, { noUndo: true });
@@ -222,22 +239,24 @@
     if (!CAP.length) return { error: 'Cần lời thoại trước: bước Nguồn → Lời thoại' };
     const only = o.only || {}, starter = !TL.pack || !!TL._starter;
     const want = [only.graphic && 'graphic, hook, gói style', only.caption && 'sửa lỗi nhận dạng trong phụ đề', only.music && 'nhạc nền và SFX'].filter(Boolean);
-    const body = { goal: 'Khác', tone: TONES[0], pack: only.graphic && starter ? 'auto' : 'keep', density: 'vua',
+    const body = { goal: '', goal_hint: await purposeGoal(), tone: '', pack: only.graphic && starter ? 'auto' : 'keep', density: '', only,
       extra: [`Người dùng chỉ cần: ${want.join('; ')}.`, String(o.extra || '').trim()].filter(Boolean).join(' ').slice(0, 600), skip: skipHabits() };
     if (!await S.saveNow()) return { error: 'Chưa lưu được dự án' };
     const r = await S.api('/api/ai/edit', body);
     if (!r.ok) { S.jobs.refuse(r); return { error: r.error || 'Đang có tác vụ khác chạy' }; }
     return new Promise(ok => S.jobs.track({ kind: 'ai', title: 'Claude: ' + want.join(', '), lock: true,
       onFail: j => { ok({ error: j.step || 'Claude chưa dựng được' }); return { text: 'Claude chưa dựng được: ' + (j.step || '') }; },
-      onDone: async () => {
+      onDone: async j => {
+        if (otherProject(j)) { ok({ error: OTHER }); return { text: OTHER }; }
         const plan = await S.api('/api/ai/plan');
         if (plan.error) { ok({ error: plan.error }); return { error: true, text: plan.error }; }
         prevPlan = lastPlan; planDropped = false; lastPlan = plan; applyPlan(plan, { only });
+        const mark = aiMark = S.undoMark();
         try { if (await S.saveNow()) await S.api('/api/ai/delivered', { source: 'ai' }); } catch { /* không học được lần này */ }
         if (panel === 'wf-aihelp') renderAi();
         ok({ plan });
         return { text: 'Claude xong: ' + want.join(', ') + '. Hoàn tác trả về bản trước.',
-          acts: [{ label: 'Hoàn tác', icon: 'ti-arrow-back-up', on: () => { undo(); S.toast('Đã hoàn tác'); if (panel === 'wf-aihelp') renderAi(); return 'close'; } }] };
+          acts: [{ label: 'Hoàn tác', icon: 'ti-arrow-back-up', on: () => (undoAi(mark, 'Đã hoàn tác') ? 'close' : undefined) }] };
       } }).then(r => { if (!r.ok && r.job?.state !== 'done') ok({ error: r.job?.step || 'Claude đã dừng' }); }));
   }
   // hai tuỳ chọn chạy nối sau AI dựng (lưu ở 80_autofill.js); pre: tiền tố id ô (panel / hộp)
@@ -302,8 +321,10 @@
     const mineS = new Set(merged ? (TL.scenes || []).filter(s => s._sheet != null && orig(s)).map(key) : []);
     const mineX = new Set(merged ? (TL.audio?.sfx || []).filter(x => x._sheet != null && x._orig).map(key) : []);
     if (plan.pack !== TL.pack && TL.fx) TL.fx = TL.fx.filter(f => !f._recipe || f._orig);
-    TL.pack = plan.pack; TL.caption_style = plan.caption_style || undefined;
-    if (plan.hook) TL.title = plan.hook;
+    // M399: pack 'keep' giữ kiểu phụ đề và tiêu đề đang có (như applyPlan / keepsTitle của ai_edit.mjs)
+    const keepTitle = !!plan.keep && !!String(TL.title || '').trim() && !TL._starter?.title_auto;
+    TL.pack = plan.pack; if (!plan.keep) TL.caption_style = plan.caption_style || undefined;
+    if (plan.hook && !keepTitle) TL.title = plan.hook;
     // S31 M224: bản sao kế hoạch không trỏ vào nhóm đang có (GroupCore.remapGroups, như ai_edit.mjs)
     const withNew = (kept, add) => { if (typeof GroupCore === 'object') GroupCore.remapGroups(add, kept); return [...kept, ...add]; };
     const add0 = plan.scenes ? JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s))) : [], dup = dupG(add0);
@@ -379,11 +400,11 @@
     $('#aiqcgo').onclick = () => quickQc(ts);
     quickQc(ts);
   }
-  function showResult(plan, af) {
+  function showResult(plan, af, mark = aiMark) {
     const ts = qcTimes();
     S.modal(`<h3><i class="ti ti-circle-check ai-c-ok"></i> Đã dựng xong</h3>${planCard(plan, true)}${afterNote(af)}${qcBlock(ts)}
       <div class="actions"><button id="aiundo"><i class="ti ti-arrow-back-up"></i> Hoàn tác</button><button id="aiqcgo" hidden><i class="ti ti-refresh"></i> Kiểm tra lại</button><button class="primary" onclick="closeModal()">Xem trên timeline</button></div>`);
-    $('#aiundo').onclick = () => { undo(); S.closeModal(); S.toast('Đã hoàn tác bản dựng AI'); if (panel === 'wf-aihelp') renderAi(); };
+    $('#aiundo').onclick = () => { if (undoAi(mark, 'Đã hoàn tác bản dựng AI')) S.closeModal(); };
     $('#aiqcgo').onclick = () => quickQc(ts);
     quickQc(ts);
   }

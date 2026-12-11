@@ -54,13 +54,13 @@
       const sp = str.indexOf(' ');
       return sp < 0 ? [{ text: str, color: '#fff' }] : [{ text: str.slice(0, sp + 1), color: '#fff' }, { text: str.slice(sp + 1), color: '#FF7A2E', italic: true }];
     };
-    const ps = parts0(s.title) || parts0(ctx.title) || [{ text: 'SKI', color: '#fff' }, { text: 'LL AI EDIT VIDEO', color: '#FF7A2E', italic: true }];
+    const ps = parts0(s.title) || parts0(ctx.title) || []; // M399: không có tiêu đề thì không hiện chữ mẫu
     const avail = ctx.W - 80, bs = s.size || 50, n = len(ps.map(p => p.text).join('')) || 1;
     let fz = Math.min(bs, Math.floor(avail / (n * .62))); const wrap = fz < 32; if (wrap) fz = Math.min(bs, 40);
-    const rest = { ...s, grp: b.grp, grp_name: b.grp_name, title: ps.map(p => ({ ...p, color: 'transparent' })), question: '' }; delete rest.cid;
+    const rest = { ...s, grp: b.grp, grp_name: b.grp_name, title: ps.length ? ps.map(p => ({ ...p, color: 'transparent' })) : [{ text: '' }], question: '' }; delete rest.cid;
     const out = [rest], hc = s.hideCaptions ?? true, lhT = 1.22, missing = ['nền / nét quét / pill logo giữ khối module (C44)'];
     const ty = y + fz * lhT / 2;
-    if (wrap) {
+    if (!ps.length) { /* không tiêu đề */ } else if (wrap) {
       out.push(text(b, delay({ text: ps.map(p => p.text).join(''), x: cx, y: r1(y + fz * 1.12), w: avail, lh: 1.12, size: fz, weight: 900, style: 'dark', color: safe(ps[0].color) || '#fff', anim: 'fade' }, .05), hc));
       missing.push('tiêu đề hai dòng một màu');
     } else {

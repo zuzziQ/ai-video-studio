@@ -7,7 +7,7 @@
 //   POST /api/ai/fillers {words,pause,fillers,claude}  → scripts/fillers.py; with claude:true it runs as job "fillers", result at GET /api/ai/fillers
 import fs from 'node:fs'; import path from 'node:path'; import { execFile } from 'node:child_process';
 import { rmSync } from '../../scripts/fs_rm.mjs';
-import { habitsFor, saveDelivered, getProfile, learnedOf } from '../../scripts/profile.mjs';
+import { habitsFor, saveDelivered, getProfile, learnedOf, DEFAULT_PROFILE } from '../../scripts/profile.mjs';
 import { workspaceOfProject } from '../../scripts/workspace.mjs';
 
 export default ctx => {
@@ -31,7 +31,16 @@ export default ctx => {
     }
     if (p === '/api/ai/edit' && req.method === 'POST') {
       const b = await ctx.body(req);
-      const o = { goal: String(b.goal || ''), tone: String(b.tone || ''), pack: String(b.pack || 'auto'), density: String(b.density || 'vua'), extra: String(b.extra || '').slice(0, 600) };
+      // M399: ô client để trống (không chọn rõ) lấy theo phong cách thương hiệu; mục tiêu: phong cách đã đổi khác mặc định >
+      // lĩnh vực của hướng dẫn đầu (goal_hint) > mặc định của phong cách. extra của phong cách luôn đi kèm.
+      let style = {}; try { style = getProfile(brandOf()); } catch { /* phong cách lỗi: như chưa đặt */ }
+      const own = style.goal && style.goal !== DEFAULT_PROFILE.goal ? style.goal : '';
+      const o = { goal: String(b.goal || own || b.goal_hint || style.goal || ''), tone: String(b.tone || style.tone || ''), pack: String(b.pack || 'auto'),
+        density: String(b.density || style.ai_density || 'vua'), extra: [String(style.extra || '').slice(0, 600), String(b.extra || '').slice(0, 600)].filter(Boolean).join(' ') };
+      // M399: lựa chọn của lượt chạy, đi theo job để tải lại trang vẫn áp đúng; only cũng cho ai_edit.mjs biết có cần cảnh không
+      const only = b.only && typeof b.only === 'object' ? { graphic: !!b.only.graphic, caption: !!b.only.caption, music: !!b.only.music } : null;
+      if (only) o.only = only;
+      const ui = { ...(only ? { only } : {}), after: ['all', 'broll', 'sfx'].includes(b.after) ? b.after : '', review: !!b.review };
       // S19 M134: thói quen của thương hiệu (scripts/profile.mjs habitsFor) → ai_edit.mjs áp vào prompt và kết quả
       const h = habitsFor(brandOf(), { skip: keys(b.skip) }), a = h.adjust;
       if (h.active) {
@@ -46,7 +55,7 @@ export default ctx => {
       fs.writeFileSync(path.join(st, 'ai_opts.json'), JSON.stringify(o));
       rmSync(path.join(st, 'ai_plan.json'), { force: true });
       const ok = ctx.startJob('ai', async () => {
-        ctx.job.step = 'Chuẩn bị';
+        ctx.job.step = 'Chuẩn bị'; ctx.job.ui = ui;
         await ctx.run('node', [S('ai_edit.mjs'), ctx.project.tlFile, '--opts', path.join(st, 'ai_opts.json'), '--out', path.join(st, 'ai_plan.json')], l => {
           const m = /^@@ ([\d.]+) (.*)$/.exec(l);
           if (m) { ctx.job.progress = +m[1]; ctx.job.step = m[2]; }

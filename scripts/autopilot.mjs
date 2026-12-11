@@ -155,7 +155,7 @@ async function applyTemplate(dir, id) {
     const out = await pg.evaluate((t, tp, c) => { const x = { ...t, captions: c }; window.applyTemplate(x, tp, c, x.title || tp.title || ''); delete x.captions; return x; }, tl, tpl, caps);
     if (errs.length) throw new Error(errs.join(' | '));
     // S31 M223: graphic của recipe có bộ chuyển → nhóm element, như Studio (studio/library.js explodeRecipe)
-    if (tpl.use_recipe !== false) { const [W, H] = out.design || ((out.height || 1920) > (out.width || 1080) ? [720, 1280] : [1280, 720]); const r = GroupCore.explodeAll(out.scenes || [], EXPLODE, { W, H, brand: out.brand || {} }, s => s._recipe && !s._tpl); if (r.n) out.scenes = r.scenes; }
+    if (tpl.use_recipe !== false) { const [W, H] = out.design || ((out.height || 1920) > (out.width || 1080) ? [720, 1280] : [1280, 720]); const r = GroupCore.explodeAll(out.scenes || [], EXPLODE, { W, H, title: out.title || '', brand: out.brand || {} }, s => s._recipe && !s._tpl); if (r.n) out.scenes = r.scenes; }
     saveTL(dir, out, caps, capFile);
     return `${tpl.name || id}: ${out.scenes?.length || 0} cảnh`;
   } finally { await b.close(); }
