@@ -65,17 +65,26 @@
   }
   const later = job => { queue.push(job); if (!working) { working = true; idle(work, { timeout: 500 }); } };
 
-  function fill(b) {
-    if (!b.isConnected || b.querySelector(':scope > .cspv')) return;
-    const node = render(b.dataset.cs); if (!node) return;
-    const box = document.createElement('span'); box.className = 'cspv'; box.setAttribute('aria-hidden', 'true');
-    const el = node.cloneNode(true); box.appendChild(el); b.prepend(box);
+  // Ô trống đúng cỡ được đặt ngay khi danh sách vẽ (trước lần paint), nên tên kiểu không loé lên rồi mới đổi thành ảnh
+  function paint(box) {
+    const b = box.parentElement; if (!b || box.firstChild) return;
+    const node = render(b.dataset.cs); if (!node) return box.remove(); // không dựng được: hiện tên như cũ
+    const el = node.cloneNode(true); box.appendChild(el);
+    if (!box.clientWidth) return;
     const z = Math.min(.55, (box.clientWidth - 6) / (el.offsetWidth || 1), (box.clientHeight - 4) / (el.offsetHeight || 1));
     el.style.zoom = String(z > 0 ? z : .4);
-    b.setAttribute('aria-label', b.title);
   }
-  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); later(() => fill(e.target)); } }, { root: body, rootMargin: '120px' });
-  const watch = () => body.querySelectorAll('.cslist button[data-cs]').forEach(b => { if (b.dataset.cs && b.dataset.cs !== 'none' && !b.querySelector('.cspv')) io.observe(b); });
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); later(() => paint(e.target)); } }, { root: body, rootMargin: '120px' });
+  function watch() {
+    const fresh = [];
+    for (const b of body.querySelectorAll('.cslist button[data-cs]')) {
+      if (!b.dataset.cs || b.dataset.cs === 'none' || b.querySelector(':scope > .cspv')) continue;
+      const box = document.createElement('span'); box.className = 'cspv'; box.setAttribute('aria-hidden', 'true');
+      b.setAttribute('aria-label', b.title); b.prepend(box); fresh.push(box);
+    }
+    // đã dựng rồi (mở lại menu): vẽ ngay; chưa có: đợi ô vào tầm nhìn, dựng lúc rảnh
+    for (const box of fresh) if (cache.has(box.parentElement.dataset.cs) && box.clientWidth) paint(box); else io.observe(box);
+  }
   new MutationObserver(ms => { if (ms.some(m => !m.target.closest?.('.cspv'))) watch(); }).observe(body, { childList: true, subtree: true });
   watch();
 })();
