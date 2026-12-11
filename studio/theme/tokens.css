@@ -82,6 +82,13 @@
   --color-surface-muted: var(--neutral-800); /* buttons, chips, group headers */
   --color-surface-hover: var(--neutral-750); /* hover of anything on surface-muted */
   --color-zone-nav: var(--neutral-850);      /* S48 L1: Điều hướng (thanh trên + rail), mức 1 trong 3 mức nền: nav > panel (surface) > canvas */
+  /* --- Navigation states (New LC, DESIGN 8.2): hover/press = neutral veil, selected = pale navy + one cue that is
+         not colour (weight, line). Full colours, not channels, as in New LC. --- */
+  --color-hover: rgb(var(--neutral-50) / 0.07);
+  --color-pressed: rgb(var(--neutral-50) / 0.12);
+  --color-selected-bg: rgb(var(--navy-600) / 0.24);
+  --color-selected-fg: rgb(var(--navy-200));
+  --color-selected-line: rgb(var(--navy-300) / 0.5);
   --color-line: var(--neutral-800);          /* separators */
   --color-line-strong: var(--neutral-700);   /* borders of buttons, panels */
   --color-line-hover: var(--neutral-600);    /* border on hover */
@@ -152,6 +159,7 @@
   --stage-bg: 17 17 19;
   --stage-glow: 24 24 27;
   --stage-frame: 0 0 0;
+  --stage-card: 44 45 51;     /* nền chung của mọi thẻ preview; trùng BG của scripts/preview_footage.mjs */
 
   /* --- Timeline tracks: categorical, 8 steps, white text on each passes 4.5:1 --- */
   --track-1: 42 47 58;    /* video */
@@ -163,15 +171,17 @@
   --track-7: 34 104 74;   /* b-roll */
   --track-8: 30 90 120;   /* audio */
 
-  /* --- Type: two families, six sizes (dense UI) --- */
+  /* --- Type: two families, New LC scale 13/14/16/20/24; 12 is the floor here (M375, LC also has 11) --- */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --text-2xs: 12px;
   --text-xs: 12px;
   --text-sm: 13px;
-  --text-md: 15px;
-  --text-lg: 18px;
-  --text-xl: 22px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
 
   /* --- Space: 4px grid --- */
   --space-050: 2px;
@@ -228,7 +238,7 @@
   --tx3: rgb(var(--color-fg-subtle));
   --acc: rgb(var(--color-accent-text));      /* old code uses --acc mostly as text/border/focus */
   --acc2: rgb(var(--color-accent));          /* old code uses --acc2 as a fill under white text */
-  --acc-soft: rgb(var(--color-accent-soft) / 0.24);
+  --acc-soft: var(--color-selected-bg);
   --acc-line: rgb(var(--color-accent-text) / 0.5);
   --ok: rgb(var(--color-success));
   --warn: rgb(var(--color-warning));
@@ -263,6 +273,11 @@
   --color-surface-muted: 247 249 252;
   --color-surface-hover: var(--navy-50);
   --color-zone-nav: 255 255 255;
+  --color-hover: rgb(var(--neutral-900) / 0.05);
+  --color-pressed: rgb(var(--neutral-900) / 0.1);
+  --color-selected-bg: rgb(var(--navy-50));
+  --color-selected-fg: rgb(var(--navy-600));
+  --color-selected-line: rgb(var(--navy-200));
   --color-line: var(--neutral-200);
   --color-line-strong: var(--neutral-300);
   --color-line-hover: var(--neutral-400);

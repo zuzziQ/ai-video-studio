@@ -362,7 +362,7 @@
 .ce-box { display:flex; flex-direction:column; gap:var(--space-2); margin:var(--space-2) 0 var(--space-3); }
 .ce-box textarea { width:100%; resize:vertical; }
 .ce-refs { display:flex; flex-wrap:wrap; gap:var(--space-1); align-items:center; padding:var(--space-1); border:1px dashed rgb(var(--color-line-hover)); border-radius:var(--radius-control); }
-.ce-refs.over { border-color:rgb(var(--color-accent-text) / .5); background:rgb(var(--color-accent-soft) / .24); }
+.ce-refs.over { border-color:rgb(var(--color-accent-text) / .5); background:var(--color-selected-bg); }
 .ce-ref { position:relative; display:inline-flex; }
 .ce-ref img { width:44px; height:44px; object-fit:cover; border-radius:var(--radius-xs); display:block; }
 .ce-ref button { position:absolute; top:-6px; right:-6px; min-height:0; width:18px; height:18px; padding:0; border-radius:50%; font-size:var(--text-2xs); }
@@ -399,7 +399,7 @@ button.ce-addref { background:none; border:0; justify-content:flex-start; }
 #cepanel .ce-layer > input { width:100%; margin-bottom:var(--space-1); }
 #cepanel .ce-seg { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-1); margin-bottom:var(--space-1); }
 #cepanel .ce-seg button { flex-direction:column; gap:var(--space-050); padding:var(--space-1) var(--space-050); font-size:var(--text-2xs); }
-#cepanel .ce-seg button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
+#cepanel .ce-seg button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }
 #cepanel .ce-cols { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-1); }
 #cepanel .ce-col { display:flex; flex-direction:column; align-items:center; gap:var(--space-050); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
 #cepanel .ce-vrow { display:flex; flex-wrap:wrap; gap:var(--space-2); }

@@ -118,12 +118,12 @@
 .blk .kfd { position:absolute; top:50%; left:var(--kf-x, 0); width:8px; height:8px; margin:-4px 0 0 -4px; background:rgb(var(--color-warning-text)); border:1px solid rgb(var(--color-black) / .6); transform:rotate(45deg); border-radius:0; cursor:pointer; z-index:2; box-shadow:0 0 0 1px rgb(var(--color-white) / .25); }
 .blk .kfd:hover, .blk .kfd.on { background:rgb(var(--color-accent-text)); box-shadow:0 0 0 2px rgb(var(--color-accent-soft) / .24); }
 #kfpanel .kfbar { display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap; }
-#kfpanel .kfbar button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-fg)); }
+#kfpanel .kfbar button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:rgb(var(--color-fg)); }
 #kfpanel .kfbar .ti-diamond-filled { color:rgb(var(--color-warning-text)); }
 #kfpanel .kflist { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 #kfpanel .kflist button { font-size:var(--text-2xs); padding:var(--space-1) var(--space-2); }
 #kfpanel .kflist button small { color:rgb(var(--color-fg-subtle)); font-size:var(--text-2xs); margin-left:var(--space-050); }
-#kfpanel .kflist button.on { border-color:rgb(var(--color-accent-text) / .5); background:rgb(var(--color-accent-soft) / .24); }
+#kfpanel .kflist button.on { border-color:var(--color-selected-line); background:var(--color-selected-bg); }
 #kfpanel .kflist .ti { color:rgb(var(--color-warning-text)); font-size:var(--text-2xs); }`;
   document.head.appendChild(st);
 })();

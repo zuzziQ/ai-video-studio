@@ -164,7 +164,7 @@
 #abpanel .abcell .nm { font-size:var(--text-2xs); color:rgb(var(--color-fg-subtle)); margin-top:var(--space-1); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #abpanel .ablist { display:flex; flex-direction:column; gap:var(--space-2); margin-top:var(--space-3); }
 #abpanel .absug { display:flex; gap:var(--space-2); background:rgb(var(--color-surface-raised)); border:1px solid rgb(var(--color-line)); border-radius:var(--radius-control); padding:var(--space-2); cursor:pointer; font-size:var(--text-xs); }
-#abpanel .absug.on { border-color:rgb(var(--color-accent-text) / .5); background:rgb(var(--color-accent-soft) / .24); }
+#abpanel .absug.on { border-color:var(--color-selected-line); background:var(--color-selected-bg); }
 #abpanel .absug input { width:auto; margin-top:var(--space-050); }
 #abpanel .absug .t a { color:rgb(var(--color-accent-text)); cursor:pointer; font-variant-numeric:tabular-nums; }
 #abpanel .absug .kd { font-size:var(--text-2xs); border-radius:var(--radius-xs); padding:0 var(--space-1); margin-left:var(--space-1); background:rgb(var(--track-7)); color:rgb(var(--color-fg-on-media)); } #abpanel .absug .kd.stock { background:rgb(var(--track-8)); }

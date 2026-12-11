@@ -20,7 +20,7 @@
 | Màu nhấn | navy-600 cho mọi chỗ | **Nền** navy-600 (chữ trắng 11,1:1); **chữ, icon, viền focus** navy-300 (`--color-accent-text`, `--color-focus`) | navy-600 trên neutral-900 chỉ 1,6:1, không đọc được làm chữ |
 | Hover nút chính | navy-700 (tối hơn) | navy-500 (sáng hơn) | Trên nền tối, hover phải sáng lên mới thấy |
 | Trạng thái | Bậc 600–700 | Bậc sáng 300–400 (`success-400`, `warning-400`, `danger-400`) | Chữ sáng trên nền tối |
-| Độ dày | Chữ 14–16px, nút 40–44px | Chữ **11/12/13/15/18/22**, nút **28/32/40** | Editor nhiều điều khiển trên một màn |
+| Độ dày | Chữ 14–16px, nút 40–44px | Chữ **12/13/14/16/20/24** (thang New LC, sàn 12 theo `M375`), nút **28/32/40** | Editor nhiều điều khiển trên một màn |
 | Bo góc | control 12 / card 16 / shell 24 | **Như New LC**: control 12 / card 16 / shell 24, thêm xs 4 (khối timeline), modal 16, pill | Sẽ gộp vào New LC (mục 7) |
 | Bóng | neutral-900 mờ | Đen (`--color-black`), đậm hơn | Bóng neutral trên nền tối không thấy |
 | Thêm | — | `--track-1..8` (màu track timeline), `--stage-*` (khung preview **xám trung tính**, không ngả xanh), `--color-audio` (sóng âm teal), `--color-playhead` | Riêng của editor |
@@ -48,7 +48,9 @@ Màu là kênh RGB: viết `rgb(var(--color-accent))` hoặc `rgb(var(--color-ac
 | `--color-brand-red` | `#EA2229` | **Chỉ nhận diện** (logo, nhãn "82X"); không dùng cho lỗi |
 | `--color-success` / `warning` / `danger` (+ `-text`) | 400 (+ 300/200) | Trạng thái |
 | `--track-1..8` | video, cảnh, phụ đề, thêm, đường graphic, graphic, b-roll, âm thanh | Khối trên timeline (chữ trắng trên mỗi màu ≥ 4,5:1); cảnh đổi từ tím sang navy-700 |
-| `--text-2xs…xl` | 11, 12, 13, 15, 18, 22 | Cỡ chữ |
+| `--text-2xs…2xl` | 12, 12, 13, 14 (`base`), 16, 16, 20, 24 | Cỡ chữ |
+| `--color-hover` / `-pressed` | màn xám trung tính 5% / 10% (tối: 7% / 12%) | Rê, bấm ở menu, rail, tab, bộ lọc |
+| `--color-selected-bg` / `-fg` / `-line` | navy-50 / navy-600 / navy-200 (tối: navy-600 .24 / navy-200 / navy-300 .5) | Mục đang chọn |
 | `--space-050…8` | 2, 4, 8, 12, 16, 20, 24, 32 | Khoảng cách lưới 4 |
 | `--radius-xs/control/card/modal/shell/pill` | 4, 12, 16, 16, 24, 999 | Bo góc |
 | `--h-sm/md/lg` | 28, 32, 40 | Chiều cao điều khiển |
@@ -162,5 +164,7 @@ Studio sẽ thành một công cụ trong app New LC; giao diện làm trước.
 
 - **Đã khớp:** nền sáng mặc định, canvas / surface / line / chữ / màu nhấn, bo góc, font, trang chủ theo khung app-shell.
 - **Control:** `--color-control-border(-hover)`, `--color-btn-*`, `--color-tone-*-bg/fg/line` và bóng lấy giá trị New LC trên nền sáng; nền tối giữ như cũ. Nút phụ là `button` không lớp, `.sec`, `.mini`, `.ui-btn`.
+- **Trạng thái chọn (New LC 8.2, `M390`):** rê = `--color-hover`, đang chọn = `--color-selected-*` kèm một dấu hiệu không phụ thuộc màu (chữ đậm, viền); rê không trùng màu đang chọn. Rail editor chọn = nền `--color-accent` chữ trắng (như `.nav-tile`).
+- **Preview (`M391`):** mọi thẻ nội dung (mẫu, đồ hoạ, chữ, sticker, hình khối, hoạt ảnh) cùng nền `--stage-card`, không video; thứ đổi chính khung hình (bộ lọc, hiệu ứng khung) hiện trên khung của dự án. Rê chuột thì khung chính xem thử.
 - **Giữ khác:** cỡ chữ và chiều cao control dày hơn (editor), khung preview và màu track không đổi, nền tối vẫn chọn được.
 - **Chưa làm:** chế độ nhúng (ẩn thanh bên trang chủ vì New LC có thanh bên riêng); đăng nhập và phân quyền; `studio/server.mjs` chỉ cho cùng origin đóng khung (`frame-ancestors 'self'`); Studio chạy trên máy người dùng (ffmpeg, Chrome) còn New LC chạy trên máy chủ, cần chốt cách nối trước khi tích hợp chức năng.

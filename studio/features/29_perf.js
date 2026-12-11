@@ -38,7 +38,7 @@
   .pf-row > select { flex: 1; min-width: 0; } .pf-row > button { flex: none; }
   .pf-go { width: 100%; justify-content: center; margin-top: var(--space-2); }
   .pf-bar { height: 4px; background: rgb(var(--color-surface-hover)); border-radius: var(--radius-pill); overflow: hidden; margin: var(--space-2) 0 var(--space-1); } .pf-bar i { display: block; height: 100%; background: rgb(var(--color-accent-text)); width: var(--w, 0%); transition: width var(--duration-slow) var(--ease-standard); }
-  .pf-res { font-size: var(--text-xs); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); margin-top: var(--space-2); overflow-wrap: anywhere; line-height: 1.45; background: rgb(var(--color-accent-soft) / .24); border: 1px solid rgb(var(--color-accent-text) / .5); }
+  .pf-res { font-size: var(--text-xs); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); margin-top: var(--space-2); overflow-wrap: anywhere; line-height: 1.45; background: var(--color-selected-bg); border: 1px solid rgb(var(--color-accent-text) / .5); }
   .pf-ban { margin-top: var(--space-2); overflow-wrap: anywhere; }
   .pf-xp { font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); margin: var(--space-3) 0 0; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
   .pf-xp a { color: rgb(var(--color-accent-text)); cursor: pointer; }`;

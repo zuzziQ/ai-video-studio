@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-04T03:35:02.425Z",
+ "generated": "2026-12-11T04:20:08.948Z",
  "size": [
   180,
   320
@@ -279,6 +279,41 @@
    "label": "End card"
   },
   {
+   "key": "basic__0",
+   "pack": "basic",
+   "j": 0,
+   "type": "photo",
+   "label": "Ảnh / clip toàn màn"
+  },
+  {
+   "key": "basic__1",
+   "pack": "basic",
+   "j": 1,
+   "type": "photo",
+   "label": "Ảnh / clip dạng thẻ"
+  },
+  {
+   "key": "basic__2",
+   "pack": "basic",
+   "j": 2,
+   "type": "text",
+   "label": "Chữ tự do"
+  },
+  {
+   "key": "basic__3",
+   "pack": "basic",
+   "j": 3,
+   "type": "emoji_pop",
+   "label": "Emoji bật lên"
+  },
+  {
+   "key": "basic__4",
+   "pack": "basic",
+   "j": 4,
+   "type": "media_card",
+   "label": "B-roll động trong thẻ"
+  },
+  {
    "key": "course__0",
    "pack": "course",
    "j": 0,
@@ -354,6 +389,90 @@
    "j": 10,
    "type": "course_board",
    "label": "Bảng trắng + camera tròn"
+  },
+  {
+   "key": "realestate__0",
+   "pack": "realestate",
+   "j": 0,
+   "type": "re_title",
+   "label": "Thẻ tiêu đề dự án"
+  },
+  {
+   "key": "realestate__1",
+   "pack": "realestate",
+   "j": 1,
+   "type": "re_price",
+   "label": "Giá bán (đếm số)"
+  },
+  {
+   "key": "realestate__2",
+   "pack": "realestate",
+   "j": 2,
+   "type": "re_specs",
+   "label": "Thông số căn"
+  },
+  {
+   "key": "realestate__3",
+   "pack": "realestate",
+   "j": 3,
+   "type": "re_map",
+   "label": "Bản đồ vị trí"
+  },
+  {
+   "key": "realestate__4",
+   "pack": "realestate",
+   "j": 4,
+   "type": "re_amenities",
+   "label": "Tiện ích"
+  },
+  {
+   "key": "realestate__5",
+   "pack": "realestate",
+   "j": 5,
+   "type": "re_gallery",
+   "label": "Ảnh căn nhà (slideshow)"
+  },
+  {
+   "key": "realestate__6",
+   "pack": "realestate",
+   "j": 6,
+   "type": "re_compare",
+   "label": "Trước / sau"
+  },
+  {
+   "key": "realestate__7",
+   "pack": "realestate",
+   "j": 7,
+   "type": "re_floorplan",
+   "label": "Mặt bằng"
+  },
+  {
+   "key": "realestate__8",
+   "pack": "realestate",
+   "j": 8,
+   "type": "re_agent",
+   "label": "Thẻ môi giới / CTA"
+  },
+  {
+   "key": "realestate__9",
+   "pack": "realestate",
+   "j": 9,
+   "type": "re_agent",
+   "label": "Môi giới (lower-third)"
+  },
+  {
+   "key": "realestate__10",
+   "pack": "realestate",
+   "j": 10,
+   "type": "re_stamp",
+   "label": "Con dấu ĐÃ BÁN / HOT"
+  },
+  {
+   "key": "realestate__11",
+   "pack": "realestate",
+   "j": 11,
+   "type": "re_loan",
+   "label": "Tính trả góp"
   },
   {
    "key": "review__0",
@@ -923,6 +1042,90 @@
    "label": "CTA Follow"
   },
   {
+   "key": "split__0",
+   "pack": "split",
+   "j": 0,
+   "type": "split_stack",
+   "label": "Chia trên / dưới"
+  },
+  {
+   "key": "split__1",
+   "pack": "split",
+   "j": 1,
+   "type": "split_side",
+   "label": "Chia trái / phải"
+  },
+  {
+   "key": "split__2",
+   "pack": "split",
+   "j": 2,
+   "type": "split_pip",
+   "label": "Khung PIP (người nói góc)"
+  },
+  {
+   "key": "split__3",
+   "pack": "split",
+   "j": 3,
+   "type": "split_compare",
+   "label": "So sánh A vs B"
+  },
+  {
+   "key": "split__4",
+   "pack": "split",
+   "j": 4,
+   "type": "split_focus",
+   "label": "Đổi trọng tâm 70/30"
+  },
+  {
+   "key": "split__5",
+   "pack": "split",
+   "j": 5,
+   "type": "split_label",
+   "label": "Nhãn chip"
+  },
+  {
+   "key": "transform__0",
+   "pack": "transform",
+   "j": 0,
+   "type": "tf_slider",
+   "label": "Thanh trượt trước / sau"
+  },
+  {
+   "key": "transform__1",
+   "pack": "transform",
+   "j": 1,
+   "type": "tf_flash_reveal",
+   "label": "Loé sáng lộ kết quả"
+  },
+  {
+   "key": "transform__2",
+   "pack": "transform",
+   "j": 2,
+   "type": "tf_timer",
+   "label": "Đếm ngày (vòng tiến độ)"
+  },
+  {
+   "key": "transform__3",
+   "pack": "transform",
+   "j": 3,
+   "type": "tf_grid",
+   "label": "Lưới tiến trình 2×2 / 1×3"
+  },
+  {
+   "key": "transform__4",
+   "pack": "transform",
+   "j": 4,
+   "type": "tf_stats",
+   "label": "Chỉ số trước → sau"
+  },
+  {
+   "key": "transform__5",
+   "pack": "transform",
+   "j": 5,
+   "type": "tf_stamp",
+   "label": "Con dấu KẾT QUẢ / WOW"
+  },
+  {
    "key": "greenscreen__0",
    "pack": "greenscreen",
    "j": 0,
@@ -1322,207 +1525,718 @@
    "label": "Làm nổi vùng"
   },
   {
-   "key": "basic__0",
-   "pack": "basic",
+   "key": "print__0",
+   "pack": "print",
    "j": 0,
-   "type": "photo",
-   "label": "Ảnh / clip toàn màn"
+   "type": "print_swiss_frame",
+   "label": "Thuỵ Sĩ · Khung trang + bộ đếm"
   },
   {
-   "key": "basic__1",
-   "pack": "basic",
+   "key": "print__1",
+   "pack": "print",
    "j": 1,
-   "type": "photo",
-   "label": "Ảnh / clip dạng thẻ"
+   "type": "print_swiss_numeral",
+   "label": "Thuỵ Sĩ · Thẻ chương số khổng lồ"
   },
   {
-   "key": "basic__2",
-   "pack": "basic",
+   "key": "print__2",
+   "pack": "print",
    "j": 2,
-   "type": "text",
-   "label": "Chữ tự do"
+   "type": "print_swiss_rows",
+   "label": "Thuỵ Sĩ · Danh sách kẻ dòng + cắt"
   },
   {
-   "key": "basic__3",
-   "pack": "basic",
+   "key": "print__3",
+   "pack": "print",
    "j": 3,
-   "type": "emoji_pop",
-   "label": "Emoji bật lên"
+   "type": "print_swiss_slab",
+   "label": "Thuỵ Sĩ · Khối đỏ nhân vật chính"
   },
   {
-   "key": "basic__4",
-   "pack": "basic",
+   "key": "print__4",
+   "pack": "print",
    "j": 4,
-   "type": "media_card",
-   "label": "B-roll động trong thẻ"
+   "type": "print_swiss_cells",
+   "label": "Thuỵ Sĩ · Lưới mang ý nghĩa"
   },
   {
-   "key": "realestate__0",
-   "pack": "realestate",
-   "j": 0,
-   "type": "re_title",
-   "label": "Thẻ tiêu đề dự án"
-  },
-  {
-   "key": "realestate__1",
-   "pack": "realestate",
-   "j": 1,
-   "type": "re_price",
-   "label": "Giá bán (đếm số)"
-  },
-  {
-   "key": "realestate__2",
-   "pack": "realestate",
-   "j": 2,
-   "type": "re_specs",
-   "label": "Thông số căn"
-  },
-  {
-   "key": "realestate__3",
-   "pack": "realestate",
-   "j": 3,
-   "type": "re_map",
-   "label": "Bản đồ vị trí"
-  },
-  {
-   "key": "realestate__4",
-   "pack": "realestate",
-   "j": 4,
-   "type": "re_amenities",
-   "label": "Tiện ích"
-  },
-  {
-   "key": "realestate__5",
-   "pack": "realestate",
+   "key": "print__5",
+   "pack": "print",
    "j": 5,
-   "type": "re_gallery",
-   "label": "Ảnh căn nhà (slideshow)"
+   "type": "print_dossier_frame",
+   "label": "Hồ sơ · Khung HUD số hồ sơ + REC"
   },
   {
-   "key": "realestate__6",
-   "pack": "realestate",
+   "key": "print__6",
+   "pack": "print",
    "j": 6,
-   "type": "re_compare",
-   "label": "Trước / sau"
+   "type": "print_dossier_page",
+   "label": "Hồ sơ · Trang tang vật halftone"
   },
   {
-   "key": "realestate__7",
-   "pack": "realestate",
+   "key": "print__7",
+   "pack": "print",
    "j": 7,
-   "type": "re_floorplan",
-   "label": "Mặt bằng"
+   "type": "print_dossier_suspect",
+   "label": "Hồ sơ · Chân dung nghi phạm"
   },
   {
-   "key": "realestate__8",
-   "pack": "realestate",
+   "key": "print__8",
+   "pack": "print",
    "j": 8,
-   "type": "re_agent",
-   "label": "Thẻ môi giới / CTA"
+   "type": "print_dossier_board",
+   "label": "Hồ sơ · Bảng chứng cứ + dây đỏ"
   },
   {
-   "key": "realestate__9",
-   "pack": "realestate",
+   "key": "print__9",
+   "pack": "print",
    "j": 9,
-   "type": "re_agent",
-   "label": "Môi giới (lower-third)"
+   "type": "print_dossier_stamp",
+   "label": "Hồ sơ · Con dấu phán quyết"
   },
   {
-   "key": "realestate__10",
-   "pack": "realestate",
+   "key": "print__10",
+   "pack": "print",
    "j": 10,
-   "type": "re_stamp",
-   "label": "Con dấu ĐÃ BÁN / HOT"
+   "type": "print_paper_sheet",
+   "label": "Giấy · Trang báo mở góc"
   },
   {
-   "key": "realestate__11",
-   "pack": "realestate",
+   "key": "print__11",
+   "pack": "print",
    "j": 11,
-   "type": "re_loan",
-   "label": "Tính trả góp"
+   "type": "print_paper_turn",
+   "label": "Giấy · Lật trang sang mặt người"
   },
   {
-   "key": "split__0",
-   "pack": "split",
+   "key": "print__12",
+   "pack": "print",
+   "j": 12,
+   "type": "print_paper_card",
+   "label": "Giấy · Ảnh in cuộn lên"
+  },
+  {
+   "key": "print__13",
+   "pack": "print",
+   "j": 13,
+   "type": "print_paper_marks",
+   "label": "Giấy · Nét tay (mũi tên / gạch / khoanh)"
+  },
+  {
+   "key": "print__14",
+   "pack": "print",
+   "j": 14,
+   "type": "print_paper_rise",
+   "label": "Giấy · Chữ trồi sau mép giấy"
+  },
+  {
+   "key": "print__15",
+   "pack": "print",
+   "j": 15,
+   "type": "print_kdoc_turn",
+   "label": "Tài liệu · Trang xám câu chuyển"
+  },
+  {
+   "key": "print__16",
+   "pack": "print",
+   "j": 16,
+   "type": "print_kdoc_print",
+   "label": "Tài liệu · Ảnh in đen trắng + nhãn"
+  },
+  {
+   "key": "print__17",
+   "pack": "print",
+   "j": 17,
+   "type": "print_kdoc_window",
+   "label": "Tài liệu · Khung ảnh bước 3 cỡ"
+  },
+  {
+   "key": "print__18",
+   "pack": "print",
+   "j": 18,
+   "type": "print_kdoc_counter",
+   "label": "Tài liệu · Số đếm đỏ"
+  },
+  {
+   "key": "print__19",
+   "pack": "print",
+   "j": 19,
+   "type": "print_kdoc_type",
+   "label": "Tài liệu · Trích dẫn máy chữ"
+  },
+  {
+   "key": "print__20",
+   "pack": "print",
+   "j": 20,
+   "type": "print_data_bars",
+   "label": "Số liệu · Biểu đồ cột tự vẽ"
+  },
+  {
+   "key": "print__21",
+   "pack": "print",
+   "j": 21,
+   "type": "print_data_cells",
+   "label": "Số liệu · Ô vuông lấp đầy"
+  },
+  {
+   "key": "print__22",
+   "pack": "print",
+   "j": 22,
+   "type": "print_data_line",
+   "label": "Số liệu · Đường tăng trưởng"
+  },
+  {
+   "key": "print__23",
+   "pack": "print",
+   "j": 23,
+   "type": "print_data_note",
+   "label": "Số liệu · Ghi chú bút chì"
+  },
+  {
+   "key": "broadcast__0",
+   "pack": "broadcast",
    "j": 0,
-   "type": "split_stack",
-   "label": "Chia trên / dưới"
+   "type": "bc_capnews_hook",
+   "label": "Bản tin: câu mở đầu chữ khổng lồ"
   },
   {
-   "key": "split__1",
-   "pack": "split",
+   "key": "broadcast__1",
+   "pack": "broadcast",
    "j": 1,
-   "type": "split_side",
-   "label": "Chia trái / phải"
+   "type": "bc_capnews_sting",
+   "label": "Bản tin: trang tiêu đề kẻ dòng"
   },
   {
-   "key": "split__2",
-   "pack": "split",
+   "key": "broadcast__2",
+   "pack": "broadcast",
    "j": 2,
-   "type": "split_pip",
-   "label": "Khung PIP (người nói góc)"
+   "type": "bc_capnews_badge",
+   "label": "Bản tin: logo góc (bug)"
   },
   {
-   "key": "split__3",
-   "pack": "split",
+   "key": "broadcast__3",
+   "pack": "broadcast",
    "j": 3,
-   "type": "split_compare",
-   "label": "So sánh A vs B"
+   "type": "bc_capnews_source",
+   "label": "Bản tin: thẻ nguồn"
   },
   {
-   "key": "split__4",
-   "pack": "split",
+   "key": "broadcast__4",
+   "pack": "broadcast",
    "j": 4,
-   "type": "split_focus",
-   "label": "Đổi trọng tâm 70/30"
+   "type": "bc_capnews_doc",
+   "label": "Bản tin: tài liệu + bút dạ"
   },
   {
-   "key": "split__5",
-   "pack": "split",
+   "key": "broadcast__5",
+   "pack": "broadcast",
    "j": 5,
-   "type": "split_label",
-   "label": "Nhãn chip"
+   "type": "bc_capnews_grid",
+   "label": "Bản tin: lưới ô sáng"
   },
   {
-   "key": "transform__0",
-   "pack": "transform",
+   "key": "broadcast__6",
+   "pack": "broadcast",
+   "j": 6,
+   "type": "bc_capnews_list",
+   "label": "Bản tin: danh sách kẻ dòng"
+  },
+  {
+   "key": "broadcast__7",
+   "pack": "broadcast",
+   "j": 7,
+   "type": "bc_pkg_sting",
+   "label": "Phóng sự: plate mở đầu → logo"
+  },
+  {
+   "key": "broadcast__8",
+   "pack": "broadcast",
+   "j": 8,
+   "type": "bc_pkg_badge",
+   "label": "Phóng sự: logo góc LÊN SÓNG"
+  },
+  {
+   "key": "broadcast__9",
+   "pack": "broadcast",
+   "j": 9,
+   "type": "bc_pkg_strap",
+   "label": "Phóng sự: băng tên lật chữ"
+  },
+  {
+   "key": "broadcast__10",
+   "pack": "broadcast",
+   "j": 10,
+   "type": "bc_pkg_rundown",
+   "label": "Phóng sự: rundown các ý"
+  },
+  {
+   "key": "broadcast__11",
+   "pack": "broadcast",
+   "j": 11,
+   "type": "bc_pkg_rundown",
+   "label": "Phóng sự: tóm tắt đánh dấu ✓"
+  },
+  {
+   "key": "broadcast__12",
+   "pack": "broadcast",
+   "j": 12,
+   "type": "bc_pkg_flap",
+   "label": "Phóng sự: bảng lật chữ"
+  },
+  {
+   "key": "broadcast__13",
+   "pack": "broadcast",
+   "j": 13,
+   "type": "bc_pkg_cards",
+   "label": "Phóng sự: 3 thẻ + ngoặc"
+  },
+  {
+   "key": "broadcast__14",
+   "pack": "broadcast",
+   "j": 14,
+   "type": "bc_tele_chrome",
+   "label": "Phân tích: khung chương trình"
+  },
+  {
+   "key": "broadcast__15",
+   "pack": "broadcast",
+   "j": 15,
+   "type": "bc_tele_freeze",
+   "label": "Phân tích: dừng hình + vẽ"
+  },
+  {
+   "key": "broadcast__16",
+   "pack": "broadcast",
+   "j": 16,
+   "type": "bc_tele_board",
+   "label": "Phân tích: bảng điện thoại"
+  },
+  {
+   "key": "broadcast__17",
+   "pack": "broadcast",
+   "j": 17,
+   "type": "bc_tele_rows",
+   "label": "Phân tích: bảng tóm tắt"
+  },
+  {
+   "key": "broadcast__18",
+   "pack": "broadcast",
+   "j": 18,
+   "type": "bc_tele_stamp",
+   "label": "Phân tích: dấu chốt"
+  },
+  {
+   "key": "broadcast__19",
+   "pack": "broadcast",
+   "j": 19,
+   "type": "bc_tele_rewind",
+   "label": "Phân tích: tua lại"
+  },
+  {
+   "key": "broadcast__20",
+   "pack": "broadcast",
+   "j": 20,
+   "type": "bc_holo_chrome",
+   "label": "Hologram: khung HUD"
+  },
+  {
+   "key": "broadcast__21",
+   "pack": "broadcast",
+   "j": 21,
+   "type": "bc_holo_scan",
+   "label": "Hologram: quét vật thể"
+  },
+  {
+   "key": "broadcast__22",
+   "pack": "broadcast",
+   "j": 22,
+   "type": "bc_holo_list",
+   "label": "Hologram: bàn xoay danh sách"
+  },
+  {
+   "key": "broadcast__23",
+   "pack": "broadcast",
+   "j": 23,
+   "type": "bc_holo_target",
+   "label": "Hologram: khoá mục tiêu"
+  },
+  {
+   "key": "broadcast__24",
+   "pack": "broadcast",
+   "j": 24,
+   "type": "bc_holo_card",
+   "label": "Hologram: thẻ giá trị"
+  },
+  {
+   "key": "explain__0",
+   "pack": "explain",
    "j": 0,
-   "type": "tf_slider",
-   "label": "Thanh trượt trước / sau"
+   "type": "ex_os_phone",
+   "label": "OS · Người trong điện thoại"
   },
   {
-   "key": "transform__1",
-   "pack": "transform",
+   "key": "explain__1",
+   "pack": "explain",
    "j": 1,
-   "type": "tf_flash_reveal",
-   "label": "Loé sáng lộ kết quả"
+   "type": "ex_os_notifs",
+   "label": "OS · Chồng thông báo"
   },
   {
-   "key": "transform__2",
-   "pack": "transform",
+   "key": "explain__2",
+   "pack": "explain",
    "j": 2,
-   "type": "tf_timer",
-   "label": "Đếm ngày (vòng tiến độ)"
+   "type": "ex_os_toggle",
+   "label": "OS · Thẻ cài đặt bật/tắt"
   },
   {
-   "key": "transform__3",
-   "pack": "transform",
+   "key": "explain__3",
+   "pack": "explain",
    "j": 3,
-   "type": "tf_grid",
-   "label": "Lưới tiến trình 2×2 / 1×3"
+   "type": "ex_os_ring",
+   "label": "OS · Vòng % / pin cạnh đầu"
   },
   {
-   "key": "transform__4",
-   "pack": "transform",
+   "key": "explain__4",
+   "pack": "explain",
    "j": 4,
-   "type": "tf_stats",
-   "label": "Chỉ số trước → sau"
+   "type": "ex_os_select",
+   "label": "OS · Khung chọn đỏ + con trỏ"
   },
   {
-   "key": "transform__5",
-   "pack": "transform",
+   "key": "explain__5",
+   "pack": "explain",
    "j": 5,
-   "type": "tf_stamp",
-   "label": "Con dấu KẾT QUẢ / WOW"
+   "type": "ex_os_pen",
+   "label": "OS · Bút ký chữ tay"
+  },
+  {
+   "key": "explain__6",
+   "pack": "explain",
+   "j": 6,
+   "type": "ex_pp_hook",
+   "label": "Trang SP · Mở đầu thẻ + tiêu đề"
+  },
+  {
+   "key": "explain__7",
+   "pack": "explain",
+   "j": 7,
+   "type": "ex_pp_page",
+   "label": "Trang SP · Trang trắng nét mảnh"
+  },
+  {
+   "key": "explain__8",
+   "pack": "explain",
+   "j": 8,
+   "type": "ex_pp_split",
+   "label": "Trang SP · Chia đôi giao diện"
+  },
+  {
+   "key": "explain__9",
+   "pack": "explain",
+   "j": 9,
+   "type": "ex_pp_gallery",
+   "label": "Trang SP · Bộ sưu tập hình vẽ"
+  },
+  {
+   "key": "explain__10",
+   "pack": "explain",
+   "j": 10,
+   "type": "ex_stan_hook",
+   "label": "Màn hình · Mở đầu icon + tiêu đề dải"
+  },
+  {
+   "key": "explain__11",
+   "pack": "explain",
+   "j": 11,
+   "type": "ex_stan_screen",
+   "label": "Màn hình · Dải màn hình sau đầu"
+  },
+  {
+   "key": "explain__12",
+   "pack": "explain",
+   "j": 12,
+   "type": "ex_stan_screen",
+   "label": "Màn hình · Dải chat gõ lệnh"
+  },
+  {
+   "key": "explain__13",
+   "pack": "explain",
+   "j": 13,
+   "type": "ex_stan_step",
+   "label": "Màn hình · Nhãn [Bước n]"
+  },
+  {
+   "key": "explain__14",
+   "pack": "explain",
+   "j": 14,
+   "type": "ex_stan_diagram",
+   "label": "Màn hình · Sơ đồ cách hoạt động"
+  },
+  {
+   "key": "explain__15",
+   "pack": "explain",
+   "j": 15,
+   "type": "ex_stan_cta",
+   "label": "Màn hình · CTA bình luận từ khoá"
+  },
+  {
+   "key": "explain__16",
+   "pack": "explain",
+   "j": 16,
+   "type": "ex_deck_numeral",
+   "label": "Thẻ bước · Số nghiêng khổng lồ"
+  },
+  {
+   "key": "explain__17",
+   "pack": "explain",
+   "j": 17,
+   "type": "ex_deck_card",
+   "label": "Thẻ bước · Thẻ chữ xanh navy"
+  },
+  {
+   "key": "explain__18",
+   "pack": "explain",
+   "j": 18,
+   "type": "ex_deck_card",
+   "label": "Thẻ bước · Trang chữ trắng"
+  },
+  {
+   "key": "explain__19",
+   "pack": "explain",
+   "j": 19,
+   "type": "ex_deck_behind",
+   "label": "Thẻ bước · Chữ to sau đầu"
+  },
+  {
+   "key": "explain__20",
+   "pack": "explain",
+   "j": 20,
+   "type": "ex_deck_behind",
+   "label": "Thẻ bước · Chữ chuyển màu chốt"
+  },
+  {
+   "key": "explain__21",
+   "pack": "explain",
+   "j": 21,
+   "type": "ex_deck_counter",
+   "label": "Thẻ bước · Bộ đếm số"
+  },
+  {
+   "key": "explain__22",
+   "pack": "explain",
+   "j": 22,
+   "type": "ex_deck_title",
+   "label": "Thẻ bước · Tiêu đề lời hứa"
+  },
+  {
+   "key": "explain__23",
+   "pack": "explain",
+   "j": 23,
+   "type": "ex_board_split",
+   "label": "Bảng vẽ · Chia đôi bảng + người"
+  },
+  {
+   "key": "explain__24",
+   "pack": "explain",
+   "j": 24,
+   "type": "ex_board_draw",
+   "label": "Bảng vẽ · Hình vẽ tay + nhãn"
+  },
+  {
+   "key": "explain__25",
+   "pack": "explain",
+   "j": 25,
+   "type": "ex_board_list",
+   "label": "Bảng vẽ · Danh sách viết tay"
+  },
+  {
+   "key": "explain__26",
+   "pack": "explain",
+   "j": 26,
+   "type": "ex_board_hook",
+   "label": "Bảng vẽ · Viên chữ mở đầu"
+  },
+  {
+   "key": "montage__0",
+   "pack": "montage",
+   "j": 0,
+   "type": "mt_seoul_shots",
+   "label": "Seoul · B-roll cắt nhanh"
+  },
+  {
+   "key": "montage__1",
+   "pack": "montage",
+   "j": 1,
+   "type": "mt_seoul_word",
+   "label": "Seoul · Chữ lớn (serif / đậm)"
+  },
+  {
+   "key": "montage__2",
+   "pack": "montage",
+   "j": 2,
+   "type": "mt_seoul_flash",
+   "label": "Seoul · Trang trắng chữ nối"
+  },
+  {
+   "key": "montage__3",
+   "pack": "montage",
+   "j": 3,
+   "type": "mt_seoul_collage",
+   "label": "Seoul · Trang collage mở đầu"
+  },
+  {
+   "key": "montage__4",
+   "pack": "montage",
+   "j": 4,
+   "type": "mt_seoul_list",
+   "label": "Seoul · Danh sách chọn xanh"
+  },
+  {
+   "key": "montage__5",
+   "pack": "montage",
+   "j": 5,
+   "type": "mt_seoul_imessage",
+   "label": "Seoul · Outro bong bóng chat"
+  },
+  {
+   "key": "montage__6",
+   "pack": "montage",
+   "j": 6,
+   "type": "mt_result_card",
+   "label": "RESULT · Thẻ navy hai tầng chữ"
+  },
+  {
+   "key": "montage__7",
+   "pack": "montage",
+   "j": 7,
+   "type": "mt_result_card",
+   "label": "RESULT · Thẻ giấy kraft viết tay"
+  },
+  {
+   "key": "montage__8",
+   "pack": "montage",
+   "j": 8,
+   "type": "mt_polaroid",
+   "label": "RESULT · Polaroid + chữ viết tay"
+  },
+  {
+   "key": "montage__9",
+   "pack": "montage",
+   "j": 9,
+   "type": "mt_paper_stack",
+   "label": "RESULT · Xấp ảnh lật stop-motion"
+  },
+  {
+   "key": "montage__10",
+   "pack": "montage",
+   "j": 10,
+   "type": "mt_film",
+   "label": "RESULT · Hạt phim + bụi + vệt cháy"
+  },
+  {
+   "key": "montage__11",
+   "pack": "montage",
+   "j": 11,
+   "type": "mt_prop_note",
+   "label": "Quanh mặt · Giấy ghi chú / vé / hoá đơn"
+  },
+  {
+   "key": "montage__12",
+   "pack": "montage",
+   "j": 12,
+   "type": "mt_quote_card",
+   "label": "Quanh mặt · Thẻ trích dẫn"
+  },
+  {
+   "key": "montage__13",
+   "pack": "montage",
+   "j": 13,
+   "type": "mt_prop_bars",
+   "label": "Quanh mặt · Biểu đồ giấy kẻ ô"
+  },
+  {
+   "key": "montage__14",
+   "pack": "montage",
+   "j": 14,
+   "type": "mt_label_tape",
+   "label": "Quanh mặt · Băng nhãn in chữ"
+  },
+  {
+   "key": "montage__15",
+   "pack": "montage",
+   "j": 15,
+   "type": "mt_pov_hud",
+   "label": "POV · Khung HUD camera hành trình"
+  },
+  {
+   "key": "montage__16",
+   "pack": "montage",
+   "j": 16,
+   "type": "mt_pov_kinetic",
+   "label": "POV · Mở đầu chữ động + cửa sổ tròn"
+  },
+  {
+   "key": "montage__17",
+   "pack": "montage",
+   "j": 17,
+   "type": "mt_pov_rewind",
+   "label": "POV · Tua lại \"15 phút trước\""
+  },
+  {
+   "key": "montage__18",
+   "pack": "montage",
+   "j": 18,
+   "type": "mt_pov_freeze",
+   "label": "POV · Khoảnh khắc đóng băng"
+  },
+  {
+   "key": "montage__19",
+   "pack": "montage",
+   "j": 19,
+   "type": "mt_pov_stats",
+   "label": "POV · Huy hiệu số liệu"
+  },
+  {
+   "key": "montage__20",
+   "pack": "montage",
+   "j": 20,
+   "type": "mt_pov_clips",
+   "label": "POV · Đoạn clip rung tay tua nhanh"
+  },
+  {
+   "key": "montage__21",
+   "pack": "montage",
+   "j": 21,
+   "type": "mt_vec_world",
+   "label": "Hoạt hình · Thế giới tự vẽ (cây)"
+  },
+  {
+   "key": "montage__22",
+   "pack": "montage",
+   "j": 22,
+   "type": "mt_vec_headline",
+   "label": "Hoạt hình · Tiêu đề serif"
+  },
+  {
+   "key": "montage__23",
+   "pack": "montage",
+   "j": 23,
+   "type": "mt_vec_label",
+   "label": "Hoạt hình · Nhãn chỉ vào hình"
+  },
+  {
+   "key": "montage__24",
+   "pack": "montage",
+   "j": 24,
+   "type": "mt_vec_heavy",
+   "label": "Hoạt hình · Chữ nặng dồn dập"
+  },
+  {
+   "key": "montage__25",
+   "pack": "montage",
+   "j": 25,
+   "type": "mt_vec_arrows",
+   "label": "Hoạt hình · Hai mũi tên lên / xuống"
   },
   {
    "key": "hf_sp__0",
@@ -2944,6 +3658,104 @@
    "j": 15,
    "type": "hf",
    "label": "Sóng dao động"
+  },
+  {
+   "key": "u_bds_den_gold__0",
+   "pack": "u_bds_den_gold",
+   "j": 0,
+   "type": "u_bds_den_gold_frame",
+   "label": "Khung sang trọng (cả video)"
+  },
+  {
+   "key": "u_bds_den_gold__1",
+   "pack": "u_bds_den_gold",
+   "j": 1,
+   "type": "u_bds_den_gold_intro",
+   "label": "Intro tên dự án"
+  },
+  {
+   "key": "u_bds_den_gold__2",
+   "pack": "u_bds_den_gold",
+   "j": 2,
+   "type": "u_bds_den_gold_price",
+   "label": "Thẻ giá"
+  },
+  {
+   "key": "u_bds_den_gold__3",
+   "pack": "u_bds_den_gold",
+   "j": 3,
+   "type": "u_bds_den_gold_map",
+   "label": "Bản đồ vị trí"
+  },
+  {
+   "key": "u_bds_den_gold__4",
+   "pack": "u_bds_den_gold",
+   "j": 4,
+   "type": "u_bds_den_gold_chips",
+   "label": "Chip tiện ích"
+  },
+  {
+   "key": "u_bds_den_gold__5",
+   "pack": "u_bds_den_gold",
+   "j": 5,
+   "type": "u_bds_den_gold_wipe",
+   "label": "Wipe vàng chuyển cảnh"
+  },
+  {
+   "key": "u_bds_den_gold__6",
+   "pack": "u_bds_den_gold",
+   "j": 6,
+   "type": "u_bds_den_gold_cta",
+   "label": "CTA gọi điện"
+  },
+  {
+   "key": "u_studio_luoi_ai__0",
+   "pack": "u_studio_luoi_ai",
+   "j": 0,
+   "type": "u_studio_luoi_ai_grid",
+   "label": "Khung lưới + thẻ video (cả bài)"
+  },
+  {
+   "key": "u_studio_luoi_ai__1",
+   "pack": "u_studio_luoi_ai",
+   "j": 1,
+   "type": "u_studio_luoi_ai_hook",
+   "label": "Hook: hộp chữ đang chọn + bảng editor"
+  },
+  {
+   "key": "u_studio_luoi_ai__2",
+   "pack": "u_studio_luoi_ai",
+   "j": 2,
+   "type": "u_studio_luoi_ai_tag",
+   "label": "Nhấn từ: hộp vàng / neon / phát sáng"
+  },
+  {
+   "key": "u_studio_luoi_ai__3",
+   "pack": "u_studio_luoi_ai",
+   "j": 3,
+   "type": "u_studio_luoi_ai_card",
+   "label": "Thẻ chủ đề (kicker + tiêu đề + ảnh)"
+  },
+  {
+   "key": "u_studio_luoi_ai__4",
+   "pack": "u_studio_luoi_ai",
+   "j": 4,
+   "type": "u_studio_luoi_ai_led",
+   "label": "Tiêu đề LED + dãy icon"
+  },
+  {
+   "key": "u_studio_luoi_ai__5",
+   "pack": "u_studio_luoi_ai",
+   "j": 5,
+   "type": "u_studio_luoi_ai_map",
+   "label": "Sơ đồ nhân vật – hai bên – ý chính (nền mờ)"
+  },
+  {
+   "key": "u_studio_luoi_ai__6",
+   "pack": "u_studio_luoi_ai",
+   "j": 6,
+   "type": "u_studio_luoi_ai_outro",
+   "label": "Outro: tiêu đề phát sáng + CTA"
   }
  ]
 }

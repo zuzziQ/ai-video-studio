@@ -79,6 +79,7 @@
     if (kind === 'marker') s.opacity = .85;
     return s;
   }
+  S.shapeScene = id => make(ENT[id] ? id : 'rect'); // M391: cảnh hình để xem thử khi rê chuột (99_hoverpeek.js)
   function add(id) {
     S.pushUndo();
     const s = make(ENT[id] ? id : 'rect');
@@ -187,13 +188,15 @@
 .shgrid button { min-width:0; flex-direction:column; gap:var(--space-1); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
 .shgrid small { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .shgrid svg { width:28px; height:28px; fill:currentColor; opacity:.85; }
-.shgrid button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-fg)); }
+.shgrid button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:rgb(var(--color-fg)); }
 #libbody .shgrid { grid-template-columns:repeat(auto-fill,minmax(76px,1fr)); }
 #libbody .shgrid button { padding:var(--space-3) var(--space-1); }
+#libbody .shgrid button { background:rgb(var(--stage-card)); color:rgb(var(--color-fg-on-media)); }
+#libbody .shgrid button:hover, #libbody .shgrid button.on { border-color:rgb(var(--color-accent-text)); }
 #libbody .shgrid svg { width:40px; height:40px; }
 #shpanel .seg3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:var(--space-1); }
 #shpanel .seg3 button { flex-direction:column; gap:var(--space-050); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); }
-#shpanel .seg3 button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
+#shpanel .seg3 button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }
 #shpanel .ccrow label.check { margin-top:0; }
 #shpanel .row { align-items:center; gap:var(--space-2); }
 #shpanel .seg3 { margin:var(--space-1) 0; }

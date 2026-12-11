@@ -27,7 +27,7 @@
   .lf-it .tt { font-weight: 600; font-size: var(--text-xs); line-height: 1.35; }
   .lf-it .hk { font-size: var(--text-2xs); color: rgb(var(--color-accent-text)); margin: var(--space-1) 0; }
   .lf-it .mt { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; }
-  .lf-it .sc { font-weight: 700; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: rgb(var(--color-accent-soft) / .24); color: rgb(var(--color-accent-text-strong)); }
+  .lf-it .sc { font-weight: 700; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: var(--color-selected-bg); color: rgb(var(--color-accent-text-strong)); }
   .lf-it .rs { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); margin-top: var(--space-1); line-height: 1.4; }
   .lf-it .b { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
   .lf-bulk { display: flex; gap: var(--space-2); } .lf-bulk button { flex: 1; justify-content: center; font-size: var(--text-xs); }

@@ -141,7 +141,7 @@
   st.textContent = `
 #elpanel .elseg { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:var(--space-1); margin-bottom:var(--space-2); }
 #elpanel .elseg button { gap:var(--space-050); font-size:var(--text-xs); padding:var(--space-1) var(--space-050); }
-#elpanel .elseg button.on, #elpanel .eltok button.on, .elico button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-fg)); }
+#elpanel .elseg button.on, #elpanel .eltok button.on, .elico button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:rgb(var(--color-fg)); }
 #elpanel .eltok { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-1); margin:var(--space-1) 0 var(--space-2); }
 #elpanel .eltok button { flex-direction:column; gap:var(--space-050); padding:var(--space-1) 0; font-size:var(--text-2xs); min-width:0; }
 #elpanel .eltok i { width:18px; height:18px; border-radius:var(--radius-control); border:1px solid rgb(var(--color-border)); }

@@ -119,7 +119,7 @@
   st.textContent = `
 #capanel .ca-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-1); margin-bottom:var(--space-2); }
 #capanel .ca-tabs button { gap:var(--space-050); }
-#capanel .ca-tabs button.on, #capanel .ca.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-accent-text-strong)); }
+#capanel .ca-tabs button.on, #capanel .ca.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:var(--color-selected-fg); }
 #capanel .ca-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:rgb(var(--color-accent-text)); }
 #capanel .ca-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:var(--space-1); margin-bottom:var(--space-2); }
 #capanel .ca { flex-direction:column; gap:var(--space-050); padding:var(--space-1); min-width:0; font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }

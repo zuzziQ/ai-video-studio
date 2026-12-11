@@ -16,7 +16,7 @@
   document.head.appendChild(css);
 
   const SEL = '.tr[data-tr], .tr[data-ctr]';
-  let P = null, wait = 0, gen = 0; // P: phiên đang phát { btn, type, sp, t0, tag }
+  let P = null, wait = 0, out = 0, gen = 0; // P: phiên đang phát { btn, type, sp, t0, tag }
 
   const ok = () => S.sel?.kind === 'clip' && S.sel.idx > 0 && !S.playing && !S.dragging && !S.review?.active && S.win?.init && S.win?.renderFrame;
   function tag(text) {
@@ -50,13 +50,13 @@
     loop();
   }
   function stop(redraw = true) {
-    clearTimeout(wait);
+    clearTimeout(wait); clearTimeout(out);
     if (!P) return;
     P = null; gen++; tag('');
     if (redraw) S.redraw();
   }
-  const enter = btn => { clearTimeout(wait); wait = setTimeout(() => start(btn), 120); };
-  const leave = (btn, to) => { if (to && btn.contains(to)) return; clearTimeout(wait); if (P?.btn === btn) stop(); };
+  const enter = btn => { clearTimeout(wait); clearTimeout(out); wait = setTimeout(() => start(btn), 120); };
+  const leave = (btn, to) => { if (to && btn.contains(to)) return; clearTimeout(wait); if (P?.btn === btn) out = setTimeout(stop, 350); };
 
   document.addEventListener('mouseover', e => { const b = e.target.closest?.(SEL); if (b) enter(b); });
   document.addEventListener('mouseout', e => { const b = e.target.closest?.(SEL); if (b) leave(b, e.relatedTarget); });

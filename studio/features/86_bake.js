@@ -18,7 +18,7 @@
 #bkpanel .bkstat .bar i { display:block; height:100%; width:var(--w, 0%); background:rgb(var(--color-accent-text)); }
 #bkpanel .bkstat.ok { color:rgb(var(--color-success-text)); }
 #bkpanel .bkstat.err { color:rgb(var(--color-danger-text)); }
-#bkpanel button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }`;
+#bkpanel button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }`;
   document.head.appendChild(css);
 
   const GREEN = '#00b140'; // design-token-ok: màu phông xanh mặc định (màu trong video, không phải màu giao diện)

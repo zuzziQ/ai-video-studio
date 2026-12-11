@@ -18,7 +18,7 @@
 .efxgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--space-2); margin-top: var(--space-2); }
 .efxgrid button { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); padding: var(--space-2); min-width: 0; font-size: var(--text-2xs); white-space: normal; text-align: center; line-height: 1.25; }
 .efxgrid button .ti { font-size: var(--text-lg); color: rgb(var(--color-accent-text)); }
-#insp .efx-peek.on { background: rgb(var(--color-accent-soft) / .24); border-color: rgb(var(--color-accent-text) / .5); }`;
+#insp .efx-peek.on { background: var(--color-selected-bg); border-color: var(--color-selected-line); }`;
   document.head.appendChild(css);
   const r2 = v => Math.round(v * 100) / 100;
 
@@ -83,7 +83,7 @@
   });
 
   // ---------- xem thử (khối đang chọn: TL thật; ô thư viện: TL tạm) ----------
-  let P = null, gen = 0, wait = 0;
+  let P = null, gen = 0, wait = 0, out = 0;
   const can = () => !S.playing && !S.dragging && !S.review?.active && !S.transPeek?.active && S.win?.renderFrame;
   const frameT = (sp, ms) => (PC ? PC.frameT(sp, ms) : sp.a + ((ms / 1000) % Math.max(.01, sp.b - sp.a)));
   async function start(p) {
@@ -102,7 +102,7 @@
     loop();
   }
   function stop(redraw = true) {
-    clearTimeout(wait);
+    clearTimeout(wait); clearTimeout(out);
     if (!P) return;
     const real = P.real; P = null; gen++;
     if (redraw) S.redraw();
@@ -121,8 +121,8 @@
     const total = S.TL?.duration || 0, a = Math.max(0, Math.min(S.T, total - 2));
     start({ btn, tl: C.peekTL(S.TL, { type: btn.dataset.efxadd, dur: 2 }, a), sp: { a, b: Math.min(total, a + 2) } });
   };
-  document.addEventListener('mouseover', e => { const b = e.target.closest?.(ITEM); if (b && P?.btn !== b) { clearTimeout(wait); wait = setTimeout(() => peekItem(b), 150); } });
-  document.addEventListener('mouseout', e => { const b = e.target.closest?.(ITEM); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) { clearTimeout(wait); if (P?.btn === b) stop(); } });
+  document.addEventListener('mouseover', e => { const b = e.target.closest?.(ITEM); if (b && P?.btn !== b) { clearTimeout(wait); clearTimeout(out); wait = setTimeout(() => peekItem(b), 150); } else if (b) clearTimeout(out); });
+  document.addEventListener('mouseout', e => { const b = e.target.closest?.(ITEM); if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) { clearTimeout(wait); if (P?.btn === b) out = setTimeout(stop, 350); } });
 
   // ---------- thêm khối ----------
   function add(type, t) {

@@ -74,7 +74,7 @@
 #askbar .ask-empty p { margin: 0; }
 #askbar .ask-msg { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 #askbar .ask-q { align-self: flex-end; max-width: 92%; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-#askbar .ask-q p { margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: rgb(var(--color-accent-soft) / .22); font-size: var(--text-xs); line-height: 1.4; color: rgb(var(--color-fg)); overflow-wrap: anywhere; }
+#askbar .ask-q p { margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--color-selected-bg); font-size: var(--text-xs); line-height: 1.4; color: rgb(var(--color-fg)); overflow-wrap: anywhere; }
 #askbar .ask-meta { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #askbar .ask-msg.pending .ask-q p { opacity: .8; }
 #askbar .ask-reply.info { color: rgb(var(--color-fg-muted)); }

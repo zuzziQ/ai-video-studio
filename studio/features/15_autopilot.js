@@ -14,7 +14,7 @@
   .ap-drop i.big { font-size: 32px; color: rgb(var(--color-accent-text)); display: block; margin-bottom: var(--space-2); }
   .ap-drop b { display: block; font-size: var(--text-sm); color: rgb(var(--color-fg)); margin-bottom: var(--space-1); }
   .ap-drop small { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
-  .ap-drop.over, .ap-drop:hover { border-color: rgb(var(--color-accent-text)); background: rgb(var(--color-accent-soft) / .24); }
+  .ap-drop.over, .ap-drop:hover { border-color: rgb(var(--color-accent-text)); background: var(--color-selected-bg); }
   .ap-row2 { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: var(--space-2); align-items: center; margin-top: var(--space-2); } .ap-row2.ap-t1 { margin-top: var(--space-1); }
   .ap-lbl { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); display: block; margin: var(--space-2) 0 var(--space-1); }
   .ap-min { min-width: 0; }

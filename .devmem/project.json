@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "slug": "ai-video-studio",
+  "incidents": ".devmem/incidents.json",
+  "stack": [],
+  "private_terms": [
+    "ai-video-studio"
+  ],
+  "extra_secret_regex": [],
+  "area_rules": []
+}

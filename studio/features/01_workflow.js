@@ -77,11 +77,11 @@
   #wf-steps { display: flex; align-items: center; gap: 4px; flex: none; }
   #wf-steps button { height: 32px; padding: 0 12px 0 8px; gap: 8px; background: transparent; border-color: transparent; color: var(--tx2); font-size: 12px; font-weight: 600; }
   #wf-steps button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--bg3); border: 1px solid var(--line2); color: var(--tx2); }
-  #wf-steps button:hover { background: var(--bg3); color: var(--tx); }
+  #wf-steps button:hover { background: var(--color-hover); color: var(--tx); }
   /* bước đang chọn theo DESIGN.md quy tắc 2: số là nền đặc --color-accent + chữ --color-accent-fg (trước là navy-300 + chữ tối,
      trùng màu với vòng điểm nên vòng biến mất); nhãn và viền dùng --color-accent-text */
-  #wf-steps button.on { background: rgb(var(--color-accent-soft) / 0.24); color: rgb(var(--color-fg)); border-color: rgb(var(--color-accent-text) / 0.55); }
-  #wf-steps button.on span { color: rgb(var(--color-accent-text-strong)); }
+  #wf-steps button.on { background: var(--color-selected-bg); color: var(--color-selected-fg); border-color: var(--color-selected-line); }
+  #wf-steps button.on span { color: var(--color-selected-fg); font-weight: 700; }
   #wf-steps button.on b { background: rgb(var(--color-accent)); border-color: rgb(var(--color-accent-text)); color: rgb(var(--color-accent-fg)); font-weight: 700; box-shadow: var(--shadow-accent); }
   #wf-steps button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: 2px; }
   #wf-steps .ln { width: 12px; height: 1px; background: var(--line3); flex: none; }

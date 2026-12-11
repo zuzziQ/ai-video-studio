@@ -21,7 +21,7 @@
   .bt-list { display: flex; flex-direction: column; gap: var(--space-1); }
   .bt-it { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: var(--space-2); border: 1px solid rgb(var(--color-line-strong));
     border-radius: var(--radius-control); background: rgb(var(--color-surface)); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard); }
-  .bt-it:has(input:checked) { border-color: rgb(var(--color-accent-text) / .5); background: rgb(var(--color-accent-soft) / .24); }
+  .bt-it:has(input:checked) { border-color: var(--color-selected-line); background: var(--color-selected-bg); }
   .bt-it.is-off { cursor: default; opacity: .6; }
   .bt-it > .ti { font-size: 16px; color: rgb(var(--color-fg-muted)); }
   .bt-it b { display: block; font-size: var(--text-xs); font-weight: 600; color: rgb(var(--color-fg)); }

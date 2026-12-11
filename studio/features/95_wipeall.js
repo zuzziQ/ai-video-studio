@@ -22,7 +22,7 @@
 #wpall .wast { color:rgb(var(--color-fg-muted)); } #wpall .wast.err { color:rgb(var(--color-warning)); }
 #wpall .bar { flex:1; min-width:60px; height:4px; border-radius:var(--radius-pill); background:rgb(var(--color-line)); overflow:hidden; }
 #wpall .bar i { display:block; height:100%; width:var(--w, 0%); background:rgb(var(--color-accent-text)); }
-#wpall button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
+#wpall button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }
 #wpall select { max-width:100%; font-size:var(--text-2xs); }`;
   document.head.appendChild(css);
 

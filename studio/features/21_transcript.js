@@ -42,7 +42,7 @@
   .tx-hits:empty { display: none; }
   .tx-hits li { display: flex; gap: var(--space-2); min-width: 0; padding: var(--space-1) var(--space-2); border-radius: var(--radius-xs); font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); cursor: pointer; }
   .tx-hits li:hover { background: rgb(var(--color-surface-hover)); }
-  .tx-hits li[aria-selected="true"] { background: rgb(var(--color-accent-soft) / .24); color: rgb(var(--color-fg)); }
+  .tx-hits li[aria-selected="true"] { background: var(--color-selected-bg); color: rgb(var(--color-fg)); }
   .tx-hits .tx-t { flex: none; font-family: var(--font-mono); font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
   .tx-hits .tx-ctx { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tx-hits mark { background: rgb(var(--color-warning) / .25); color: rgb(var(--color-fg)); border-radius: var(--radius-xs); }
