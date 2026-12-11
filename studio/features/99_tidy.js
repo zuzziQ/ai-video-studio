@@ -13,7 +13,7 @@
   #libbody .chips.is-more { mask-image: linear-gradient(90deg, rgb(var(--color-black)) 85%, transparent); }
   #lib #wf-tabs { flex-wrap: wrap; overflow: visible; }
   #libbody ${HELP} { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; cursor: pointer; }
-  #libbody ${HELP}.is-open { display: block; }
+  #libbody ${HELP}.is-full { display: block; }
   #libbody :is(.ais-tsug-h, .as-head) { flex-direction: column; align-items: stretch; gap: var(--space-1); }
   #libbody :is(.ais-tsug-h > .muted, .as-hint) { font-size: var(--text-2xs); text-align: center; }
   #libbody .ce-addref { flex: 1 1 100%; white-space: nowrap; }
@@ -21,7 +21,7 @@
   `;
   document.head.appendChild(css);
 
-  body.addEventListener('click', e => { const p = e.target.closest(HELP); if (p) p.classList.toggle('is-open'); });
+  body.addEventListener('click', e => { const p = e.target.closest(HELP); if (p) p.classList.toggle('is-full'); });
   // hàng danh mục: lăn chuột để cuộn ngang, mờ mép phải khi còn mục
   const fade = c => c.classList.toggle('is-more', c.scrollLeft + c.clientWidth < c.scrollWidth - 2);
   body.addEventListener('wheel', e => {
