@@ -12,7 +12,7 @@
   #libbody .cspv > span { flex: none; }
   #libbody .cslist button:has(> .cspv) .cn { display: none; }
   #libbody .csg > summary { text-transform: none; letter-spacing: 0; margin: 0; min-height: var(--h-sm); white-space: nowrap; overflow: hidden; }
-  #libbody :is(.stgrid button, .stgrid button:hover, .elico button, .shgrid button) { background: rgb(var(--color-surface-muted)); }
+  #libbody :is(.stgrid button, .stgrid button:hover, .elico button) { background: rgb(var(--color-surface-muted)); }
   #libbody .txgrid .tx, #libbody .txgrid .tx:hover { background: rgb(var(--color-line-control)); }
   #libbody .txgrid .tx small { color: rgb(var(--color-white)); }
   `;
