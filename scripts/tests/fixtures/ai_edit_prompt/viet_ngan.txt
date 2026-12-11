@@ -1,0 +1,4 @@
+Các dòng chữ sau dài hơn ô graphic cho phép. Viết lại MỖI dòng ngắn hơn, giữ trọn ý và từ khoá (tiếng Việt có dấu, không cắt giữa từ, không dùng "…", không emoji cờ), độ dài tối đa ghi trong ngoặc:
+1. (≤ 10 ký tự) Một dòng chữ rất dài
+2. (≤ 8 ký tự) Hai dòng chữ rất dài
+Chỉ trả về DUY NHẤT một object JSON (không markdown): {"texts":["dòng 1", "dòng 2", …]} đúng 2 dòng, đúng thứ tự.

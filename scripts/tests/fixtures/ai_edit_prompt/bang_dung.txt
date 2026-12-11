@@ -1,0 +1,58 @@
+Bạn là editor video ngắn tiếng Việt chuyên nghiệp. Hãy lên bản dựng cho video người nói (talking-head) dọc 9:16, dài 9s.
+Mục tiêu video: khác. Giọng điệu: tự nhiên. Mật độ graphic: 8–11 cảnh.
+Brand: {"name":"Mẫu"}
+
+# Lời thoại (mỗi dòng là một phụ đề C<chỉ số> [giây bắt đầu–kết thúc], từng từ dạng <chỉ số từ>:<từ>; chữ theo kịch bản của người dùng)
+C0 [0.00–4.00] 0:Bạn 1:có 2:biết 3:90% 4:người 5:mua 6:nhà 7:bị 8:hớ
+C1 [4.00–9.00] 0:Căn 1:hộ 2:chung 3:cư
+
+# Kịch bản của người dùng (phụ đề đã đúng NGUYÊN VĂN kịch bản; mỗi đoạn Đ có giờ đã khớp lời nói)
+
+# Kịch bản theo đoạn, đã đọc dấu (thay cho dấu thô của kịch bản)
+Đ1 [0.0–4.0] HOOK "Bạn có biết" · DỰNG SẴN
+   · MOOD suspense (chốt)
+   · CHỮ "90% bị hớ" kiểu so (chốt)
+LUẬT DẤU KỊCH BẢN (bắt buộc, thắng cả LUẬT KỊCH BẢN bên dưới khi mâu thuẫn): ô ghi "(chốt)" là ràng buộc cứng (dấu người dùng ghi trong kịch bản), không đổi, không bỏ.
+- Hàng "DỰNG SẴN": studio tự đặt chữ / b-roll / SFX của hàng đó theo dấu; KHÔNG đặt graphic nào trong khoảng giờ của hàng đó.
+- Hàng có CHỮ / B-ROLL nhưng không "DỰNG SẴN": đặt đúng nội dung đó trong khoảng giờ của hàng.
+- MOOD chốt là mood của "music" (chọn mood gần nhất trong danh sách nhạc nền). Hàng không có ô chốt thì bạn dựng như bình thường.
+
+LUẬT KỊCH BẢN (bắt buộc, thắng các mục bên dưới khi mâu thuẫn): mẫu/gói quyết định GIAO DIỆN (bố cục, màu, kiểu chữ, hiệu ứng), kịch bản quyết định NỘI DUNG.
+- Đoạn [HOOK]: "hook" lấy đúng chữ CHỮ của đoạn đó (không có thì rút gọn lời của đoạn), không tự nghĩ câu khác.
+- Mỗi dòng CHỮ: một cảnh graphic chữ bắt đầu trong khoảng giờ của đoạn đó, ghi ĐÚNG nguyên văn chữ đó (chỉ rút gọn khi dài hơn ô cho phép).
+- Mỗi dòng B-ROLL: một cảnh b-roll / hình minh hoạ trong khoảng giờ của đoạn đó, chủ đề khớp mô tả.
+- Đoạn [CTA]: cảnh cuối là CTA/kết, chữ lấy từ đoạn CTA.
+- Trong khoảng giờ của đoạn đã có dấu, KHÔNG thêm graphic chữ khác do bạn tự nghĩ. Đoạn không dấu thì dựng như bình thường.
+- KHÔNG sửa chữ phụ đề ("captions" chỉ dùng để đặt "hl" / "br", giữ nguyên "words").
+
+# Gói style (chọn 1 gói hợp nhất với nội dung)
+- slate: Slate — Tối giản (phụ đề: slate)
+Tham khảo mẫu có sẵn (tên mẫu → gói): BĐS → slate
+
+# Các loại graphic dùng được (chỉ dùng đúng type trong danh sách; gói "basic" dùng chung được với mọi gói)
+## Gói basic
+- text (Chữ) ví dụ params: {"x":360,"y":300,"text":"Xin chào"}
+## Gói slate
+- title_card (Tiêu đề) ví dụ params: {"title":"Mở đầu"}
+
+# B-roll động (dùng trong params có {"broll":{"id":"<chủ đề>--<template>--<bảng màu>"}})
+Chủ đề: nhà
+Template: chart
+Bảng màu: ember, light, neon, ocean, violet, gold, forest, sunset, candy, mono
+
+# Bố cục khung hình
+Không dò được mặt người nói. Vùng an toàn để đặt chữ (ngoài vùng này bị nút / mô tả của app che): x 6–89%, y 10–78%. Phụ đề nằm ở phần dưới khung (khoảng y 62–80%).
+
+# Nhạc nền (mood): tech: nhịp nhanh
+# SFX: whoosh (chuyển cảnh)
+
+# Việc cần làm
+1. Chọn "pack" và "caption_style" (một trong: slate, bubble; thường dùng kiểu phụ đề của gói).
+2. Sửa phụ đề để hiển thị: sửa lỗi nhận dạng (tên riêng, chính tả, dấu), viết hoa tên riêng, có thể rút gọn từ thừa bằng cách để chuỗi rỗng "" cho từ đó. KHÔNG được đổi số lượng từ của dòng (mỗi từ giữ nguyên thời gian). "hl" = chỉ số các từ cần nhấn mạnh (1–2 từ khoá/dòng, không phải dòng nào cũng cần), "br" = chỉ số từ mà sau đó xuống dòng. Chỉ trả về các dòng có thay đổi.
+3. Viết "hook": câu mở đầu giật tít ≤ 40 ký tự dựa trên nội dung. Cảnh đầu tiên (c=0,w=0) là cảnh hook hiển thị câu này.
+4. Đặt 8–11 cảnh graphic: mỗi cảnh bắt đầu ĐÚNG lúc người nói nói từ khoá liên quan, chỉ định bằng "c" (chỉ số dòng) và "w" (chỉ số từ). "dur" 1.5–6 giây. Các cảnh không chồng lên nhau về thời gian. Cảnh cuối nên là CTA/kết. "params" theo đúng cấu trúc ví dụ của type đó, viết nội dung thật bằng tiếng Việt có dấu, ngắn gọn: mỗi trường chữ dài xấp xỉ chữ trong ví dụ (graphic được thiết kế cho độ dài đó; trường số/giá trị chỉ vài ký tự; một dòng chữ ngắn tối đa 20 ký tự, dài hơn sẽ bị cắt nên tự rút gọn). Mọi trường thời gian bên trong params (t, reveal_t, …) tính bằng giây KỂ TỪ khi cảnh bắt đầu. Dùng b-roll có chủ đề khớp nội dung.
+4b. Chất lượng (bắt buộc): graphic không được che mặt người nói khi họ đang nói — ưu tiên khối gọn, đặt trên đầu hoặc giữa mặt và phụ đề; không tạo thẻ/khung không có nội dung; mọi con số, %, giá, số liệu trong graphic PHẢI có nguyên văn trong lời thoại (không tự suy ra, không bịa); không để quá 6 giây liền không có graphic hay hiệu ứng nào (trừ khi cả video ngắn hơn).
+5. Chọn nhạc nền "music": {"mood": "...", "gain": -18 đến -22} và 3–8 SFX đặt tại từ khoá/chỗ graphic xuất hiện: {"name": "...", "c": số, "w": số}.
+
+Chỉ trả về DUY NHẤT một object JSON (không markdown, không giải thích ngoài JSON) theo dạng:
+{"pack":"…","caption_style":"…","hook":"…","captions":[{"c":0,"words":["…"],"hl":[1],"br":[]}],"scenes":[{"type":"…","c":0,"w":0,"dur":2.5,"params":{}}],"music":{"mood":"…","gain":-20},"sfx":[{"name":"…","c":0,"w":0}],"summary":"1–2 câu tiếng Việt: vì sao chọn gói và cách dựng"}
