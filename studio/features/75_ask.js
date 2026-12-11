@@ -131,8 +131,8 @@
   // ---------- thanh Nhận / Bỏ ngay dưới khung ----------
   // M170: #rvbar (74_review.js) luôn nằm giữa #stagewrap và #controls ở mọi bố cục; 74_review.js gọi place() khi tạo thanh.
   function place() {
-    const rv = $('#rvbar'), c = $('#controls');
-    if (rv && c && rv.nextElementSibling !== c) c.before(rv);
+    const rv = $('#rvbar'), c = $('#stagewrap');
+    if (rv && c && rv.previousElementSibling !== c) c.after(rv);
   }
 
   // ---------- nút ✦ ở thanh nút phát (cạnh ⤢; thanh co theo container, ai-video-studio-058) ----------

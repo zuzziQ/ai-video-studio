@@ -213,7 +213,7 @@ body.rv-new #overlay, body.rv-new .cbar, body.rv-new .cmenu { visibility: hidden
     let bar = $('#rvbar');
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'rvbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Xem lại thay đổi');
-      $('#controls').before(bar); bar.addEventListener('click', onBar);
+      $('#stagewrap').after(bar); bar.addEventListener('click', onBar);
       bar.addEventListener('pointerdown', e => { if (e.button === 0 && e.target.closest?.('[data-rv="before"]')) { R.ptr = true; setBefore(true); } });
       bar.addEventListener('pointerout', e => { const b = e.target.closest?.('[data-rv="before"]'); if (R?.ptr && b && !b.contains(e.relatedTarget)) { R.ptr = false; setBefore(false); } });
       S.ask?.place?.(); // S24 M170: thanh Nhận / Bỏ luôn ngay dưới khung
