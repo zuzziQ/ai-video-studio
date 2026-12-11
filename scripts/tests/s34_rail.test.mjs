@@ -30,3 +30,11 @@ test('chưa đo được chiều cao: giữ 8 mục như trước', () => {
   assert.deepEqual(L.railFit(12, 0), { dense: 0, shown: 8, cap: 8 });
   assert.equal(L.railFit(3, 0).shown, 3);
 });
+
+// M398: min-height 48px không giới hạn [data-dense] từng đè cỡ 44/38 → nút không co, rail tràn ở màn thấp
+test('CSS rail: min-height 48 chỉ áp khi rail chưa ở cỡ dày', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../studio/features/01_workflow.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /#rail button \{[^}]*min-height: 48px/);
+  for (const [d, h] of [[1, 44], [2, 38]]) assert.match(src, new RegExp(`#rail\\[data-dense="${d}"\\] > button \\{[^}]*min-height: ${h}px`));
+});

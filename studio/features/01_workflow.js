@@ -74,8 +74,8 @@
 
   const css = document.createElement('style');
   css.textContent = `
-  #wf-steps { display: flex; align-items: center; gap: 4px; flex: none; }
-  #wf-steps button { height: 32px; padding: 0 12px 0 8px; gap: 8px; background: transparent; border-color: transparent; color: var(--tx2); font-size: 12px; font-weight: 600; }
+  #wf-steps { display: flex; align-items: center; gap: var(--space-050); flex: none; padding: var(--space-050); background: rgb(var(--color-surface-muted)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-pill); }
+  #wf-steps button { height: 32px; border-radius: var(--radius-pill); padding: 0 12px 0 6px; gap: 8px; background: transparent; border-color: transparent; color: var(--tx2); font-size: 12px; font-weight: 600; }
   #wf-steps button b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--bg3); border: 1px solid var(--line2); color: var(--tx2); }
   #wf-steps button:hover { background: var(--color-hover); color: var(--tx); }
   /* bước đang chọn theo DESIGN.md quy tắc 2: số là nền đặc --color-accent + chữ --color-accent-fg (trước là navy-300 + chữ tối,
@@ -84,13 +84,13 @@
   #wf-steps button.on span { color: var(--color-selected-fg); font-weight: 700; }
   #wf-steps button.on b { background: rgb(var(--color-accent)); border-color: rgb(var(--color-accent-text)); color: rgb(var(--color-accent-fg)); font-weight: 700; box-shadow: var(--shadow-accent); }
   #wf-steps button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: 2px; }
-  #wf-steps .ln { width: 12px; height: 1px; background: var(--line3); flex: none; }
+  #wf-steps .ln { display: none; }
   #wf-morebtn.on { background: var(--bg3); color: var(--tx); }
   /* S34 M235: cỡ nút thanh trái theo chiều cao (LevelCore.RAIL_SIZES 54 / 44 / 38 px); flex: none để nút không tự co lệch số đo */
   #rail > button { flex: none; }
-  #rail[data-dense="1"] > button { height: 44px; } #rail[data-dense="1"] > button .ti { font-size: 18px; }
-  #rail[data-dense="2"] > button { height: 38px; gap: 0; } #rail[data-dense="2"] > button .ti { font-size: 16px; }
-  #rail[data-dense] > button.on::before { top: var(--space-2); bottom: var(--space-2); }
+  #rail[data-dense="1"] > button { height: auto; min-height: 44px; } #rail[data-dense="1"] > button .ti { font-size: 18px; }
+  #rail[data-dense="2"] > button { height: auto; min-height: 38px; gap: 0; } #rail[data-dense="2"] > button .ti { font-size: 16px; }
+  #rail[data-dense] > button { padding-top: var(--space-050); padding-bottom: var(--space-050); } #rail[data-dense="1"] > button .ti { height: 24px; } #rail[data-dense="2"] > button .ti { height: 20px; }
   #ap-topbtn.on { background: var(--acc-soft); border-color: var(--acc-line); color: var(--tx); }
   /* S19 M132: Tự lái thành chỉ báo việc nền nhỏ (biểu tượng + %), điểm bắt đầu ở trang chủ */
   #top > #ap-topbtn { font-size: 12px; gap: 4px; padding: 0 8px; }
@@ -104,11 +104,11 @@
   #wf-more > button .pct { margin-left: auto; }
   #wf-more hr { border: 0; border-top: 1px solid var(--line); margin: 0 4px; width: calc(100% - 8px); }
   #wf-lvbar { flex: none; } #wf-lvbar button { gap: 4px; } #wf-lvbar .ti { font-size: 14px; }
-  .wf-seg { display: inline-flex; background: var(--bg1); border: 1px solid var(--line2); border-radius: var(--rs); padding: 4px; gap: 4px; }
-  .wf-seg button { height: 24px; padding: 0 8px; font-size: 12px; background: transparent; border-color: transparent; color: var(--tx2); }
-  .wf-seg button.on { background: var(--bg4); color: var(--tx); }
+  .wf-seg { display: inline-flex; background: rgb(var(--color-surface-muted)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-pill); padding: var(--space-050); gap: var(--space-050); }
+  .wf-seg button { height: 28px; border-radius: var(--radius-pill); padding: 0 8px; font-size: 12px; background: transparent; border-color: transparent; color: var(--tx2); }
+  .wf-seg button.on { background: rgb(var(--color-surface)); color: var(--color-selected-fg); font-weight: 700; box-shadow: var(--shadow-xs); }
   #rail button[hidden], #wf-park { display: none; }
-  #rail button { height: auto; min-height: 48px; } /* 7 công cụ + "Thêm…" vừa khung ở màn cao 800 */
+  #rail:not([data-dense]) button { height: auto; min-height: 48px; } /* 7 công cụ + "Thêm…" vừa khung ở màn cao 800; cỡ dày do [data-dense] quyết */
   #rail button[data-wf="more"] .ti { color: var(--tx3); }
   #wf-pop { position: fixed; z-index: 60; min-width: 200px; padding: 4px; background: var(--bg2); border: 1px solid var(--line2); border-radius: var(--r); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: 4px; }
   #wf-pop button { justify-content: flex-start; height: 32px; padding: 0 8px; font-size: 13px; background: transparent; border-color: transparent; gap: 8px; }
@@ -143,7 +143,7 @@
   #libbody .seg [data-mtab="broll"] { display: none; } /* B-roll động đã có tab riêng trong mục B-roll */
   .wf-bq { display: flex; gap: 8px; margin-bottom: 8px; } .wf-bq input { flex: 1; min-width: 0; height: 32px; } .wf-bq button { height: 32px; }
   @media (max-width: 1180px) { #wf-lvbar button span { display: none; } }
-  @media (max-width: 1180px) { #wf-steps button:not(.on) span { display: none; } #wf-steps button:not(.on) { padding: 0 6px; } #wf-steps .ln { width: 8px; } }
+  @media (max-width: 1180px) { #wf-steps button:not(.on) span { display: none; } #wf-steps button:not(.on) { padding: 0 6px; } }
   `;
   document.head.appendChild(css);
   document.body.classList.toggle('wf-basic', level === 'basic');

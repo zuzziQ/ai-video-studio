@@ -37,10 +37,10 @@ test('76_layout.js gắn data-phone, ngăn phải điện thoại không ghi và
   assert.match(j, /if \(LC\.isPhone\(innerWidth\)\) \{ const was = /);
 });
 
-test('CSS điện thoại: rail 56 + một cột, cột phải phủ lên, thanh trên và nút phát cuộn trong chính nó', () => {
+test('CSS điện thoại: rail + một cột, cột phải phủ lên, thanh trên và nút phát cuộn trong chính nó', () => {
   const c = readSrc('studio/studio.css');
-  assert.match(c, /body\[data-phone\] main \{ grid-template-columns: 56px minmax\(0, 1fr\); \}/);
-  assert.match(c, /body\[data-phone\] #right \{ position: absolute;[^}]*width: min\(340px, calc\(100vw - 56px\)\)/);
+  assert.match(c, /body\[data-phone\] main \{ grid-template-columns: var\(--rail-w\) minmax\(0, 1fr\);/);
+  assert.match(c, /body\[data-phone\] #right \{ position: absolute;[^}]*width: min\(340px, calc\(100vw - var\(--rail-w\)\)\)/);
   assert.match(c, /body\[data-phone\] #top \{ overflow-x: auto/);
   assert.match(c, /body\[data-phone\] #controls \{ overflow-x: auto/);
 });

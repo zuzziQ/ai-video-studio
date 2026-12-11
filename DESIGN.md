@@ -134,7 +134,7 @@ Một cấu trúc riêng, không ghép CapCut / Premiere: **khung video ở gi�
 
 | Vùng | Cơ bản | Chuyên nghiệp | Cỡ |
 |---|---|---|---|
-| Thanh icon trái | luôn có | luôn có | 68 px |
+| Thanh icon trái | luôn có | luôn có | 64 px (`--rail-w`) |
 | Thư viện | ngăn trượt đè lên khung (`data-lib=flyout`), tự đóng | cột (`panel`), gấp bằng `[` | ngăn 420 px; cột `--libw: clamp(312px, 22vw, 420px)` |
 | Cột phải | Thuộc tính · Claude, gấp bằng `]` | Thuộc tính · Lớp · Claude, gấp bằng `]` | 340 px, mọi khổ (`M323`: Cơ bản giống Chuyên nghiệp, chỉ ít mục chỉnh tay hơn) |
 | Claude | tab Claude ở cột phải; không chọn gì → Claude | như Cơ bản | `/`, ✦ mở tab (mở cột đang gấp); ô hỏi dính đáy tab, luồng cuộn cùng `#right` |
@@ -166,5 +166,6 @@ Studio sẽ thành một công cụ trong app New LC; giao diện làm trước.
 - **Control:** `--color-control-border(-hover)`, `--color-btn-*`, `--color-tone-*-bg/fg/line` và bóng lấy giá trị New LC trên nền sáng; nền tối giữ như cũ. Nút phụ là `button` không lớp, `.sec`, `.mini`, `.ui-btn`.
 - **Trạng thái chọn (New LC 8.2, `M390`):** rê = `--color-hover`, đang chọn = `--color-selected-*` kèm một dấu hiệu không phụ thuộc màu (chữ đậm, viền); rê không trùng màu đang chọn. Rail editor chọn = nền `--color-accent` chữ trắng (như `.nav-tile`).
 - **Preview (`M391`):** mọi thẻ nội dung (mẫu, đồ hoạ, chữ, sticker, hình khối, hoạt ảnh) cùng nền `--stage-card`, không video; thứ đổi chính khung hình (bộ lọc, hiệu ứng khung) hiện trên khung của dự án. Rê chuột thì khung chính xem thử.
+- **Khung editor (`M398`):** theo `topbar` và `module-rail` của New LC: thanh trên `--top-h` 56, điều khiển `--h-bar` 36, rail `--rail-w` 64 (ô icon bo tròn, đang chọn = nền `--color-accent` ở ô icon, nhãn đậm), panel là thẻ `--radius-card` cách nhau `--space-2` trên canvas (điện thoại bỏ khe). Không ghi cứng chiều cao thanh trên hay bề rộng rail trong CSS.
 - **Giữ khác:** cỡ chữ và chiều cao control dày hơn (editor), khung preview và màu track không đổi, nền tối vẫn chọn được.
 - **Chưa làm:** chế độ nhúng (ẩn thanh bên trang chủ vì New LC có thanh bên riêng); đăng nhập và phân quyền; `studio/server.mjs` chỉ cho cùng origin đóng khung (`frame-ancestors 'self'`); Studio chạy trên máy người dùng (ffmpeg, Chrome) còn New LC chạy trên máy chủ, cần chốt cách nối trước khi tích hợp chức năng.

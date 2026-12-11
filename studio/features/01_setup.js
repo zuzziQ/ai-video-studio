@@ -87,8 +87,8 @@
   #avs-ntbtn[aria-expanded="true"] { background: rgb(var(--color-surface-muted)); color: rgb(var(--color-fg)); }
   #avs-ntbtn.ping .ti { animation: nt-ping var(--duration-slow) var(--ease-spring) 3; transform-origin: 50% 0; }
   @keyframes nt-ping { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-16deg); } 70% { transform: rotate(16deg); } }
-  #avs-notices { position: fixed; top: calc(50px + var(--space-1)); right: var(--space-4); z-index: 45; /* dưới #modal (50) */
-    width: min(440px, calc(100vw - 2 * var(--space-4))); max-height: calc(100vh - 50px - 2 * var(--space-4)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2);
+  #avs-notices { position: fixed; top: calc(var(--top-h) + var(--space-1)); right: var(--space-4); z-index: 45; /* dưới #modal (50) */
+    width: min(440px, calc(100vw - 2 * var(--space-4))); max-height: calc(100vh - var(--top-h) - 2 * var(--space-4)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2);
     padding: var(--space-2); border: 1px solid rgb(var(--color-line-strong)); border-radius: var(--radius-card); background: rgb(var(--color-surface)); box-shadow: var(--shadow-raised); }
   #avs-notices:empty, #avs-notices:not([data-open]) { display: none; }
   #avs-notices .nt { border-radius: var(--radius-card); background: rgb(var(--color-surface-raised)); }

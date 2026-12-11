@@ -1,4 +1,4 @@
-// S48 L1 (M375): ba mức nền, chữ >= 12 px, rail 56 px.
+// S48 L1 (M375): ba mức nền, chữ >= 12 px, rail --rail-w.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,9 +15,9 @@ test('không còn font-size 11px trong CSS và feature', () => {
     assert.equal(bad, null, f + ' còn ' + bad);
   }
 });
-test('rail rộng 56px ở mọi lưới', () => {
+test('mọi lưới lấy bề rộng rail từ --rail-w', () => {
   assert.doesNotMatch(css, /grid-template-columns: 68px/);
-  assert.match(css, /grid-template-columns: 56px var\(--libw\) minmax\(0, 1fr\) 340px/);
+  assert.match(css, /grid-template-columns: var\(--rail-w\) var\(--libw\) minmax\(0, 1fr\) 340px/);
 });
 test('thanh trên và rail dùng nền điều hướng, panel dùng surface', () => {
   assert.match(tok, /--color-zone-nav:/);

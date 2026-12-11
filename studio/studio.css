@@ -61,7 +61,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px;
 input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(var(--color-accent-text)), var(--shadow-card); }
 
 /* ---------- top bar ---------- */
-#top { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3) 0 var(--space-4); background: rgb(var(--color-zone-nav)); border-bottom: 1px solid rgb(var(--color-line)); z-index: 5; }
+#top { position: absolute; top: 0; left: 0; right: 0; height: var(--top-h); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4) 0 calc((var(--rail-w) - var(--h-bar)) / 2); background: rgb(var(--color-zone-nav)); border-bottom: 1px solid rgb(var(--color-line)); z-index: 5; }
 .logo { display: flex; align-items: center; gap: var(--space-2); }
 .logo b { font-size: var(--text-sm); font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
 @media (max-width: 1400px) { .logo b { display: none; } }
@@ -98,7 +98,12 @@ body.np-busy #right, body.np-busy #tlwrap, body.np-busy #center > :not(#np-wait)
 .selwrap .ti { position: absolute; left: var(--space-2); color: rgb(var(--color-fg-muted)); pointer-events: none; }
 .selwrap select { width: 104px; padding-left: var(--space-8); background-color: transparent; border-color: transparent; color: rgb(var(--color-fg-muted)); }
 .selwrap select:hover { background-color: rgb(var(--color-surface-muted)); }
-#top #export { height: var(--h-md); padding: 0 var(--space-4); }
+#top #export { height: var(--h-bar); padding: 0 var(--space-4); }
+#top > button, #top .tbtns > button { height: var(--h-bar); }
+#top > button.icon, #top .tbtns > button { width: var(--h-bar); }
+#top #onb-btn { flex: none; border-radius: var(--radius-pill); background: rgb(var(--color-accent)); color: rgb(var(--color-accent-fg)); box-shadow: var(--shadow-accent); margin-right: var(--space-2); }
+#top #onb-btn:hover { background: rgb(var(--color-accent-hover)); }
+#top .proj { border-left: 1px solid rgb(var(--color-line)); padding-left: var(--space-3); height: var(--h-bar); }
 /* #top đã kín chỗ (logo, Tác giả, 5 bước, Tự lái, ⋯, Lưu, Xuất): thẻ "Thiếu N thư viện" (01_setup) đẩy "Xuất" ra ngoài
    (scrollWidth 1504/1440, 1366/1280). Thiếu thư viện đã có chấm đỏ trên ⋯ và mục menu tô đỏ, nên ẩn thẻ ở mọi cỡ.
    Không chèn nút/thẻ mới vào #top; đo scrollWidth ở 1024, 1280, 1440 px khi đổi thanh này. */
@@ -112,48 +117,53 @@ body.np-busy #right, body.np-busy #tlwrap, body.np-busy #center > :not(#np-wait)
 }
 
 /* ---------- main grid ---------- */
-main { --libw: clamp(312px, 22vw, 420px); position: absolute; top: 50px; left: 0; right: 0; bottom: var(--tlh); display: grid; grid-template-columns: 56px var(--libw) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
+main { --libw: clamp(312px, 22vw, 420px); position: absolute; top: var(--top-h); left: 0; right: 0; bottom: var(--tlh); display: grid; column-gap: var(--space-2); padding-right: var(--space-2); background: rgb(var(--color-canvas)); grid-template-columns: var(--rail-w) var(--libw) minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
 /* S23 M165: hai cột theo chế độ (data-lib / data-right của Studio.layout; ngăn trượt và phím [ ] ở features/78_cols.js).
    Chuyên nghiệp gấp thư viện (data-lib=none); cả hai chế độ gấp cột phải (data-right=none, phím ], S24 M170 / C35).
    Cơ bản: #lib thành ngăn trượt tuyệt đối trong main (không chiếm cột lưới), mở khi body[data-libopen]. Phải đứng trước luật ⤢.
    PR 192: dòng .help ~70 ký tự cần ~390 px chữ → ngăn trượt rộng 420 px; Chuyên nghiệp --libw 312 px (≤ 1418 px) tới 420 px (≥ 1910 px),
    cửa sổ hẹp hơn thì gấp bằng [ để lấy chỗ cho khung. */
-body[data-lib="none"] main, body[data-lib="flyout"] main { grid-template-columns: 56px minmax(0, 1fr) 340px; }
-body[data-right="none"] main { grid-template-columns: 56px var(--libw) minmax(0, 1fr); }
-body[data-lib="none"][data-right="none"] main, body[data-lib="flyout"][data-right="none"] main { grid-template-columns: 56px minmax(0, 1fr); }
+body[data-lib="none"] main, body[data-lib="flyout"] main { grid-template-columns: var(--rail-w) minmax(0, 1fr) 340px; }
+body[data-right="none"] main { grid-template-columns: var(--rail-w) var(--libw) minmax(0, 1fr); }
+body[data-lib="none"][data-right="none"] main, body[data-lib="flyout"][data-right="none"] main { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
 body[data-lib="none"] #lib, body[data-right="none"] #right { display: none; }
-body[data-lib="flyout"] #lib { position: absolute; z-index: 40; left: 56px; top: 0; bottom: 0; width: min(420px, calc(100vw - 56px - var(--space-6)));
+body[data-lib="flyout"] #lib { position: absolute; z-index: 40; left: var(--rail-w); top: var(--space-2); bottom: var(--space-2); width: min(420px, calc(100vw - var(--rail-w) - var(--space-6)));
   box-shadow: var(--shadow-overlay); visibility: hidden; opacity: 0; transform: translateX(calc(-1 * var(--space-3)));
   transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast); }
 body[data-lib="flyout"][data-libopen] #lib { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 body[data-lib="flyout"][data-libopen].libdrag #lib { opacity: .2; pointer-events: none; } /* đang kéo một mục: thấy chỗ thả */
-body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) { background: transparent; color: rgb(var(--color-fg)); }
-body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) .ti { color: rgb(var(--color-accent-text)); } /* ngăn đóng: chỉ còn vạch của panel gần nhất */
+body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) { color: rgb(var(--color-fg)); }
+body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) .ti { color: var(--color-selected-fg); background: var(--color-selected-bg); box-shadow: none; } /* ngăn đóng: panel gần nhất chỉ giữ nền nhạt */
 @media (prefers-reduced-motion: reduce) { body[data-lib="flyout"] #lib { transition: none; } }
 /* S23 M161: bố cục theo Studio.layout (features/76_layout.js gắn data-tl / data-lib / data-right / data-focus … lên body). Nút ⤢ = data-focus */
-body[data-focus] main { grid-template-columns: 56px minmax(0, 1fr); }
+body[data-focus] main { grid-template-columns: var(--rail-w) minmax(0, 1fr); }
 body[data-focus] #lib, body[data-focus] #right { display: none; }
 
+/* New LC .app-shell: thư viện, khung, cột phải là thẻ bo góc trên canvas; rail dính mép trái như thanh bên */
+main > #lib, main > #center, main > #right { margin: var(--space-2) 0; border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+#center > #controls { border-radius: 0 0 var(--radius-card) var(--radius-card); }
+#center > #stagewrap { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+
 /* rail: label on the 11px scale; a long label ("Chuyển cảnh", "Thương hiệu") wraps to two lines inside the 60px button */
-#rail { background: rgb(var(--color-zone-nav)); border-right: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0; gap: var(--space-050); overflow-y: auto; overflow-x: hidden; }
-#rail button { width: 50px; height: auto; min-height: 54px; flex-direction: column; gap: var(--space-050); justify-content: center; padding: var(--space-1) var(--space-050); background: transparent; border: 0; color: rgb(var(--color-fg-subtle)); border-radius: var(--radius-control);
+#rail { background: rgb(var(--color-zone-nav)); border-right: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; align-items: center; padding: var(--space-3) 0; gap: var(--space-050); overflow-y: auto; overflow-x: hidden; }
+#rail button { width: 60px; height: auto; min-height: 54px; flex-direction: column; gap: var(--space-050); justify-content: center; padding: var(--space-1) var(--space-050); background: transparent; border: 0; color: rgb(var(--color-fg-subtle)); border-radius: var(--radius-control);
   font-size: var(--text-2xs); line-height: 1.1; letter-spacing: -.02em; font-weight: 500; position: relative; white-space: normal; text-align: center; }
 #rail button > span { display: block; max-width: 100%; overflow-wrap: anywhere; }
-#rail button .ti { font-size: 20px; }
-#rail button:hover { color: rgb(var(--color-fg)); background: var(--color-hover); }
-#rail button:active { background: var(--color-pressed); }
-#rail button.on { color: rgb(var(--color-accent-fg)); background: rgb(var(--color-accent)); }
-#rail button.on .ti { color: rgb(var(--color-accent-fg)); }
-#rail button.on::before { content: ""; position: absolute; left: -4px; top: var(--space-3); bottom: var(--space-3); width: 3px; border-radius: var(--radius-pill); background: rgb(var(--color-accent-text)); }
+#rail button .ti { font-size: 20px; width: 40px; height: 30px; display: grid; place-items: center; border-radius: var(--radius-control); transition: background-color var(--duration-fast) var(--ease-standard); }
+#rail button:hover { color: rgb(var(--color-fg)); }
+#rail button:hover .ti { background: var(--color-hover); }
+#rail button:active .ti { background: var(--color-pressed); }
+#rail button.on { color: var(--color-selected-fg); font-weight: 700; }
+#rail button.on .ti { color: rgb(var(--color-accent-fg)); background: rgb(var(--color-accent)); box-shadow: var(--shadow-accent); }
 
 /* library panel */
 #lib { background: rgb(var(--color-surface)); border-right: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; min-width: 0; }
-.libhead { height: 44px; display: flex; align-items: center; padding: 0 var(--space-3) 0 var(--space-4); gap: var(--space-2); flex: none; }
-.libhead b { font-size: var(--text-sm); font-weight: 700; }
-.libsearch { position: relative; margin: 0 var(--space-3) var(--space-2); flex: none; }
+.libhead { height: 52px; display: flex; align-items: center; padding: 0 var(--space-3) 0 var(--space-4); gap: var(--space-2); flex: none; }
+.libhead b { font-size: var(--text-md); font-weight: 700; letter-spacing: -.01em; }
+.libsearch { position: relative; margin: 0 var(--space-4) var(--space-3); flex: none; }
 .libsearch .ti { position: absolute; left: var(--space-2); top: var(--space-2); color: rgb(var(--color-fg-subtle)); font-size: 16px; }
 .libsearch input { padding-left: var(--space-8); background: rgb(var(--color-surface-raised)); height: var(--h-md); }
-#libbody { flex: 1; overflow-y: auto; padding: var(--space-050) var(--space-3) var(--space-4); }
+#libbody { flex: 1; overflow-y: auto; padding: var(--space-050) var(--space-4) var(--space-5); }
 .sect { font-size: var(--text-2xs); font-weight: 700; color: rgb(var(--color-fg-muted)); text-transform: uppercase; letter-spacing: .05em; margin: var(--space-4) 0 var(--space-2); display: flex; gap: var(--space-2); align-items: center; }
 .sect .muted { text-transform: none; letter-spacing: 0; font-weight: 500; }
 .help { font-size: var(--text-xs); color: rgb(var(--color-fg-subtle)); margin: 6px 0; line-height: 1.5; }
@@ -457,7 +467,7 @@ body[data-focus] #lib, body[data-focus] #right { display: none; }
 #overlay .facezone { position: absolute; border: 1.5px dashed rgb(var(--color-success) / .9); border-radius: 50%; pointer-events: none; }
 /* S23 M161: flex + container query thay grid 1fr auto 1fr: vùng giữa hẹp (cửa sổ 1024 px, Claude cạnh khung) không đẩy nút ⤢
    và thời gian ra sau cột phải. Hai bên co về đúng nội dung, nút phát vẫn giữa khi đủ chỗ; hẹp dần thì bớt phần phụ. */
-#controls { container: ctl / inline-size; height: 48px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); border-top: 1px solid rgb(var(--color-line)); background: rgb(var(--color-surface)); flex: none; min-width: 0; }
+#controls { container: ctl / inline-size; height: 56px; display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); border-top: 1px solid rgb(var(--color-line)); background: rgb(var(--color-surface)); flex: none; min-width: 0; }
 #controls .cl, #controls .cr { display: flex; align-items: center; gap: var(--space-1); flex: 1 1 0; min-width: max-content; }
 #controls .cr { justify-content: flex-end; }
 #controls .cc { display: flex; align-items: center; gap: var(--space-2); flex: none; }
@@ -477,7 +487,7 @@ body[data-focus] #lib, body[data-focus] #right { display: none; }
 /* ---------- inspector ---------- */
 #right { --rtabs-h: 0px; background: rgb(var(--color-surface)); border-left: 1px solid rgb(var(--color-line)); overflow-y: auto; min-width: 0; }
 /* S21 M145: nhóm tab Thuộc tính · Lớp · Dự án (dải dính trên cùng; .ihead / .itop dính ngay dưới) */
-#right:has(#rtabs:not([hidden])) { --rtabs-h: 37px; }
+#right:has(#rtabs:not([hidden])) { --rtabs-h: 45px; }
 #rtabs { position: sticky; top: 0; z-index: 4; display: flex; height: var(--rtabs-h); padding: 0 var(--space-2); background: rgb(var(--color-surface)); border-bottom: 1px solid rgb(var(--color-line-strong)); }
 #rtabs[hidden] { display: none; }
 #rtabs button { position: relative; flex: 1 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding: 0 var(--space-1); background: transparent; border: 0; border-radius: 0; color: rgb(var(--color-fg-subtle)); font-size: var(--text-xs); font-weight: 600; cursor: pointer; white-space: nowrap; }
@@ -638,7 +648,7 @@ body.landscape .clipcard .cth { width: 80px; aspect-ratio: 16/9; }
 @keyframes an-type { 0% { width: 0 } 40%, 85% { width: 2.1em } 100% { width: 2.1em; opacity: 0 } }
 
 /* ---------- timeline ---------- */
-#tlwrap { position: absolute; left: 0; right: 0; bottom: 0; height: var(--tlh); background: rgb(var(--color-surface)); border-top: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; }
+#tlwrap { position: absolute; left: 0; right: 0; bottom: 0; box-shadow: var(--shadow-card); height: var(--tlh); background: rgb(var(--color-surface)); border-top: 1px solid rgb(var(--color-line)); display: flex; flex-direction: column; }
 #tlwrap::before { content: ""; position: absolute; top: -4px; left: 0; right: 0; height: 8px; cursor: ns-resize; z-index: 6; }
 /* S23 M161: timeline 3 mức (data-tl). strip 40 px = dải tua (#tlstrip; ảnh nhỏ, vạch cắt là M162), compact 120 px = thước +
    Video chính + Phụ đề, track khác thành vạch 4 px (khối thành vạch màu), full = như cũ, kéo cao thấp. Kéo mép trên bắt về mức gần nhất. */
@@ -1015,8 +1025,9 @@ body[data-tl="strip"] #tlstrip { display: block; }
 /* S48 M385: bố cục điện thoại (cửa sổ < 720 px, data-phone do features/76_layout.js gắn). Rail 56 px + khung một cột; thư viện là ngăn trượt
    (data-lib=flyout như Cơ bản); cột phải mặc định ẩn, ✦ / phím ] mở thành ngăn trượt phủ lên bên phải; thanh trên cuộn ngang trong chính nó
    (không làm trang tràn); nhãn track của timeline hẹp lại. Khung video giữ toàn bề rộng còn lại. */
-body[data-phone] main { grid-template-columns: 56px minmax(0, 1fr); }
-body[data-phone] #right { position: absolute; z-index: 41; right: 0; top: 0; bottom: 0; width: min(340px, calc(100vw - 56px)); box-shadow: var(--shadow-overlay); }
+body[data-phone] main { grid-template-columns: var(--rail-w) minmax(0, 1fr); column-gap: 0; padding-right: 0; }
+body[data-phone] main > #center { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+body[data-phone] #right { position: absolute; z-index: 41; right: 0; top: 0; bottom: 0; width: min(340px, calc(100vw - var(--rail-w))); box-shadow: var(--shadow-overlay); }
 body[data-phone] #top { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 body[data-phone] #top::-webkit-scrollbar { display: none; }
 body[data-phone] #top > * { flex: none; }
