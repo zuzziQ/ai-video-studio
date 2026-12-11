@@ -111,6 +111,8 @@
     await S.cutEdges?.snap('Đã áp A-roll'); // S45 M352: mép đoạn theo tiếng thật thay vì giờ whisper ± 0,15 s
     await S.saveNow(true, true);
     try { const r = await S.api('/api/aroll/applied', { at: pl.at }); if (r.error) S.toast(r.error); } catch { /* lần sau */ }
+    // S50: bản giao cho "Học từ chỉnh sửa" (sau khi chỉnh mép và ghi `applied`, kẻo bị coi là dựng lại sau bản giao)
+    try { await S.api('/api/ai/delivered', { source: 'script' }); } catch { /* không học được lần này */ }
     refresh();
   }
   document.addEventListener('click', e => {

@@ -76,3 +76,16 @@ test('học từ chỉnh sửa ghi cuts vào quan sát; bảng điểm đếm', 
   const m = editStage(d, after, []).metrics;
   assert.deepEqual([m.cutsMoved, m.clipsMoved, m.takesChanged, m.total], [1, 1, 0, 2]);
 });
+
+test('bản giao "script": chỉ thay phần cắt ghép, giữ graphic AI của bản giao trước', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'm396-script-'));
+  const put = t => fs.writeFileSync(path.join(dir, 'timeline.json'), JSON.stringify(t));
+  const read = () => JSON.parse(fs.readFileSync(path.join(dir, '.studio', 'ai_result.json'), 'utf8')).timeline;
+  put({ ...base(), scenes: [{ type: 'text', t0: 0, t1: 1, _ai: true }] });
+  P.saveDelivered(dir, 'script');
+  assert.equal(read().scenes.length, 1, 'chưa có bản giao: lưu cả timeline');
+  put({ ...tl(clip('d.mp4', 0, 3)), duration: 3, audio: { tracks: [{ id: 'vo', items: [] }] } }); // bỏ graphic AI rồi dựng lại theo kịch bản
+  P.saveDelivered(dir, 'script');
+  const d = read();
+  assert.deepEqual([d.clips.length, d.duration, d.audio.tracks[0].id, d.scenes.length], [1, 3, 'vo', 1]);
+});

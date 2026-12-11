@@ -508,7 +508,8 @@ export function recordElem(ref, name = '') {
 // Từ điển chính tả đã học của một thương hiệu (dict.mjs gộp vào --fix của captions.py; không bao giờ ném lỗi)
 export function learnedDict(ref) { try { return habitsFor(ref).dict; } catch { return []; } }
 
-// Bản AI giao của dự án (S19 M134): AI dựng (sau khi áp kế hoạch và lưu), Tự động (cuối job), Tự lái (bước export).
+// Bản AI giao của dự án (S19 M134): AI dựng (sau khi áp kế hoạch và lưu), Tự động (cuối job), Tự lái (bước export), Dựng theo
+// kịch bản / áp A-roll (source 'script': chỉ là phần cắt ghép, đã có bản giao thì giữ graphic, nhạc, SFX của bản đó).
 // Lưu lại timeline + phụ đề đúng lúc đó để "Học từ chỉnh sửa" so với các lần lưu sau.
 const rdJ = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const capsOf = (dir, tl) => typeof tl?.captions === 'string' ? (rdJ(path.join(dir, tl.captions)) || []) : Array.isArray(tl?.captions) ? tl.captions : (rdJ(path.join(dir, 'work/captions.json')) || []);
@@ -517,7 +518,10 @@ export function saveDelivered(dir, source = 'ai') {
   const tl = rdJ(path.join(dir, 'timeline.json')); if (!tl) return false;
   let mt = 0; try { mt = fs.statSync(path.join(dir, 'timeline.json')).mtimeMs; } catch {}
   const f = path.join(dir, '.studio', 'ai_result.json'); fs.mkdirSync(path.dirname(f), { recursive: true });
-  writeAtomic(f, { version: 1, source: String(source).slice(0, 20), at: new Date().toISOString(), ms: Math.max(Date.now(), Math.ceil(mt)), timeline: tl, captions: capsOf(dir, tl) });
+  // 'script' chỉ viết lại track chính và phụ đề: thay cả bản giao sẽ quên graphic AI người dùng đã bỏ trước đó
+  const prev = source === 'script' ? rdJ(f)?.timeline : null;
+  const timeline = prev ? { ...prev, clips: tl.clips, duration: tl.duration, audio: { ...prev.audio, tracks: tl.audio?.tracks } } : tl;
+  writeAtomic(f, { version: 1, source: String(source).slice(0, 20), at: new Date().toISOString(), ms: Math.max(Date.now(), Math.ceil(mt)), timeline, captions: capsOf(dir, tl) });
   return true;
 }
 // Learn from one project where AI inserted things (called by the Studio lane after the user saves it, or by CLI).
