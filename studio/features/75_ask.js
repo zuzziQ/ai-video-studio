@@ -33,16 +33,21 @@
 #insp .ask-none[hidden] { display: none; }
 #askbtn { color: rgb(var(--color-accent-text)); }
 #askbar .ask-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
-#askbar .ask-row input[data-ask-in] { flex: 1 1 160px; }
+#askbar .ask-row input[data-ask-in] { flex: 1 1 120px; }
+#askbar .ask-chip[hidden] { display: none; }
 #askbar .ask-chip { order: -1; flex: none; display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; height: 26px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
   border: 1px solid rgb(var(--color-line-strong)); background: rgb(var(--color-surface-raised)); font-size: var(--text-2xs); font-weight: 600; color: rgb(var(--color-fg-muted)); }
 #askbar .ask-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 #askbar .ask-chip button { border: 0; background: none; padding: 0; height: 18px; width: 18px; justify-content: center; color: rgb(var(--color-fg-subtle)); }
 #askbar .ask-chip button:hover { color: rgb(var(--color-fg)); }
 #askbar input[data-ask-in] { flex: 1; min-width: 0; height: 30px; }
-#askbar .ask-quick { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+/* M398: gợi ý gom vào nút ✦ cạnh ô hỏi; danh sách đổi theo mục đang mở ở thanh trái */
+#askbar .ask-comp .ask-quick { display: none; flex-direction: column; align-items: stretch; gap: var(--space-050); min-width: 0; padding: var(--space-1); border: 1px solid rgb(var(--color-line-strong)); border-radius: var(--radius-control); background: rgb(var(--color-surface)); box-shadow: var(--shadow-raised); }
+#askbar .ask-comp.sugg .ask-quick:not(:empty) { display: flex; }
+#askbar .ask-row [data-ask="sugg"] { flex: none; width: var(--h-md); height: 30px; padding: 0; justify-content: center; }
 #askbar .ask-quick:empty { display: none; }
-#askbar .ask-quick button { max-width: 100%; height: 26px; padding: 0 var(--space-2); font-size: var(--text-2xs); border-radius: var(--radius-pill); }
+#askbar .ask-quick button { justify-content: flex-start; height: var(--h-md); padding: 0 var(--space-2); font-size: var(--text-xs); background: transparent; border-color: transparent; }
+#askbar .ask-quick button:hover:not(:disabled) { background: var(--color-hover); }
 #askbar .ask-out:empty { display: none; }
 #askbar .ask-out { display: flex; flex-direction: column; gap: var(--space-1); } /* cột phải cuộn cả tab: không giới hạn cao */
 #askbar .ask-st { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); }
@@ -120,6 +125,7 @@
   bar.innerHTML = `<div class="ask-notes"></div>
     <div class="ask-thread" role="log" aria-label="Hỏi đáp với Claude"></div><div class="ask-out" aria-live="polite"></div>
     <div class="ask-comp"><div class="ask-quick" role="group" aria-label="Gợi ý nhanh"></div><div class="ask-row"><span class="ask-chip" title="Phạm vi đang hỏi"></span>
+    <button class="icon" data-ask="sugg" title="Gợi ý nhanh" aria-label="Gợi ý nhanh" aria-expanded="false"><i class="ti ti-sparkles"></i></button>
     <input data-ask-in type="text" maxlength="300" placeholder="Hỏi Claude…  ( / )" aria-label="Hỏi Claude">
     <button class="primary" data-ask="send" title="Gửi (Enter)" aria-label="Gửi"><i class="ti ti-send"></i></button></div></div>`;
   const inp = bar.querySelector('[data-ask-in]'), chipEl = bar.querySelector('.ask-chip'), quickEl = bar.querySelector('.ask-quick'), outEl = bar.querySelector('.ask-out'),
@@ -142,11 +148,34 @@
   btn.addEventListener('click', () => open());
   $('#expand')?.before(btn);
 
+  const act = (label, action, params, icon) => ({ label, action, params, icon });
+  const BY_PANEL = [
+    [['media', 'aibroll', 'wf-broll', 'autofill'], [act('Thêm b-roll', 'autofill', { mode: 'broll' }, 'ti-photo-plus'), act('Tìm stock & ảnh AI', 'open_panel', { panel: 'aibroll' }, 'ti-movie')]],
+    [['text', 'dub', 'words', 'ai'], [act('Sửa chữ sai', 'fix_words', {}, 'ti-text-spellcheck'), act('Cắt lỗi nói', 'clean_speech', { claude: 'khong' }, 'ti-eraser'), act('Dịch & lồng tiếng', 'open_panel', { panel: 'dub' }, 'ti-language')]],
+    [['audio', 'audioplus'], [act('Thêm nhạc & SFX', 'autofill', { mode: 'sfx' }, 'ti-music'), act('Giọng & trộn', 'open_panel', { panel: 'audioplus' }, 'ti-adjustments-horizontal')]],
+    [['fx', 'trans', 'filter'], [act('Chuyển cảnh mờ dần', 'transitions', { type: 'fade', dur: 0.4 }, 'ti-transition-right'), act('Chuyển cảnh lia nhanh', 'transitions', { type: 'whip', dur: 0.3 }, 'ti-wind')]],
+  ];
+  function listOf(sc) {
+    if (!sc) return [];
+    const wide = sc.kind === 'video' || (sc.kind === 'step' && sc.step === 'build');
+    const cur = typeof panel === 'string' ? panel : '';
+    const hit = wide && BY_PANEL.find(([ids]) => ids.includes(cur));
+    return hit ? hit[1] : AC.quickOf(sc).filter(q => q.action !== 'ai_build'); // AI dựng đã có mục riêng ở thanh trái
+  }
+  const comp = bar.querySelector('.ask-comp');
+  function setSugg(v) {
+    if (v) paintScope(scope());
+    comp.classList.toggle('sugg', v);
+    comp.querySelector('[data-ask="sugg"]').setAttribute('aria-expanded', String(v));
+  }
+  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('#askbar .ask-quick, #askbar [data-ask="sugg"]')) setSugg(false); }, true);
+
   const busy = () => AS.st === 'running' || AS.st === 'working' || S.elemAi?.st === 'running';
   function paintScope(sc) {
+    chipEl.hidden = !sc || sc.kind === 'video' || sc.kind === 'step';
     chipEl.innerHTML = sc ? `<i class="ti ${sc.icon}"></i><span>${esc(sc.chip)}</span>${sc.kind === 'range' ? '<button data-ask="unrange" title="Bỏ khoảng chọn (Esc)" aria-label="Bỏ khoảng chọn"><i class="ti ti-x"></i></button>' : sc.kind === 'region' ? '<button data-ask="unregion" title="Bỏ vùng (Esc)" aria-label="Bỏ vùng"><i class="ti ti-x"></i></button>' : ''}` : '';
     const b = busy();
-    quickEl.innerHTML = sc ? AC.quickOf(sc).map((q, i) => `<button data-askq="${i}" ${b ? 'disabled' : ''}><i class="ti ${q.icon}"></i> ${esc(q.label)}</button>`).join('') : '';
+    quickEl.innerHTML = sc ? listOf(sc).map((q, i) => `<button data-askq="${i}" ${b ? 'disabled' : ''}><i class="ti ${q.icon}"></i> ${esc(q.label)}</button>`).join('') : '';
     inp.placeholder = sc ? `Hỏi Claude về ${sc.kind === 'video' ? 'cả video' : sc.kind === 'step' ? 'bước này' : sc.chip}…  ( / )` : 'Hỏi Claude…';
     bar.querySelector('[data-ask="send"]').disabled = b;
   }
@@ -615,9 +644,11 @@
 
   // ---------- sự kiện ----------
   bar.addEventListener('click', e => {
+    if (e.target.closest('[data-ask="sugg"]')) return setSugg(!comp.classList.contains('sugg'));
     const q = e.target.closest('[data-askq]');
     if (q && !q.disabled) {
-      const sc = scope(), it = AC.quickOf(sc)[+q.dataset.askq]; if (!it || busy()) return;
+      const sc = scope(), it = listOf(sc)[+q.dataset.askq]; if (!it || busy()) return;
+      setSugg(false);
       if (it.ask) return send(it.ask, it.label); // gợi ý là một câu hỏi (vd. Giải thích lỗi): qua bộ định tuyến như khi gõ
       begin(sc, 'quick', it.label);
       runAction({ action: it.action, params: it.params, reply: '' }, sc); return;
