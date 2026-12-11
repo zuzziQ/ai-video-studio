@@ -15,7 +15,13 @@
   body[data-merged] #tlhead > .grow { display: none; }
   body[data-merged] #center > #stagewrap { border-radius: var(--radius-card); }
   body[data-merged] #tlinfo { display: none; }
-  @media (max-width: 1799px) { body[data-merged] #tlhead .tlfilt { display: none; } }
+  #tlfiltbtn { display: none; }
+  @media (max-width: 1799px) {
+    body[data-merged] #tlhead .tlfilt { display: none; }
+    body[data-merged] #tlfiltbtn { display: inline-flex; }
+    body[data-merged][data-tlfilt] #tlhead .tlfilt { display: inline-flex; position: fixed; left: var(--space-3); bottom: calc(var(--tlh) - var(--space-1)); z-index: 30; background: rgb(var(--color-surface)); border: 1px solid rgb(var(--color-line-strong)); box-shadow: var(--shadow-raised); padding: var(--space-1); }
+    body[data-merged][data-tlfilt] #tlhead .tlfilt button { height: var(--h-sm); padding: 0 var(--space-2); }
+  }
 
   #right:has(#rtabs:not([hidden])) { --rtabs-h: 0px; display: grid; grid-template-columns: minmax(0, 1fr) 64px; grid-template-rows: minmax(100%, max-content); }
   #right:has(#rtabs:not([hidden])) > #insp { grid-area: 1 / 1; min-width: 0; }
@@ -36,6 +42,12 @@
   body[data-rmini][data-lib="flyout"][data-libopen]:not([data-focus], [data-right="none"], [data-phone]) main { grid-template-columns: var(--rail-w) var(--libw) minmax(0, 1fr) 64px; }
   `;
   document.head.appendChild(css);
+
+  // bộ lọc timeline (bị ẩn khi gộp thanh) gom vào một nút
+  const fb = document.createElement('button'); fb.id = 'tlfiltbtn'; fb.className = 'icon'; fb.title = 'Lọc loại trên timeline'; fb.setAttribute('aria-label', 'Lọc loại trên timeline');
+  fb.innerHTML = '<i class="ti ti-filter"></i>'; tlhead.querySelector('.tools')?.appendChild(fb);
+  fb.addEventListener('click', () => body.toggleAttribute('data-tlfilt'));
+  document.addEventListener('pointerdown', e => { if (!e.target.closest?.('#tlfiltbtn, .tlfilt')) body.removeAttribute('data-tlfilt'); }, true);
 
   const refit = () => requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 
