@@ -143,7 +143,7 @@
   #libbody .seg [data-mtab="broll"] { display: none; } /* B-roll động đã có tab riêng trong mục B-roll */
   .wf-bq { display: flex; gap: 8px; margin-bottom: 8px; } .wf-bq input { flex: 1; min-width: 0; height: 32px; } .wf-bq button { height: 32px; }
   @media (max-width: 1180px) { #wf-lvbar button span { display: none; } }
-  @media (max-width: 1180px) { #wf-steps button:not(.on) span { display: none; } #wf-steps button:not(.on) { padding: 0 6px; } }
+  @media (max-width: 1439px) { #wf-steps button:not(.on) span { display: none; } #wf-steps button:not(.on) { padding: 0 6px; } #wf-lvbar button:nth-child(3) { display: none; } } /* M398: laptop chỉ ghi tên bước đang làm (rê chuột xem tên) */
   `;
   document.head.appendChild(css);
   document.body.classList.toggle('wf-basic', level === 'basic');
