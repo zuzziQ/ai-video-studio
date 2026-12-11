@@ -23,7 +23,7 @@
     if (o.locked) return S.toast('Mục đang khoá · ⌥⇧L để mở khoá');
     const TL = S.TL, scenes = TL.scenes || [], i = scenes.indexOf(o);
     if (i < 0) return;
-    const r = X.explode(o, { brand: TL.brand || {}, W: S.DW, H: S.DH, t: S.T, grp: G.newId(scenes), scenes });
+    const r = X.explode(o, { brand: TL.brand || {}, title: TL.title || '', W: S.DW, H: S.DH, t: S.T, grp: G.newId(scenes), scenes });
     if (!r.ok || !r.elements.length) return S.toast('Chưa rã được khối này');
     const els = r.elements.map(e => { const x = { ...e }; delete x.cid; delete x._orig; return x; });
     G.remapGroups(els, scenes);

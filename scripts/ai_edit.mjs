@@ -320,6 +320,37 @@ export function inventedNumbers(scene, said) {
   walk(scene);
   return bad;
 }
+// M399: khoá chữ hiện trên khung trong ví dụ của catalog. Claude không điền thì để trống, không giữ chữ ví dụ.
+const SAMPLE_KEYS = new Set(('a address after after_label app author b badge before before_label big bottom brand btn bullets by caption case category center channel chip code coord course cta date dateline '
+  + 'definition en episode example exhibit expiry eyebrow fill gift ghost handle head header heading headline hero highlight items job keys keyword kicker l1 l2 l3 label labels lead line lines mono name '
+  + 'note num old old_price options outline output per_m2 phone place price pros cons prompt question radius_label reason result ribbon role script shop show sides small source speaker_label stamp sub '
+  + 'subject subtitle summary tab tag tags tc text text2 thanks time title title_b top total url user value w words word web website year discount').split(' '));
+// chuỗi → ' ' (không '' : engine / bộ chuyển dùng `s.x || chữ mẫu`), mảng chữ → []
+function blankSample(v, k) {
+  if (typeof v === 'string') return SAMPLE_KEYS.has(k) && v && !(k === 'role' && /^(user|ai)$/.test(v)) ? ' ' : v;
+  if (Array.isArray(v)) return SAMPLE_KEYS.has(k) ? [] : v.map(x => blankSample(x, k));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([kk, x]) => [kk, blankSample(x, kk)]));
+  return v;
+}
+/** M399: pack 'keep' không ghi đè tiêu đề người dùng đã đặt (tiêu đề lấy từ tên file thì vẫn thay bằng hook). */
+const keepsTitle = (tl, plan) => !!plan.keep && !!String(tl.title || '').trim() && !tl._starter?.title_auto;
+
+// M399: không có scenes[] khác rỗng thì askJSON hỏi lại rồi báo lỗi, không ghi kế hoạch (cảnh cũ giữ nguyên). Lượt chỉ sửa phụ đề /
+// nhạc (o.only) hoặc đã có cảnh dựng theo dấu kịch bản thì scenes[] được rỗng, nhưng vẫn phải là mảng.
+const NO_PLAN = 'Claude không trả về cảnh nào dùng được. Timeline giữ nguyên, hãy thử lại.';
+export function planCheck(need) {
+  const check = v => {
+    check.failed = !Array.isArray(v?.scenes) || (need && !v.scenes.length);
+    if (check.failed) throw new Error('thiếu "scenes" (mảng cảnh khác rỗng)');
+    return v;
+  };
+  return check;
+}
+/** M399: sau validate (và gộp dấu kịch bản) không còn cảnh nào ngoài lớp nền thì không ghi kế hoạch. */
+export function assertScenes(plan, need = true) {
+  if (need && !plan.scenes.some(s => !s._base)) throw new Error(NO_PLAN + (plan.dropped?.length ? ` (đã bỏ: ${plan.dropped.slice(0, 3).join('; ')})` : ''));
+}
+
 const sheetTag = x => (Number.isInteger(x?._sheet) ? { _sheet: x._sheet, ...(x._script && typeof x._script === 'object' ? { _script: x._script } : {}) } : {});
 export function validate(raw, { tl, caps, cat, lib, o, script }) {
   const fromSheet = !!o.sheet; // S27 M194: kế hoạch từ bảng dựng (planFromSheet): giữ _sheet + _script, không giới hạn 15 cảnh
@@ -365,8 +396,11 @@ export function validate(raw, { tl, caps, cat, lib, o, script }) {
     const params = cleanText(s.params && typeof s.params === 'object' ? s.params : {}, it.ex, '', cuts);
     for (const k of ['type', 't0', 't1', 'cid', '_orig', '_ai']) delete params[k];
     const ex = shiftRel(it.ex, t0, t1);
+    for (const k of Object.keys(ex)) if (k !== 'type' && !(k in params)) ex[k] = blankSample(ex[k], k);
     const scene = { ...ex, ...shiftRel(params, t0, t1), type: s.type, t0, t1, _ai: true, ...(fromSheet ? sheetTag(s) : {}) };
     fixBroll(scene, lib, used);
+    // M399: thẻ kết không có viên thì engine vẽ viên mẫu "Claude": dùng thương hiệu, không có thì bỏ
+    if (scene.type === 'title_card' && scene.pill === undefined) { const name = String(tl.brand?.name || '').trim(); scene.pill = name ? { icon: tl.brand.logo || '', text: name } : false; }
     if (o.product) ProductsCore.fillScene(scene, o.product); // tên, giá, ảnh của hồ sơ thắng chữ Claude viết
     const made = inventedNumbers(scene, said);
     if (made.length) { dropped.push(`cảnh ${s.type} @${t0}s: số liệu "${made.slice(0, 3).join('", "')}" không có trong lời thoại`); continue; }
@@ -415,7 +449,7 @@ export function validate(raw, { tl, caps, cat, lib, o, script }) {
   // S17 M123: dấu của kịch bản chưa có cảnh tương ứng → ghi lại (QC báo "dấu kịch bản chưa đặt")
   const miss = script ? markMissing(marks, [...base, ...scenes], { strings: sceneStrings, title: hook }) : [];
   for (const m of miss) dropped.push(`kịch bản: dấu ${m.kind === 'broll' ? 'B-ROLL' : m.kind === 'screen' ? 'CHỮ' : m.kind.toUpperCase()} “${String(m.text).slice(0, 40)}” @${m.t0}s chưa có cảnh`);
-  return { pack, caption_style, hook, captions: capOut, scenes: [...base, ...scenes], music, sfx, ...(beat_fx ? { beat_fx } : {}), summary: String(raw.summary || '').slice(0, 400), dropped, cuts, created: new Date().toISOString(),
+  return { pack, caption_style, hook, ...(o.pack === 'keep' ? { keep: true } : {}), captions: capOut, scenes: [...base, ...scenes], music, sfx, ...(beat_fx ? { beat_fx } : {}), summary: String(raw.summary || '').slice(0, 400), dropped, cuts, created: new Date().toISOString(),
     ...(script ? { script: { marks: marks.length, missing: miss.map(m => ({ kind: m.kind, text: m.text, t0: m.t0 })) } } : {}) };
 }
 
@@ -430,7 +464,8 @@ export function explodePlan(plan, tl) {
   if (!plan || !Array.isArray(plan.scenes)) return 0;
   const [W, H] = designOf(tl), used = (tl.scenes || []).map(s => s && s.grp).filter(Boolean);
   const brand = tl.brand || {}, parts = s => { try { return EXPLODE.explode(s, { W, H, brand }).elements.length; } catch { return 0; } };
-  const r = GroupCore.explodeAll(plan.scenes, EXPLODE, { W, H, brand, used }, s => s._ai && (s._sheet == null || parts(s) > 1), XKEEP);
+  const title = String((!keepsTitle(tl, plan) && plan.hook) || tl.title || '');
+  const r = GroupCore.explodeAll(plan.scenes, EXPLODE, { W, H, brand, used, title }, s => s._ai && (s._sheet == null || parts(s) > 1), XKEEP);
   if (r.n) plan.scenes = r.scenes;
   return r.n;
 }
@@ -510,6 +545,7 @@ export function musicLabel(music) {
 // cùng đoạn cùng loại không thêm lần nữa. Kế hoạch không kèm kịch bản giữ mục _sheet và nền nhạc của nó (như nhạc người dùng chọn).
 // Bản client: studio/features/20_ai.js applyPlan (cùng luật; scripts/tests/s27_m194.test.mjs so hai bản).
 export function applyPlan(tl, caps, plan) {
+  const keepTitle = keepsTitle(tl, plan);
   const starter = !!tl._starter; delete tl._starter; // never-opened "Video mới" project: its starter scenes are placeholders
   const merged = !!plan.script, key = x => `${x._sheet}|${x.xpl || x.type || x.name}`;
   // S31 M224: nhóm theo kịch bản có một phần sửa tay = cả nhóm sửa tay (giữ cả nhóm, không thêm nhóm mới cùng đoạn cùng loại gốc)
@@ -523,8 +559,8 @@ export function applyPlan(tl, caps, plan) {
   const mine = s => starter || ((s._ai || s._recipe) && !orig(s) && (merged || s._sheet == null));
   const mineS = new Set(merged ? (tl.scenes || []).filter(s => s._sheet != null && orig(s)).map(key) : []);
   const mineX = new Set(merged ? (tl.audio?.sfx || []).filter(x => x._sheet != null && x._orig).map(key) : []);
-  tl.pack = plan.pack; tl.caption_style = plan.caption_style || undefined;
-  if (plan.hook) tl.title = plan.hook;
+  tl.pack = plan.pack; if (!plan.keep) tl.caption_style = plan.caption_style || undefined;
+  if (plan.hook && !keepTitle) tl.title = plan.hook;
   const kept = (tl.scenes || []).filter(s => !mine(s)), add0 = JSON.parse(JSON.stringify(plan.scenes)).filter(s => s._sheet == null || !mineS.has(key(s)));
   const dup = dupG(add0), add = add0.filter(s => !dup(s));
   GroupCore.remapGroups(add, kept); // S31 M224: bản sao kế hoạch không trỏ vào nhóm đang có (áp lại, dựng lại)
@@ -619,10 +655,11 @@ async function main() {
   fs.writeFileSync(path.join(dir, '.studio/ai_prompt.txt'), prompt);
   let p = .15, t0 = 0;
   const model = opt('--model', o.model || 'sonnet');
-  let raw = await askJSON(prompt, { task: 'text', model, cwd: os.tmpdir(), shape: 'object', retries: 1,
+  const needScenes = !o.only || !!o.only.graphic, checkPlan = planCheck(needScenes && !sheet);
+  let raw = await askJSON(prompt, { task: 'text', model, cwd: os.tmpdir(), shape: 'object', retries: 1, validate: checkPlan,
     onAttempt: attempt => { if (attempt) p = .5; t0 = Date.now(); say(p, attempt ? 'Claude trả lời chưa đúng JSON — hỏi lại' : `Claude đang đọc lời thoại và lên bản dựng (${Math.round(prompt.length / 1000)}k ký tự, 20–90 giây)`); },
     onTick: () => { const s = (Date.now() - t0) / 1000; say(Math.min(.88, p + .7 * (1 - Math.exp(-s / 45))), `Claude đang lên bản dựng… ${Math.round(s)}s`); },
-    onRaw: res => fs.writeFileSync(path.join(dir, '.studio/ai_raw.txt'), res) });
+    onRaw: res => fs.writeFileSync(path.join(dir, '.studio/ai_raw.txt'), res) }).catch(e => { throw checkPlan.failed ? new Error(NO_PLAN) : e; });
   say(.92, 'Kiểm tra và sửa kết quả');
   let plan = applyLearned(validate(raw, ctx), o.learned);
   // S50 M394: không có bảng dựng thì dấu do Claude đặt: thiếu dấu → hỏi lại một lần, giữ bản ít thiếu hơn
@@ -631,7 +668,7 @@ async function main() {
     say(.92, `Bản dựng thiếu ${lacking.length} dấu của kịch bản — Claude dựng lại một lần`);
     const raw2 = await askJSON(`${prompt}\n\nBản trước bỏ sót các dấu sau, lần này phải đặt đủ:\n${lacking.join('\n')}`, { task: 'text', model, cwd: os.tmpdir(), shape: 'object', retries: 0 });
     const again = applyLearned(validate(raw2, ctx), o.learned);
-    if (unmetMarks(again.script).length < lacking.length) { plan = again; raw = raw2; }
+    if (again.scenes.some(s => !s._base) && unmetMarks(again.script).length < lacking.length) { plan = again; raw = raw2; }
   } catch (e) { console.log('Dựng lại theo dấu: ' + String(e.message || e).slice(0, 200)); }
   // S13 · M111: text too long for its graphic → one short call for shorter lines instead of a "…" cut (cut kept if it fails)
   if (plan.cuts.length && !args.includes('--no-shorten')) {
@@ -646,6 +683,7 @@ async function main() {
     sp = planFromSheet(sheet, { tl, caps, cat, lib }, media.media, media.err);
     mergeScript(plan, sp);
   }
+  assertScenes(plan, needScenes);
   // mood chốt của kịch bản thắng mood Claude chọn
   const sm = sheet && sheetMoodOf(sheet);
   if (plan.music && !Array.isArray(plan.music) && sm && lib.music.some(m => m.mood === sm)) plan.music.mood = sm;

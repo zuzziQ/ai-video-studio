@@ -189,13 +189,20 @@
     const fin = cards.filter(x => phase(x) !== 'run'); while (fin.length >= 3) cards.splice(cards.indexOf(fin.shift()), 1); // giữ tối đa 3 thẻ đã xong
     cards.push(c); syncLock(); render(); ping(); // bắt đầu việc: không tự xổ danh sách, chỉ nút đổi trạng thái
     return new Promise(done => {
+      let started = null, lost = 0;
       const tick = async () => {
-        let j = null; try { j = await S.api('/api/job'); } catch { /* mất kết nối thoáng qua: thử lại */ }
-        if (!j || j.state === 'running') {
+        let j = null; try { j = await S.api('/api/job'); } catch { return setTimeout(tick, 700); /* mất kết nối thoáng qua: thử lại */ }
+        // M399: server trả lời mà không còn job này (null, hoặc job khác) nhiều lần liền = server đã khởi động lại: kết thúc thẻ, mở khoá
+        started ??= j?.started ?? null;
+        if (!j?.state || (j.started ?? null) !== started) {
+          if (++lost < 3) return setTimeout(tick, 700);
+          j = { state: 'error', progress: 0, log: '', step: 'Không còn thấy việc đang chạy (server đã khởi động lại?). Chạy lại khi cần.' };
+        } else lost = 0;
+        if (j.state === 'running') {
           // S31 M225: server nhả khoá giữa chừng (job.unlocked: phần đầu đã ghi timeline.json) → tải lại dự án TRƯỚC rồi mới mở khoá,
           // để sửa của người dùng không bị lần tải lại này xoá. onUnlock riêng của tính năng thay cho tải lại mặc định.
           const unl = await unlockOnce(c, j, o);
-          if (j) { c.job = unl === false ? { ...j, unlocked: false } : j; patch(c); paintBell(); }
+          c.job = unl === false ? { ...j, unlocked: false } : j; patch(c); paintBell();
           if (unl) syncLock();
           return setTimeout(tick, 700);
         }

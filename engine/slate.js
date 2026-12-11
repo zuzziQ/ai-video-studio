@@ -221,7 +221,9 @@ const SMOD = {
   // Title (M62): s.title (parts or a string) → the project title (TL.title: "Video mới", AI hook) → the sample title.
   title_card(s, t, lt) {
     const y = s.y ?? 560;
-    const ps = slTitleParts(s.title) || slTitleParts(typeof TL === 'object' && TL ? TL.title : '') || [{ text: 'SKI', color: '#fff' }, { text: 'LL AI EDIT VIDEO', color: '#FF7A2E', italic: true }];
+    const ps = slTitleParts(s.title) || slTitleParts(typeof TL === 'object' && TL ? TL.title : '')
+      // M399: dự án thật (đã có cảnh hoặc có ô tiêu đề) mà chưa đặt tiêu đề thì để trống; chữ mẫu chỉ cho bản xem thử không có dự án
+      || (TL?.scenes?.length || typeof TL?.title === 'string' ? [] : [{ text: 'SKI', color: '#fff' }, { text: 'LL AI EDIT VIDEO', color: '#FF7A2E', italic: true }]);
     const parts = ps.map(p =>
       `<span style="color:${p.color || '#fff'};font-family:${p.font || 'var(--disp)'};font-style:${p.italic ? 'italic' : 'normal'};font-weight:${p.weight || 900}">${esc(p.text)}</span>`).join('');
     // Long titles shrink to fit the frame, then wrap to two lines.
