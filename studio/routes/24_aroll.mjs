@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { alignScript, heardOf, readScript } from '../../scripts/script_doc.mjs';
 import { offscriptCuts, plansFile, projectTakes, readTakesPlan } from '../../scripts/script_takes.mjs';
+import { takeDoubts } from '../../scripts/stage_gates.mjs';
 import { addItem, loadQueue } from '../../scripts/queue.mjs';
 
 const wr = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); const t = `${f}.${process.pid}.tmp`; fs.writeFileSync(t, JSON.stringify(o, null, 1)); fs.renameSync(t, f); };
@@ -45,7 +46,7 @@ export default ctx => async (req, res, p) => {
       return J({ script: !!sc, offscript, takes: projectTakes(dir, tl).map((t, i) => ({ n: i + 1, name: t.name })),
         job: j && { id: j.id, state: j.state, step: j.step, progress: j.progress, error: j.error }, plan: planSummary(readTakesPlan(dir), sc) });
     }
-    if (p === '/api/aroll/plan' && req.method === 'GET') return J({ plan: readTakesPlan(dir) });
+    if (p === '/api/aroll/plan' && req.method === 'GET') { const plan = readTakesPlan(dir); return J({ plan: plan && { ...plan, doubts: takeDoubts(plan) } }); }
     if (req.method !== 'POST') return false;
     const b = await ctx.body(req);
     if (p === '/api/aroll/takes') {

@@ -598,6 +598,13 @@
     const n = k => (fixes || []).filter(f => f.kind === k).length, P = [[n('restart'), 'lần nói lại'], [n('tail'), 'đuôi dư'], [n('pad'), 'mép nới'], [(fixes || []).filter(f => f.kind === 'text').reduce((k, f) => k + (f.n || 1), 0), 'chữ phụ đề theo kịch bản']].filter(x => x[0]).map(x => `${x[0]} ${x[1]}`);
     return P.length ? 'Tự sửa: ' + P.join(', ') : '';
   }
+  /** S50 M394: câu phải hỏi người dùng trước khi dựng: chưa có lần nói nào, hoặc đang dùng lần nói khác kịch bản mà chưa tự chọn. */
+  function doubts(plan) {
+    return ((plan && plan.frames) || []).flatMap(f => f.sents.map(s => {
+      const miss = !s.takes[s.take], weak = !miss && s.on && s.weak && s.by !== 'tay';
+      return (miss && !s.takes.length) || weak ? `Frame ${f.n}: ${weak ? 'lời nói khác kịch bản' : 'chưa thấy lời'} “${String(s.text).slice(0, 50)}”` : null;
+    }).filter(Boolean));
+  }
   /** Tóm tắt kế hoạch cho UI: số câu đã khớp / thiếu, số khúc direct / voice. */
   function stats(plan) {
     const S = ((plan && plan.frames) || []).flatMap(f => f.sents);
@@ -661,7 +668,7 @@
     return { ...P, by: 'claude', note: String(pick(o, ['note', 'summary', 'tom_tat']) || '').slice(0, 300) };
   }
 
-  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, audit, trimOverlap, rewordRestart, freeSpans, usableEnd, voicedFromDb, envOf, fixSummary, scriptText, assemble, stats, sigSim, dupGroups, spread, prompt, fromClaude, cutPieces, ws };
+  const T = { K, fold, norm, sentences, keysOf, refsOf, modeHint, framesOf, align, piecesOf, takesOf, pickTake, pickLoose, voiceOf, planScript, audit, trimOverlap, rewordRestart, freeSpans, usableEnd, voicedFromDb, envOf, fixSummary, scriptText, assemble, stats, doubts, sigSim, dupGroups, spread, prompt, fromClaude, cutPieces, ws };
   if (typeof module === 'object' && module.exports) module.exports = T;
   else root.ScriptCutCore = T;
 })(typeof window !== 'undefined' ? window : globalThis);

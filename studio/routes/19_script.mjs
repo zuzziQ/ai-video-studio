@@ -26,6 +26,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { applyScript, docxText, gateScript, readScript, removeScript, stageScript, writeScript, MAX_TEXT } from '../../scripts/script_doc.mjs';
 import { checkSuggested, dropSheet, readSheet, sheetFor, suggestPrompt } from '../../scripts/script_build.mjs';
+import { readGate } from '../../scripts/stage_gates.mjs';
 import { ROLES, readTable, tableToScript } from '../../scripts/script_table.mjs';
 import { addSources, missingFiles, readSources, removeSource } from '../../scripts/script_sources.mjs';
 
@@ -83,7 +84,8 @@ export default ctx => async (req, res, p) => {
     if (p === '/api/script' && req.method === 'GET') {
       const { timeline: tl, captions } = ctx.readProject();
       let kho = null; try { const { ws } = await khoCtx(dir, tl); kho = { brand: ws.brand || '', title: ws.title, exists: !!ws.exists }; } catch { /* không có Kho */ }
-      return J({ script: readScript(dir), caps: captions.length, mute: !!tl.speech?.none, sources: readSources(dir), kho });
+      const sc = readScript(dir);
+      return J({ script: sc, read: sc && readGate(sc), caps: captions.length, mute: !!tl.speech?.none, sources: readSources(dir), kho });
     }
     if (p === '/api/script/sheet' && req.method === 'GET') return J({ sheet: readSheet(dir) });
     if (req.method !== 'POST') return false;
@@ -97,7 +99,8 @@ export default ctx => async (req, res, p) => {
       // dự án quảng cáo có sản phẩm: soát claim của chữ kịch bản ngay khi lưu (M22); lỗi soát không chặn việc lưu
       let gate = null; try { gate = await gateScript(dir, tl); } catch (e) { gate = { error: String(e.message || e).slice(0, 200), issues: [] }; }
       const sheet = await rebuild(dir, r.tl, r.pending ? captions : r.caps);
-      return J({ ok: true, script: readScript(dir), captions: r.pending ? captions.length : r.caps.length, pending: !!r.pending, gate, sheet: sheet && { rows: sheet.rows.length, error: sheet.error } });
+      const sc = readScript(dir);
+      return J({ ok: true, script: sc, read: readGate(sc), captions: r.pending ? captions.length : r.caps.length, pending: !!r.pending, gate, sheet: sheet && { rows: sheet.rows.length, error: sheet.error } });
     }
     if (p === '/api/script/sheet') {
       const b = await ctx.body(req);

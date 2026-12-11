@@ -359,6 +359,7 @@
       <div class="ai-kv"><span>Gói: ${esc(packName(plan.pack))}</span><span>${plan.scenes.filter(s => !s._base).length} graphic</span><span>${plan.captions.length} dòng phụ đề sửa</span><span>Nhạc: ${esc(musicText(plan.music))}</span><span>${plan.sfx.length} SFX</span>${plan.beat_fx ? `<span>${plan.beat_fx.fx.length + plan.beat_fx.efx.length} hiệu ứng theo nhịp</span>` : ''}</div>
       ${plan.summary ? `<p>${esc(plan.summary)}</p>` : ''}
       ${placedNote(plan.placed)}
+      ${plan.script?.unmet?.length ? `<p class="muted"><i class="ti ti-alert-triangle"></i> Cần xem: ${plan.script.unmet.length} dấu kịch bản chưa dựng được.</p><ul class="ai-drop">${plan.script.unmet.slice(0, 8).map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
       ${plan.learned?.length ? `<p class="muted" title="${esc(plan.learned.join('\n'))}"><i class="ti ti-school"></i> Đã áp ${plan.learned.length} thói quen của thương hiệu${plan._dict ? ` · sửa chính tả ${plan._dict} từ` : ''}.</p>` : ''}
       ${full ? `<div class="ai-kv">${Object.entries(kinds).map(([k, v]) => `<span>${esc(k)}${v > 1 ? ' ×' + v : ''}</span>`).join('')}</div>` : ''}
       ${plan.dropped?.length ? `<ul class="ai-drop">${plan.dropped.slice(0, 6).map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}</div>`;

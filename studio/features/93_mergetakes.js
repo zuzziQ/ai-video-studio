@@ -467,6 +467,8 @@ button.mt-c{cursor:pointer;font:inherit;font-size:var(--text-xs)}button.mt-c:hov
     const cur = A.st?.videos || [], live = id => { const p = PV.find(v => v.id === id); return p && { ...p, seq: cur.find(v => v.file === p.file)?.seq || p.seq }; };
     const clips = asm.clips.map(c => { const v = live(c.vid); if (!v) return null; const x = C.clipOf(v, { in: c.in, out: c.out }, baseOf(v)); if (c.mute) x.mute = true; else delete x.mute; return x; }).filter(c => c && c.out - c.in >= .05);
     if (!clips.length) return S.toast('Chưa có câu nào để dựng');
+    const ask = K.doubts(A.sp); // S50 M394: thiếu / khớp thấp thì dừng và hỏi
+    if (ask.length && !confirm(`${ask.length} câu cần xem trước khi dựng:\n${ask.slice(0, 8).map(d => '• ' + d).join('\n')}${ask.length > 8 ? '\n…' : ''}\n\nVẫn dựng? (hoàn tác được)`)) return;
     const TL = S.TL;
     S.pushUndo();
     const A0 = TL.audio || (TL.audio = {}), tr = (A0.tracks || []).filter(t => t.id !== 'vo');
