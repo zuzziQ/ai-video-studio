@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { STAGES, scorecard } from './scorecard.mjs';
 
 // Số càng nhỏ càng tốt; 'score' của QC thì ngược lại.
-const LOWER = { take: ['missing'], cat: ['cut_tight', 'tail_extra', 'dup_speech', 'voice_lost', 'vo_overlap', 'unread'], dung: ['issues', 'high'], qc: ['issues', 'high'], sua_tay: ['total'] };
+const LOWER = { take: ['missing', 'weak'], cat: ['cut_tight', 'tail_extra', 'dup_speech', 'voice_lost', 'vo_overlap', 'unread'], dung: ['issues', 'high'], qc: ['issues', 'high'], sua_tay: ['total'] };
 const HIGHER = { qc: ['score'] };
 const RANK = { ok: 0, warn: 1, fail: 2 };
 

@@ -65,3 +65,14 @@ test('--write giữ lịch sử có hạn và không ghi đè file hỏng', t =>
   fs.writeFileSync(f, '{hỏng');
   assert.throws(() => saveScorecard(dir, {}), /hỏng/);
 });
+
+test('Dựng theo kịch bản: chấm theo câu, câu khớp yếu hoặc thiếu lời thì cần xem', async t => {
+  const sent = o => ({ text: 'a', takes: [{ kind: 'voice' }], take: 0, on: true, ...o });
+  const run = async sents => by(await scorecard(project(t, {
+    'timeline.json': tl, 'work/captions.json': caps, '.studio/merge/plan.json': { mode: 'script', frames: [{ n: 1, sents }] },
+  }), { cut: false })).take;
+  assert.equal((await run([sent()])).status, 'ok');
+  const bad = await run([sent({ weak: true }), sent({ takes: [], take: -1, on: false })]);
+  assert.equal(bad.status, 'warn');
+  assert.deepEqual(bad.metrics, { segments: 2, missing: 1, weak: 1 });
+});

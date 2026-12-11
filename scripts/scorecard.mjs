@@ -6,11 +6,14 @@
 //   --no-cut bỏ bước đo cắt ghép (bước duy nhất phải đọc tiếng bằng ffmpeg)
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { checkProject, countKinds, cutLine } from './cut_check.mjs';
 import { audibleFiles } from './cut_edges.mjs';
 import { gateOf, qcHash } from './export_gate.mjs';
 import { observe } from './profile.mjs';
+
+const SC = createRequire(import.meta.url)('../studio/features/93_scriptcut.core.js');
 
 export const HISTORY = 50;
 export const STAGES = { take: 'Chọn take', cat: 'Cắt ghép', dung: 'AI dựng (hình)', qc: 'QC đầy đủ', sua_tay: 'Sửa tay sau AI' };
@@ -23,7 +26,16 @@ const capsOf = (dir, tl) => {
 };
 const row = (stage, status, line, metrics = {}) => ({ stage, status, line, metrics });
 
-export function takeStage(plan) {
+// Dựng theo kịch bản (.studio/merge/plan.json): chấm theo câu. 'weak' = lời nói khác kịch bản, phải nghe lại.
+function scriptStage(plan) {
+  const st = SC.stats(plan), m = { segments: st.sents, missing: st.miss, weak: st.weak };
+  if (!st.sents) return row('take', 'none', 'kế hoạch dựng theo kịch bản không có câu nào', m);
+  const bad = [st.miss && `${st.miss}/${st.sents} câu chưa có lời`, st.weak && `${st.weak} câu cần nghe lại`].filter(Boolean);
+  return row('take', bad.length ? 'warn' : 'ok', bad.length ? bad.join(', ') : `${st.sents} câu đều khớp kịch bản`, m);
+}
+
+export function takeStage(plan, merge) {
+  if (!Array.isArray(plan?.picks) && merge?.mode === 'script' && Array.isArray(merge.frames)) return scriptStage(merge);
   if (!Array.isArray(plan?.picks)) return row('take', 'none', 'dự án không dựng nhiều take theo kịch bản');
   const picks = plan.picks.filter(p => !p.skip), missing = picks.filter(p => p.missing).length;
   const m = { segments: picks.length, missing, minRatio: Math.min(1, ...picks.filter(p => !p.missing).map(p => +p.ratio || 0)) };
@@ -83,7 +95,7 @@ export async function scorecard(dir, { cut = true } = {}) {
     } catch (e) { cutRow = row('cat', 'none', 'không đo được: ' + e.message); }
   }
   const stages = [
-    takeStage(readJ(path.join(st, 'takes_plan.json'))),
+    takeStage(readJ(path.join(st, 'takes_plan.json')), readJ(path.join(st, 'merge', 'plan.json'))),
     cutRow,
     quickStage(readJ(path.join(st, 'qc_quick.json')), hash),
     fullStage(readJ(path.join(st, 'qc.json')), hash),

@@ -121,7 +121,7 @@ node scripts/variants.mjs <dự án> --n 3 [--kind hook|style|both] [--export] [
 
 | Khâu | Lấy từ | Trạng thái |
 |---|---|---|
-| Chọn take | `.studio/takes_plan.json` | đoạn thiếu take = cần xem |
+| Chọn take | `.studio/takes_plan.json`, hoặc `.studio/merge/plan.json` (Dựng theo kịch bản) | đoạn / câu thiếu take hoặc khớp yếu = cần xem |
 | Cắt ghép | đo trực tiếp bằng `cut_check.mjs` | có lỗi = cần xem; không đo được file tiếng = chưa có |
 | AI dựng (hình) | `.studio/qc_quick.json` | còn lỗi mức cao = không đạt |
 | QC đầy đủ | `.studio/qc.json` + cổng xuất | chặn xuất / lỗi mức cao = không đạt; Claude chưa chấm = cần xem |
