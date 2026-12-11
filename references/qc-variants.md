@@ -147,3 +147,15 @@ Kết quả QC của bản dựng cũ (hash khác) ghi "kết quả cũ". "Chưa
 | Đọc kịch bản | dấu chưa hiểu; ngoặc `[tên: …]` bị tính là lời nói; 2 dấu MOOD / A-ROLL trong một đoạn; đoạn chưa thấy trong lời nói | không (đọc theo luật, đọc lại ra y hệt) | báo ở thẻ Kịch bản và ghi chú Tự lái, người dùng sửa chữ |
 | Chọn take | đoạn chưa có take / câu chưa có lời; take khớp dưới 60% (tạm, chờ số đo M393) hoặc lời khác kịch bản mà chưa tự chọn tay | không | Studio dừng, hỏi trước khi áp / dựng |
 | AI dựng | dấu của kịch bản chưa dựng được | tải cảnh B-roll lỗi thử lại; không có bảng dựng thì hỏi Claude lại một lần, giữ bản ít thiếu hơn | thẻ bản dựng liệt kê dấu và lý do trước khi áp |
+
+## 7. Vòng nâng cấp playbook — `scripts/playbook_upgrade.mjs` (S50 M397)
+
+Claude đọc chỉnh sửa đã học (`styles.json`, kể cả tín hiệu cắt ghép M396) và lỗi QC còn mở, đề xuất sửa **phần học** `~/.ai-video-studio/playbooks/<khâu>.md`. Bản gốc trong repo và các mục `luat-*` không sửa được. Không bước nào tự áp dụng; chỉ chủ repo chạy `apply`.
+
+1. Trước khi đổi: `node scripts/benchset.mjs <bộ.json> --save` (mốc của bản đang dùng, ít nhất 3 ca có số đo).
+2. `node scripts/playbook_upgrade.mjs propose --set <bộ.json>`: ghi bản chờ duyệt (`playbooks/proposals/`) và bản thử (`playbooks/trial/`), in mã đề xuất. Xem lại: `show`.
+3. Mở Studio với `AVS_PLAYBOOK_TRIAL=<thư mục trial>`, dựng lại từng dự án mẫu (AI dựng hoặc Tự lái), chạy QC. Xong thì mở Studio lại không có biến này.
+4. `check <bộ.json>`, rồi `apply <bộ.json> --approve <mã>`. Cổng chạy lại lúc áp dụng và từ chối khi: không có bộ mẫu / mốc, dưới 3 ca có số đo, ca kém đi hoặc chưa có trong mốc, ca chưa dựng lại bằng đúng bản thử sau khi lưu mốc (`.studio/playbook_used.json`) hoặc chưa áp vào dự án, phần học đã đổi từ lúc đề xuất.
+5. `rollback`: về bản trước lần áp dụng gần nhất (lịch sử ở `playbooks/history/`); phần học bị sửa tay sau đó thì dừng, không ghi đè.
+
+Hiện chỉ có khâu `ai_edit` (M395); khâu khác thêm vào khi có `assets/playbooks/<khâu>.md` và ghi dấu `playbook_used.json`.

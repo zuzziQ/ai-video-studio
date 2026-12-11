@@ -18,7 +18,7 @@ import { faceZone } from './face_track_project.mjs';
 import { safeOf, designOf } from './ai_qc.mjs'; // ai_qc runs its CLI only when executed directly; Chrome opens only in placePlan
 import { readScript, scriptMarks, scriptPrompt, markMissing } from './script_doc.mjs';
 import { unmetMarks } from './stage_gates.mjs';
-import { playbook } from './playbook.mjs';
+import { playbook, playbookHash } from './playbook.mjs';
 // S27 M194: AI dựng theo kịch bản — bảng dựng nội bộ (.studio/build_sheet.json) dựng lại mỗi lần, áp cùng kế hoạch của Claude
 import { DEFAULT_DUCK } from './audio_defaults.mjs';
 import { readSheet, sheetFor, sheetToPlan, sheetPrompt, builtSegs, mediaKey, dynamicFor, scriptRequests, scriptReport, sheetMood as sheetMoodOf } from './script_build.mjs';
@@ -614,7 +614,7 @@ async function main() {
   // S27 M198: nguồn người dùng đưa ở ô Kịch bản: đoạn ghi file đã có ô (sheetFor); file chưa gắn đoạn → Claude xem khung ảnh rồi chọn đoạn
   const sources = sheet ? await userSources(dir, tl, sheet, opt('--model', o.model || 'sonnet')) : [];
   const ctx = { tl, caps, cat, lib, o: { ...o, merge: !!sheet }, script, sheet };
-  const prompt = buildPrompt(ctx);
+  const prompt = buildPrompt(ctx), pbHash = playbookHash('ai_edit');
   fs.mkdirSync(path.join(dir, '.studio'), { recursive: true });
   fs.writeFileSync(path.join(dir, '.studio/ai_prompt.txt'), prompt);
   let p = .15, t0 = 0;
@@ -694,6 +694,8 @@ async function main() {
   if (plan.script) plan.script.unmet = unmetMarks(plan.script); // M394: Studio liệt kê dấu chưa dựng trước khi áp
   const out = path.resolve(dir, opt('--out', '.studio/ai_plan.json'));
   fs.writeFileSync(out, JSON.stringify(plan, null, 1));
+  // S50 M397: cổng nâng cấp playbook cần biết dự án này được dựng bằng playbook nào
+  fs.writeFileSync(path.join(dir, '.studio/playbook_used.json'), JSON.stringify({ playbook: 'ai_edit', hash: pbHash, at: new Date().toISOString() }));
   console.log(`plan: ${plan.pack} · ${plan.scenes.length} cảnh · ${plan.captions.length} dòng phụ đề sửa · ${plan.sfx.length} sfx · nhạc ${plan.music === undefined ? 'giữ' : musicLabel(plan.music)} · bỏ ${plan.dropped.length}`);
   if (args.includes('--apply')) {
     const n = applyPlan(tl, caps, plan);
