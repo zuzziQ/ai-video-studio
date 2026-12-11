@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { retryBusy, withFileLock } from './file_lock.mjs';
 import { workspaceOfProject } from './workspace.mjs';
+import { cutSignals } from './cut_signals.mjs';
 
 export const AVS_HOME = process.env.AVS_HOME || path.join(os.homedir(), '.ai-video-studio');
 const FILE = path.join(AVS_HOME, 'styles.json'), LOCK = FILE + '.lock', OLD = path.join(AVS_HOME, 'profiles.json'), BRANDS = path.join(AVS_HOME, 'brands.json');
@@ -253,7 +254,7 @@ export function isTempCopy(dir, env = process.env) {
 // Định danh video nguồn (sha256 trong source.json): nhiều bản sao của cùng một video chỉ tính là một video.
 const srcOf = dir => { try { const s = JSON.parse(fs.readFileSync(path.join(dir, 'source.json'), 'utf8')); return typeof s?.sha256 === 'string' ? s.sha256.slice(0, 16) : ''; } catch { return ''; } };
 const ctaOf = tl => String(tl?.brand?.outro || '').trim();
-// extra (S19 M134, không bắt buộc): { capsBefore, capsAfter } — giữ chữ ký cũ observe(before, after)
+// extra (không bắt buộc): { capsBefore, capsAfter } (S19 M134), { plans, since } (S50 M396, cut_signals.mjs) — giữ chữ ký cũ observe(before, after)
 export function observe(before, after, extra = {}) {
   const count = (tl, pred) => (tl.scenes || []).filter(pred);
   const o = { auto: {}, ai: [0, 0], sfx: [0, 0], moved: 0 };
@@ -273,7 +274,9 @@ export function observe(before, after, extra = {}) {
   const fx = captionFixes(extra.capsBefore, extra.capsAfter);
   if (fx.length) o.words = fx;
   Object.assign(o, tasteDiff(before, after)); // S27 M192: khối / SFX / nhạc / element bị xoá, khối sửa tay
-  o.edited = !!fx.length || JSON.stringify({ s: after.scenes, a: after.audio, c: after.caption_style, p: after.pack, b: ctaOf(after) }) !== JSON.stringify({ s: before.scenes, a: before.audio, c: before.caption_style, p: before.pack, b: ctaOf(before) });
+  const cuts = cutSignals(before, after, extra);
+  if (cuts) o.cuts = cuts;
+  o.edited = !!fx.length || !!cuts || JSON.stringify({ s: after.scenes, a: after.audio, c: after.caption_style, p: after.pack, b: ctaOf(after) }) !== JSON.stringify({ s: before.scenes, a: before.audio, c: before.caption_style, p: before.pack, b: ctaOf(before) });
   return o;
 }
 // ---------- S27 M192: gu của thương hiệu ----------
@@ -509,6 +512,7 @@ export function learnedDict(ref) { try { return habitsFor(ref).dict; } catch { r
 // Lưu lại timeline + phụ đề đúng lúc đó để "Học từ chỉnh sửa" so với các lần lưu sau.
 const rdJ = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const capsOf = (dir, tl) => typeof tl?.captions === 'string' ? (rdJ(path.join(dir, tl.captions)) || []) : Array.isArray(tl?.captions) ? tl.captions : (rdJ(path.join(dir, 'work/captions.json')) || []);
+export const plansOf = dir => ({ aroll: rdJ(path.join(dir, '.studio', 'takes_plan.json')), merge: rdJ(path.join(dir, '.studio', 'merge', 'plan.json')) });
 export function saveDelivered(dir, source = 'ai') {
   const tl = rdJ(path.join(dir, 'timeline.json')); if (!tl) return false;
   let mt = 0; try { mt = fs.statSync(path.join(dir, 'timeline.json')).mtimeMs; } catch {}
@@ -533,7 +537,7 @@ export function learnFromProject(dir) {
   if (!id) id = CHUNG; // thương hiệu của Kho đã bị xoá
   if (!getProfile(id).learn) return { ok: false, why: 'phong cách tắt “Học từ chỉnh sửa”' };
   const key = crypto.createHash('md5').update(path.resolve(dir)).digest('hex').slice(0, 10);
-  const o = { ...observe(before, after, { capsBefore, capsAfter: capsBefore ? capsOf(dir, after) : null }), t: new Date().toISOString(), dir: path.resolve(dir), name: path.basename(dir), source: ai?.source || 'autopilot' };
+  const o = { ...observe(before, after, { capsBefore, capsAfter: capsBefore ? capsOf(dir, after) : null, plans: plansOf(dir), since: ai?.at }), t: new Date().toISOString(), dir: path.resolve(dir), name: path.basename(dir), source: ai?.source || 'autopilot' };
   const src = srcOf(dir); if (src) o.src = src;
   const p = patchStyle(id, s => {
     s.learned = s.learned || { projects: {} };
