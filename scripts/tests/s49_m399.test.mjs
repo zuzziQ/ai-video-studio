@@ -146,7 +146,8 @@ test('A3b: server khởi động lại (null / job khác) thì thẻ lỗi và m
     const S = { api: async () => { const r = replies.length > 1 ? replies.shift() : replies[0]; if (r instanceof Error) throw r; return r; }, toast() {} };
     const JobsCore = (await import('node:module')).createRequire(import.meta.url)('../../studio/features/05_jobs.core.js');
     const sandbox = vm.createContext({ window: { Studio: new Proxy(S, { get: (t, k) => (k in t ? t[k] : any()) }), JobsCore, addEventListener() {} }, document: any(), console, addEventListener() {}, localStorage: any(), MutationObserver: class { observe() {} },
-      setTimeout: (fn, ms) => setTimeout(fn, ms === 700 ? 0 : 1e9).unref(), setInterval: () => 0, clearTimeout });
+      // nhịp hỏi job (700ms) phải giữ event loop (Node 22 huỷ test nếu mọi timer đều unref); timer khác thì không
+      setTimeout: (fn, ms) => (ms === 700 ? setTimeout(fn, 0) : setTimeout(fn, 1e9).unref()), setInterval: () => 0, clearTimeout });
     vm.runInContext(read('studio/features/05_jobs.js'), sandbox);
     const r = await S.jobs.track({ kind: 'ai', title: 'AI', lock: true });
     return { r, locked: S.jobs.locked() };
