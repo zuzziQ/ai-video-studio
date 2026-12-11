@@ -61,7 +61,7 @@
   st.textContent = `
 .antabs { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:var(--space-1); margin-bottom:var(--space-2); }
 .antabs button { font-size:var(--text-xs); }
-.antabs button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-fg)); }
+.antabs button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:rgb(var(--color-fg)); }
 .antabs .ti { font-size:var(--text-2xs); color:rgb(var(--color-accent-text)); }
 [data-anpane] .an .ad .ti { font-size:var(--text-lg); color:rgb(var(--color-fg-muted)); }
 [data-anpane] .slrow { margin-top:var(--space-2); }`;

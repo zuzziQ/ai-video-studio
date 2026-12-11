@@ -73,7 +73,7 @@ for (const e of fs.readdirSync(FOOT)) if (e !== 'media') linkPath(path.join(FOOT
 fs.mkdirSync(path.join(tmp, 'media'));
 for (const dir of [path.join(SK, 'examples', 'media'), path.join(FOOT, 'media')]) {
   if (!fs.existsSync(dir)) continue;
-  for (const e of fs.readdirSync(dir)) { const d = path.join(tmp, 'media', e); rmSync(d, { force: true, recursive: false }); linkPath(path.join(dir, e), d); }
+  for (const e of fs.readdirSync(dir)) { const d = path.join(tmp, 'media', e); rmSync(d, { force: true, recursive: true }); fs.cpSync(path.join(dir, e), d, { recursive: true, dereference: true }); } // chép, không symlink: Chrome trên Windows không đọc ảnh qua symlink
 }
 const captions = typeof base.captions === 'string' ? JSON.parse(fs.readFileSync(path.join(FOOT, base.captions), 'utf8')) : (base.captions || []);
 const frameDir = path.join(FOOT, path.dirname(base.aroll.frames));

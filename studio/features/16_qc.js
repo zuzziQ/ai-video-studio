@@ -33,7 +33,7 @@
   .qc-sumt { cursor: pointer; }
   label.qcx { display: flex; gap: var(--space-2); align-items: center; margin-top: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid rgb(var(--color-line-strong)); border-radius: var(--radius-control); cursor: pointer; background: rgb(var(--color-surface)); }
   label.qcx.qc-m0 { margin-top: 0; }
-  label.qcx:has(input:checked) { border-color: rgb(var(--color-accent-text) / .5); background: rgb(var(--color-accent-soft) / .24); }
+  label.qcx:has(input:checked) { border-color: var(--color-selected-line); background: var(--color-selected-bg); }
   label.qcx small { color: rgb(var(--color-fg-subtle)); }
   .qc-c-ok { color: rgb(var(--color-success)); } .qc-c-warn { color: rgb(var(--color-warning)); } .qc-c-bad { color: rgb(var(--color-danger)); }
   .qc-sub { font-weight: 400; font-size: var(--text-xs); }

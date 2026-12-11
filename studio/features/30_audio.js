@@ -16,7 +16,7 @@
   .ap .sh { font-size: var(--text-xs); font-weight: 700; color: rgb(var(--color-fg)); margin-bottom: var(--space-2); display: flex; align-items: center; gap: var(--space-2); } .ap .sh .ti { color: rgb(var(--color-accent-text)); font-size: var(--text-md); }
   .ap .sh .badge { margin-left: auto; font-size: var(--text-2xs); font-weight: 600; color: rgb(var(--color-fg-subtle)); background: rgb(var(--color-surface-muted)); border-radius: var(--radius-xs); padding: var(--space-050) var(--space-2); }
   .ap .ab { display: flex; gap: var(--space-2); margin-top: var(--space-2); } .ap .ab button { flex: 1; justify-content: center; }
-  .ap .ab button.on { background: rgb(var(--color-accent-soft) / .24); border-color: rgb(var(--color-accent-text) / .5); color: rgb(var(--color-accent-text-strong)); }
+  .ap .ab button.on { background: var(--color-selected-bg); border-color: var(--color-selected-line); color: var(--color-selected-fg); }
   .ap .sw { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); margin-bottom: var(--space-2); cursor: pointer; }
   .ap .trk { background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-line)); border-left: 4px solid var(--c, rgb(var(--color-line-strong))); border-radius: var(--radius-control); padding: var(--space-2); margin-bottom: var(--space-2); }
   .ap .trk .top { display: flex; gap: var(--space-1); align-items: center; } .ap .trk .top input[type=text] { flex: 1; min-width: 0; padding: var(--space-1) var(--space-2); }
@@ -24,7 +24,7 @@
   .ap .trk .ms.on.m { background: rgb(var(--color-danger) / .3); border-color: rgb(var(--color-danger)); color: rgb(var(--color-fg)); } .ap .trk .ms.on.s { background: rgb(var(--color-warning) / .3); border-color: rgb(var(--color-warning)); color: rgb(var(--color-fg)); }
   .ap .trk .items { margin: var(--space-2) 0 0; font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); } .ap .trk .items div { display: flex; gap: var(--space-2); align-items: center; padding: var(--space-1); border-radius: var(--radius-xs); cursor: pointer; }
   .ap .trk .items div:hover { background: rgb(var(--color-surface-muted)); } .ap .trk .items span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ap .trk .items small { color: rgb(var(--color-fg-subtle)); }
-  .ap .pick { max-height: 180px; overflow: auto; border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); margin-top: var(--space-2); } .ap .pick div { padding: var(--space-1) var(--space-2); font-size: var(--text-xs); cursor: pointer; display: flex; gap: var(--space-2); align-items: center; } .ap .pick div:hover { background: rgb(var(--color-accent-soft) / .24); }
+  .ap .pick { max-height: 180px; overflow: auto; border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); margin-top: var(--space-2); } .ap .pick div { padding: var(--space-1) var(--space-2); font-size: var(--text-xs); cursor: pointer; display: flex; gap: var(--space-2); align-items: center; } .ap .pick div:hover { background: var(--color-selected-bg); }
   .ap .trk .items .nocur, .ap .pick .nocur { cursor: default; } .ap .trk .items .nocur:hover, .ap .pick .nocur:hover { background: none; }
   .ap .acts.ap-gap { padding-top: var(--space-2); } .ap .acts.ap-gap-xs { padding-top: var(--space-050); } .ap .acts.ap-flush { padding-top: 0; }
   .help.ap-top0 { margin-top: 0; }

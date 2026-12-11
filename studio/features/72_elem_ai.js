@@ -37,7 +37,7 @@
 #askbar .eai-var { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: var(--space-1) var(--space-2); padding: var(--space-1); white-space: normal; border-radius: var(--radius-control); border: 1px solid rgb(var(--color-line)); background: rgb(var(--color-surface-raised)); text-align: left; min-width: 0; }
 #askbar .eai-vars.wide .eai-var { grid-template-columns: minmax(0, 1fr); }
 #askbar .eai-var:hover, #askbar .eai-var:focus-visible { border-color: rgb(var(--color-line-hover)); }
-#askbar .eai-var[aria-pressed="true"] { border-color: rgb(var(--color-accent)); background: rgb(var(--color-accent-soft) / .22); }
+#askbar .eai-var[aria-pressed="true"] { border-color: rgb(var(--color-accent)); background: var(--color-selected-bg); }
 #askbar .eai-var .th { grid-row: span 3; width: 100%; aspect-ratio: 9 / 16; border-radius: var(--radius-control); overflow: hidden; background: rgb(var(--color-surface-muted)); display: flex; align-items: center; justify-content: center; color: rgb(var(--color-fg-subtle)); }
 #askbar .eai-vars.wide .eai-var .th { grid-row: auto; aspect-ratio: 16 / 9; }
 #askbar .eai-var .th img { width: 100%; height: 100%; object-fit: cover; display: block; }

@@ -37,7 +37,7 @@
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .ais-tsug .tpl .use { padding: var(--space-1); font-size: var(--text-2xs); }
   .ais-out .as-row[data-id] { cursor: pointer; border-radius: var(--radius-control); }
-  .ais-out .as-row.rv-on { background: rgb(var(--color-accent-soft) / .22); box-shadow: inset 2px 0 0 rgb(var(--color-accent)); }`;
+  .ais-out .as-row.rv-on { background: var(--color-selected-bg); box-shadow: inset 2px 0 0 rgb(var(--color-accent)); }`;
   document.head.appendChild(css);
 
   // ---------- ngữ cảnh chung ----------

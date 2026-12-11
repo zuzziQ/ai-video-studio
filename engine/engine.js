@@ -586,6 +586,7 @@ window.renderFrame = async (t) => {
   // Chat panes and other .autoscroll boxes always show their newest content (deterministic per frame).
   for (const el of stage.querySelectorAll('.autoscroll')) el.scrollTop = el.scrollHeight;
   const imgs = [...stage.querySelectorAll('img')];
+  for (const i of imgs) i.decoding = 'sync'; // khung dựng lại mỗi hình: giải mã đồng bộ để không lộ một nhịp trống (nháy)
   await Promise.all(imgs.map(i => (i.complete ? Promise.resolve() : i.decode().catch(() => {}))));
   for (const el of stage.querySelectorAll('.autoscroll')) el.scrollTop = el.scrollHeight;
   await document.fonts.ready;

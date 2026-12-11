@@ -23,7 +23,7 @@
 #wpsect .wprow .grow { flex:1; min-width:0; color:rgb(var(--color-fg-muted)); }
 #wpsect .wpstat { font-size:var(--text-xs); color:rgb(var(--color-fg-muted)); }
 #wpsect .wpstat.err { color:rgb(var(--color-danger-text)); }
-#wpsect button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }`;
+#wpsect button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }`;
   document.head.appendChild(css);
 
   const OK_KEY = 'avs.wipeOk';

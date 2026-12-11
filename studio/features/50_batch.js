@@ -11,7 +11,7 @@
   .bt-card { background: rgb(var(--color-surface-raised)); border: 1px solid rgb(var(--color-line)); border-radius: var(--radius-control); padding: var(--space-3); margin: var(--space-2) 0; }
   .bt-card h4 { margin: 0 0 var(--space-2); font-size: var(--text-xs); display: flex; align-items: center; gap: var(--space-2); color: rgb(var(--color-fg)); }
   .bt-card h4 .muted { font-weight: 500; }
-  .bt-card h4 .n { width: 20px; height: 20px; border-radius: var(--radius-pill); background: rgb(var(--color-accent-soft) / .24); color: rgb(var(--color-accent-text)); font-size: var(--text-2xs); display: inline-flex; align-items: center; justify-content: center; }
+  .bt-card h4 .n { width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--color-selected-bg); color: rgb(var(--color-accent-text)); font-size: var(--text-2xs); display: inline-flex; align-items: center; justify-content: center; }
   .bt-push { margin-left: auto; }
   .bt-intro { margin-top: var(--space-1); }
   .bt-acts-top { padding-top: var(--space-2); }

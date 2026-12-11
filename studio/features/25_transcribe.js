@@ -12,7 +12,7 @@
   .tr-cta p { margin: var(--space-2) 0 var(--space-3); color: rgb(var(--color-fg-muted)); line-height: 1.5; font-size: var(--text-xs); }
   .tr-cta button { width: 100%; justify-content: center; }
   .tr-models label { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-2) var(--space-3); border: 1px solid rgb(var(--color-line-strong)); border-radius: var(--radius-control); margin: var(--space-1) 0; cursor: pointer; background: rgb(var(--color-surface)); transition: border-color var(--duration-fast) var(--ease-standard); }
-  .tr-models label:has(input:checked) { border-color: rgb(var(--color-accent-text) / .5); background: rgb(var(--color-accent-soft) / .24); }
+  .tr-models label:has(input:checked) { border-color: var(--color-selected-line); background: var(--color-selected-bg); }
   .tr-models small { display: block; color: rgb(var(--color-fg-subtle)); margin-top: var(--space-050); }
   p.tr-p { margin: 0 0 var(--space-2); } .help.tr-warn { color: rgb(var(--color-warning)); } .tr-el { font-size: var(--text-2xs); margin-top: var(--space-1); }`;
   document.head.appendChild(css);

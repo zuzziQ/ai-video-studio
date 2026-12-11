@@ -22,7 +22,7 @@
   .af label.sw { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; cursor: pointer; }
   .af .goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); margin-bottom: var(--space-2); }
   .af .goals button { justify-content: flex-start; gap: var(--space-2); padding: var(--space-2); font-size: var(--text-xs); text-align: left; min-width: 0; white-space: normal; line-height: 1.25; }
-  .af .goals button.on { border-color: rgb(var(--color-accent-text)); background: rgb(var(--color-accent-soft) / .24); color: rgb(var(--color-fg)); }
+  .af .goals button.on { border-color: rgb(var(--color-accent-text)); background: var(--color-selected-bg); color: rgb(var(--color-fg)); }
   .af .chips .chip small { color: rgb(var(--color-warning-text)); font-size: var(--text-2xs); margin-left: var(--space-050); }
   .af .af-warn { color: rgb(var(--color-warning-text)); }
   .af .vr { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 var(--space-1); font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); }

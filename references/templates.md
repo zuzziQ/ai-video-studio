@@ -205,3 +205,13 @@ file phụ đề mà nó trỏ tới và frame A-roll (`work/frames/%05d.jpg`). 
 - với mỗi template: đặt kích thước 360×640 (dọc) hoặc 640×360 (ngang). Template ngang trên footage dọc thì A-roll đi qua `TL.clips` với `fit:'blurfill'`,
 - mở `engine/index.html`, `init` → `window.applyTemplate(TL, tpl, TL.captions, tpl.title)` → `init` lại → render đoạn `preview` ra `previews/<id>.mp4` (x264 crf 30, tự tăng crf nếu > 400 KB) và ảnh bìa `previews/<id>.jpg` (tự giảm chất lượng JPEG tới ≤ 60 KB),
 - kiểm tra template thiếu trường, module không tồn tại, kiểu phụ đề sai, lỗi trang, rồi ghi lại `templates/index.json`. Thoát mã 2 nếu có lỗi.
+
+## Preview nền trơn (`M391`)
+
+Preview trong thư viện chỉ hiện đồ hoạ, không dùng video người thật. Dựng lại bằng:
+
+```
+node scripts/preview_footage.mjs <thư_mục_tạm>
+node scripts/thumbs.mjs <thư_mục_tạm>/timeline.json
+node scripts/build_templates.mjs <thư_mục_tạm>
+```

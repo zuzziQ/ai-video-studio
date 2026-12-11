@@ -146,7 +146,7 @@
 .blk .bmk.s { width:2px; top:0; bottom:0; background:rgb(var(--color-warning-text) / .85); }
 .blk .bmk-dense { position:absolute; inset:auto 0 0 0; height:2px; background:repeating-linear-gradient(90deg, rgb(var(--color-fg) / .3) 0 1px, transparent 1px 4px); pointer-events:none; }
 #insp .bmrow { display:flex; gap:var(--space-2); align-items:center; flex-wrap:wrap; margin:var(--space-2) 0; }
-#insp .bmrow button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-fg)); }
+#insp .bmrow button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:rgb(var(--color-fg)); }
 `;
   document.head.appendChild(st);
 })();

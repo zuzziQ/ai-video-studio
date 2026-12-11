@@ -105,13 +105,13 @@
   #onb-home .grp { margin: 12px 12px 4px; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tx3); }
   #onb-home .chip, #onb-home .navon, #onb-home .links button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-control); font-size: 13px; font-weight: 500; color: var(--tx2); }
   #onb-home .chip, #onb-home .links button { cursor: pointer; }
-  #onb-home .chip:hover, #onb-home .links button:hover { background: var(--bg3); color: var(--tx); }
+  #onb-home .chip:not(.on):hover, #onb-home .links button:hover { background: var(--color-hover); color: var(--tx); }
   #onb-home .chip:focus-visible, #onb-home .links button:focus-visible { outline: 2px solid rgb(var(--color-focus)); outline-offset: -2px; }
-  #onb-home .chip.on { background: var(--acc-soft); color: rgb(var(--color-accent-text-strong)); font-weight: 700; }
-  #onb-home .navon { background: var(--acc2); color: rgb(var(--color-accent-fg)); font-weight: 700; box-shadow: var(--shadow-accent); }
+  #onb-home .chip.on { background: var(--color-selected-bg); color: var(--color-selected-fg); font-weight: 700; }
+  #onb-home .navon { background: var(--color-selected-bg); color: var(--color-selected-fg); font-weight: 700; }
   #onb-home .chip .ti, #onb-home .navon .ti, #onb-home .links .ti { flex: none; font-size: 18px; }
   #onb-home .hd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line); } #onb-home .hd .grow { flex: 1; min-width: 200px; }
-  #onb-home h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
+  #onb-home h1 { margin: 0; font-size: var(--text-xl); font-weight: 700; letter-spacing: -.01em; } #onb-home .sub { margin: 2px 0 0; color: var(--tx2); font-size: 12px; }
   #onb-home .hd button { height: 36px; font-size: 13px; border-radius: var(--radius-control); } #onb-home .hopen.busy { pointer-events: none; opacity: .7; }
   #onb-home .hnew { box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; min-height: 160px; padding: 24px 28px; border-radius: var(--radius-card); border: 2px dashed transparent; color: rgb(var(--color-accent-fg)); background-color: rgb(var(--navy-700)); background-image: radial-gradient(circle at 80% 15%, rgb(var(--navy-400) / .55) 0%, transparent 55%); box-shadow: var(--shadow-accent); }
   #onb-home .hnew:hover, #onb-home .hnew.over, #onb-home .hnew:focus-visible { border-color: rgb(var(--color-accent-fg) / .7); outline: none; }

@@ -154,10 +154,10 @@
 #rfpanel .rfstat { display:flex; gap:var(--space-3); align-items:center; padding:var(--space-3); border:1px solid rgb(var(--color-line-strong)); border-radius:var(--radius-control); background:rgb(var(--color-surface-raised)); margin-top:var(--space-1); }
 #rfpanel .rfstat i { font-size:var(--text-xl); color:rgb(var(--color-fg-subtle)); } #rfpanel .rfstat.on i { color:rgb(var(--color-success)); }
 #rfpanel .rfstat small { display:block; color:rgb(var(--color-fg-subtle)); font-size:var(--text-2xs); }
-#rfpanel button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
+#rfpanel button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }
 #rfpanel .help.rf-warn { color:rgb(var(--color-warning-text)); }
 #dubp .seg3 { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-1); }
-#dubp .seg3 button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
+#dubp .seg3 button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }
 #dubp .row { display:flex; gap:var(--space-2); } #dubp .row > div { flex:1; min-width:0; } #dubp select { width:100%; }
 #dubp audio { width:100%; height:var(--h-md); margin-top:var(--space-2); }
 #dubp .dubfile { font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); margin-top:var(--space-2); display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; word-break:break-all; }

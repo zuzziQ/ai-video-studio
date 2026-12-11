@@ -111,10 +111,10 @@
 #mkpanel .mkgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:var(--space-2); }
 #mkpanel .mkgrid button { flex-direction:column; gap:var(--space-1); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
 #mkpanel .mkgrid svg { width:24px; height:24px; fill:currentColor; opacity:.85; }
-#mkpanel .mkgrid button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-fg)); }
+#mkpanel .mkgrid button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:rgb(var(--color-fg)); }
 #mkpanel .seg5 { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--space-1); }
 #mkpanel .seg5 button { flex-direction:column; gap:var(--space-050); padding:var(--space-2) var(--space-050); font-size:var(--text-2xs); }
-#mkpanel .seg5 button.on, #mkpanel .row button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); }
+#mkpanel .seg5 button.on, #mkpanel .row button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); }
 #mkpanel .ok { color:rgb(var(--color-success)); font-size:var(--text-xs); margin-bottom:var(--space-2); }`;
   document.head.appendChild(st);
 })();

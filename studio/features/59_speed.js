@@ -106,7 +106,7 @@
   const st = document.createElement('style');
   st.textContent = `
 #sppanel .spmode { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-1); margin-bottom:var(--space-2); }
-#sppanel .spmode button.on, #sppanel .sppre button.on, #sppanel .acts button.on { background:rgb(var(--color-accent-soft) / .24); border-color:rgb(var(--color-accent-text) / .5); color:rgb(var(--color-accent-text-strong)); }
+#sppanel .spmode button.on, #sppanel .sppre button.on, #sppanel .acts button.on { background:var(--color-selected-bg); border-color:var(--color-selected-line); color:var(--color-selected-fg); }
 #sppanel .sppre { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-1); margin-bottom:var(--space-2); }
 #sppanel .sppre button { flex-direction:column; gap:var(--space-050); padding:var(--space-1); font-size:var(--text-2xs); color:rgb(var(--color-fg-muted)); }
 #sppanel .sppre svg { width:40px; height:18px; }

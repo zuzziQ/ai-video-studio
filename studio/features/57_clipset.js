@@ -25,7 +25,7 @@
   .cset-it img, .cset-it .ph { width: 40px; height: 56px; object-fit: cover; border-radius: var(--radius-control); background: rgb(var(--color-surface-hover)); display: block; }
   .cset-it .tt { font-size: var(--text-xs); font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .cset-it .mt { font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: 2px; }
-  .cset-it .sc { font-size: var(--text-2xs); font-weight: 700; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: rgb(var(--color-accent-soft) / .24); color: rgb(var(--color-accent-text-strong)); }
+  .cset-it .sc { font-size: var(--text-2xs); font-weight: 700; padding: 1px var(--space-2); border-radius: var(--radius-pill); background: var(--color-selected-bg); color: rgb(var(--color-accent-text-strong)); }
   .cset-it .ok { color: rgb(var(--color-success)); }
   .cset-acts { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; } .cset-acts button { flex: 1; justify-content: center; font-size: var(--text-xs); }
   .cset-acts .wide { flex-basis: 100%; }

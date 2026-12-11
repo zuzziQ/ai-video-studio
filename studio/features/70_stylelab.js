@@ -15,7 +15,7 @@
   .sl-zoom { max-width: 100%; max-height: 80vh; display: block; margin: auto; }
   .sl-nav { display: flex; gap: var(--space-1); justify-content: center; margin-top: var(--space-1); }
   .sl-drop { border: 1px dashed rgb(var(--color-line-hover)); border-radius: var(--radius-control); padding: var(--space-4) var(--space-3); text-align: center; color: rgb(var(--color-fg-subtle)); cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
-  .sl-drop:hover, .sl-drop.over { border-color: rgb(var(--color-accent-text) / .5); color: rgb(var(--color-fg-muted)); background: rgb(var(--color-accent-soft) / .24); }
+  .sl-drop:hover, .sl-drop.over { border-color: rgb(var(--color-accent-text) / .5); color: rgb(var(--color-fg-muted)); background: var(--color-selected-bg); }
   .sl-row { display: flex; gap: var(--space-2); align-items: center; margin: var(--space-2) 0; } .sl-row > * { flex: 1; min-width: 0; } .sl-row > .sl-nf { flex: none; }
   .sl-wrap { margin-top: var(--space-2); } .seg.sl-mt { margin-top: var(--space-2); } .sl-full { width: 100%; justify-content: center; }
   .sl-prog .bar { height: var(--space-1); background: rgb(var(--color-surface-hover)); border-radius: var(--radius-pill); overflow: hidden; margin: var(--space-2) 0 var(--space-1); } .sl-prog .bar i { display: block; height: 100%; width: var(--w, 0%); background: rgb(var(--color-accent-text)); transition: width var(--duration-slow) var(--ease-standard); }
