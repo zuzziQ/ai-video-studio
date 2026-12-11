@@ -129,6 +129,10 @@ node scripts/variants.mjs <dự án> --n 3 [--kind hook|style|both] [--export] [
 
 Kết quả QC của bản dựng cũ (hash khác) ghi "kết quả cũ". "Chưa có" và "kết quả cũ" không được tính là đạt. Chưa có ngưỡng điểm chung (S50 M393).
 
+## 5. Bộ dự án mẫu — `scripts/benchset.mjs` (S50 M393)
+
+`node scripts/benchset.mjs <bộ.json> [--save] [--no-cut] [--json]`, với `bộ.json` là `{"cases":[{"name":"…","dir":"<thư mục dự án>"}]}`. Đặt file ngoài repo (nó trỏ vào video thật). Lần đầu chạy `--save` để lưu mốc (`<bộ>.baseline.json`); sau mỗi thay đổi, dựng lại các dự án mẫu rồi chạy không `--save`. Mã thoát 1 = có ca kém đi: trạng thái khâu xấu hơn, số lỗi hoặc số chỗ sửa tăng, điểm QC giảm, mất số đo so với mốc, ca lỗi hoặc ca bị rút khỏi bộ. Công cụ không dựng lại video.
+
 ## Giới hạn
 - Hộp mặt chỉ có khi YuNet thấy mặt trên lớp nền; người quay lưng / mặt quá nhỏ (< 3 % khung) thì không kiểm tra che mặt.
 - Xếp chỗ dùng hộp đo ở các thời điểm lấy mẫu; hiệu ứng bay dài hơn 0,6 s có thể vẫn chạm mép lúc đang bay vào.
