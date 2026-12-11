@@ -135,7 +135,7 @@ Một cấu trúc riêng, không ghép CapCut / Premiere: **khung video ở gi�
 | Vùng | Cơ bản | Chuyên nghiệp | Cỡ |
 |---|---|---|---|
 | Thanh icon trái | luôn có | luôn có | 64 px (`--rail-w`) |
-| Thư viện | ngăn trượt đè lên khung (`data-lib=flyout`), tự đóng | cột (`panel`), gấp bằng `[` | ngăn 420 px; cột `--libw: clamp(312px, 22vw, 420px)` |
+| Thư viện | mở từ thanh trái, đẩy khung sang (`data-lib=flyout`, M398); điện thoại: ngăn đè, tự đóng | cột (`panel`), gấp bằng `[` | ngăn 420 px; cột `--libw: clamp(312px, 22vw, 420px)` |
 | Cột phải | Thuộc tính · Claude, gấp bằng `]` | Thuộc tính · Lớp · Claude, gấp bằng `]` | 340 px, mọi khổ (`M323`: Cơ bản giống Chuyên nghiệp, chỉ ít mục chỉnh tay hơn) |
 | Claude | tab Claude ở cột phải; không chọn gì → Claude | như Cơ bản | `/`, ✦ mở tab (mở cột đang gấp); ô hỏi dính đáy tab, luồng cuộn cùng `#right` |
 | Xem lại kết quả | thanh Nhận / Bỏ `#rvbar` ngay dưới khung | như Cơ bản | không nằm trong tab Claude (gắn với bản đang xem trước) |

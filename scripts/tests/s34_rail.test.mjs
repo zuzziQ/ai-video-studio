@@ -1,5 +1,6 @@
 // S34 M235: thanh trái vừa chiều cao màn hình (LevelCore.railFit, studio/features/01_level.core.js).
 import test from 'node:test';
+import { readSrc } from './_src.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const L = createRequire(import.meta.url)('../../studio/features/01_level.core.js');
@@ -32,9 +33,8 @@ test('chưa đo được chiều cao: giữ 8 mục như trước', () => {
 });
 
 // M398: min-height 48px không giới hạn [data-dense] từng đè cỡ 44/38 → nút không co, rail tràn ở màn thấp
-test('CSS rail: min-height 48 chỉ áp khi rail chưa ở cỡ dày', async () => {
-  const { readFileSync } = await import('node:fs');
-  const src = readFileSync(new URL('../../studio/features/01_workflow.js', import.meta.url), 'utf8');
+test('CSS rail: min-height 48 chỉ áp khi rail chưa ở cỡ dày', () => {
+  const src = readSrc(new URL('../../studio/features/01_workflow.js', import.meta.url));
   assert.doesNotMatch(src, /#rail button \{[^}]*min-height: 48px/);
   for (const [d, h] of [[1, 44], [2, 38]]) assert.match(src, new RegExp(`#rail\\[data-dense="${d}"\\] > button \\{[^}]*min-height: ${h}px`));
 });

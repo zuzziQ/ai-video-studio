@@ -104,6 +104,7 @@ body.np-busy #right, body.np-busy #tlwrap, body.np-busy #center > :not(#np-wait)
 #top #onb-btn { flex: none; border-radius: var(--radius-pill); background: rgb(var(--color-accent)); color: rgb(var(--color-accent-fg)); box-shadow: var(--shadow-accent); margin-right: var(--space-2); }
 #top #onb-btn:hover { background: rgb(var(--color-accent-hover)); }
 #top .proj { border-left: 1px solid rgb(var(--color-line)); padding-left: var(--space-3); height: var(--h-bar); }
+@media (max-width: 1360px) { #top { gap: var(--space-1); } #top #onb-btn { margin-right: 0; } } /* M398: đủ chỗ cho Xuất ở 1280 */
 /* #top đã kín chỗ (logo, Tác giả, 5 bước, Tự lái, ⋯, Lưu, Xuất): thẻ "Thiếu N thư viện" (01_setup) đẩy "Xuất" ra ngoài
    (scrollWidth 1504/1440, 1366/1280). Thiếu thư viện đã có chấm đỏ trên ⋯ và mục menu tô đỏ, nên ẩn thẻ ở mọi cỡ.
    Không chèn nút/thẻ mới vào #top; đo scrollWidth ở 1024, 1280, 1440 px khi đổi thanh này. */
@@ -131,7 +132,11 @@ body[data-lib="flyout"] #lib { position: absolute; z-index: 40; left: var(--rail
   box-shadow: var(--shadow-overlay); visibility: hidden; opacity: 0; transform: translateX(calc(-1 * var(--space-3)));
   transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast); }
 body[data-lib="flyout"][data-libopen] #lib { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
-body[data-lib="flyout"][data-libopen].libdrag #lib { opacity: .2; pointer-events: none; } /* đang kéo một mục: thấy chỗ thả */
+/* M398: ngăn mở trên màn thường là một cột đẩy khung sang (thấy đủ thư viện · khung · cột phải); chỉ điện thoại mới đè */
+body[data-lib="flyout"][data-libopen]:not([data-phone], [data-focus]) main { --libw: clamp(256px, 22vw, 360px); grid-template-columns: var(--rail-w) var(--libw) minmax(0, 1fr) clamp(280px, 24vw, 340px); }
+body[data-lib="flyout"][data-libopen][data-right="none"]:not([data-phone], [data-focus]) main { grid-template-columns: var(--rail-w) var(--libw) minmax(0, 1fr); }
+body[data-lib="flyout"][data-libopen]:not([data-phone], [data-focus]) #lib { position: static; width: auto; box-shadow: var(--shadow-card); transition: none; }
+body[data-lib="flyout"][data-libopen][data-phone].libdrag #lib { opacity: .2; pointer-events: none; } /* đang kéo một mục: thấy chỗ thả */
 body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) { color: rgb(var(--color-fg)); }
 body[data-lib="flyout"]:not([data-libopen]) #rail button.on:not(:hover) .ti { color: var(--color-selected-fg); background: var(--color-selected-bg); box-shadow: none; } /* ngăn đóng: panel gần nhất chỉ giữ nền nhạt */
 @media (prefers-reduced-motion: reduce) { body[data-lib="flyout"] #lib { transition: none; } }
@@ -331,6 +336,10 @@ main > #lib, main > #center, main > #right { margin: var(--space-2) 0; border: 1
 .cslist .cn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .cslist .cp { flex: 0 1 auto; max-width: 38%; margin-left: var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-2xs); color: rgb(var(--color-fg-subtle)); }
 .cslist + .sect, .stgrid + .sect { margin-top: var(--space-3); }
+.csg > summary { cursor: pointer; list-style: none; margin: var(--space-1) 0; min-height: var(--h-md); align-items: center; }
+.csg > summary::-webkit-details-marker { display: none; }
+.csg > summary::after { content: "▸"; margin-left: auto; color: rgb(var(--color-fg-subtle)); }
+.csg[open] > summary::after { content: "▾"; }
 
 /* S41 M263: control gọn (features/00_compact.core.js) — ô màu 22px + popover, thanh trượt ghép cặp, nút icon 28px */
 .ccell { display: inline-flex; align-items: center; flex: none; }

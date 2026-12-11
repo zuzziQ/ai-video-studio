@@ -54,7 +54,7 @@
   // ---------- panel Chữ: Viết giúp ----------
   const writeAI = S.assistPanel({
     name: 'text', label: 'Viết giúp', pick: true, okLabel: 'Thêm',
-    hint: 'AI viết 3 câu chữ hợp lời thoại tại playhead; bấm Thêm để đặt thành chữ mới.',
+    hint: '3 câu hợp lời thoại đang phát.',
     input: async () => {
       const context = speechAround(S.T);
       if (!context) throw new Error('Chưa có lời thoại quanh playhead: tạo phụ đề trước, hoặc tua tới đoạn có lời nói.');

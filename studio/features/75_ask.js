@@ -29,13 +29,11 @@
   css.textContent = `
 #askbar { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: rgb(var(--color-surface)); min-width: 0; }
 #askbar[hidden] { display: none; }
-#askbar .ask-head { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-sm); }
-#askbar .ask-head .ti { color: rgb(var(--color-accent-text)); align-self: center; }
-#askbar .ask-head span { font-size: var(--text-2xs); color: rgb(var(--color-fg-muted)); }
 #insp .ask-none { padding: var(--space-4); font-size: var(--text-xs); color: rgb(var(--color-fg-muted)); }
 #insp .ask-none[hidden] { display: none; }
 #askbtn { color: rgb(var(--color-accent-text)); }
 #askbar .ask-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+#askbar .ask-row input[data-ask-in] { flex: 1 1 160px; }
 #askbar .ask-chip { order: -1; flex: none; display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; height: 26px; padding: 0 var(--space-2); border-radius: var(--radius-pill);
   border: 1px solid rgb(var(--color-line-strong)); background: rgb(var(--color-surface-raised)); font-size: var(--text-2xs); font-weight: 600; color: rgb(var(--color-fg-muted)); }
 #askbar .ask-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -119,7 +117,7 @@
   // ---------- thanh ----------
   const bar = document.createElement('div');
   bar.id = 'askbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Hỏi Claude');
-  bar.innerHTML = `<div class="ask-head"><i class="ti ti-sparkles" aria-hidden="true"></i><b>Claude</b><span>làm thay, bạn duyệt</span></div><div class="ask-notes"></div>
+  bar.innerHTML = `<div class="ask-notes"></div>
     <div class="ask-thread" role="log" aria-label="Hỏi đáp với Claude"></div><div class="ask-out" aria-live="polite"></div>
     <div class="ask-comp"><div class="ask-quick" role="group" aria-label="Gợi ý nhanh"></div><div class="ask-row"><span class="ask-chip" title="Phạm vi đang hỏi"></span>
     <input data-ask-in type="text" maxlength="300" placeholder="Hỏi Claude…  ( / )" aria-label="Hỏi Claude">
@@ -205,8 +203,7 @@
   function threadHtml() {
     const rows = TH.items.map(e => `<div class="ask-msg" data-askid="${e.id}">${qHtml(e)}${aHtml(e)}</div>`);
     if (TH.turn) rows.push(`<div class="ask-msg pending">${qHtml(TH.turn)}</div>`);
-    if (!rows.length) return `<div class="ask-empty"><p>Hỏi về cả video, một khoảng thời gian (Shift + kéo trên thước), element hay clip đang chọn, hoặc bấm một gợi ý bên dưới.</p>
-      <p>Claude chỉ chạy khi bạn gửi; thay đổi trên video luôn xem trước rồi mới Nhận.</p></div>`;
+    if (!rows.length) return `<div class="ask-empty"><p>Hỏi về cả video hoặc phần đang chọn. Thay đổi luôn xem trước rồi mới Nhận.</p></div>`;
     return rows.join('');
   }
   // vẽ lại khi luồng đổi; có lượt mới thì cuộn cột phải xuống cuối

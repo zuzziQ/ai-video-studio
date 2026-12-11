@@ -660,6 +660,7 @@ function addSfx(name) { pushUndo(); TL.audio = TL.audio || {}; TL.audio.sfx = TL
 function addMusic(mood) { pushUndo(); TL.audio = TL.audio || {}; TL.audio.music = TL.audio.music || []; const m = { t0: r2(T), t1: TL.duration, mood, gain: -18 }; TL.audio.music.push(m); changed(); select(compOf(m)); toast('Đã thêm nhạc ' + mood); }
 
 // ---------- Chữ ----------
+const CS_OPEN = new Set();
 function panelText() {
   // S35 M240: kiểu phụ đề xếp theo DÁNG (hộp nền, neon, báo chí…) với tên tiếng Việt, không theo tên / icon gói (Studio.fxcat.CAPS);
   // kiểu của gói đang dùng (pack.caption) lên nhóm đầu, tên gói chỉ là chữ phụ mờ bên phải
@@ -668,16 +669,18 @@ function panelText() {
   const owner = cs => packs().find(p => p.caption === cs || p.id === cs);
   const usePk = packs().find(p => p.id === TL?.pack), useCs = usePk?.caption && capStyles.includes(usePk.caption) ? usePk.caption : '';
   const nameOf = c => (FC ? FC.capName(c) : ((win && win.CAPTION_LABELS || {})[c] || c));
-  const btn = c => { const o = owner(c), nm = nameOf(c); return `<button class="${(TL.caption_style ?? '') === c ? 'on' : ''}" data-cs="${esc(c)}" title="${esc(nm)}${o ? ' · gói ' + esc(o.name) : ''}"><span class="cn">${esc(nm)}</span>${o ? `<small class="cp">${esc(o.name)}</small>` : ''}</button>`; };
-  const grp = (name, ids) => ids.length ? `<div class="sect">${esc(name)} <span class="muted">${ids.length}</span></div><div class="cslist">${ids.map(btn).join('')}</div>` : '';
+  const btn = c => { const o = owner(c), nm = nameOf(c); return `<button class="${(TL.caption_style ?? '') === c ? 'on' : ''}" data-cs="${esc(c)}" title="${esc(nm)}${o ? ' · gói ' + esc(o.name) : ''}"><span class="cn">${esc(nm)}</span></button>`; };
+  // M398: mỗi nhóm kiểu phụ đề gập lại; mở sẵn nhóm "đang dùng", nhóm chứa kiểu đang chọn, nhóm người dùng đã mở và khi đang tìm
+  const grp = (name, ids, use) => ids.length ? `<details class="csg" data-csg="${esc(name)}"${use || normQ(query).trim() || CS_OPEN.has(name) || ids.includes(TL.caption_style) ? ' open' : ''}><summary class="sect">${esc(name)} <span class="muted">${ids.length}</span></summary><div class="cslist">${ids.map(btn).join('')}</div></details>` : '';
   // S48 M379: ô tìm lọc mẫu chữ (tên + chữ mẫu) và kiểu phụ đề (tên tiếng Việt); data-tp giữ chỉ số gốc trong TEXT_PRESETS
   const tq = normQ(query).trim(), hitCap = c => !tq || normQ(nameOf(c)).includes(tq) || normQ(c).includes(tq);
-  const groups = FC ? FC.CAP_GROUPS.map(g => grp(g.name, g.id === 'use' ? (useCs && hitCap(useCs) ? [useCs] : []) : capStyles.filter(c => c !== useCs && FC.capGroup(c) === g.id && hitCap(c)))).join('') : grp('Kiểu phụ đề', capStyles.filter(hitCap));
+  const groups = FC ? FC.CAP_GROUPS.map(g => grp(g.name, g.id === 'use' ? (useCs && hitCap(useCs) ? [useCs] : []) : capStyles.filter(c => c !== useCs && FC.capGroup(c) === g.id && hitCap(c)), g.id === 'use')).join('') : grp('Kiểu phụ đề', capStyles.filter(hitCap));
   $('#libbody').innerHTML = `<button class="wide primary" id="addtext" draggable="true" title="Bấm để thêm tại playhead, hoặc kéo vào khung / timeline"><i class="ti ti-plus"></i> Thêm chữ</button>
     <div class="sect">Mẫu chữ</div><div class="txgrid">${TEXT_PRESETS.map((p, i) => [p, i]).filter(([p]) => !tq || normQ(p.name + ' ' + p.text).includes(tq)).map(([p, i]) => `<button class="tx" data-tp="${i}" draggable="true"><span data-dcss="${esc(p.css)}">${esc(p.text)}</span><small>${esc(p.name)}</small></button>`).join('')}</div>
     <div class="sect">Kiểu phụ đề <span class="muted">· cả video</span></div>
     <div class="cslist">${[['', 'Karaoke cơ bản'], ['none', 'Tắt phụ đề']].filter(([, l]) => !tq || normQ(l).includes(tq)).map(([v, l]) => `<button class="${(TL.caption_style ?? '') === v ? 'on' : ''}" data-cs="${esc(v)}"><span class="cn">${l}</span></button>`).join('')}</div>
     ${groups}`;
+  $('#libbody').querySelectorAll('details.csg').forEach(d => d.addEventListener('toggle', () => { if (!tq) CS_OPEN[d.open ? 'add' : 'delete'](d.dataset.csg); }));
   if (tq && !$('#libbody').querySelector('.tx, [data-cs]')) $('#libbody').insertAdjacentHTML('beforeend', empty('ti-search-off', 'Không thấy mẫu chữ', 'Thử từ khoá khác hoặc xoá ô tìm.'));
 }
 function addText(preset, o = {}) {

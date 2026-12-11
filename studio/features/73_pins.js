@@ -255,7 +255,7 @@
     const L = items(), done = L.filter(i => i.done).length;
     const head = `<div class="pnotes-h"><b><i class="ti ti-message-circle"></i>Chú thích để sau (${L.length})</b>${done ? `<small>${done} đã làm</small>` : ''}
       <button data-pn="pin" class="icon${mode ? ' on' : ''}" title="Chú thích trên khung (C)" aria-label="Chú thích trên khung" aria-pressed="${mode}"><i class="ti ti-message-circle-plus"></i></button></div>`;
-    if (!L.length) return head + '<p class="help">Bấm nút chú thích (C), rồi bấm element hoặc kéo khung một vùng: Hỏi ngay, hoặc Để sau.</p>';
+    if (!L.length) return ''; // M398: chưa có chú thích thì không chiếm chỗ; nút chú thích (C) đã ở thanh nút phát
     return head + `<ul class="pnotes-l">${L.map(i => `<li><button data-pn-k="${esc(i.key)}" class="${i.done ? 'done' : ''}" title="Tua tới ${esc(P.mmss(i.t))}${i.kind === 'el' ? ' và chọn element' : ''}">
         <span class="n">${i.n}</span><span class="pnotes-tx"><small>${esc(P.mmss(i.t))} · ${esc(i.label || (i.kind === 'pin' ? 'Cả video' : ''))}${i.x == null ? ' · chưa ghim trên khung' : ''}</small>${esc(i.text)}</span></button></li>`).join('')}</ul>
       <button class="primary pnotes-go" data-pn="give" title="Lưu rồi chép câu cho Claude Code"><i class="ti ti-wand"></i>Giao Claude sửa hết</button>`;
