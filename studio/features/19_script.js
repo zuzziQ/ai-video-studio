@@ -109,7 +109,7 @@
       ${(A?.drift || []).slice(0, 3).map(x => li(true, 'ti-clock-exclamation', `Đoạn ${x.seg + 1} lệch mốc bảng ${x.d > 0 ? '+' : ''}${x.d}s (bảng ${x.sheet}s, nói ${x.heard}s)`)).join('')}
       ${A?.drift?.length > 3 ? li(true, 'ti-clock-exclamation', `… và ${A.drift.length - 3} đoạn lệch nữa`) : ''}
       ${segs.some(s => s.note?.length) ? li(false, 'ti-notes', `${segs.reduce((n, s) => n + (s.note?.length || 0), 0)} chỉ dẫn dựng: AI dựng làm theo`) : ''}
-      ${segs.some(s => s.raw?.length) ? li(true, 'ti-alert-triangle', `Dấu chưa hiểu: ${esc(segs.flatMap(s => s.raw || []).slice(0, 3).join(' '))}`) : ''}
+      ${(d.read?.issues || []).filter(i => i.code !== 'seg_unspoken').slice(0, 4).map(i => li(true, 'ti-alert-triangle', esc(i.msg))).join('')}
       ${P.sheet ? li(!!P.sheet.error || !!P.sheet.miss, 'ti-wand', P.sheet.error ? `Đọc dấu dựng lỗi: ${esc(P.sheet.error)}` : `AI dựng làm theo dấu của ${P.sheet.rows} đoạn${P.sheet.miss ? ` · ${P.sheet.miss} dấu chưa tìm được cảnh / tiếng` : ''}`) : ''}</ul>`;
   }
   // ---------- S27 M198: nguồn cho bản dựng ----------

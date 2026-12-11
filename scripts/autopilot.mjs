@@ -326,6 +326,10 @@ export async function autopilot(input, { profile: profId, brand: brandArg, produ
       // dự án có sản phẩm (bước brand gắn timeline.ads): soát claim của chữ kịch bản; QC sẽ báo lại, bước này chỉ ghi chú
       let gateNote = '';
       try { const { gateScript } = await import('./script_doc.mjs'); const g = await gateScript(dir, r.tl); const hi = (g?.issues || []).filter(i => i.severity === 'high').length; if (hi) gateNote = ` · claim gate: ${hi} lỗi nặng trong kịch bản`; } catch (e) { gateNote = ` · chưa soát claim kịch bản (${e.message.slice(0, 80)})`; }
+      // S50 M394: cổng đọc kịch bản (dấu lạ, dấu bị đọc thành lời); đoạn chưa nói đã đếm ở trên
+      const { readGate } = await import('./stage_gates.mjs');
+      const marksBad = readGate(sc).issues.filter(i => i.code !== 'seg_unspoken').length;
+      if (marksBad) gateNote += ` · cần xem: ${marksBad} chỗ đọc kịch bản chưa chắc`;
       return `${sc.segments.length} đoạn · ${r.caps.length} dòng phụ đề theo kịch bản${A.mode === 'even' ? ' (video không lời: chia đều theo đoạn)' : ` · ${A.matched}/${A.words} chữ khớp lời nói`}${miss ? ` · ${miss} đoạn chưa nói` : ''}${gateNote}`;
     },
     async ai() {

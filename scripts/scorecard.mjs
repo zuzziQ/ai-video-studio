@@ -12,6 +12,7 @@ import { checkProject, countKinds, cutLine } from './cut_check.mjs';
 import { audibleFiles } from './cut_edges.mjs';
 import { gateOf, qcHash } from './export_gate.mjs';
 import { observe } from './profile.mjs';
+import { takeDoubts } from './stage_gates.mjs';
 
 const SC = createRequire(import.meta.url)('../studio/features/93_scriptcut.core.js');
 
@@ -40,7 +41,9 @@ export function takeStage(plan, merge) {
   const picks = plan.picks.filter(p => !p.skip), missing = picks.filter(p => p.missing).length;
   const m = { segments: picks.length, missing, minRatio: Math.min(1, ...picks.filter(p => !p.missing).map(p => +p.ratio || 0)) };
   if (!picks.length) return row('take', 'none', 'kế hoạch chọn take không có đoạn nào', m);
-  return row('take', missing ? 'warn' : 'ok', missing ? `${missing}/${picks.length} đoạn chưa có take khớp` : `${picks.length} đoạn đều có take`, m);
+  m.low = takeDoubts(plan).filter(d => d.code === 'low').length; // M394: cùng ngưỡng với hộp hỏi của Studio
+  const bad = [missing && `${missing}/${picks.length} đoạn chưa có take khớp`, m.low && `${m.low} đoạn take khớp thấp`].filter(Boolean);
+  return row('take', bad.length ? 'warn' : 'ok', bad.length ? bad.join(', ') : `${picks.length} đoạn đều có take`, m);
 }
 
 // r: kết quả checkProject; unread: số file tiếng không đo được (thiếu file / ffmpeg lỗi) → không được báo "đạt".

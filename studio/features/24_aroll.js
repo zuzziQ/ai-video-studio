@@ -93,6 +93,9 @@
     pl = pl || await loadPlan(); if (!pl) return;
     const TL = S.TL;
     if (pl.clipsKey && clipsKey(TL.clips) !== pl.clipsKey && !confirm('Track chính đã đổi từ lúc dựng A-roll. Áp vẫn thay toàn bộ clip bằng bản dựng theo kịch bản (hoàn tác được). Tiếp tục?')) return;
+    // S50 M394: take thiếu / khớp thấp thì dừng và hỏi
+    const ask = pl.doubts || [];
+    if (ask.length && !confirm(`${ask.length} đoạn cần xem trước khi áp:\n${ask.slice(0, 8).map(d => '• ' + d.msg).join('\n')}${ask.length > 8 ? '\n…' : ''}\n\nVẫn áp bản dựng này? (hoàn tác được)`)) return;
     S.pushUndo();
     const oldSpeech = (TL.scenes || []).filter(s => s.type === 'title_card' && s.t1 >= (TL.duration || 0) - .05).map(s => s.t0)[0] ?? TL.duration;
     TL.clips = JSON.parse(JSON.stringify(pl.clips));

@@ -17,6 +17,7 @@ import { runLLM, askJSON, parseLooseJSON } from './llm.mjs';
 import { faceZone } from './face_track_project.mjs';
 import { safeOf, designOf } from './ai_qc.mjs'; // ai_qc runs its CLI only when executed directly; Chrome opens only in placePlan
 import { readScript, scriptMarks, scriptPrompt, markMissing } from './script_doc.mjs';
+import { unmetMarks } from './stage_gates.mjs';
 // S27 M194: AI dựng theo kịch bản — bảng dựng nội bộ (.studio/build_sheet.json) dựng lại mỗi lần, áp cùng kế hoạch của Claude
 import { DEFAULT_DUCK } from './audio_defaults.mjs';
 import { readSheet, sheetFor, sheetToPlan, sheetPrompt, builtSegs, mediaKey, dynamicFor, scriptRequests, scriptReport, sheetMood as sheetMoodOf } from './script_build.mjs';
@@ -625,12 +626,20 @@ async function main() {
   fs.writeFileSync(path.join(dir, '.studio/ai_prompt.txt'), prompt);
   let p = .15, t0 = 0;
   const model = opt('--model', o.model || 'sonnet');
-  const raw = await askJSON(prompt, { task: 'text', model, cwd: os.tmpdir(), shape: 'object', retries: 1,
+  let raw = await askJSON(prompt, { task: 'text', model, cwd: os.tmpdir(), shape: 'object', retries: 1,
     onAttempt: attempt => { if (attempt) p = .5; t0 = Date.now(); say(p, attempt ? 'Claude trả lời chưa đúng JSON — hỏi lại' : `Claude đang đọc lời thoại và lên bản dựng (${Math.round(prompt.length / 1000)}k ký tự, 20–90 giây)`); },
     onTick: () => { const s = (Date.now() - t0) / 1000; say(Math.min(.88, p + .7 * (1 - Math.exp(-s / 45))), `Claude đang lên bản dựng… ${Math.round(s)}s`); },
     onRaw: res => fs.writeFileSync(path.join(dir, '.studio/ai_raw.txt'), res) });
   say(.92, 'Kiểm tra và sửa kết quả');
-  const plan = applyLearned(validate(raw, ctx), o.learned);
+  let plan = applyLearned(validate(raw, ctx), o.learned);
+  // S50 M394: không có bảng dựng thì dấu do Claude đặt: thiếu dấu → hỏi lại một lần, giữ bản ít thiếu hơn
+  const lacking = sheet ? [] : unmetMarks(plan.script);
+  if (lacking.length) try {
+    say(.92, `Bản dựng thiếu ${lacking.length} dấu của kịch bản — Claude dựng lại một lần`);
+    const raw2 = await askJSON(`${prompt}\n\nBản trước bỏ sót các dấu sau, lần này phải đặt đủ:\n${lacking.join('\n')}`, { task: 'text', model, cwd: os.tmpdir(), shape: 'object', retries: 0 });
+    const again = applyLearned(validate(raw2, ctx), o.learned);
+    if (unmetMarks(again.script).length < lacking.length) { plan = again; raw = raw2; }
+  } catch (e) { console.log('Dựng lại theo dấu: ' + String(e.message || e).slice(0, 200)); }
   // S13 · M111: text too long for its graphic → one short call for shorter lines instead of a "…" cut (cut kept if it fails)
   if (plan.cuts.length && !args.includes('--no-shorten')) {
     say(.925, `Viết ngắn lại ${plan.cuts.length} dòng chữ quá dài`);
@@ -689,6 +698,7 @@ async function main() {
     plan.sources = sourceReport(sources, plan.scenes);
     if (plan.sources.unused.length) plan.summary = (plan.summary ? plan.summary.replace(/\s*$/, ' ') : '') + `${plan.sources.unused.length} nguồn bạn đưa chưa dùng.`;
   }
+  if (plan.script) plan.script.unmet = unmetMarks(plan.script); // M394: Studio liệt kê dấu chưa dựng trước khi áp
   const out = path.resolve(dir, opt('--out', '.studio/ai_plan.json'));
   fs.writeFileSync(out, JSON.stringify(plan, null, 1));
   console.log(`plan: ${plan.pack} · ${plan.scenes.length} cảnh · ${plan.captions.length} dòng phụ đề sửa · ${plan.sfx.length} sfx · nhạc ${plan.music === undefined ? 'giữ' : musicLabel(plan.music)} · bỏ ${plan.dropped.length}`);
@@ -716,6 +726,11 @@ export async function userSources(dir, tl, sheet, model = 'sonnet') {
   if (r.assigned.length) console.log(`Nguồn bạn đưa: ${r.assigned.length}/${sources.length} file gắn vào đoạn (${r.by})`);
   try { const { writeSheet } = await import('./script_build.mjs'); writeSheet(dir, sheet); } catch { /* bảng chỉ nhớ trong lần dựng này */ }
   return sources;
+}
+// M394: chạy tối đa hai lần → { m } hoặc { err }
+async function twice(fn) {
+  try { return { m: await fn() }; } catch { /* thử lại */ }
+  try { return { m: await fn() }; } catch (e) { return { err: String(e.message || e).slice(0, 120) }; }
 }
 // S27 M194: đưa media của các ô B-roll theo kịch bản vào dự án (Kho: useFromKho, thư viện, stock tải về, ảnh AI khi dấu ghi
 // `| ảnh AI` và có khoá). Ô lỗi (tải stock 429, file Kho mất…) thử lần lượt phương án kế (`alts`, không tự tạo ảnh AI) rồi b-roll động
@@ -754,7 +769,7 @@ export async function sheetMedia(dir, tl, sheet, onP = () => {}, dynCat = []) {
       if (c.src === 'dong') { Object.assign(b, c); ok = true; break; } // b-roll động: không cần đưa file vào dự án
       const k = mediaKey({ ...c, q: b.q });
       if (!k) continue;
-      if (!done.has(k)) try { done.set(k, { m: await fetchOne(c, b.q, b) }); } catch (e) { done.set(k, { err: String(e.message || e).slice(0, 120) }); }
+      if (!done.has(k)) done.set(k, await twice(() => fetchOne(c, b.q, b))); // M394: lỗi tạm (429, mạng) thử lại một lần
       const d = done.get(k);
       if (d.m) { media[k] = d.m; Object.assign(b, c); ok = true; break; }
       first ||= d.err; console.log(`B-roll ${k.slice(0, 80)}: ${d.err}`);

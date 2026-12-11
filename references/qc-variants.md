@@ -139,3 +139,11 @@ Kết quả QC của bản dựng cũ (hash khác) ghi "kết quả cũ". "Chưa
 - Claude chỉ thấy ≤ 14 ảnh tĩnh: không nghe tiếng, không thấy chuyển động. Lỗi nhận giọng trong phụ đề chỉ sửa khi Claude chắc và giữ nguyên số từ.
 - `delete` của Claude là **ẩn** cảnh (`hidden`), hoàn tác được. Lỗi `dense`, `silence`, `text_cut`, `readability` (phụ đề cháy sẵn: chọn cách xử lý ở thẻ Video nguồn) chỉ báo, không tự sửa.
 - Teaser chỉ khi đoạn nằm trọn trong một clip (không vắt qua chỗ cắt); dự án nhiều clip phức tạp có thể không có teaser.
+
+## 6. Cổng của từng khâu — `scripts/stage_gates.mjs` (S50 M394)
+
+| Khâu | Trượt khi | Làm lại một lần | Vẫn trượt thì |
+|---|---|---|---|
+| Đọc kịch bản | dấu chưa hiểu; ngoặc `[tên: …]` bị tính là lời nói; 2 dấu MOOD / A-ROLL trong một đoạn; đoạn chưa thấy trong lời nói | không (đọc theo luật, đọc lại ra y hệt) | báo ở thẻ Kịch bản và ghi chú Tự lái, người dùng sửa chữ |
+| Chọn take | đoạn chưa có take / câu chưa có lời; take khớp dưới 60% (tạm, chờ số đo M393) hoặc lời khác kịch bản mà chưa tự chọn tay | không | Studio dừng, hỏi trước khi áp / dựng |
+| AI dựng | dấu của kịch bản chưa dựng được | tải cảnh B-roll lỗi thử lại; không có bảng dựng thì hỏi Claude lại một lần, giữ bản ít thiếu hơn | thẻ bản dựng liệt kê dấu và lý do trước khi áp |
