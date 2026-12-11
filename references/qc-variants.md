@@ -115,6 +115,20 @@ node scripts/variants.mjs <dự án> --n 3 [--kind hook|style|both] [--export] [
 | `GET /api/variants/file?dir=&f=` | ảnh/video trong thư mục phiên bản đã liệt kê |
 | `POST /api/variants/open {dir}` | mở một phiên bản (chỉ thư mục có trong `variants.json`) |
 
+## 4. Bảng điểm chất lượng — `scripts/scorecard.mjs` (S50 M392)
+
+`node scripts/scorecard.mjs <dự án> [--json] [--write] [--no-cut]`. Chỉ gom kết quả các bước kiểm đang có; không dựng, không sửa, không gọi AI. Không có `--write` thì không ghi gì vào dự án; có thì thêm vào `.studio/scorecard.json` (giữ 50 lần gần nhất).
+
+| Khâu | Lấy từ | Trạng thái |
+|---|---|---|
+| Chọn take | `.studio/takes_plan.json` | đoạn thiếu take = cần xem |
+| Cắt ghép | đo trực tiếp bằng `cut_check.mjs` | có lỗi = cần xem; không đo được file tiếng = chưa có |
+| AI dựng (hình) | `.studio/qc_quick.json` | còn lỗi mức cao = không đạt |
+| QC đầy đủ | `.studio/qc.json` + cổng xuất | chặn xuất / lỗi mức cao = không đạt; Claude chưa chấm = cần xem |
+| Sửa tay sau AI | `.studio/ai_result.json` so với `timeline.json` | chỉ là số đo |
+
+Kết quả QC của bản dựng cũ (hash khác) ghi "kết quả cũ". "Chưa có" và "kết quả cũ" không được tính là đạt. Chưa có ngưỡng điểm chung (S50 M393).
+
 ## Giới hạn
 - Hộp mặt chỉ có khi YuNet thấy mặt trên lớp nền; người quay lưng / mặt quá nhỏ (< 3 % khung) thì không kiểm tra che mặt.
 - Xếp chỗ dùng hộp đo ở các thời điểm lấy mẫu; hiệu ứng bay dài hơn 0,6 s có thể vẫn chạm mép lúc đang bay vào.

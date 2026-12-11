@@ -274,6 +274,17 @@ Chủ repo chốt 2026-12-10: AI Video Studio sẽ là một công cụ trong ap
 - [x] **`M390`** (`area/infra`): đồng bộ token New LC bản 2026-12-10: thang chữ 13/14/16/20/24 (sàn 12 giữ theo `M375`), token hover / pressed / đang chọn (`DESIGN.md` mục 7) cho rail, trang chủ, thanh bước, chip, phân đoạn và các panel.
 - [x] **`M391`** (`area/infra`): xem thử và preview. Rê chuột vào mẫu, đồ hoạ, chữ, kiểu phụ đề, sticker, hình khối, bộ lọc, media / b-roll, hoạt ảnh thì khung chính phát thử trên video đang dựng (`99_hoverpeek.js`, TL tạm như `M202`). Ảnh preview thư viện dựng trên nền xám trơn (`scripts/preview_footage.mjs`), mọi thẻ cùng nền `--stage-card`.
 
+### **`S50`** Chất lượng ổn định qua các khâu và playbook tự nâng cấp
+
+Chủ repo duyệt 2026-12-11. Đo trước, sửa luật sau: mỗi khâu có cổng kiểm đo được; playbook của khâu chỉ được thay khi bộ video mẫu không kém đi và chủ repo duyệt. Review ba lớp: máy kiểm bằng luật ở mọi khâu, Claude chấm độc lập ở cuối, người chỉ xem chỗ bị gắn cờ. Làm theo thứ tự dưới đây.
+
+- [~] **`M392`** (`area/qc`): bảng điểm chất lượng một dự án, gom kết quả các bước kiểm đang có (chọn take, cắt ghép, QC nhanh, QC đầy đủ và cổng xuất, số chỗ sửa tay so với bản AI giao). `node scripts/scorecard.mjs <dự án> [--json] [--write] [--no-cut]` (`references/qc-variants.md` mục 4). Khâu chưa có dữ liệu hoặc kết quả cũ không được tính là đạt. Chưa làm: thời gian chạy và số lần làm lại của từng khâu, hiển thị trong Studio.
+- [ ] **`M393`** (`area/qc`): bộ 3–5 video mẫu kèm kịch bản (chủ repo chọn, gồm ca hay lỗi), chạy lại được và so bảng điểm; ngưỡng đạt lấy từ số đo thật.
+- [ ] **`M394`** (`area/qc`): cổng còn thiếu: đọc kịch bản (đủ đoạn, đủ dấu), chọn take (thiếu hoặc khớp thấp thì dừng và hỏi), AI dựng làm đúng dấu kịch bản. Trượt thì trả lỗi về đúng khâu, làm lại một lần.
+- [ ] **`M395`** (`area/llm`): tách luật nghề trong prompt của từng khâu ra file playbook (bản gốc trong repo, phần học ở `~/.ai-video-studio/`); prompt ghép ra phải y như trước. Thí điểm `scripts/ai_edit.mjs`. Giữ `--setting-sources ''`.
+- [ ] **`M396`** (`area/llm`): ghi thêm tín hiệu cắt ghép khi người dùng sửa: take bị đổi, điểm cắt bị dời, thứ tự clip bị xếp lại.
+- [ ] **`M397`** (`area/llm`): vòng nâng cấp: Claude đọc chỉnh sửa và lỗi QC, đề xuất sửa playbook, chạy bộ video mẫu, chủ repo duyệt rồi mới áp dụng; quay lại bản cũ được. Không tự áp dụng.
+
 ## 4. Bị chặn: cần quyết định
 
 - [ ] **`M294`** (`area/infra`): **server là máy riêng hay một máy trạm kiêm luôn (`S09`).** Đề xuất: máy riêng (mini PC hoặc NAS) chạy liên tục, ổ lớn, không tự render để khỏi tranh tài nguyên với job.
