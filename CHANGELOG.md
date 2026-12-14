@@ -2,6 +2,12 @@
 
 > Loại: Lịch sử. Mới nhất ở trên.
 
+## 2026-12-14
+
+- **roadmap**: đóng đợt `S45` Cắt ghép và tiếng tự đúng ở mọi dự án, dời sang [`docs/archive/ROADMAP-2026.md`](docs/archive/ROADMAP-2026.md).
+- **roadmap**: đóng đợt `S46` Dẫn đường cho người mới, đi thử 2026-12-03, dời sang [`docs/archive/ROADMAP-2026.md`](docs/archive/ROADMAP-2026.md).
+- **roadmap**: đóng đợt `S48` Giao diện mới: tách khu vực, danh sách video trực quan, dời sang [`docs/archive/ROADMAP-2026.md`](docs/archive/ROADMAP-2026.md).
+
 ## 2026-11-25
 
 - **roadmap**: đóng đợt `S03` Đợt 2: Product Brain, thư viện hook, ma trận biến thể, dời sang [`docs/archive/ROADMAP-2026.md`](docs/archive/ROADMAP-2026.md).
