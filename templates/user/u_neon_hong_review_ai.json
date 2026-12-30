@@ -1,0 +1,41 @@
+{
+ "id": "u_neon_hong_review_ai",
+ "name": "Neon hồng review AI",
+ "category": "ai",
+ "aspect": "9:16",
+ "pack": "u_neon_hong_review_ai",
+ "desc": "Style review công nghệ nữ tính: tiêu đề nghiêng đậm phát sáng neon hồng, chữ cong, nhãn hộp sẫm, overlay camcorder retro, so sánh Trước/Sau và chuyển cảnh xé giấy.",
+ "tags": [
+  "neon hồng",
+  "review công nghệ",
+  "camcorder retro",
+  "xé giấy",
+  "trước sau",
+  "tiktok",
+  "style của tôi"
+ ],
+ "title": "Xu hướng Edit Video AI",
+ "caption_style": "u_neon_hong_review_ai",
+ "music": "tech",
+ "use_recipe": true,
+ "base_dur": 20.2,
+ "needs": [
+  "Tên kênh + handle trong brand kit cho outro Follow",
+  "Đánh dấu hl ở từ khoá phụ đề để nhấn màu hồng",
+  "Có thể đổi màu neon bằng brand accent"
+ ],
+ "preview": {
+  "from": 0,
+  "to": 6,
+  "still": 2.2
+ },
+ "style_lab": {
+  "kind": "clone",
+  "src": "mw925p6l_snaptik.vn_7654196280331144455.mp4",
+  "created": "2026-11-09T09:35:25.026Z",
+  "seen": "Talking head nữ trong phòng tông nâu ấm; tiêu đề 2 tầng chữ trắng nghiêng đậm viền tối + quầng neon hồng ('Xu hướng / Edit Video'), chữ cong hồng viền trắng kiểu 'Gemini Omni'. Nhãn hộp nâu sẫm chữ vàng/hồng ('Original', 'Tool'), overlay camcorder CAM/SP với timecode và ngày amber kiểu VHS, màn hình so sánh 2 cột Original–Gemini. Chuyển cảnh xé giấy đen trắng, phụ đề giữa-dưới chữ nghiêng đậm trắng viền hồng, nhịp cắt nhanh ~3,5s/shot.",
+  "summary": "Gói style review công nghệ nhịp nhanh với chữ nghiêng đậm phát sáng neon hồng, nhãn hộp retro, overlay camcorder VHS và chuyển cảnh xé giấy. Phù hợp talking head giới thiệu tool AI/app muốn cảm giác trẻ trung, nữ tính, bắt trend TikTok.",
+  "skill": "video-style-neon-hong-review-ai",
+  "skill_desc": "Style 'Neon hồng review AI' cho video dọc 9:16 kiểu nữ creator review công nghệ/AI: tiêu đề 2 tầng chữ nghiêng đậm trắng phát sáng neon hồng, chữ cong neon, nhãn hộp nâu sẫm, overlay camcorder retro (CAM/SP, timecode amber), màn so sánh Trước/Sau 2 cột, chuyển cảnh xé giấy đen trắng, outro Follow có sparkle. Phụ đề giữa-dưới chữ nghiêng đậm viền hồng, từ hl đổi sang hồng viền trắng. Dùng khi nghe: 'edit video kiểu neon hồng', 'dựng theo style review AI nữ tính', 'style camcorder retro hồng', 'video review tool AI kiểu girly', 'style xé giấy chuyển cảnh'. Hợp video giới thiệu tool AI, app, mẹo công nghệ nhịp nhanh."
+ }
+}
